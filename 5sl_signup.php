@@ -1,7 +1,7 @@
-<?php 
+<?php
 $current_page = 'signup'; // 💡 宣告身分為註冊頁
 // 引入全局配置與頭部
-include_once '5sl_include_header.php'; 
+include_once '5sl_include_header.php';
 ?>
 
 <!-- 💡 客製化美化樣式區塊，可移至 5seasonlife.css 中或保留在此 -->
@@ -13,24 +13,28 @@ include_once '5sl_include_header.php';
         background-position: center;
         background-repeat: no-repeat;
     }
+
     .signup-wrapper {
         min-height: calc(100vh - 80px);
         display: flex;
         align-items: center;
         justify-content: center;
     }
+
     .signup-container {
         background: #ffffff;
         border-radius: 20px;
         box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
         overflow: hidden;
         width: 100%;
-        max-width: 1000px; /* 註冊欄位較多，改用稍寬的雙欄幅佈局 */
+        max-width: 1000px;
+        /* 註冊欄位較多，改用稍寬的雙欄幅佈局 */
     }
+
     /* 左側電影感品牌側欄 */
     .signup-brand-sidebar {
-        background: linear-gradient(rgba(13, 110, 253, 0.75), rgba(33, 37, 41, 0.85)), 
-                    url('imageFiles/test/<?php echo rand(1,18); ?>.jpg') no-repeat center center;
+        background: linear-gradient(rgba(13, 110, 253, 0.75), rgba(33, 37, 41, 0.85)),
+            url('imageFiles/test/<?php echo rand(1, 18); ?>.jpg') no-repeat center center;
         background-size: cover;
         color: #ffffff;
         display: flex;
@@ -38,33 +42,43 @@ include_once '5sl_include_header.php';
         justify-content: center;
         padding: 3.5rem;
     }
+
     /* 輸入框 Focus 特效與外觀優化 */
-    .form-control:focus, .form-select:focus {
+    .form-control:focus,
+    .form-select:focus {
         border-color: #0d6efd;
         box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
     }
+
     .input-group-text {
         background-color: #f8f9fa;
         border-right: none;
         color: #6c757d;
     }
-    .input-group .form-control, .input-group .form-select {
+
+    .input-group .form-control,
+    .input-group .form-select {
         border-left: none;
     }
+
     .input-group:focus-within .input-group-text {
         border-color: #0d6efd;
     }
+
     /* 按鈕與社群連動 Hover 微幅放大位移回饋 */
     .btn-interactive {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+
     .btn-interactive:hover {
         transform: translateY(-2px);
         box-shadow: 0 5px 15px rgba(13, 110, 253, 0.2) !important;
     }
+
     .btn-social-interactive {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+
     .btn-social-interactive:hover {
         transform: translateY(-2px);
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08) !important;
@@ -74,7 +88,7 @@ include_once '5sl_include_header.php';
 <div class="container signup-wrapper my-5">
     <div class="signup-container">
         <div class="row g-0">
-            
+
             <!-- 💡 左側欄：品牌情境空間 (電腦版顯示，手機平板 d-none 自動隱藏) -->
             <div class="col-lg-5 d-none d-lg-flex signup-brand-sidebar">
                 <div class="mb-4">
@@ -93,7 +107,7 @@ include_once '5sl_include_header.php';
                     <h3 class="fw-bold text-dark mb-1">免費註冊</h3>
                     <p class="text-muted small mb-0">填寫以下資訊，開啟您在 Fifth Season Life 的全新智慧體驗</p>
                 </div>
-                
+
                 <!-- 註冊表單 -->
                 <form id="signupForm" autocomplete="off" novalidate>
                     <!-- 電子信箱 -->
@@ -161,24 +175,23 @@ include_once '5sl_include_header.php';
                     </div>
                     <div class="form-check mb-4">
                         <input class="form-check-input" type="checkbox" id="regAgree" required>
-                        <label class="form-check-label small text-muted" for="regAgree">我已詳細閱讀並同意 <a href="#" class="text-primary text-decoration-none">會員服務條款</a> 與 <a href="#" class="text-primary text-decoration-none">隱私權政策</a> <span class="text-danger">*</span></label>
+                        <label class="form-check-label small text-muted" for="regAgree">我已詳細閱讀並同意 <a href="5sl_terms.php" target="_blank" class="text-primary text-decoration-none fw-bold">會員服務條款</a> 與 <a href="5sl_privacy.php" target="_blank" class="text-primary text-decoration-none fw-bold">隱私權政策</a> <span class="text-danger">*</span></label>
                     </div>
 
-
                     <!-- 收取通知與同意聲明 (維持不變)... -->
-                    
+
                     <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold mb-3 shadow-sm btn-interactive" id="btnSubmitSignup">
                         <i class="bi bi-check2-circle me-2"></i>確認送出並進行驗證
                     </button>
                 </form>
 
-                
+
                 <!-- 第三方快捷連動 -->
                 <div class="position-relative text-center my-4 py-1">
                     <hr class="text-muted opacity-25">
                     <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small" style="font-size: 0.8rem;">快捷社群帳號連動</span>
                 </div>
-                
+
                 <div class="row g-2">
                     <div class="col-6">
                         <button type="button" class="btn btn-light w-100 btn-sm py-2.5 d-flex align-items-center justify-content-center fw-bold text-nowrap border btn-social-interactive" id="btnGoogleRegister">
@@ -218,93 +231,97 @@ include_once '5sl_include_header.php';
     </div>
 </div>
 
-<?php 
+<?php
 // 引入頁尾與腳本載入
-include_once '5sl_include_footer.php'; 
+include_once '5sl_include_footer.php';
 ?>
 
 <!-- ==========================================================================
     100% 閉環封裝的 jQuery AJAX 異步控制機制
     ========================================================================== -->
 <script>
-$(function() {
-    // 初始化 Bootstrap Modal 實例
-    const authModal = new bootstrap.Modal(document.getElementById('authAlertModal'));
-    
-    function showPopup(icon, title, message) {
-        $('#modalAlertIcon').text(icon);
-        $('#modalAlertTitle').text(title);
-        $('#modalAlertMessage').text(message);
-        authModal.show();
-    }
+    $(function() {
+        // 初始化 Bootstrap Modal 實例
+        const authModal = new bootstrap.Modal(document.getElementById('authAlertModal'));
 
-    // 監聽註冊表單送出
-    $('#signupForm').on('submit', function(e) {
-        e.preventDefault();
-        
-        const email       = $('#regEmail').val().trim();
-        const realName    = $('#regRealName').val().trim();
-        const gender      = $('#regGender').val();
-        const displayName = $('#regDisplayName').val().trim();
-        const password    = $('#regPassword').val();
-        const confirmPwd  = $('#regConfirmPassword').val();
-        const isNotify    = $('#regNotify').is(':checked') ? 1 : 0;
-        const isAgree     = $('#regAgree').is(':checked');
-
-        // 1. 前端欄位與密碼驗證
-        if (!email || !realName || !gender || !displayName || !password) {
-            showPopup('⚠️', '欄位未齊全', '請填寫所有必填欄位！');
-            return;
-        }
-        if (password.length < 8) {
-            showPopup('⚠️', '密碼長度不足', '登入密碼至少需設定 8 個字元！');
-            return;
-        }
-        if (password !== confirmPwd) {
-            showPopup('⚠️', '密碼不一致', '兩次輸入的登入密碼不相符，請重新確認！');
-            return;
-        }
-        if (!isAgree) {
-            showPopup('🔒', '條款未核取', '您必須勾選並同意服務條款與隱私權政策。');
-            return;
+        function showPopup(icon, title, message) {
+            $('#modalAlertIcon').text(icon);
+            $('#modalAlertTitle').text(title);
+            $('#modalAlertMessage').text(message);
+            authModal.show();
         }
 
-        // 2. 發送註冊 AJAX 請求（已包含 password，並與後端雙格式接收完全對齊）
-        $.ajax({
-            url: './funcFiles/5sl_act_member.php',
-            type: 'POST',
-            data: {
-                action: 'act_member_addnew',
-                dataForm: {
-                    doMailSend: 1,
-                    notify: isNotify,
-                    userForm: {
-                        email: email,
-                        password: password,
-                        real_name: realName,
-                        gender: gender,
-                        display_name: displayName
-                    }
-                }
-            },
-            dataType: 'json',
-            success: function(response) {
-                if (response.success == 1) {
-                    showPopup('📧', '註冊申請成功', response.message || '認證信件已寄出，請前往您的 Email 完成驗證。');
-                    $('#authAlertModal').on('hidden.bs.modal', function() {
-                        window.location.href = '5sl_login.php';
-                    });
-                } else {
-                    showPopup('❌', '註冊失敗', response.message || '註冊失敗，請檢查輸入資料。');
-                }
-            },
-            error: function(xhr, status, error) {
-                console.log('PHP 實際回傳內容：', xhr.responseText);
-                showPopup('📡', '連線異常', '系統暫時無法處理註冊請求，請稍後再試。');
+        // 監聽註冊表單送出
+        $('#signupForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const email = $('#regEmail').val().trim();
+            const realName = $('#regRealName').val().trim();
+            const gender = $('#regGender').val();
+            const displayName = $('#regDisplayName').val().trim();
+            const password = $('#regPassword').val();
+            const confirmPwd = $('#regConfirmPassword').val();
+            const isNotify = $('#regNotify').is(':checked') ? 1 : 0;
+            const isAgree = $('#regAgree').is(':checked');
+
+            // 1. 前端欄位與密碼驗證
+            if (!email || !realName || !gender || !displayName || !password) {
+                showPopup('⚠️', '欄位未齊全', '請填寫所有必填欄位！');
+                return;
             }
+            if (password.length < 8) {
+                showPopup('⚠️', '密碼長度不足', '登入密碼至少需設定 8 個字元！');
+                return;
+            }
+            if (password !== confirmPwd) {
+                showPopup('⚠️', '密碼不一致', '兩次輸入的登入密碼不相符，請重新確認！');
+                return;
+            }
+            if (!isAgree) {
+                showPopup('🔒', '條款未核取', '您必須勾選並同意服務條款與隱私權政策。');
+                return;
+            }
+
+            // 2. 使用黑金確認彈窗詢問後送出註冊 AJAX 請求
+            fslConfirm('確認送出註冊資料', `確定使用信箱 <strong>${email}</strong> 註冊成為 Fifth Season Life 會員嗎？`, function() {
+                $.ajax({
+                    url: './funcFiles/5sl_act_member.php',
+                    type: 'POST',
+                    data: {
+                        action: 'act_member_addnew',
+                        dataForm: {
+                            doMailSend: 1,
+                            notify: isNotify,
+                            userForm: {
+                                email: email,
+                                password: password,
+                                real_name: realName,
+                                gender: gender,
+                                display_name: displayName
+                            }
+                        }
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success == 1) {
+                            showPopup('📧', '註冊申請成功', response.message || '認證信件已寄出，請前往您的 Email 完成驗證。');
+                            $('#authAlertModal').on('hidden.bs.modal', function() {
+                                window.location.href = '5sl_login.php';
+                            });
+                        } else {
+                            showPopup('❌', '註冊失敗', response.message || '註冊失敗，請檢查輸入資料。');
+                        }
+                    },
+                    error: function(xhr) {
+                        console.log('PHP 實際回傳內容：', xhr.responseText);
+                        showPopup('📡', '連線異常', '系統暫時無法處理註冊請求，請稍後再試。');
+                    }
+                });
+            }, '確認註冊', '再檢查一下');
+
         });
     });
-});
 </script>
 </body>
+
 </html>

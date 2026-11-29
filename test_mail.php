@@ -1,8 +1,12 @@
 <?php
+require_once('5sladmin/includeFiles/cli.init.inc.php');
+require_once('5sladmin/includeFiles/db.inc.php');
+include_once '5sladmin/includeFiles/common.lib.php';
+
 $to = 'jaztien@gmail.com';
 // 中文主旨必須進行 Base64 編碼，否則收件匣會顯示亂碼
 $subject = '=?UTF-8?B?' . base64_encode('測試信件主旨：系統通知') . '?=';
-
+_fn_send_line_push(10,'這是一個測試！！');
 $message = '
 <html>
 <head><title>系統通知</title></head>
@@ -12,7 +16,7 @@ $message = '
 </body>
 </html>
 ';
-
+/*require_once(__DIR__ . '/oauth_config.inc.php');
 // PHP 8 支援直接用關聯陣列設定 Headers（比傳統字串拼接更安全）
 $headers = [
     'MIME-Version' => '1.0',
@@ -27,4 +31,5 @@ if (mail($to, $subject, $message, $headers)) {
 } else {
     echo '信件發送失敗，請檢查伺服器設定。';
 }
+    */
 ?>

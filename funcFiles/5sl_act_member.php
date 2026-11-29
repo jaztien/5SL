@@ -10,14 +10,14 @@ $action = $_POST['action'] ?? '';
 $dataForm = isset($_POST['dataForm']) ? $_POST['dataForm'] : null;
 
 if (empty($action)) {
-    echo json_encode(array('success'=>0, 'code'=>'[@-errorcode-@]', 'message'=>'傳遞值 $action 為空白或遺失，表單傳送失敗！請聯絡相關管理人員！！'));
+    echo json_encode(array('success' => 0, 'code' => '[@-errorcode-@]', 'message' => '傳遞值 $action 為空白或遺失，表單傳送失敗！請聯絡相關管理人員！！'));
     exit();
 }
 //////////////////////////////////////////////////////////////////////////////////
 //--------------------------- 整合訊息傳遞錯誤結果並輸出 ---------------------------//
 //////////////////////////////////////////////////////////////////////////////////
 if ($datapass == false) {
-    echo json_encode(array('success'=>0, 'code'=>'[@-errorcode-@]', 'message'=>'遺失必要傳遞值，表單傳送失敗！請聯絡相關管理人員！！'));
+    echo json_encode(array('success' => 0, 'code' => '[@-errorcode-@]', 'message' => '遺失必要傳遞值，表單傳送失敗！請聯絡相關管理人員！！'));
     exit();
 }
 //////////////////////////////////////////////////////////////////////////////////
@@ -168,13 +168,14 @@ try {
                 $from3rd = !empty($toTable) ? ($toTable === 'mb_linesub' ? 'Line 登入' : 'Google 登入') : '第三方登入';
                 $Note3rd = '會員 ' . $res['mb_title'] . ' 登入成功';
                 $Note3rd .= (!empty($toTable) && !empty($toSUB) && !empty($subUp)) ? "；並同時綁定{$from3rd}帳號！！"
-                         : ((!empty($isLine) || !empty($isGoogle)) && empty($subUp) ? "；但{$from3rd}帳號綁定失敗！！" : '！！');
+                    : ((!empty($isLine) || !empty($isGoogle)) && empty($subUp) ? "；但{$from3rd}帳號綁定失敗！！" : '！！');
                 _fn_write_op_log(1, 101, [], 1, (int)$res['mb_id']);
                 echo json_encode([
-                    'success'     => 1,
-                    'code'        => '[@-successcode-@]',
-                    'message'     => $Note3rd,
-                    'loginStatus' => 1
+                    'success'       => 1,
+                    'code'          => '[@-successcode-@]',
+                    'message'       => $Note3rd,
+                    'loginStatus'   => 1,
+                    'need_complete' => ((int)$res['mb_status'] === 2) ? 1 : 0
                 ]);
                 exit();
             } else {
@@ -186,7 +187,7 @@ try {
                 ]);
                 exit();
             }
-        break;
+            break;
         // =========================================================================
         // 動作 act_member_logout ：會員登出
         // =========================================================================
@@ -203,21 +204,26 @@ try {
             // 💡 額外保險：同步消除瀏覽器端的 Session Cookie 檔案
             if (ini_get("session.use_cookies")) {
                 $params = session_get_cookie_params();
-                setcookie(session_name(), '', time() - 42000,
-                    $params["path"], $params["domain"],
-                    $params["secure"], $params["httponly"]
+                setcookie(
+                    session_name(),
+                    '',
+                    time() - 42000,
+                    $params["path"],
+                    $params["domain"],
+                    $params["secure"],
+                    $params["httponly"]
                 );
             }
             // 💡 4. 清除完畢後，透過 PHP 後端 header 重新導向回網站首頁
             // 加上 exit 防止後續的程式碼在背景繼續執行，確保資安安全
             if ($mb_id > 0) _fn_write_op_log(1, 102, [], 1, $mb_id);
             echo json_encode([
-                'success'=>1, 
-                'msgType'=>'error', 
-                'msgStr'=>'您已安全登出系統！!'
+                'success' => 1,
+                'msgType' => 'error',
+                'msgStr' => '您已安全登出系統！!'
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_member_addnew ：新會員註冊 (mb_status=2 待完善資料 + mb_email_verified=0 寄發驗證信)
         // =========================================================================
@@ -305,14 +311,14 @@ try {
 
                 $subject = "【Fifth Season Life 人生第五季】會員帳號電子信箱驗證信（識別碼：{$acsCode}）";
                 $body    = "親愛的 {$getTitle} 您好：\n\n"
-                         . "感謝您註冊成為 Fifth Season Life 人生第五季會員！\n"
-                         . "請點擊下方專屬驗證連結以啟用您的電子信箱（連結將於 30 分鐘後失效）：\n\n"
-                         . "{$verifyUrl}\n\n"
-                         . "安全識別碼：{$acsCode}\n"
-                         . "若您未曾註冊本網站，請直接忽略此信件。";
+                    . "感謝您註冊成為 Fifth Season Life 人生第五季會員！\n"
+                    . "請點擊下方專屬驗證連結以啟用您的電子信箱（連結將於 30 分鐘後失效）：\n\n"
+                    . "{$verifyUrl}\n\n"
+                    . "安全識別碼：{$acsCode}\n"
+                    . "若您未曾註冊本網站，請直接忽略此信件。";
                 $headers = "From: noreply@5sl-studio.com\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-                
-                
+
+
                 @mail($deAccount, $subject, $body, $headers);
 
                 echo json_encode([
@@ -323,13 +329,12 @@ try {
                     'verify_url' => $verifyUrl
                 ]);
                 exit();
-
             } catch (Exception $e) {
                 DB->rollBack();
                 echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '註冊處理失敗：' . $e->getMessage()]);
                 exit();
             }
-        break;
+            break;
         // =========================================================================
         // 動作 act_resend_verify ：重發會員註冊信箱驗證連結 (對齊 mb_email_verified + 60秒冷卻)
         // =========================================================================
@@ -408,10 +413,10 @@ try {
 
             $subject = "【Fifth Season Life 人生第五季】重發會員信箱驗證信（識別碼：{$acsCode}）";
             $body    = "親愛的 {$userTitle} 您好：\n\n"
-                     . "您申請重新發送會員帳號驗證連結，請點擊下方網址完成信箱認證（30 分鐘內有效）：\n\n"
-                     . "{$verifyUrl}\n\n"
-                     . "安全識別碼：{$acsCode}\n"
-                     . "若非本人操作，請忽略此信件。";
+                . "您申請重新發送會員帳號驗證連結，請點擊下方網址完成信箱認證（30 分鐘內有效）：\n\n"
+                . "{$verifyUrl}\n\n"
+                . "安全識別碼：{$acsCode}\n"
+                . "若非本人操作，請忽略此信件。";
             $headers = "From: noreply@5sl-studio.com\r\nContent-Type: text/plain; charset=UTF-8\r\n";
             @mail($userEmail, $subject, $body, $headers);
 
@@ -422,7 +427,7 @@ try {
                 'verify_url' => $verifyUrl
             ]);
             exit();
-        break;
+            break;
         // =========================================================================
         // 動作 act_update_profile ：更新會員個人資料(強制加密) + 頭像中心裁切雙尺寸 JPG
         // =========================================================================
@@ -435,6 +440,7 @@ try {
             $mb_city      = trim($_POST['mb_city'] ?? '');
             $mb_district  = trim($_POST['mb_district'] ?? '');
             $mb_add       = trim($_POST['mb_add'] ?? '');
+            $mb_line      = trim($_POST['mb_line'] ?? '');
 
             // 1. 必填與格式驗證
             if ($mb_name === '' || $mb_title === '') {
@@ -576,11 +582,21 @@ try {
                     $sql_upd = "
                         UPDATE fsl_members 
                         SET mb_name = ?, mb_gender = ?, mb_title = ?, mb_cellphone = ?, mb_birth = ?, mb_city = ?, mb_district = ?, mb_add = ?,
-                            mb_status = 1, mb_points = mb_points + ?, mb_updated = NOW()
+                            mb_status = 1, mb_points = mb_points + ?, mb_updated = NOW(), mb_line = ?
                         WHERE mb_id = ?
                     ";
                     DB->query($sql_upd, [
-                        $enc_name, $mb_gender, $mb_title, $enc_cellphone, $birth_db, $mb_city, $mb_district, $enc_add, $profile_bonus, $mb_id
+                        $enc_name,
+                        $mb_gender,
+                        $mb_title,
+                        $enc_cellphone,
+                        $birth_db,
+                        $mb_city,
+                        $mb_district,
+                        $enc_add,
+                        $profile_bonus,
+                        $mb_id,
+                        $mb_line
                     ]);
 
                     $new_pts = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
@@ -596,11 +612,20 @@ try {
                 } else {
                     $sql_upd = "
                         UPDATE fsl_members 
-                        SET mb_name = ?, mb_gender = ?, mb_title = ?, mb_cellphone = ?, mb_birth = ?, mb_city = ?, mb_district = ?, mb_add = ?, mb_updated = NOW()
+                        SET mb_name = ?, mb_gender = ?, mb_title = ?, mb_cellphone = ?, mb_birth = ?, mb_city = ?, mb_district = ?, mb_add = ?, mb_updated = NOW(), mb_line = ?
                         WHERE mb_id = ?
                     ";
                     DB->query($sql_upd, [
-                        $enc_name, $mb_gender, $mb_title, $enc_cellphone, $birth_db, $mb_city, $mb_district, $enc_add, $mb_id
+                        $enc_name,
+                        $mb_gender,
+                        $mb_title,
+                        $enc_cellphone,
+                        $birth_db,
+                        $mb_city,
+                        $mb_district,
+                        $enc_add,
+                        $mb_id,
+                        $mb_line
                     ]);
                 }
 
@@ -618,8 +643,8 @@ try {
             // 6. 同步更新 Session 顯示暱稱
             $_SESSION['mbTitle'] = $mb_title;
             $tip_msg = ($orig_status === 2 && !$has_avatar)
-            ? '個人資料已加密更新！（提示：上傳您的專屬個人頭像並補齊所有欄位，即可正式啟用帳戶並領取 ' . $profile_bonus . ' PTS 獎勵！）'
-            : '個人資料已加密更新，頭像亦已同步裁切儲存！';
+                ? '個人資料已加密更新！（提示：上傳您的專屬個人頭像並補齊所有欄位，即可正式啟用帳戶並領取 ' . $profile_bonus . ' PTS 獎勵！）'
+                : '個人資料已加密更新，頭像亦已同步裁切儲存！';
             _fn_write_op_log(10, 1001, ['個人基本資料與聯絡資訊']);
             echo json_encode([
                 'success'          => 1,
@@ -633,7 +658,7 @@ try {
                 'new_pts'          => $_SESSION['mbPoints'] ?? null
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_change_password ：主動變更密碼
         // =========================================================================
@@ -669,8 +694,8 @@ try {
             $db_hash = $member['mb_password'] ?? '';
             // 兼容 password_hash 與舊版 md5 / 明碼比對
             $is_valid_old = password_verify($current_pwd, $db_hash)
-                         || ($db_hash === md5($current_pwd))
-                         || ($db_hash === $current_pwd);
+                || ($db_hash === md5($current_pwd))
+                || ($db_hash === $current_pwd);
 
             if (!$is_valid_old) {
                 echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '目前使用的密碼輸入錯誤，請重新確認']);
@@ -687,7 +712,7 @@ try {
                 'message' => '登入密碼已成功更新！下次登入請使用您的新密碼。'
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_send_reset_pwd ：寄發密碼重設驗證信（同時支援登入頁輸入信箱與已登入會員）
         // =========================================================================
@@ -735,10 +760,10 @@ try {
 
             $subject = "【Fifth Season Life 人生第五季】會員密碼重設驗證信（識別碼：{$acsCode}）";
             $body    = "親愛的 {$userName} 您好：\n\n"
-                     . "我們收到了您的密碼重設申請，請點擊下方專屬連結設定新密碼（連結將於 30 分鐘後失效）：\n\n"
-                     . "{$resetUrl}\n\n"
-                     . "安全識別碼：{$acsCode}\n"
-                     . "若非本人操作，請直接忽略此信件，您的原密碼仍維持安全有效。";
+                . "我們收到了您的密碼重設申請，請點擊下方專屬連結設定新密碼（連結將於 30 分鐘後失效）：\n\n"
+                . "{$resetUrl}\n\n"
+                . "安全識別碼：{$acsCode}\n"
+                . "若非本人操作，請直接忽略此信件，您的原密碼仍維持安全有效。";
             $headers = "From: noreply@5sl-studio.com\r\nContent-Type: text/plain; charset=UTF-8\r\n";
             @mail($userEmail, $subject, $body, $headers);
 
@@ -749,7 +774,7 @@ try {
                 'reset_url' => $resetUrl // 本機開發測試可直接複製此網址開啟
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_do_reset_pwd ：驗證 Token 並更新會員新密碼 (vc_mode = 2)
         // =========================================================================
@@ -804,7 +829,7 @@ try {
                 DB->rollBack();
                 throw $e;
             }
-        break;
+            break;
         // =========================================================================
         // 動作 act_read_one ：單則訊息標記為已讀
         // =========================================================================
@@ -817,7 +842,7 @@ try {
             }
             echo json_encode(['success' => 1, 'code' => '[@-successcode-@]', 'message' => '訊息標記為已讀']);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_read_all ：全部訊息標示為已讀
         // =========================================================================
@@ -834,7 +859,7 @@ try {
             DB->query($sql, [$mb_id, $mb_id, $mb_id, $mb_lvl]);
             echo json_encode(['success' => 1, 'code' => '[@-successcode-@]', 'message' => '全部訊息標示為已讀']);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_submit_ticket ：送出客服諮詢工單（同步寫入前台問答表 + 後台服務工單中心表）
         // =========================================================================
@@ -857,8 +882,8 @@ try {
                 VALUES (?, ?, ?, ?, 2)
             ";
             $insert_res = DB->query($sql_ticket, [$ticket_no, $mb_id, $category, $subject]);
-            $spt_id = is_numeric($insert_res) && $insert_res > 0 
-                ? (int)$insert_res 
+            $spt_id = is_numeric($insert_res) && $insert_res > 0
+                ? (int)$insert_res
                 : (int)DB->single("SELECT spt_id FROM fsl_support_tickets WHERE spt_ticketno = ?", [$ticket_no]);
 
             DB->query(
@@ -881,7 +906,8 @@ try {
                      VALUES (?, ?, ?, 2, ?, ?, 0)",
                     [$ticket_no, $mb_id, $tktType, "[{$category}] {$subject}", $message]
                 );
-            } catch (Throwable $e) {}
+            } catch (Throwable $e) {
+            }
 
             // 3. 寫入全站操作紀錄 (9-901 工單立案)
             if (function_exists('_fn_write_op_log')) {
@@ -896,7 +922,7 @@ try {
                 'created'   => date('Y-m-d H:i')
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_draw_lottery ：優惠卡片(mode=1) 與 幸運輪盤(mode=2) 統一抽獎引擎
         // =========================================================================
@@ -1072,7 +1098,7 @@ try {
                 'user_pts'   => $_SESSION['mbPoints'] ?? null
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_claim_gift ：會員點擊領收待領禮品 (點數入帳 + 解鎖數位商品下載)
         // =========================================================================
@@ -1145,7 +1171,7 @@ try {
             $add_pts = (int)$rec['gift_pts'];
             if ($add_pts > 0) {
                 DB->query("UPDATE fsl_members SET mb_points = mb_points + ? WHERE mb_id = ?", [$add_pts, $mb_id]);
-                
+
                 // 查詢更新後的最新可用總點數，確保 pt_available 帳務精準
                 $new_pts = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
                 $_SESSION['mbPoints'] = $new_pts;
@@ -1170,7 +1196,7 @@ try {
                 'digital_files' => $digital_files
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_redeem_code ：輸入活動優惠代碼即時兌換歸戶 (對應 gifts.gift_code)
         // =========================================================================
@@ -1267,7 +1293,7 @@ try {
                 'new_pts'      => $new_pts
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_claim_vip_gift ：領取 VIP 等級專屬每月優惠禮遇 (gifts.gift_target_type = 1)
         // =========================================================================
@@ -1367,7 +1393,7 @@ try {
                 'new_pts'    => $new_pts
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_submit_refund ：送出退換貨與退費申請 (關聯 fsl_orders 與 fsl_invoices)
         // =========================================================================
@@ -1423,7 +1449,15 @@ try {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
             ";
             DB->query($sql_ins_ref, [
-                $ref_no, $ord_id, $inv_id, $mb_id, $ref_type, $ref_reason, $ref_detail, $ref_amount, $ref_pts_return
+                $ref_no,
+                $ord_id,
+                $inv_id,
+                $mb_id,
+                $ref_type,
+                $ref_reason,
+                $ref_detail,
+                $ref_amount,
+                $ref_pts_return
             ]);
 
             // 3. 同步將原訂單狀態更新為 5-退費申請中
@@ -1439,7 +1473,7 @@ try {
                 'ref_amount'   => $ref_amount
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_reschedule_session ：一對一顧問預約自助改期 (直接換時段 或 另訂時段客服工單)
         // =========================================================================
@@ -1554,7 +1588,7 @@ try {
                 'new_time_str' => $new_time_str
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_claim_quest ：領取階段任務獎勵 & 終極達成大禮包 (fsl_quests -> fsl_gifts)
         // =========================================================================
@@ -1585,9 +1619,9 @@ try {
             $tier_lvl = (int)$quest['quest_tier_lvl'];
             $is_grand = (int)$quest['quest_is_grand'];
 
-            
-            
-            
+
+
+
             DB->beginTransaction();
             try {
                 // 2. 鎖定該會員在此任務的進度紀錄，防止連點重複領獎
@@ -1747,7 +1781,7 @@ try {
                 'total_count'   => $total_tier_q
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_cart_add ：全站一鍵加入購物車 / 立即預約課程與時段
         // =========================================================================
@@ -1841,7 +1875,7 @@ try {
                 'cart_count' => $cart_count
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_cart_update ：購物車調整商品數量 或 刪除單項
         // =========================================================================
@@ -1870,7 +1904,7 @@ try {
                 'cart_count' => $cart_count
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_checkout ：極簡一鍵結帳 (寫入訂單 + 明細 + 課程報名 + 發票 + 點數流水)
         // =========================================================================
@@ -2042,8 +2076,18 @@ try {
                     VALUES (?, ?, 'TWD', ?, ?, ?, 0.00, ?, ?, ?, ?, ?, ?, ?)
                 ";
                 DB->query($sql_ord, [
-                    $ord_no, $mb_id, $subtotal, $coupon_discount, $actual_pts_used, $final_total,
-                    $valid_grec_id, ($recv_name ?: null), ($recv_phone ?: null), ($recv_addr ?: null), ($ord_note ?: null), $ord_status
+                    $ord_no,
+                    $mb_id,
+                    $subtotal,
+                    $coupon_discount,
+                    $actual_pts_used,
+                    $final_total,
+                    $valid_grec_id,
+                    ($recv_name ?: null),
+                    ($recv_phone ?: null),
+                    ($recv_addr ?: null),
+                    ($ord_note ?: null),
+                    $ord_status
                 ]);
                 $ord_id = (int)DB->single("SELECT ord_id FROM fsl_orders WHERE ord_no = ?", [$ord_no]);
 
@@ -2133,7 +2177,7 @@ try {
                 'final_total' => $final_total
             ]);
             exit;
-        break;
+            break;
 
         // =========================================================================
         // 動作 act_toggle_wishlist ：全站一鍵加入/移除「收藏與追蹤」(fsl_wishlists)
@@ -2184,7 +2228,7 @@ try {
                 'message'        => $msg
             ]);
             exit;
-        break;
+            break;
         // =========================================================================
         // 動作 act_book_consult ：立即預約一對一顧問輔導 (支援免費次數扣除 或 付費加入購物車)
         // =========================================================================
@@ -2297,7 +2341,7 @@ try {
                 'message' => '已將一對一顧問預約加入購物車，正在為您導向結帳頁面...'
             ]);
             exit();
-        break;
+            break;
         // =========================================================================
         // 動作 act_access_resource ：驗證素材存取權限 + 記錄使用次數/計次扣減
         // =========================================================================
@@ -2372,8 +2416,8 @@ try {
                 $usage_mode = (int)$resRow['res_usage_mode'];
                 $max_cnt    = ($usage_mode === 2) ? (int)$resRow['res_usage_limit'] : 0;
                 $exp_at     = ($usage_mode === 3 && (int)$resRow['res_valid_days'] > 0)
-                            ? date('Y-m-d H:i:s', strtotime('+' . (int)$resRow['res_valid_days'] . ' days'))
-                            : null;
+                    ? date('Y-m-d H:i:s', strtotime('+' . (int)$resRow['res_valid_days'] . ' days'))
+                    : null;
 
                 DB->query(
                     "INSERT INTO fsl_resource_access (res_id, mb_id, racc_grant_type, racc_used_count, racc_max_count, racc_expire_at, racc_status)
@@ -2412,7 +2456,11 @@ try {
             DB->query("UPDATE fsl_resources SET res_count = res_count + 1 WHERE res_id = ?", [$res_id]);
 
             $remain_str = ($max_allowed > 0) ? max(0, $max_allowed - $next_used) . ' 次' : '不限次數';
-            _fn_write_op_log(5, 501, [$resRow['res_title'], $resRow['res_group_title'] ?: '限定內容專區']);
+            if ($use_mode === 'download') {
+                _fn_write_op_log(5, 501, [$resRow['res_title'], $resRow['res_group_title'] ?: '限定內容專區']);
+            } else {
+                _fn_write_op_log(5, 502, [$resRow['res_title'], $resRow['res_group_title'] ?: '限定內容專區']);
+            }
             echo json_encode([
                 'success'       => 1,
                 'code'          => '[@-successcode-@]',
@@ -2429,7 +2477,7 @@ try {
                 'res_count'     => (int)$resRow['res_count'] + 1
             ]);
             exit();
-        break;
+            break;
         // =========================================================================
         // 動作 act_redeem_resource ：使用 PTS 點數一鍵兌換解鎖素材 (寫入 fsl_points)
         // =========================================================================
@@ -2475,8 +2523,8 @@ try {
                 $usage_mode = (int)$resRow['res_usage_mode'];
                 $max_cnt    = ($usage_mode === 2) ? (int)$resRow['res_usage_limit'] : 0;
                 $exp_at     = ($usage_mode === 3 && (int)$resRow['res_valid_days'] > 0)
-                            ? date('Y-m-d H:i:s', strtotime('+' . (int)$resRow['res_valid_days'] . ' days'))
-                            : null;
+                    ? date('Y-m-d H:i:s', strtotime('+' . (int)$resRow['res_valid_days'] . ' days'))
+                    : null;
 
                 if ($existAcc) {
                     DB->query(
@@ -2514,7 +2562,7 @@ try {
                 DB->rollBack();
                 throw $e;
             }
-        break;
+            break;
         // =========================================================================
         // 動作 act_rate_resource ：素材好評/負評評價 (更新 res_ratetop / res_ratebottom)
         // =========================================================================
@@ -2571,7 +2619,7 @@ try {
                 DB->rollBack();
                 throw $e;
             }
-        break;
+            break;
         // =========================================================================
         // 動作 act_save_default_invoice ：儲存會員預設電子發票載具與統編設定
         // =========================================================================
@@ -2614,10 +2662,10 @@ try {
                 'message' => '預設電子發票載具與抬頭設定已成功儲存！下次結帳時將自動為您帶入。'
             ]);
             exit();
-        break;
+            break;
 
         // =========================================================================
-        // 動作 act_chat_send ：會員發送雙向即時訊息 + 觸發自動應答機器人 (fsl_messages)
+        // 動作 act_chat_send ：會員發送雙向即時訊息 + 觸發自動應答機器人 (fsl_messages + fsl_robot)
         // =========================================================================
         case "act_chat_send":
             $parent_id = (int)($_POST['parent_id'] ?? 0);
@@ -2630,63 +2678,80 @@ try {
 
             $nowStr = date('Y-m-d H:i:s');
 
-            // 1. 取得或建立會員專屬對話主串 (parent_id = 0)
+            // 1. 取得或建立會員專屬對話主串 (parent_id = 0, sender_type = 1, sender_id = $mb_id)
             if ($parent_id <= 0) {
                 $parent_id = (int)DB->single(
-                    "SELECT msg_id FROM fsl_messages WHERE mb_id = ? AND parent_id = 0 AND msg_status = 1 ORDER BY msg_id DESC LIMIT 1",
+                    "SELECT msg_id FROM fsl_messages WHERE parent_id = 0 AND sender_type = 1 AND sender_id = ? AND msg_status = 1 ORDER BY msg_id DESC LIMIT 1",
                     [$mb_id]
                 );
             }
 
             if ($parent_id <= 0) {
-                // 首次建立對話主串
+                $shortTitle = mb_strimwidth($content, 0, 40, '...', 'UTF-8');
                 DB->query(
-                    "INSERT INTO fsl_messages (parent_id, mb_id, msg_sender, msg_subject, msg_content, msg_is_read, msg_reply_status, msg_bot_handled, msg_status, msg_created)
-                     VALUES (0, ?, 1, '會員線上諮詢對話', ?, 0, 0, 0, 1, ?)",
-                    [$mb_id, $content, $nowStr]
+                    "INSERT INTO fsl_messages (parent_id, msg_created, msg_category, sender_type, sender_id, target_mode, msg_title, msg_content, msg_reply_status, msg_last_reply_at, msg_status)
+                     VALUES (0, ?, 1, 1, ?, 'admin', ?, ?, 0, ?, 1)",
+                    [$nowStr, $mb_id, "線上諮詢：{$shortTitle}", $content, $nowStr]
                 );
                 $parent_id = (int)DB->lastInsertId();
             } else {
-                // 寫入回覆子訊息，並將主串標記為未讀/待回覆
                 DB->query(
-                    "INSERT INTO fsl_messages (parent_id, mb_id, msg_sender, msg_content, msg_is_read, msg_status, msg_created)
-                     VALUES (?, ?, 1, ?, 0, 1, ?)",
-                    [$parent_id, $mb_id, $content, $nowStr]
+                    "INSERT INTO fsl_messages (parent_id, msg_created, msg_category, sender_type, sender_id, target_mode, msg_title, msg_content, msg_reply_status, msg_status)
+                     VALUES (?, ?, 1, 1, ?, 'admin', '會員追問回覆', ?, 0, 1)",
+                    [$parent_id, $nowStr, $mb_id, $content]
                 );
                 DB->query(
-                    "UPDATE fsl_messages SET msg_is_read = 0, msg_reply_status = 0, msg_bot_handled = 0 WHERE msg_id = ?",
-                    [$parent_id]
+                    "UPDATE fsl_messages SET msg_reply_status = 0, msg_last_reply_at = ? WHERE msg_id = ?",
+                    [$nowStr, $parent_id]
                 );
             }
 
-            // 2. 比對自動應答知識庫 (fsl_auto_replies)
+            // 2. 比對自動應答知識庫 (fsl_robot)
             $botReplyText = '';
-            $matchedArId  = 0;
+            $matchedRobId = 0;
             try {
-                $arRows = DB->query("SELECT ar_id, ar_keywords, ar_answer FROM fsl_auto_replies WHERE ar_status = 1 ORDER BY ar_sort ASC, ar_id ASC") ?: [];
+                $robRows = DB->query("SELECT * FROM fsl_robot WHERE rob_status = 1 ORDER BY rob_id ASC") ?: [];
                 $lowerMsg = mb_strtolower($content, 'UTF-8');
-                foreach ($arRows as $ar) {
-                    $kws = array_filter(array_map('trim', explode(',', (string)$ar['ar_keywords'])));
+                foreach ($robRows as $rb) {
+                    $kwRaw = (string)($rb['rob_keywords'] ?? $rb['rob_keyword'] ?? '');
+                    $ansRaw = (string)($rb['rob_answer'] ?? $rb['rob_reply'] ?? $rb['rob_content'] ?? '');
+                    if ($kwRaw === '' || $ansRaw === '') continue;
+
+                    $kws = array_filter(array_map('trim', explode(',', $kwRaw)));
                     foreach ($kws as $kw) {
                         if ($kw !== '' && mb_stripos($lowerMsg, mb_strtolower($kw, 'UTF-8')) !== false) {
-                            $botReplyText = (string)$ar['ar_answer'];
-                            $matchedArId  = (int)$ar['ar_id'];
+                            $botReplyText = $ansRaw;
+                            $matchedRobId = (int)$rb['rob_id'];
                             break 2;
                         }
                     }
                 }
-            } catch (Throwable $e) {}
+            } catch (Throwable $e) {
+            }
 
-            // 3. 若命中自動應答，立即寫入機器人回覆 (msg_sender = 3) 並累計命中次數
-            if ($botReplyText !== '' && $matchedArId > 0) {
+            // 3. 若命中自動應答，立即寫入機器人回覆 (sender_type = 3, sender_id = $matchedRobId, target_mode = 'single')
+            if ($botReplyText !== '' && $matchedRobId > 0) {
                 $botTime = date('Y-m-d H:i:s');
+                $targetJson = json_encode([(int)$mb_id]);
                 DB->query(
-                    "INSERT INTO fsl_messages (parent_id, mb_id, msg_sender, msg_content, msg_is_read, msg_status, msg_created)
-                     VALUES (?, ?, 3, ?, 1, 1, ?)",
-                    [$parent_id, $mb_id, $botReplyText, $botTime]
+                    "INSERT INTO fsl_messages (parent_id, msg_created, msg_category, sender_type, sender_id, target_mode, target_mb_ids, msg_title, msg_content, msg_reply_status, msg_status)
+                     VALUES (?, ?, 1, 3, ?, 'single', ?, '智能助理自動回覆', ?, 2, 1)",
+                    [$parent_id, $botTime, $matchedRobId, $targetJson, $botReplyText]
                 );
-                DB->query("UPDATE fsl_messages SET msg_bot_handled = 1 WHERE msg_id = ?", [$parent_id]);
-                DB->query("UPDATE fsl_auto_replies SET ar_hit_count = ar_hit_count + 1 WHERE ar_id = ?", [$matchedArId]);
+                $botMsgId = (int)DB->lastInsertId();
+                // 會員當下已在對話框看到，自動寫入已讀
+                if ($botMsgId > 0) {
+                    try {
+                        DB->query("INSERT IGNORE INTO fsl_message_reads (msg_id, mb_id, is_read) VALUES (?, ?, 1)", [$botMsgId, $mb_id]);
+                    } catch (Throwable $e) {
+                    }
+                }
+                // 更新主串狀態為 2-機器人已自動回覆(待覆核)
+                DB->query("UPDATE fsl_messages SET msg_reply_status = 2, msg_last_reply_at = ? WHERE msg_id = ?", [$botTime, $parent_id]);
+                try {
+                    DB->query("UPDATE fsl_robot SET rob_hit_count = rob_hit_count + 1 WHERE rob_id = ?", [$matchedRobId]);
+                } catch (Throwable $e) {
+                }
             }
 
             echo json_encode([
@@ -2699,19 +2764,33 @@ try {
                 'bot_time'    => date('m/d H:i')
             ]);
             exit();
-        break;
+            break;
 
         // =========================================================================
-        // 動作 act_chat_mark_read ：會員開啟對話框時將客服/機器人回覆標記為已讀
+        // 動作 act_chat_mark_read ：會員開啟對話框時將客服/機器人回覆標記為已讀 (fsl_message_reads)
         // =========================================================================
         case "act_chat_mark_read":
-            DB->query(
-                "UPDATE fsl_messages SET msg_is_read = 1 WHERE mb_id = ? AND msg_sender IN (2, 3) AND msg_is_read = 0",
-                [$mb_id]
-            );
+            try {
+                $unreadIds = DB->query(
+                    "SELECT m.msg_id
+                     FROM fsl_messages m
+                     LEFT JOIN fsl_message_reads rd ON m.msg_id = rd.msg_id AND rd.mb_id = ?
+                     WHERE m.msg_status = 1 AND m.sender_type IN (2, 3) AND rd.msg_id IS NULL
+                       AND (
+                         (m.target_mode IN ('single', 'multi') AND JSON_CONTAINS(m.target_mb_ids, CAST(? AS JSON)))
+                         OR m.parent_id IN (SELECT p.msg_id FROM fsl_messages p WHERE p.parent_id = 0 AND p.sender_type = 1 AND p.sender_id = ?)
+                       )",
+                    [$mb_id, (string)$mb_id, $mb_id]
+                ) ?: [];
+                foreach ($unreadIds as $u) {
+                    DB->query("INSERT IGNORE INTO fsl_message_reads (msg_id, mb_id, is_read) VALUES (?, ?, 1)", [(int)$u['msg_id'], $mb_id]);
+                }
+            } catch (Throwable $e) {
+            }
             echo json_encode(['success' => 1]);
             exit();
-        break;
+            break;
+
 
         // =========================================================================
         // 動作 act_consult_apply ：會員申請一對一顧問諮詢開放時段 (fsl_schedules sch_source=3 + fsl_consult_bookings)
@@ -2816,10 +2895,34 @@ try {
                 'code'    => '[@-successcode-@]',
                 'message' => "預約申請【{$bkgNo}】已成功送出！顧問審核確認最終歸屬後，系統將立即推播 Zoom 會議室連結給您。",
                 'bkg_no'  => $bkgNo
-                ]);
+            ]);
             exit();
-        break;
+            break;
 
+        case "act_unbind_oauth":
+            $provider = trim((string)($_POST['provider'] ?? ''));
+            if (!in_array($provider, ['google', 'line'], true)) {
+                echo json_encode(['success' => 0, 'message' => '無效的社群平台參數']);
+                exit();
+            }
+            $m = DB->row("SELECT mb_email, mb_googlesub, mb_linesub FROM fsl_members WHERE mb_id = ?", [$mb_id]);
+            $hasMail = !empty($m['mb_email']);
+            $hasG    = !empty($m['mb_googlesub']);
+            $hasL    = !empty($m['mb_linesub']);
+
+            if (!$hasMail && (($provider === 'google' && !$hasL) || ($provider === 'line' && !$hasG))) {
+                echo json_encode(['success' => 0, 'message' => '這是您唯一的登入方式，無法解除綁定！']);
+                exit();
+            }
+
+            if ($provider === 'google') {
+                DB->update('fsl_members', ['mb_googlesub' => null, 'mb_updated' => '[EXPR]NOW()'], ['mb_id' => $mb_id]);
+            } else {
+                DB->update('fsl_members', ['mb_linesub' => null, 'mb_line_friend' => 0, 'mb_updated' => '[EXPR]NOW()'], ['mb_id' => $mb_id]);
+            }
+            echo json_encode(['success' => 1, 'message' => '已成功解除綁定']);
+            exit();
+            break;
 
 
 
@@ -2832,20 +2935,16 @@ try {
 
 
         /////////////////////////////////////////////////////////////////////////////////////
-        default:// 無動作預設
+        default: // 無動作預設
             echo json_encode([
-                'success'=>0, 
-                'code'=>'[@-errorcode-@]',
-                'message'=>'無效的請求動作!'
+                'success' => 0,
+                'code' => '[@-errorcode-@]',
+                'message' => '無效的請求動作!'
             ]);
             exit();
-        break;
-
-    }  
+            break;
+    }
 } catch (Exception $e) {
     echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '系統處理異常，請稍後再試', 'error' => $e->getMessage()]);
     exit();
 }
-
-
-?>

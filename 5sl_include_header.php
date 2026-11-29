@@ -34,16 +34,27 @@ if ($mb_id > 0 && isset($DB)) {
             [$mb_id, $mb_id, $mb_lvl]
         );
 
-        // 3. 未讀雙向客服回覆數 (fsl_messages 中管理員或機器人回覆且會員尚未讀取)
+        // 3. 未讀雙向客服回覆/官方來訊數 (fsl_messages + fsl_message_reads)
         $unread_chat = 0;
         try {
             $unread_chat = (int)DB->single(
-                "SELECT COUNT(*) FROM fsl_messages WHERE mb_id = ? AND msg_sender IN (2, 3) AND msg_is_read = 0 AND msg_status = 1",
-                [$mb_id]
+                "SELECT COUNT(*)
+                 FROM fsl_messages m
+                 LEFT JOIN fsl_message_reads rd ON m.msg_id = rd.msg_id AND rd.mb_id = ? AND rd.is_read = 1
+                 WHERE m.msg_status = 1
+                   AND m.sender_type IN (2, 3)
+                   AND rd.msg_id IS NULL
+                   AND (
+                     m.target_mode = 'all'
+                     OR (m.target_mode IN ('single', 'multi') AND JSON_CONTAINS(m.target_mb_ids, CAST(? AS JSON)))
+                     OR m.parent_id IN (SELECT p.msg_id FROM fsl_messages p WHERE p.parent_id = 0 AND p.sender_type = 1 AND p.sender_id = ?)
+                   )",
+                [$mb_id, (string)$mb_id, $mb_id]
             );
         } catch (Throwable $e) {
             $unread_chat = 0;
         }
+
 
         $global_unread_msg = $unread_ntf + $unread_chat;
 

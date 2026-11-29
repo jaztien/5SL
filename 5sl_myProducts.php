@@ -8,12 +8,14 @@ include_once '5sl_include_header.php';
 $mb_id  = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
 $mb_lvl = (int)($_SESSION['mbLevel'] ?? 1);
 
-// 1. 查詢會員所有報名課程與梯次紀錄 (fsl_course_enrolls + fsl_courses + fsl_course_sessions)
+// 1. 查詢會員所有報名課程與梯次紀錄（含個人專屬 Zoom 註冊連結 enr_zoom_url）
 $sql_enrolls = "
     SELECT 
         e.enr_id, e.enr_quota_type, e.enr_pay_status, e.enr_status, e.enr_done_lessons, e.enr_last_watched, e.enr_expire_at, e.enr_topic,
+        e.enr_zoom_url,
         c.course_id, c.course_title, c.course_type,
-        s.sess_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_lesson, s.sess_meetingid
+        s.sess_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_lesson,
+        s.sess_meetingid, s.sess_passcode, s.sess_join_url
     FROM fsl_course_enrolls e
     INNER JOIN fsl_courses c ON e.course_id = c.course_id
     INNER JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
@@ -23,10 +25,7 @@ $sql_enrolls = "
 $all_enrolls = ($mb_id > 0) ? DB->query($sql_enrolls, [$mb_id]) : [];
 if (!is_array($all_enrolls)) $all_enrolls = [];
 
-// 拆分為「一般線上/實體課程 (course_type=1)」與「一對一顧問預約 (course_type=2)」
-// 同時收集已付款報名的課程 ID，供下方限定素材資源權限比對
 $my_courses          = [];
-$my_consults         = [];
 $enrolled_course_ids = [];
 $total_pct_sum       = 0;
 
@@ -34,10 +33,7 @@ foreach ($all_enrolls as $row) {
     if (in_array((int)$row['enr_pay_status'], array(1, 2), true)) {
         $enrolled_course_ids[(int)$row['course_id']] = true;
     }
-
-    if ((int)$row['course_type'] === 2) {
-        $my_consults[] = $row;
-    } else {
+    if ((int)$row['course_type'] !== 2) {
         $total_lessons = max(1, (int)$row['sess_lesson']);
         $done_lessons  = min($total_lessons, (int)$row['enr_done_lessons']);
         $row['progress_pct'] = (int)round(($done_lessons / $total_lessons) * 100);
@@ -47,47 +43,94 @@ foreach ($all_enrolls as $row) {
 }
 $avg_progress = !empty($my_courses) ? (int)round($total_pct_sum / count($my_courses)) : 0;
 
-// 2. 預撈一對一顧問服務「目前開放可改期的未來空檔時段」(fsl_course_sessions)
-$open_slots_by_course = [];
-$slot_rows = DB->query("
-    SELECT s.sess_id, s.course_id, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_altname
-    FROM fsl_course_sessions s
-    INNER JOIN fsl_courses c ON s.course_id = c.course_id
-    WHERE c.course_type = 2
-      AND s.sess_status = 1
-      AND s.sess_enrollee < c.course_max
-      AND CONCAT(s.sess_startdate, ' ', s.sess_starttime) > NOW()
-    ORDER BY s.sess_startdate ASC, s.sess_starttime ASC
-");
+// 2. 查詢「一對一顧問諮詢開放時段」(fsl_schedules sch_source=3)，並依 fsl_eligibility_rules (erule_target_type=4) 過濾具備資格的時段
 $week_chars = ['日', '一', '二', '三', '四', '五', '六'];
-if (is_array($slot_rows)) {
-    foreach ($slot_rows as $sr) {
-        $ts1 = strtotime($sr['sess_startdate'] . ' ' . $sr['sess_starttime']);
-        $ts2 = $ts1 + ((int)$sr['sess_duration'] * 60);
-        $label = date('Y-m-d', $ts1) . ' (' . $week_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . ' - ' . date('H:i', $ts2);
-        if (!empty($sr['sess_altname'])) {
-            $label .= '｜' . $sr['sess_altname'];
+$eligible_consult_slots = [];
+$my_consult_bookings    = [];
+$applied_sch_ids        = [];
+
+if ($mb_id > 0) {
+    // 2-1. 查詢會員既有的預約申請紀錄 (fsl_consult_bookings)
+    $my_consult_bookings = DB->query("
+        SELECT b.*, s.sch_title, s.sch_start_at, s.sch_end_at, a.ad_name AS host_name
+        FROM fsl_consult_bookings b
+        INNER JOIN fsl_schedules s ON b.sch_id = s.sch_id
+        LEFT JOIN fsl_administrator a ON b.host_ad_id = a.ad_id
+        WHERE b.mb_id = ?
+        ORDER BY b.bkg_status = 1 DESC, s.sch_start_at DESC, b.bkg_id DESC
+    ", [$mb_id]) ?: [];
+
+    foreach ($my_consult_bookings as $mcb) {
+        if (in_array((int)$mcb['bkg_status'], [0, 1], true)) {
+            $applied_sch_ids[(int)$mcb['sch_id']] = true;
         }
-        $open_slots_by_course[(int)$sr['course_id']][] = [
-            'sess_id' => (int)$sr['sess_id'],
-            'label'   => $label
-        ];
+    }
+
+    // 2-2. 撈取所有尚未確認最終歸屬的未來開放時段（即使已有他人申請，只要尚未 bkg_status=1 仍開放申請）
+    $raw_slots = DB->query("
+        SELECT s.sch_id, s.sch_title, s.sch_start_at, s.sch_end_at, a.ad_name AS host_name,
+               (SELECT COUNT(*) FROM fsl_consult_bookings b0 WHERE b0.sch_id = s.sch_id AND b0.bkg_status = 0) AS pending_apps
+        FROM fsl_schedules s
+        LEFT JOIN fsl_administrator a ON (s.sch_target_type = 4 AND CAST(s.sch_target_ids AS UNSIGNED) = a.ad_id)
+        WHERE s.sch_source = 3
+          AND s.sch_exec_status = 0
+          AND s.sch_start_at > NOW()
+          AND NOT EXISTS (SELECT 1 FROM fsl_consult_bookings b1 WHERE b1.sch_id = s.sch_id AND b1.bkg_status = 1)
+        ORDER BY s.sch_start_at ASC
+    ") ?: [];
+
+    // 2-3. 逐一比對 fsl_eligibility_rules (erule_target_type = 4)，只保留具備資格的開放時段
+    $mbInfo     = DB->row("SELECT * FROM fsl_members WHERE mb_id = ?", [$mb_id]);
+    $mbSpent    = null;
+    $nowDateStr = date('Y-m-d H:i:s');
+
+    foreach ($raw_slots as $sl) {
+        $sid   = (int)$sl['sch_id'];
+        $rules = DB->query(
+            "SELECT * FROM fsl_eligibility_rules WHERE erule_target_type = 4 AND erule_target_id = ? AND erule_status = 1 ORDER BY erule_sort ASC",
+            [$sid]
+        ) ?: [];
+
+        $isEligible = true;
+        foreach ($rules as $rl) {
+            $rType = trim((string)$rl['erule_type']);
+            $rOp   = strtoupper(trim((string)$rl['erule_operator']));
+            $rVal  = trim((string)$rl['erule_val']);
+
+            if ($rType === 'time_range') {
+                $parts = array_map('trim', explode(',', $rVal));
+                if (count($parts) >= 2 && ($nowDateStr < $parts[0] || $nowDateStr > $parts)) $isEligible = false;
+            } elseif ($rType === 'mb_level') {
+                $list = array_map('trim', explode(',', $rVal));
+                $hit  = in_array((string)($mbInfo['mb_level'] ?? 1), $list, true);
+                if (($rOp === 'IN' && !$hit) || ($rOp === '=' && (string)($mbInfo['mb_level'] ?? 1) !== $rVal)) $isEligible = false;
+            } elseif ($rType === 'total_spent') {
+                if ($mbSpent === null) {
+                    $mbSpent = (float)DB->single("SELECT COALESCE(SUM(ord_total), 0) FROM fsl_orders WHERE mb_id = ? AND ord_status IN (2,3,4)", [$mb_id]);
+                }
+                if ($mbSpent < (float)$rVal) $isEligible = false;
+            } elseif ($rType === 'gender') {
+                if ((string)($mbInfo['mb_gender'] ?? '') !== $rVal) $isEligible = false;
+            } elseif ($rType === 'city') {
+                $list = array_map('trim', explode(',', $rVal));
+                if (!in_array((string)($mbInfo['mb_city'] ?? ''), $list, true)) $isEligible = false;
+            } elseif ($rType === 'birthday_month') {
+                $bMon = !empty($mbInfo['mb_birth']) ? date('m', strtotime($mbInfo['mb_birth'])) : '';
+                if ($bMon === '' || $bMon !== $rVal) $isEligible = false;
+            }
+            if (!$isEligible) break;
+        }
+
+        if ($isEligible) {
+            $ts1 = strtotime($sl['sch_start_at']);
+            $ts2 = !empty($sl['sch_end_at']) ? strtotime($sl['sch_end_at']) : ($ts1 + 3600);
+            $sl['time_label']  = date('Y-m-d', $ts1) . ' (' . $week_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . ' - ' . date('H:i', $ts2);
+            $sl['has_applied'] = isset($applied_sch_ids[$sid]);
+            $eligible_consult_slots[] = $sl;
+        }
     }
 }
 
-// 查詢會員剩餘免費一對一輔導次數
-$free_consult_quota = ($mb_id > 0)
-    ? (int)DB->single("SELECT mb_free_consult_quota FROM fsl_members WHERE mb_id = ?", [$mb_id])
-    : 0;
-
-// 查詢所有開放預約的一對一顧問服務項目 (course_type = 2)
-$consult_services = DB->query("
-    SELECT course_id, course_title, course_brief, course_cost, course_max
-    FROM fsl_courses
-    WHERE course_type = 2 AND course_status = 1
-    ORDER BY course_id ASC
-");
-if (!is_array($consult_services)) $consult_services = [];
 
 // 3. 查詢「限定內容專區」課程素材資源 (fsl_resources + fsl_resource_access，取代舊版 articles)
 $sql_resources = "
@@ -276,12 +319,16 @@ foreach ($raw_resources as $rr) {
                                                         <a href="5sl_myOrders.php" class="btn btn-outline-danger btn-sm w-100 fw-bold">
                                                             <i class="bi bi-credit-card me-1"></i>前往訂單完成付款
                                                         </a>
-                                                    <?php else: ?>
+                                                    <?php else:
+                                                        $personalZoomUrl = trim((string)($mc['enr_zoom_url'] ?: ($mc['sess_join_url'] ?? '')));
+                                                    ?>
                                                         <button type="button"
                                                                 class="btn btn-dark btn-sm w-100 fw-bold btn-open-media"
                                                                 data-title="<?php echo htmlspecialchars($mc['course_title'] . " - 第 {$next_unit} 單元", ENT_QUOTES, 'UTF-8'); ?>"
                                                                 data-type="video"
-                                                                data-meeting="<?php echo htmlspecialchars($mc['sess_meetingid'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                                                data-meeting-id="<?php echo htmlspecialchars($mc['sess_meetingid'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-meeting-pwd="<?php echo htmlspecialchars($mc['sess_passcode'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-meeting-url="<?php echo htmlspecialchars($personalZoomUrl, ENT_QUOTES, 'UTF-8'); ?>">
                                                             <i class="bi bi-play-circle me-1 text-warning"></i>繼續上課
                                                         </button>
                                                     <?php endif; ?>
@@ -298,92 +345,83 @@ foreach ($raw_resources as $rr) {
                                     <div class="col-md-8">
                                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                             <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-stars me-1"></i>1-ON-1 MENTORSHIP</span>
-                                            <?php if ($free_consult_quota > 0): ?>
-                                                <span class="badge bg-success"><i class="bi bi-ticket-detailed me-1"></i>您目前擁有 <?php echo $free_consult_quota; ?> 次免費顧問輔導額度</span>
-                                            <?php else: ?>
-                                                <span class="badge bg-secondary">免費額度已用畢（可單次付費加購預約）</span>
-                                            <?php endif; ?>
+                                            <span class="badge bg-success"><i class="bi bi-calendar-check me-1"></i>目前有 <?php echo count($eligible_consult_slots); ?> 個符合您資格的開放時段</span>
                                         </div>
-                                        <h5 class="fw-bold text-white mb-1">預約一對一專屬顧問深度輔導</h5>
+                                        <h5 class="fw-bold text-white mb-1">預約一對一專屬顧問深度諮詢</h5>
                                         <p class="text-white-50 small mb-0">
-                                            選擇適合您的顧問主題與開放時段；可使用 VIP 贈送之免費次數直接扣抵預約，或單次加購深度陪談。
+                                            系統已依您的會員資格條件自動篩選出可申請時段；送出預約申請後，顧問確認歸屬即自動建立專屬 Zoom 會議室並推播通知給您。
                                         </p>
                                     </div>
                                     <div class="col-md-4 text-md-end">
                                         <button type="button" class="btn btn-warning text-dark fw-bold px-4 py-2 shadow-sm w-100 w-md-auto" data-bs-toggle="modal" data-bs-target="#bookConsultModal">
-                                            <i class="bi bi-calendar-plus-fill me-1"></i>立即預約一對一顧問輔導
+                                            <i class="bi bi-calendar-plus-fill me-1"></i>選擇開放時段預約
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- 專屬顧問 / 服務預約記錄 -->
-                            <h6 class="fw-bold text-dark mb-3 pt-2 border-top"><i class="bi bi-calendar2-check-fill me-2 text-success"></i>一對一顧問輔導預約記錄</h6>
+                            <!-- 專屬顧問 / 服務預約申請與 Zoom 會議室紀錄 -->
+                            <h6 class="fw-bold text-dark mb-3 pt-2 border-top"><i class="bi bi-camera-video-fill me-2 text-success"></i>一對一顧問諮詢申請與 Zoom 會議室紀錄</h6>
                             <div class="table-responsive border rounded-3">
                                 <table class="table table-hover align-middle mb-0 small">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>預約項目</th>
-                                            <th>預約時段</th>
-                                            <th>進行方式</th>
-                                            <th>狀態</th>
-                                            <th class="text-end">操作</th>
+                                            <th>申請單號 / 諮詢時段</th>
+                                            <th>顧問 / 諮詢主題</th>
+                                            <th>審核與歸屬狀態</th>
+                                            <th class="text-end">Zoom 會議室連結</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php if (empty($my_consults)): ?>
+                                        <?php if (empty($my_consult_bookings)): ?>
                                             <tr>
-                                                <td colspan="5" class="text-center text-muted py-4">目前尚無一對一顧問預約紀錄。</td>
+                                                <td colspan="4" class="text-center text-muted py-4">目前尚無一對一顧問諮詢預約申請紀錄，歡迎點擊上方按鈕選擇開放時段！</td>
                                             </tr>
                                         <?php else: ?>
-                                            <?php foreach ($my_consults as $cs):
-                                                $enr_id   = (int)$cs['enr_id'];
-                                                $cid      = (int)$cs['course_id'];
-                                                $st_num   = (int)$cs['enr_status']; // 1待開課, 2進行中, 3已完課, 4改期中
-                                                $ts1      = strtotime($cs['sess_startdate'] . ' ' . $cs['sess_starttime']);
-                                                $ts2      = $ts1 + ((int)$cs['sess_duration'] * 60);
-                                                $time_str = date('Y-m-d', $ts1) . ' (' . $week_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . ' - ' . date('H:i', $ts2);
-                                                $is_future = ($ts1 > time()) && in_array($st_num, [1, 2, 4], true);
+                                            <?php foreach ($my_consult_bookings as $bk):
+                                                $bSta   = (int)$bk['bkg_status'];
+                                                $ts1    = strtotime($bk['sch_start_at']);
+                                                $ts2    = !empty($bk['sch_end_at']) ? strtotime($bk['sch_end_at']) : ($ts1 + 3600);
+                                                $tLabel = date('Y-m-d', $ts1) . ' (' . $week_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . ' - ' . date('H:i', $ts2);
                                             ?>
-                                                <tr id="consultRow_<?php echo $enr_id; ?>">
-                                                    <td class="fw-bold <?php echo $is_future ? 'text-dark' : 'text-muted'; ?>">
-                                                        <?php echo htmlspecialchars($cs['course_title']); ?>
-                                                    </td>
-                                                    <td class="consult-time-cell <?php echo $is_future ? 'text-dark' : 'text-muted'; ?>">
-                                                        <?php echo $time_str; ?>
-                                                    </td>
-                                                    <td><span class="badge bg-info-subtle text-info">線上會議室</span></td>
+                                                <tr>
                                                     <td>
-                                                        <?php if ($st_num === 3 || !$is_future): ?>
-                                                            <span class="badge bg-secondary">已完成服務</span>
+                                                        <div class="fw-bold font-monospace text-dark"><?php echo htmlspecialchars($bk['bkg_no']); ?></div>
+                                                        <div class="text-primary fw-semibold"><?php echo $tLabel; ?></div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="fw-bold text-dark"><?php echo htmlspecialchars($bk['bkg_topic']); ?></div>
+                                                        <div class="text-muted">顧問：<?php echo htmlspecialchars($bk['host_name'] ?: '專屬顧問'); ?></div>
+                                                    </td>
+                                                    <td>
+                                                        <?php if ($bSta === 0): ?>
+                                                            <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>待管理者審核確認</span>
+                                                            <div class="text-muted mt-1" style="font-size: 0.72rem;">確認歸屬後將自動建立 Zoom 房</div>
+                                                        <?php elseif ($bSta === 1): ?>
+                                                            <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>已核准確認</span>
+                                                            <div class="font-monospace text-dark mt-1" style="font-size: 0.75rem;">
+                                                                ID: <strong><?php echo htmlspecialchars($bk['zoom_meeting_id'] ?? ''); ?></strong>｜密碼: <strong><?php echo htmlspecialchars($bk['zoom_password'] ?? ''); ?></strong>
+                                                            </div>
+                                                        <?php elseif ($bSta === 2): ?>
+                                                            <span class="badge bg-secondary">未中選（已確認其他會員）</span>
+                                                            <div class="text-muted mt-1" style="font-size: 0.72rem;">歡迎改約其他開放時段</div>
                                                         <?php else: ?>
-                                                            <span class="badge bg-success">已確認預約</span>
+                                                            <span class="badge bg-danger">已取消</span>
                                                         <?php endif; ?>
                                                     </td>
                                                     <td class="text-end">
-                                                        <?php if ($is_future): ?>
-                                                            <button type="button"
-                                                                    class="btn btn-outline-dark btn-sm py-0 px-2 fw-bold btn-open-reschedule"
-                                                                    data-enr-id="<?php echo $enr_id; ?>"
-                                                                    data-course-id="<?php echo $cid; ?>"
-                                                                    data-service="<?php echo htmlspecialchars($cs['course_title'], ENT_QUOTES, 'UTF-8'); ?>"
-                                                                    data-curr-time="<?php echo $time_str; ?>">
-                                                                改期
-                                                            </button>
+                                                        <?php if ($bSta === 1 && !empty($bk['zoom_join_url'])): ?>
+                                                            <a href="<?php echo htmlspecialchars($bk['zoom_join_url']); ?>" target="_blank" class="btn btn-dark text-warning btn-sm fw-bold px-3">
+                                                                <i class="bi bi-camera-video-fill me-1"></i>進入 Zoom 教室
+                                                            </a>
                                                         <?php else: ?>
-                                                            <button type="button"
-                                                                    class="btn btn-link btn-sm p-0 text-decoration-none btn-open-media"
-                                                                    data-title="<?php echo htmlspecialchars($cs['course_title'] . ' - 會議紀要與錄影回放', ENT_QUOTES, 'UTF-8'); ?>"
-                                                                    data-type="video">
-                                                                查看紀要
-                                                            </button>
+                                                            <span class="text-muted small">—</span>
                                                         <?php endif; ?>
                                                     </td>
                                                 </tr>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
                                     </tbody>
-
                                 </table>
                             </div>
                         </div> <!-- 結束區塊 1：progress-pane -->
@@ -740,77 +778,56 @@ foreach ($raw_resources as $rr) {
     </div>
 </div>
 <!-- ==========================================================================
-     彈窗 5：立即預約一對一顧問輔導視窗
+     彈窗 5：立即預約一對一顧問輔導視窗（依 fsl_eligibility_rules 顯示具備資格之開放時段）
      ========================================================================== -->
 <div class="modal fade" id="bookConsultModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus-fill me-2 text-warning"></i>預約一對一顧問深度輔導</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus-fill me-2 text-warning"></i>申請一對一顧問深度諮詢</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="formBookConsult">
                 <div class="modal-body p-4">
-                    <!-- 1. 選擇輔導服務項目 -->
                     <div class="mb-3">
-                        <label for="bookCourseSelect" class="form-label small fw-bold text-dark">選擇一對一輔導主題 <span class="text-danger">*</span></label>
-                        <select class="form-select" id="bookCourseSelect" name="course_id" required>
-                            <option value="">-- 請選擇顧問輔導項目 --</option>
-                            <?php foreach ($consult_services as $srv): ?>
-                                <option value="<?php echo (int)$srv['course_id']; ?>"
-                                        data-cost="<?php echo (int)round((float)$srv['course_cost']); ?>">
-                                    <?php echo htmlspecialchars($srv['course_title']); ?>（單次定價 NT$ <?php echo number_format((float)$srv['course_cost']); ?>）
-                                </option>
-                            <?php endforeach; ?>
+                        <label for="bookSchSelect" class="form-label small fw-bold text-dark">選擇開放預約時段（已依您的資格條件過濾） <span class="text-danger">*</span></label>
+                        <select class="form-select" id="bookSchSelect" name="sch_id" required>
+                            <?php if (empty($eligible_consult_slots)): ?>
+                                <option value="">-- 目前尚無符合資格的開放時段 --</option>
+                            <?php else: ?>
+                                <option value="">-- 請選擇欲申請的顧問開放時段 --</option>
+                                <?php foreach ($eligible_consult_slots as $sl): ?>
+                                    <option value="<?php echo (int)$sl['sch_id']; ?>" <?php echo !empty($sl['has_applied']) ? 'disabled' : ''; ?>>
+                                        <?php echo htmlspecialchars($sl['time_label'] . '｜' . $sl['sch_title'] . ($sl['host_name'] ? " ({$sl['host_name']})" : '') . (!empty($sl['has_applied']) ? '【您已送出申請】' : '')); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </select>
-                    </div>
-
-                    <!-- 2. 選擇預約時段（依所選項目動態載入空檔） -->
-                    <div class="mb-3">
-                        <label for="bookSessionSelect" class="form-label small fw-bold text-dark">選擇開放預約時段 <span class="text-danger">*</span></label>
-                        <select class="form-select" id="bookSessionSelect" name="sess_id" required>
-                            <option value="">-- 請先選擇上方輔導主題 --</option>
-                        </select>
-                    </div>
-
-                    <!-- 3. 選擇計費方式（免費額度扣除 vs 單次付費購買） -->
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">選擇預約折抵／付款方式 <span class="text-danger">*</span></label>
-                        <?php if ($free_consult_quota > 0): ?>
-                            <div class="form-check p-3 border border-success bg-success-subtle rounded mb-2">
-                                <input class="form-check-input ms-1" type="radio" name="use_free_quota" id="quotaFreeOpt" value="1" checked>
-                                <label class="form-check-label ms-2 small text-dark" for="quotaFreeOpt">
-                                    <strong>使用 VIP 免費輔導額度（扣除 1 次，本次 NT$ 0）</strong>
-                                    <div class="text-muted">目前剩餘 <?php echo $free_consult_quota; ?> 次免費額度，送出後立即鎖定名額！</div>
-                                </label>
-                            </div>
-                        <?php endif; ?>
-                        <div class="form-check p-3 border rounded bg-light">
-                            <input class="form-check-input ms-1" type="radio" name="use_free_quota" id="quotaPaidOpt" value="0" <?php echo ($free_consult_quota <= 0) ? 'checked' : ''; ?>>
-                            <label class="form-check-label ms-2 small text-dark" for="quotaPaidOpt">
-                                <strong>單次付費加購預約（<span id="bookPaidPriceLabel">請先選擇服務項目</span>）</strong>
-                                <div class="text-muted">將為您加入購物車，可搭配 PTS 紅利點數或折價券結帳。</div>
-                            </label>
+                        <div class="form-text small text-muted">
+                            註：在顧問審核確認最終歸屬前，開放時段仍接受其他符合資格之會員申請；確認人選後系統將立即建立 Zoom 會議室並通知您。
                         </div>
                     </div>
 
-                    <!-- 4. 諮詢問題與需求簡述 -->
+                    <div class="mb-3">
+                        <label for="bookTopicInput" class="form-label small fw-bold text-dark">本次欲諮詢的主題 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="bookTopicInput" placeholder="例如：人生下半場職涯方向與學習規劃" required>
+                    </div>
+
                     <div class="mb-1">
-                        <label for="bookTopicNote" class="form-label small fw-bold text-dark">本次希望討論的主題與問題重點 <span class="text-danger">*</span></label>
-                        <textarea class="form-control form-control-sm" id="bookTopicNote" name="topic_note" rows="3" placeholder="請簡述您目前面臨的卡點或期望顧問協助的方向，方便老師提前準備..." required></textarea>
+                        <label for="bookTopicNote" class="form-label small fw-bold text-dark">背景說明與想請教的問題重點（選填）</label>
+                        <textarea class="form-control form-control-sm" id="bookTopicNote" rows="3" placeholder="請簡述您目前面臨的卡點或期望顧問協助的方向，方便老師提前準備..."></textarea>
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
-                    <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm px-4" id="btnSubmitBookConsult">
-                        確認送出預約
+                    <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm px-4" <?php echo empty($eligible_consult_slots) ? 'disabled' : ''; ?>>
+                        送出預約申請
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-
 
 
 
@@ -1121,63 +1138,35 @@ $(function() {
         });
     });
 
-    // 6. 立即預約一對一顧問輔導彈窗連動
-    $('#bookCourseSelect').on('change', function() {
-        const courseId = $(this).val();
-        const cost     = parseInt($(this).find(':selected').attr('data-cost'), 10) || 0;
-        const $sessSel = $('#bookSessionSelect');
 
-        $('#bookPaidPriceLabel').text(courseId ? `NT$ ${cost.toLocaleString()}` : '請先選擇服務項目');
-        $sessSel.empty();
-
-        if (!courseId) {
-            $sessSel.append('<option value="">-- 請先選擇上方輔導主題 --</option>');
-            return;
-        }
-
-        const slots = openSlotsByCourse[courseId] || [];
-        if (slots.length === 0) {
-            $sessSel.append('<option value="">-- 目前無既定空檔，請聯繫客服開檔 --</option>');
-        } else {
-            $sessSel.append('<option value="">-- 請選擇顧問開放時段 --</option>');
-            slots.forEach(function(s) {
-                $sessSel.append(`<option value="${s.sess_id}">${s.label}</option>`);
-            });
-        }
-    });
-
+    // 6. 送出一對一顧問諮詢預約申請（執行前先確認詢問 -> 呼叫 act_consult_apply）
     $('#formBookConsult').on('submit', function(e) {
         e.preventDefault();
-        const courseId     = $('#bookCourseSelect').val();
-        const sessId       = $('#bookSessionSelect').val();
-        const useFreeQuota = $('input[name="use_free_quota"]:checked').val() || '0';
-        const topicNote    = $('#bookTopicNote').val().trim();
+        const schId = $('#bookSchSelect').val();
+        const topic = $('#bookTopicInput').val().trim();
+        const note  = $('#bookTopicNote').val().trim();
 
-        if (!courseId || !sessId || !topicNote) {
-            alert('請完整選擇輔導主題、時段並填寫諮詢重點！');
+        if (!schId || !topic) {
+            alert('請選擇開放時段並填寫欲諮詢的主題！');
             return;
         }
+        if (!confirm('確定要送出此時段的一對一顧問諮詢預約申請嗎？')) return;
 
         bootstrap.Modal.getInstance(document.getElementById('bookConsultModal')).hide();
         if (window.fslLoader) window.fslLoader.show();
 
         $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_book_consult',
-            course_id: courseId,
-            sess_id: sessId,
-            use_free_quota: useFreeQuota,
-            topic_note: topicNote
+            action: 'act_consult_apply',
+            sch_id: schId,
+            bkg_topic: topic,
+            bkg_note: note
         }, function(res) {
             if (window.fslLoader) window.fslLoader.hide();
             if (res.success === 1) {
-                if (res.mode === 'free_booked') {
-                    alert(res.message);
-                    window.location.reload(); // 重新整理頁面，立刻在下方預約紀錄看到新建立的一筆
-                } else {
-                    window.location.href = '5sl_myCart.php'; // 付費項目自動加入購物車並跳轉結帳
-                }
+                alert(res.message);
+                window.location.reload();
             } else {
-                showProductsAlert('danger', res.message || '預約處理失敗，請稍後再試。');
+                showProductsAlert('danger', res.message || '預約申請送出失敗，請稍後再試。');
             }
         }, 'json').fail(function() {
             if (window.fslLoader) window.fslLoader.hide();
@@ -1260,27 +1249,27 @@ $(function() {
     // 補回「已購線上課程進度 -> 繼續上課」與「歷史顧問預約 -> 查看紀要」按鈕事件 (.btn-open-media)
     $(document).on('click', '.btn-open-media', function() {
         const title      = $(this).attr('data-title') || '課程單元學習視窗';
-        const meetingUrl = ($(this).attr('data-meeting') || '').trim();
+        const meetingId  = ($(this).attr('data-meeting-id') || '').trim();
+        const meetingPwd = ($(this).attr('data-meeting-pwd') || '').trim();
+        const meetingUrl = ($(this).attr('data-meeting-url') || '').trim();
         const safeTitle  = $('<div>').text(title).html();
 
         $('#mediaModalTitle').text(title);
 
         let bodyHtml = '';
-        if (meetingUrl !== '') {
-            // 若該梯次有設定線上會議室連結（Zoom / Google Meet / 直播室）
-            const isFullUrl = /^https?:\/\//i.test(meetingUrl);
+        if (meetingId !== '' || meetingUrl !== '') {
             bodyHtml = `
                 <div class="p-4 bg-black rounded border border-warning text-center">
                     <i class="bi bi-camera-video-fill display-3 text-warning mb-3 d-block"></i>
                     <h5 class="fw-bold text-white mb-2">${safeTitle}</h5>
-                    <p class="text-white-50 small mb-3">專屬線上直播／互動教室已準備就緒</p>
-                    <div class="p-2 bg-dark rounded border border-secondary text-warning small mb-4">
-                        會議室代碼 / 連結：<code>${$('<div>').text(meetingUrl).html()}</code>
+                    <p class="text-white-50 small mb-3">您的個人專屬 Zoom 授權教室憑證已建立（請勿轉傳他人）</p>
+                    <div class="p-2 bg-dark rounded border border-secondary text-warning small mb-4 font-monospace">
+                        會議室 ID：<strong>${$('<div>').text(meetingId || '已授權').html()}</strong>
+                        ${meetingPwd ? ` ｜ 密碼：<strong>${$('<div>').text(meetingPwd).html()}</strong>` : ''}
                     </div>
-                    ${isFullUrl ? `<a href="${meetingUrl}" target="_blank" class="btn btn-warning text-dark fw-bold px-4 py-2"><i class="bi bi-box-arrow-up-right me-1"></i>立即前往線上教室</a>` : ''}
+                    ${meetingUrl ? `<a href="${meetingUrl}" target="_blank" class="btn btn-warning text-dark fw-bold px-4 py-2"><i class="bi bi-box-arrow-up-right me-1"></i>立即進入個人專屬 Zoom 教室</a>` : ''}
                 </div>`;
         } else {
-            // 一般錄播課程單元播放器 + 引導前往限定內容專區下載講義
             bodyHtml = `
                 <div class="ratio ratio-16x9 bg-black rounded overflow-hidden border border-secondary mb-3">
                     <div class="d-flex flex-column align-items-center justify-content-center text-white-50 p-3">
@@ -1300,6 +1289,7 @@ $(function() {
         $('#mediaModalBody').html(bodyHtml);
         bootstrap.Modal.getOrCreateInstance(document.getElementById('exclusiveMediaModal')).show();
     });
+
 
     // 點擊彈窗內的「前往課程素材庫」自動關閉彈窗並切換至「限定內容專區」分頁
     $(document).on('click', '#btnJumpToCourseResources', function() {

@@ -47,7 +47,7 @@ if(isset($_POST['token'])){
                     //** 中斷資料庫連接 **//
                     //
                     //** 進入管理首頁 **//
-                    header("location: ./pageFiles/5sladmin_iframe.php");
+                    header("location: console");
                 } else {//** 管理者已遭停權！ **//
                     $ilog = DB->insSysLogs(51, $_SESSION['SESS_AD_ID'], 2000, '["'.$_SESSION['SESS_AD_ID'].'","'.$_SESSION['SESS_AD_NICK'].'"]');//寫入操作記錄
                     session_destroy();

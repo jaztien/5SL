@@ -162,27 +162,79 @@ foreach ($raw_wishlist as $wish_row) {
     }
 }
 $wishlist_count = count($wishlist_items);
-// 4. 查詢會員「近期課程與服務排程提醒」 (優先撈取即將到來的未來預約/直播，其次顯示學習中課程)
-$sql_upcoming = "
-    SELECT 
-        e.enr_id, e.enr_pay_status, e.enr_status, e.enr_done_lessons, e.enr_topic,
-        c.course_id, c.course_title, c.course_type,
-        s.sess_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_lesson, s.sess_meetingid
-    FROM fsl_course_enrolls e
-    INNER JOIN fsl_courses c ON e.course_id = c.course_id
-    INNER JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
-    WHERE e.mb_id = ?
-      AND e.enr_status IN (1, 2, 4)
-      AND e.enr_pay_status IN (1, 2)
-    ORDER BY 
-      (CONCAT(s.sess_startdate, ' ', s.sess_starttime) >= NOW()) DESC,
-      ABS(TIMESTAMPDIFF(SECOND, NOW(), CONCAT(s.sess_startdate, ' ', s.sess_starttime))) ASC
-    LIMIT 2
-";
-$upcoming_schedules = ($mb_id > 0) ? DB->query($sql_upcoming, array($mb_id)) : array();
-if (!is_array($upcoming_schedules)) $upcoming_schedules = array();
-
+// 4. 查詢會員「近期課程與服務排程提醒」（整合一般課程梯次 + 新版一對一 Zoom 顧問諮詢預約）
+$upcoming_schedules = array();
 $week_chars = array('日', '一', '二', '三', '四', '五', '六');
+
+if ($mb_id > 0) {
+    // 4-1. 撈取一般課程報名梯次 (fsl_course_enrolls)
+    $course_ups = DB->query("
+        SELECT 
+            e.enr_id AS item_id, e.enr_done_lessons, e.enr_topic AS topic_text,
+            c.course_id, c.course_title AS item_title, c.course_type,
+            s.sess_id, s.sess_batch, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_lesson,
+            s.sess_meetingid AS zoom_id, s.sess_passcode AS zoom_pwd,
+            COALESCE(NULLIF(e.enr_zoom_url, ''), s.sess_join_url) AS zoom_url,
+            1 AS is_confirmed
+        FROM fsl_course_enrolls e
+        INNER JOIN fsl_courses c ON e.course_id = c.course_id
+        INNER JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
+        WHERE e.mb_id = ? AND c.course_type = 1 AND e.enr_status IN (1, 2, 4) AND e.enr_pay_status IN (1, 2)
+        ORDER BY (CONCAT(s.sess_startdate, ' ', s.sess_starttime) >= NOW()) DESC,
+                 ABS(TIMESTAMPDIFF(SECOND, NOW(), CONCAT(s.sess_startdate, ' ', s.sess_starttime))) ASC
+        LIMIT 2
+    ", array($mb_id)) ?: array();
+
+    foreach ($course_ups as $cu) {
+        $cu['start_full'] = $cu['sess_startdate'] . ' ' . $cu['sess_starttime'];
+        $upcoming_schedules[] = $cu;
+    }
+
+    // 4-2. 撈取一對一顧問諮詢預約 (fsl_consult_bookings + fsl_schedules sch_source=3)
+    $consult_ups = DB->query("
+        SELECT
+            b.bkg_id AS item_id, 0 AS enr_done_lessons, b.bkg_topic AS topic_text,
+            0 AS course_id, s.sch_title AS item_title, 2 AS course_type,
+            s.sch_id AS sess_id, 1 AS sess_batch,
+            DATE(s.sch_start_at) AS sess_startdate, TIME(s.sch_start_at) AS sess_starttime,
+            60 AS sess_duration, 1 AS sess_lesson,
+            b.zoom_meeting_id AS zoom_id, b.zoom_password AS zoom_pwd, b.zoom_join_url AS zoom_url,
+            (b.bkg_status = 1) AS is_confirmed, b.bkg_no, b.bkg_status
+        FROM fsl_consult_bookings b
+        INNER JOIN fsl_schedules s ON b.sch_id = s.sch_id
+        WHERE b.mb_id = ? AND b.bkg_status IN (0, 1) AND s.sch_start_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+        ORDER BY (b.bkg_status = 1) DESC, s.sch_start_at ASC
+        LIMIT 2
+    ", array($mb_id)) ?: array();
+
+    foreach ($consult_ups as $csu) {
+        $csu['start_full'] = $csu['sess_startdate'] . ' ' . $csu['sess_starttime'];
+        $upcoming_schedules[] = $csu;
+    }
+
+    usort($upcoming_schedules, function ($a, $b) {
+        return strcmp($a['start_full'], $b['start_full']);
+    });
+    $upcoming_schedules = array_slice($upcoming_schedules, 0, 2);
+}
+
+// 5. 查詢會員「雙向即時客服與自動應答對話紀錄」 (fsl_messages，對齊 sender_type / sender_id)
+$chat_parent_id = 0;
+$chat_messages  = array();
+if ($mb_id > 0) {
+    $chat_parent_id = (int)DB->single(
+        "SELECT msg_id FROM fsl_messages WHERE parent_id = 0 AND sender_type = 1 AND sender_id = ? AND msg_status = 1 ORDER BY msg_id DESC LIMIT 1",
+        array($mb_id)
+    );
+    if ($chat_parent_id > 0) {
+        $chat_messages = DB->query(
+            "SELECT * FROM fsl_messages WHERE (msg_id = ? OR parent_id = ?) AND msg_status = 1 ORDER BY msg_id ASC LIMIT 50",
+            array($chat_parent_id, $chat_parent_id)
+        ) ?: array();
+    }
+}
+
+//
 
 // 預載所有上架課程詳細資訊（供「前往報名 / 我要預約」確認視窗顯示主圖、簡介、價格）
 $courses_detail_map = array();
@@ -275,7 +327,7 @@ if (is_array($all_merch_rows)) {
 
 <div class="container my-5 py-4">
     <div class="row g-4 mt-2">
-        
+
         <!-- 左側：會員中心共用子導航列 -->
         <div class="col-md-4 col-lg-3">
             <?php include_once '5sl_include_subnavi.php'; ?>
@@ -285,7 +337,7 @@ if (is_array($all_merch_rows)) {
         <div class="col-md-8 col-lg-9">
             <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 788px;">
                 <div class="card-body p-0">
-                    
+
                     <!-- ============================================================
                          區塊 0：登入者基本資訊與即時狀態總覽橫幅
                          ============================================================ -->
@@ -358,19 +410,18 @@ if (is_array($all_merch_rows)) {
                                 </div>
                             <?php else: ?>
                                 <?php foreach ($upcoming_schedules as $idx => $up):
-                                    $enr_id     = (int)$up['enr_id'];
-                                    $is_consult = ((int)$up['course_type'] === 2);
-                                    $start_ts   = strtotime($up['sess_startdate'] . ' ' . $up['sess_starttime']);
-                                    $is_future  = ($start_ts > time());
-                                    $diff_days  = (int)ceil(($start_ts - time()) / 86400);
-                                    $dt_label   = date('Y-m-d', $start_ts) . ' (' . $week_chars[(int)date('w', $start_ts)] . ') ' . date('H:i', $start_ts);
+                                    $item_id      = (int)$up['item_id'];
+                                    $is_consult   = ((int)$up['course_type'] === 2);
+                                    $is_confirmed = ((int)($up['is_confirmed'] ?? 1) === 1);
+                                    $start_ts     = strtotime($up['start_full']);
+                                    $is_future    = ($start_ts > time());
+                                    $diff_days    = (int)ceil(($start_ts - time()) / 86400);
+                                    $dt_label     = date('Y-m-d', $start_ts) . ' (' . $week_chars[(int)date('w', $start_ts)] . ') ' . date('H:i', $start_ts);
 
-                                    // 計算課程進度百分比
                                     $tot_les = max(1, (int)$up['sess_lesson']);
                                     $don_les = min($tot_les, (int)$up['enr_done_lessons']);
                                     $pct     = (int)round(($don_les / $tot_les) * 100);
 
-                                    // 第一張或 7 天內即將到來的行程採用高優先級金框提醒樣式
                                     $is_urgent = ($is_future && $diff_days <= 7);
                                     $box_cls   = $is_urgent ? 'border-warning bg-light' : 'bg-white';
                                 ?>
@@ -378,7 +429,11 @@ if (is_array($all_merch_rows)) {
                                         <div class="p-3 rounded-3 border <?php echo $box_cls; ?> h-100 d-flex flex-column justify-content-between">
                                             <div>
                                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <?php if ($is_future): ?>
+                                                    <?php if ($is_consult && !$is_confirmed): ?>
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="bi bi-hourglass-split me-1"></i>顧問審核確認中
+                                                        </span>
+                                                    <?php elseif ($is_future): ?>
                                                         <span class="badge <?php echo ($diff_days <= 7) ? 'bg-danger badge-alarm-pulse' : 'bg-warning text-dark'; ?>">
                                                             <i class="bi bi-bell-fill me-1"></i>即將到來 • 倒數 <?php echo max(1, $diff_days); ?> 天
                                                         </span>
@@ -390,10 +445,13 @@ if (is_array($all_merch_rows)) {
                                                     <small class="fw-bold <?php echo $is_urgent ? 'text-dark' : 'text-muted'; ?>"><?php echo $dt_label; ?></small>
                                                 </div>
 
-                                                <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($up['course_title']); ?></h6>
+                                                <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($up['item_title']); ?></h6>
                                                 <p class="text-muted small mb-2">
                                                     <?php if ($is_consult): ?>
-                                                        <?php echo !empty($up['enr_topic']) ? ('諮詢主題：' . htmlspecialchars($up['enr_topic'])) : '專屬一對一顧問線上會議室已建立，建議提前 10 分鐘測試設備。'; ?>
+                                                        <?php echo !empty($up['topic_text']) ? ('諮詢主題：' . htmlspecialchars($up['topic_text'])) : '一對一專屬顧問線上諮詢'; ?>
+                                                        <?php if ($is_confirmed && !empty($up['zoom_id'])): ?>
+                                                            <br><span class="text-success fw-bold"><i class="bi bi-camera-video-fill me-1"></i>Zoom 會議室已就緒 (ID: <?php echo htmlspecialchars($up['zoom_id']); ?>)</span>
+                                                        <?php endif; ?>
                                                     <?php else: ?>
                                                         第 <?php echo (int)$up['sess_batch']; ?> 梯次 • 目前已完成 <?php echo $don_les; ?> / <?php echo $tot_les; ?> 單元（<?php echo $pct; ?>%），點擊右側按鈕繼續學習。
                                                     <?php endif; ?>
@@ -401,32 +459,33 @@ if (is_array($all_merch_rows)) {
                                             </div>
 
                                             <div class="pt-2 border-top d-flex justify-content-between align-items-center">
-                                                <div class="form-check form-switch mb-0">
-                                                    <input class="form-check-input" type="checkbox" id="remindSwitch_<?php echo $enr_id; ?>" checked>
-                                                    <label class="form-check-label small text-muted" for="remindSwitch_<?php echo $enr_id; ?>">
-                                                        <?php echo $is_consult ? '行前 1 小時推播提醒' : '新單元與開播自動提醒'; ?>
-                                                    </label>
-                                                </div>
+                                                <span class="small text-muted">
+                                                    <?php echo ($is_consult && !$is_confirmed) ? '確認後將自動派發 Zoom 連結' : ($is_consult ? '已登載正式排程與提醒' : '專屬教室已開通'); ?>
+                                                </span>
                                                 <button type="button"
-                                                        class="btn <?php echo $is_urgent ? 'btn-dark text-warning fw-bold' : 'btn-outline-dark'; ?> btn-sm py-0 px-2 btn-console-schedule-detail"
-                                                        data-title="<?php echo htmlspecialchars($up['course_title'], ENT_QUOTES, 'UTF-8'); ?>"
-                                                        data-is-consult="<?php echo $is_consult ? '1' : '0'; ?>"
-                                                        data-time="<?php echo htmlspecialchars($dt_label, ENT_QUOTES, 'UTF-8'); ?>"
-                                                        data-batch="<?php echo (int)$up['sess_batch']; ?>"
-                                                        data-progress="<?php echo "{$don_les} / {$tot_les} 單元 ({$pct}%)"; ?>"
-                                                        data-meeting="<?php echo htmlspecialchars($up['sess_meetingid'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                        data-topic="<?php echo htmlspecialchars($up['enr_topic'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                                    class="btn <?php echo $is_urgent ? 'btn-dark text-warning fw-bold' : 'btn-outline-dark'; ?> btn-sm py-0 px-2 btn-console-schedule-detail"
+                                                    data-title="<?php echo htmlspecialchars($up['item_title'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-is-consult="<?php echo $is_consult ? '1' : '0'; ?>"
+                                                    data-confirmed="<?php echo $is_confirmed ? '1' : '0'; ?>"
+                                                    data-time="<?php echo htmlspecialchars($dt_label, ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-batch="<?php echo (int)$up['sess_batch']; ?>"
+                                                    data-progress="<?php echo "{$don_les} / {$tot_les} 單元 ({$pct}%)"; ?>"
+                                                    data-zoom-id="<?php echo htmlspecialchars($up['zoom_id'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-zoom-pwd="<?php echo htmlspecialchars($up['zoom_pwd'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-zoom-url="<?php echo htmlspecialchars($up['zoom_url'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-topic="<?php echo htmlspecialchars($up['topic_text'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                                     <?php echo $is_consult ? '查看詳情' : '進入教室'; ?>
                                                 </button>
                                             </div>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
+
                             <?php endif; ?>
                         </div>
                     </div>
 
-                    
+
                     <!-- 區塊分隔線：區隔上方排程提醒與下方互動分頁中心 -->
                     <hr class="border-secondary my-5">
 
@@ -462,7 +521,7 @@ if (is_array($all_merch_rows)) {
                              區塊 2：訊息與通知 (系統公告、訂單通知、促銷、客服回覆)
                              ============================================================ -->
                         <div class="tab-pane fade show active" id="messages-pane" role="tabpanel" tabindex="0">
-                            
+
                             <!-- 分類過濾與全部已讀控制列 -->
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                 <div class="btn-group btn-group-sm" role="group" id="msgCategoryFilter">
@@ -489,12 +548,12 @@ if (is_array($all_merch_rows)) {
                                         $item_cls  = $is_unread ? 'border-start border-4 border-warning bg-light unread' : '';
                                     ?>
                                         <a href="javascript:void(0);"
-                                        class="list-group-item list-group-item-action p-3 msg-item <?php echo $item_cls; ?>"
-                                        data-no-id="<?php echo (int)$noti['no_id']; ?>"
-                                        data-cat="<?php echo $cat_info['code']; ?>"
-                                        data-title="<?php echo htmlspecialchars($noti['no_title'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-time="<?php echo $time_fmt; ?>"
-                                        data-content="<?php echo htmlspecialchars($noti['no_content'], ENT_QUOTES, 'UTF-8'); ?>">
+                                            class="list-group-item list-group-item-action p-3 msg-item <?php echo $item_cls; ?>"
+                                            data-no-id="<?php echo (int)$noti['no_id']; ?>"
+                                            data-cat="<?php echo $cat_info['code']; ?>"
+                                            data-title="<?php echo htmlspecialchars($noti['no_title'], ENT_QUOTES, 'UTF-8'); ?>"
+                                            data-time="<?php echo $time_fmt; ?>"
+                                            data-content="<?php echo htmlspecialchars($noti['no_content'], ENT_QUOTES, 'UTF-8'); ?>">
                                             <div class="d-flex justify-content-between align-items-center mb-1">
                                                 <div>
                                                     <?php if ($is_unread): ?>
@@ -565,29 +624,29 @@ if (is_array($all_merch_rows)) {
                                                         $is_c_consult = (isset($courses_detail_map[$target_id]) && (int)$courses_detail_map[$target_id]['course_type'] === 2);
                                                     ?>
                                                         <button type="button"
-                                                                class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-course-confirm"
-                                                                data-course-id="<?php echo $target_id; ?>">
+                                                            class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-course-confirm"
+                                                            data-course-id="<?php echo $target_id; ?>">
                                                             <?php echo $is_c_consult ? '我要預約' : '前往報名'; ?>
                                                         </button>
                                                     <?php elseif ($w_type === 2): ?>
                                                         <button type="button"
-                                                                class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-merch-confirm"
-                                                                data-merch-id="<?php echo $target_id; ?>">
+                                                            class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-merch-confirm"
+                                                            data-merch-id="<?php echo $target_id; ?>">
                                                             立即購買
                                                         </button>
                                                     <?php else: ?>
                                                         <button type="button"
-                                                                class="btn btn-outline-dark btn-sm flex-grow-1 fw-bold btn-console-view-res"
-                                                                data-res-id="<?php echo $target_id; ?>">
+                                                            class="btn btn-outline-dark btn-sm flex-grow-1 fw-bold btn-console-view-res"
+                                                            data-res-id="<?php echo $target_id; ?>">
                                                             <i class="bi bi-eye me-1"></i>檢視素材
                                                         </button>
                                                     <?php endif; ?>
 
                                                     <button type="button"
-                                                            class="btn btn-outline-danger btn-sm btn-remove-wish"
-                                                            data-type="<?php echo $w_type; ?>"
-                                                            data-id="<?php echo $target_id; ?>"
-                                                            title="取消收藏">
+                                                        class="btn btn-outline-danger btn-sm btn-remove-wish"
+                                                        data-type="<?php echo $w_type; ?>"
+                                                        data-id="<?php echo $target_id; ?>"
+                                                        title="取消收藏">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </div>
@@ -615,14 +674,66 @@ if (is_array($all_merch_rows)) {
                              區塊 4：客服與表單 (提交問題、聯繫客服、查看歷史問答紀錄)
                              ============================================================ -->
                         <div class="tab-pane fade" id="support-pane" role="tabpanel" tabindex="0">
+
+                            <!-- 即時雙向線上客服 & 智能自動應答視窗 (fsl_messages) -->
+                            <div class="card border-warning mb-4 shadow-none overflow-hidden">
+                                <div class="card-header bg-dark text-white py-2 px-3 d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold small text-warning">
+                                        <i class="bi bi-robot me-1"></i>24H 智能客服助理 &amp; 專屬顧問即時對話
+                                    </span>
+                                    <span class="badge bg-success" style="font-size: 0.68rem;">連線中 • 關鍵字秒回</span>
+                                </div>
+                                <div class="card-body bg-light p-3" id="liveChatBox" style="max-height: 260px; overflow-y: auto;">
+                                    <div class="d-flex mb-2">
+                                        <div class="bg-white border rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
+                                            <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>5SL 智能助理</div>
+                                            <div>您好！請問有什麼我可以協助您的嗎？（例如輸入「退費」、「Zoom 連結」、「點數折抵」等關鍵字可立即獲得解答，或直接留言將轉由專員回覆）</div>
+                                        </div>
+                                    </div>
+                                    <?php foreach ($chat_messages as $cm):
+                                        $sender = (int)$cm['sender_type'];//（1=會員, 2=後台管理者, 3=自動應答機器人）。
+                                        $cTime  = date('m/d H:i', strtotime($cm['msg_created']));
+                                    ?>
+                                        <?php if ($sender === 1): ?>
+                                            <div class="d-flex justify-content-end mb-2">
+                                                <div class="bg-dark text-white rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
+                                                    <div><?php echo nl2br(htmlspecialchars($cm['msg_content'])); ?></div>
+                                                    <div class="text-white-50 text-end mt-1" style="font-size: 0.68rem;"><?php echo $cTime; ?></div>
+                                                </div>
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="d-flex mb-2">
+                                                <div class="bg-white border <?php echo $sender === 2 ? 'border-success' : 'border-info'; ?> rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
+                                                    <div class="fw-bold <?php echo $sender === 2 ? 'text-success' : 'text-primary'; ?> mb-1">
+                                                        <i class="bi <?php echo $sender === 2 ? 'bi-person-badge-fill' : 'bi-robot'; ?> me-1"></i>
+                                                        <?php echo $sender === 2 ? '5SL 專屬客服專員' : '5SL 智能助理'; ?>
+                                                    </div>
+                                                    <div><?php echo nl2br(htmlspecialchars($cm['msg_content'])); ?></div>
+                                                    <div class="text-muted mt-1" style="font-size: 0.68rem;"><?php echo $cTime; ?></div>
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </div>
+                                <div class="card-footer bg-white p-2">
+                                    <form id="formSendLiveChat" class="input-group input-group-sm">
+                                        <input type="hidden" id="liveChatParentId" value="<?php echo (int)$chat_parent_id; ?>">
+                                        <input type="text" class="form-control" id="liveChatInput" placeholder="輸入您的問題，按 Enter 或點擊發送..." required>
+                                        <button type="submit" class="btn btn-dark text-warning fw-bold px-3">
+                                            <i class="bi bi-send-fill me-1"></i>發送
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+
                             <div class="row g-4">
-                                
                                 <!-- 左側：線上客服工單提交表單 -->
                                 <div class="col-lg-5">
                                     <div class="p-4 border rounded-3 bg-light h-100">
                                         <h6 class="fw-bold text-dark mb-1"><i class="bi bi-chat-square-text-fill me-2 text-primary"></i>提交客服諮詢表單</h6>
                                         <p class="text-muted small mb-3">專屬客服團隊將於服務時間內（週一至週五 09:00-18:00）優先回覆 VIP 會員提問。</p>
-                                        
+
                                         <form id="formSubmitTicket">
                                             <div class="mb-3">
                                                 <label class="form-label small fw-bold">問題分類 <span class="text-danger">*</span></label>
@@ -690,7 +801,8 @@ if (is_array($all_merch_rows)) {
                                                                         <div class="fw-bold text-dark mb-1">我的提問 (<?php echo $rep_time; ?>)：</div>
                                                                         <p class="text-muted mb-0"><?php echo nl2br(htmlspecialchars($rep['spr_message'])); ?></p>
                                                                     </div>
-                                                                <?php else: // 專屬客服回覆 ?>
+                                                                <?php else: // 專屬客服回覆 
+                                                                ?>
                                                                     <div class="p-3 mb-2 bg-white rounded border-start border-4 border-success">
                                                                         <div class="fw-bold text-success mb-1"><i class="bi bi-person-badge me-1"></i>5SL 專屬客服回覆 (<?php echo $rep_time; ?>)：</div>
                                                                         <p class="text-dark mb-0"><?php echo nl2br(htmlspecialchars($rep['spr_message'])); ?></p>
@@ -721,7 +833,7 @@ if (is_array($all_merch_rows)) {
                 </div>
             </div>
         </div>
-        
+
     </div>
 </div>
 
@@ -849,21 +961,28 @@ if (is_array($all_merch_rows)) {
 <style>
     body {
         background-image: url("imageFiles/mainBG-3.jpg");
-        background-attachment: fixed;   /* 核心語句：固定背景圖不隨頁面滾動 */
-        background-size: cover;         /* 等比例縮放填滿整個視窗 */
-        background-position: center;    /* 背景圖置中對齊 */
-        background-repeat: no-repeat;   /* 防止圖片重複平鋪 */
+        background-attachment: fixed;
+        /* 核心語句：固定背景圖不隨頁面滾動 */
+        background-size: cover;
+        /* 等比例縮放填滿整個視窗 */
+        background-position: center;
+        /* 背景圖置中對齊 */
+        background-repeat: no-repeat;
+        /* 防止圖片重複平鋪 */
     }
+
     #consoleTab .nav-link {
         color: #495057;
         background-color: #f8f9fa;
         border: 1px solid #dee2e6;
         transition: all 0.2s ease;
     }
+
     #consoleTab .nav-link:hover {
         background-color: #e9ecef;
         color: #212529;
     }
+
     #consoleTab .nav-link.active {
         background-color: #212529 !important;
         color: #ffc107 !important;
@@ -875,242 +994,250 @@ if (is_array($all_merch_rows)) {
 <?php include_once '5sl_include_footer.php'; ?>
 
 <script>
-$(function() {
-    // 1. 同步更新全站未讀徽章數量 (頂部卡片 + 分頁標籤 + 左側 Subnavi 紅燈)
-    function syncUnreadBadges() {
-        const unreadTotal = $('.msg-item.unread').length;
-        $('#hubUnreadCount').text(unreadTotal);
-        $('#tabUnreadBadge').text(unreadTotal);
+    $(function() {
+        // 1. 同步更新全站未讀徽章數量 (頂部卡片 + 分頁標籤 + 左側 Subnavi 紅燈)
+        function syncUnreadBadges() {
+            const unreadTotal = $('.msg-item.unread').length;
+            $('#hubUnreadCount').text(unreadTotal);
+            $('#tabUnreadBadge').text(unreadTotal);
 
-        const $sideBadges = $('#fslBadge_myConsole, #fslBadge_myConsole_mobile');
-        if (unreadTotal > 0) {
-            $sideBadges
-                .text(unreadTotal)
-                .removeClass('bg-success bg-warning text-dark')
-                .addClass('bg-danger')
-                .attr('style', 'display: inline-flex !important;');
-        } else {
-            $('#tabUnreadBadge').hide();
-            $sideBadges.hide();
+            const $sideBadges = $('#fslBadge_myConsole, #fslBadge_myConsole_mobile');
+            if (unreadTotal > 0) {
+                $sideBadges
+                    .text(unreadTotal)
+                    .removeClass('bg-success bg-warning text-dark')
+                    .addClass('bg-danger')
+                    .attr('style', 'display: inline-flex !important;');
+            } else {
+                $('#tabUnreadBadge').hide();
+                $sideBadges.hide();
+            }
         }
-    }
 
-    syncUnreadBadges();
+        syncUnreadBadges();
 
-    // 2. 通用提示框控制
-    function showConsoleAlert(type, msg) {
-        const $box = $('#consoleAlertBox');
-        const $icon = $('#consoleAlertIcon');
-        $box.removeClass('d-none alert-success alert-danger').addClass('d-flex');
-        $icon.removeClass('bi-check-circle-fill bi-exclamation-triangle-fill');
+        // 2. 通用提示框控制
+        function showConsoleAlert(type, msg) {
+            const $box = $('#consoleAlertBox');
+            const $icon = $('#consoleAlertIcon');
+            $box.removeClass('d-none alert-success alert-danger').addClass('d-flex');
+            $icon.removeClass('bi-check-circle-fill bi-exclamation-triangle-fill');
 
-        if (type === 'success') {
-            $box.addClass('alert-success');
-            $icon.addClass('bi-check-circle-fill');
-        } else {
-            $box.addClass('alert-danger');
-            $icon.addClass('bi-exclamation-triangle-fill');
+            if (type === 'success') {
+                $box.addClass('alert-success');
+                $icon.addClass('bi-check-circle-fill');
+            } else {
+                $box.addClass('alert-danger');
+                $icon.addClass('bi-exclamation-triangle-fill');
+            }
+            $('#consoleAlertMsg').text(msg);
+            $('html, body').animate({
+                scrollTop: $box.offset().top - 120
+            }, 300);
         }
-        $('#consoleAlertMsg').text(msg);
-        $('html, body').animate({ scrollTop: $box.offset().top - 120 }, 300);
-    }
 
-    // =========================================================================
-    // 3. 訊息分類篩選與雙區分頁引擎 (每頁顯示 5 筆，可依需求修改 pageSize)
-    // =========================================================================
-    const msgPageSize = 5;
-    let currentMsgCat = 'all';
+        // =========================================================================
+        // 3. 訊息分類篩選與雙區分頁引擎 (每頁顯示 5 筆，可依需求修改 pageSize)
+        // =========================================================================
+        const msgPageSize = 5;
+        let currentMsgCat = 'all';
 
-    // 通用 Bootstrap 5 黑金風格頁碼產生器
-    function buildPaginationUI($ul, totalItems, pageSize, currentPage, onPageClick) {
-        $ul.empty();
-        const totalPages = Math.ceil(totalItems / pageSize);
-        if (totalPages <= 1) return;
+        // 通用 Bootstrap 5 黑金風格頁碼產生器
+        function buildPaginationUI($ul, totalItems, pageSize, currentPage, onPageClick) {
+            $ul.empty();
+            const totalPages = Math.ceil(totalItems / pageSize);
+            if (totalPages <= 1) return;
 
-        // 上一頁
-        $ul.append(`
+            // 上一頁
+            $ul.append(`
             <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
                 <a class="page-link text-dark" href="javascript:void(0);" data-page="${currentPage - 1}">&laquo;</a>
             </li>
         `);
 
-        // 數字頁碼
-        for (let i = 1; i <= totalPages; i++) {
-            const activeCls = (i === currentPage) ? 'bg-dark text-warning border-dark fw-bold' : 'text-dark';
-            $ul.append(`
+            // 數字頁碼
+            for (let i = 1; i <= totalPages; i++) {
+                const activeCls = (i === currentPage) ? 'bg-dark text-warning border-dark fw-bold' : 'text-dark';
+                $ul.append(`
                 <li class="page-item ${i === currentPage ? 'active' : ''}">
                     <a class="page-link ${activeCls}" href="javascript:void(0);" data-page="${i}">${i}</a>
                 </li>
             `);
-        }
+            }
 
-        // 下一頁
-        $ul.append(`
+            // 下一頁
+            $ul.append(`
             <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
                 <a class="page-link text-dark" href="javascript:void(0);" data-page="${currentPage + 1}">&raquo;</a>
             </li>
         `);
 
-        $ul.find('a.page-link').on('click', function() {
-            const targetPage = parseInt($(this).attr('data-page'), 10);
-            if (targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
-                onPageClick(targetPage);
+            $ul.find('a.page-link').on('click', function() {
+                const targetPage = parseInt($(this).attr('data-page'), 10);
+                if (targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+                    onPageClick(targetPage);
+                }
+            });
+        }
+
+        // A. 渲染訊息列表分頁
+        function renderMsgPage(page = 1) {
+            const $allItems = $('.msg-item');
+            const $matched = (currentMsgCat === 'all') ?
+                $allItems :
+                $allItems.filter(`[data-cat="${currentMsgCat}"]`);
+
+            $allItems.hide();
+            const total = $matched.length;
+
+            if (total === 0) {
+                $('#msgPaginationBar').hide();
+                return;
             }
+
+            const start = (page - 1) * msgPageSize;
+            const end = start + msgPageSize;
+            $matched.slice(start, end).show();
+
+            $('#msgPaginationBar').show();
+            $('#msgPageInfo').text(`顯示第 ${start + 1} - ${Math.min(end, total)} 則，共 ${total} 則訊息`);
+            buildPaginationUI($('#msgPagination'), total, msgPageSize, page, renderMsgPage);
+        }
+
+        // B. 渲染歷史問答分頁
+        const ticketPageSize = 5;
+
+        function renderTicketPage(page = 1) {
+            const $tickets = $('#ticketHistoryAccordion .accordion-item');
+            const total = $tickets.length;
+
+            if (total === 0) {
+                $('#ticketPaginationBar').hide();
+                return;
+            }
+
+            $tickets.hide();
+            const start = (page - 1) * ticketPageSize;
+            const end = start + ticketPageSize;
+            $tickets.slice(start, end).show();
+
+            $('#ticketPaginationBar').show();
+            $('#ticketPageInfo').text(`顯示第 ${start + 1} - ${Math.min(end, total)} 筆，共 ${total} 筆紀錄`);
+            buildPaginationUI($('#ticketPagination'), total, ticketPageSize, page, renderTicketPage);
+        }
+
+        // 訊息分類按鈕點擊（切換分類時自動回到第 1 頁）
+        $('#msgCategoryFilter button').on('click', function() {
+            $('#msgCategoryFilter button').removeClass('btn-dark active').addClass('btn-outline-secondary');
+            $(this).removeClass('btn-outline-secondary').addClass('btn-dark active');
+            currentMsgCat = $(this).attr('data-cat');
+            renderMsgPage(1);
         });
-    }
 
-    // A. 渲染訊息列表分頁
-    function renderMsgPage(page = 1) {
-        const $allItems = $('.msg-item');
-        const $matched = (currentMsgCat === 'all')
-            ? $allItems
-            : $allItems.filter(`[data-cat="${currentMsgCat}"]`);
-
-        $allItems.hide();
-        const total = $matched.length;
-
-        if (total === 0) {
-            $('#msgPaginationBar').hide();
-            return;
-        }
-
-        const start = (page - 1) * msgPageSize;
-        const end = start + msgPageSize;
-        $matched.slice(start, end).show();
-
-        $('#msgPaginationBar').show();
-        $('#msgPageInfo').text(`顯示第 ${start + 1} - ${Math.min(end, total)} 則，共 ${total} 則訊息`);
-        buildPaginationUI($('#msgPagination'), total, msgPageSize, page, renderMsgPage);
-    }
-
-    // B. 渲染歷史問答分頁
-    const ticketPageSize = 5;
-    function renderTicketPage(page = 1) {
-        const $tickets = $('#ticketHistoryAccordion .accordion-item');
-        const total = $tickets.length;
-
-        if (total === 0) {
-            $('#ticketPaginationBar').hide();
-            return;
-        }
-
-        $tickets.hide();
-        const start = (page - 1) * ticketPageSize;
-        const end = start + ticketPageSize;
-        $tickets.slice(start, end).show();
-
-        $('#ticketPaginationBar').show();
-        $('#ticketPageInfo').text(`顯示第 ${start + 1} - ${Math.min(end, total)} 筆，共 ${total} 筆紀錄`);
-        buildPaginationUI($('#ticketPagination'), total, ticketPageSize, page, renderTicketPage);
-    }
-
-    // 訊息分類按鈕點擊（切換分類時自動回到第 1 頁）
-    $('#msgCategoryFilter button').on('click', function() {
-        $('#msgCategoryFilter button').removeClass('btn-dark active').addClass('btn-outline-secondary');
-        $(this).removeClass('btn-outline-secondary').addClass('btn-dark active');
-        currentMsgCat = $(this).attr('data-cat');
+        // 頁面載入時初始化兩區分頁
         renderMsgPage(1);
-    });
-
-    // 頁面載入時初始化兩區分頁
-    renderMsgPage(1);
-    renderTicketPage(1);
+        renderTicketPage(1);
 
 
-    // 4. 點擊單則訊息閱讀並寫入資料庫已讀
-    $(document).on('click', '.msg-item', function() {
-        const $item = $(this);
-        const noId = $item.attr('data-no-id');
+        // 4. 點擊單則訊息閱讀並寫入資料庫已讀
+        $(document).on('click', '.msg-item', function() {
+            const $item = $(this);
+            const noId = $item.attr('data-no-id');
 
-        $('#msgModalTitle').text($item.attr('data-title'));
-        $('#msgModalTime').text($item.attr('data-time'));
-        $('#msgModalContent').text($item.attr('data-content'));
+            $('#msgModalTitle').text($item.attr('data-title'));
+            $('#msgModalTime').text($item.attr('data-time'));
+            $('#msgModalContent').text($item.attr('data-content'));
 
-        if ($item.hasClass('unread')) {
-            $item.removeClass('unread bg-light border-start border-4 border-danger border-warning');
-            $item.find('.unread-dot').remove();
-            syncUnreadBadges();
-
-            // 呼叫統一會員動作中心 5sl_act_member.php
-            $.post('funcFiles/5sl_act_member.php', { action: 'act_read_one', no_id: noId });
-        }
-
-        const msgModal = new bootstrap.Modal(document.getElementById('messageDetailModal'));
-        msgModal.show();
-    });
-
-    // 5. 全部標示為已讀（批次寫入資料庫）
-    $('#btnMarkAllRead').on('click', function() {
-        if ($('.msg-item.unread').length === 0) return;
-
-        $.post('funcFiles/5sl_act_member.php', { action: 'act_read_all' }, function(res) {
-            if (res.success === 1) {
-                $('.msg-item.unread').each(function() {
-                    $(this).removeClass('unread bg-light border-start border-4 border-danger border-warning');
-                    $(this).find('.unread-dot').remove();
-                });
+            if ($item.hasClass('unread')) {
+                $item.removeClass('unread bg-light border-start border-4 border-danger border-warning');
+                $item.find('.unread-dot').remove();
                 syncUnreadBadges();
-                showConsoleAlert('success', res.message || '所有系統與客服通知均已標示為已讀狀態！');
-            }
-        }, 'json');
-    });
 
-    // 6. 刪除收藏項目（串接 act_toggle_wishlist）
-    $(document).on('click', '.btn-remove-wish', function() {
-        const $btn       = $(this);
-        const $card      = $btn.closest('.wishlist-card');
-        const targetType = $btn.attr('data-type');
-        const targetId   = $btn.attr('data-id');
-
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_toggle_wishlist',
-            target_type: targetType,
-            target_id: targetId,
-            op: 'remove'
-        }, function(res) {
-            if (res.success === 1) {
-                $card.fadeOut(220, function() {
-                    $(this).remove();
-                    // 同步更新頁籤上的收藏數量徽章（若有 #wishlistCountBadge）
-                    if ($('#wishlistCountBadge').length) {
-                        $('#wishlistCountBadge').text(res.wishlist_total);
-                    }
-                    if ($('.wishlist-card').length === 0) {
-                        $('#emptyWishlistBox').removeClass('d-none');
-                    }
+                // 呼叫統一會員動作中心 5sl_act_member.php
+                $.post('funcFiles/5sl_act_member.php', {
+                    action: 'act_read_one',
+                    no_id: noId
                 });
-            } else {
-                alert(res.message || '移除收藏失敗，請稍後再試。');
             }
-        }, 'json').fail(function() {
-            alert('網路連線異常，請稍後再試。');
+
+            const msgModal = new bootstrap.Modal(document.getElementById('messageDetailModal'));
+            msgModal.show();
         });
-    });
 
-    // 7. 送出客服諮詢工單（寫入 fsl_support_tickets 與 fsl_support_replies）
-    $('#formSubmitTicket').on('submit', function(e) {
-        e.preventDefault();
-        const cat = $('#ticketCategory').val();
-        const subj = $('#ticketSubject').val().trim();
-        const msg = $('#ticketMessage').val().trim();
+        // 5. 全部標示為已讀（批次寫入資料庫）
+        $('#btnMarkAllRead').on('click', function() {
+            if ($('.msg-item.unread').length === 0) return;
 
-        if (window.fslLoader) window.fslLoader.show();
+            $.post('funcFiles/5sl_act_member.php', {
+                action: 'act_read_all'
+            }, function(res) {
+                if (res.success === 1) {
+                    $('.msg-item.unread').each(function() {
+                        $(this).removeClass('unread bg-light border-start border-4 border-danger border-warning');
+                        $(this).find('.unread-dot').remove();
+                    });
+                    syncUnreadBadges();
+                    showConsoleAlert('success', res.message || '所有系統與客服通知均已標示為已讀狀態！');
+                }
+            }, 'json');
+        });
 
-        $.post('funcFiles/5sl_act_member.php', {
-            action: 'act_submit_ticket',
-            category: cat,
-            subject: subj,
-            message: msg
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
+        // 6. 刪除收藏項目（串接 act_toggle_wishlist）
+        $(document).on('click', '.btn-remove-wish', function() {
+            const $btn = $(this);
+            const $card = $btn.closest('.wishlist-card');
+            const targetType = $btn.attr('data-type');
+            const targetId = $btn.attr('data-id');
 
-            if (res.success === 1) {
-                $('#emptyTicketHint').remove();
-                const collapseId = 'ticketNew_' + Date.now();
-                const safeSubj = $('<div>').text(subj).html();
-                const safeMsg = $('<div>').text(msg).html().replace(/\n/g, '<br>');
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_toggle_wishlist',
+                target_type: targetType,
+                target_id: targetId,
+                op: 'remove'
+            }, function(res) {
+                if (res.success === 1) {
+                    $card.fadeOut(220, function() {
+                        $(this).remove();
+                        // 同步更新頁籤上的收藏數量徽章（若有 #wishlistCountBadge）
+                        if ($('#wishlistCountBadge').length) {
+                            $('#wishlistCountBadge').text(res.wishlist_total);
+                        }
+                        if ($('.wishlist-card').length === 0) {
+                            $('#emptyWishlistBox').removeClass('d-none');
+                        }
+                    });
+                } else {
+                    alert(res.message || '移除收藏失敗，請稍後再試。');
+                }
+            }, 'json').fail(function() {
+                alert('網路連線異常，請稍後再試。');
+            });
+        });
 
-                const newTicketHtml = `
+        // 7. 送出客服諮詢工單（寫入 fsl_support_tickets 與 fsl_support_replies）
+        $('#formSubmitTicket').on('submit', function(e) {
+            e.preventDefault();
+            const cat = $('#ticketCategory').val();
+            const subj = $('#ticketSubject').val().trim();
+            const msg = $('#ticketMessage').val().trim();
+
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post('funcFiles/5sl_act_member.php', {
+                action: 'act_submit_ticket',
+                category: cat,
+                subject: subj,
+                message: msg
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+
+                if (res.success === 1) {
+                    $('#emptyTicketHint').remove();
+                    const collapseId = 'ticketNew_' + Date.now();
+                    const safeSubj = $('<div>').text(subj).html();
+                    const safeMsg = $('<div>').text(msg).html().replace(/\n/g, '<br>');
+
+                    const newTicketHtml = `
                     <div class="accordion-item border border-primary rounded-3 mb-3 overflow-hidden shadow-none">
                         <h2 class="accordion-header">
                             <button class="accordion-button fw-bold small bg-white text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
@@ -1131,97 +1258,99 @@ $(function() {
                         </div>
                     </div>`;
 
-                $('#ticketHistoryAccordion').prepend(newTicketHtml);
-                renderTicketPage(1);
-                $('#formSubmitTicket')[0].reset();
-                showConsoleAlert('success', `${res.message}（工單編號：${res.ticket_no}）`);
-            } else {
-                showConsoleAlert('danger', res.message || '送出失敗，請稍後再試。');
-            }
-        }, 'json').fail(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            showConsoleAlert('danger', '網路連線異常，請檢查連線後重試。');
+                    $('#ticketHistoryAccordion').prepend(newTicketHtml);
+                    renderTicketPage(1);
+                    $('#formSubmitTicket')[0].reset();
+                    showConsoleAlert('success', `${res.message}（工單編號：${res.ticket_no}）`);
+                } else {
+                    showConsoleAlert('danger', res.message || '送出失敗，請稍後再試。');
+                }
+            }, 'json').fail(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                showConsoleAlert('danger', '網路連線異常，請檢查連線後重試。');
+            });
+            /*
+                    }, 'json').fail(function(xhr) {
+                        if (window.fslLoader) window.fslLoader.hide();
+                        console.error('Server Response:', xhr.status, xhr.responseText);
+                        showGiftsAlert('danger', '錯誤狀態：' + xhr.status + '｜詳情：' + xhr.responseText.substring(0, 150));
+                    });
+
+            */
         });
-/*
-        }, 'json').fail(function(xhr) {
-            if (window.fslLoader) window.fslLoader.hide();
-            console.error('Server Response:', xhr.status, xhr.responseText);
-            showGiftsAlert('danger', '錯誤狀態：' + xhr.status + '｜詳情：' + xhr.responseText.substring(0, 150));
-        });
 
-*/
-    });
+        // 收藏與追蹤：分類篩選 + 每批顯示 6 筆（載入更多）
+        let wishFilter = 'all';
+        let wishPageSize = 6;
+        let wishLimit = wishPageSize;
 
-    // 收藏與追蹤：分類篩選 + 每批顯示 6 筆（載入更多）
-    let wishFilter   = 'all';
-    let wishPageSize = 6;
-    let wishLimit    = wishPageSize;
+        function renderWishlistView() {
+            const $allCards = $('.wishlist-card');
+            const $matched = (wishFilter === 'all') ?
+                $allCards :
+                $allCards.filter(`[data-category="${wishFilter}"]`);
 
-    function renderWishlistView() {
-        const $allCards = $('.wishlist-card');
-        const $matched  = (wishFilter === 'all')
-            ? $allCards
-            : $allCards.filter(`[data-category="${wishFilter}"]`);
+            $allCards.hide();
+            $matched.slice(0, wishLimit).fadeIn(180);
 
-        $allCards.hide();
-        $matched.slice(0, wishLimit).fadeIn(180);
+            const totalMatched = $matched.length;
+            const shownCount = Math.min(wishLimit, totalMatched);
 
-        const totalMatched = $matched.length;
-        const shownCount   = Math.min(wishLimit, totalMatched);
+            $('#wishShownCount').text(shownCount);
+            $('#wishFilteredTotal').text(totalMatched);
 
-        $('#wishShownCount').text(shownCount);
-        $('#wishFilteredTotal').text(totalMatched);
-
-        if (totalMatched === 0) {
-            $('#emptyWishlistBox').removeClass('d-none');
-            $('#btnLoadMoreWishWrap').addClass('d-none');
-        } else {
-            $('#emptyWishlistBox').addClass('d-none');
-            if (shownCount < totalMatched) {
-                $('#btnLoadMoreWishWrap').removeClass('d-none');
-            } else {
+            if (totalMatched === 0) {
+                $('#emptyWishlistBox').removeClass('d-none');
                 $('#btnLoadMoreWishWrap').addClass('d-none');
+            } else {
+                $('#emptyWishlistBox').addClass('d-none');
+                if (shownCount < totalMatched) {
+                    $('#btnLoadMoreWishWrap').removeClass('d-none');
+                } else {
+                    $('#btnLoadMoreWishWrap').addClass('d-none');
+                }
             }
         }
-    }
 
-    $('#wishlistFilterGroup button').on('click', function() {
-        $('#wishlistFilterGroup button').removeClass('btn-dark active').addClass('btn-outline-secondary');
-        $(this).removeClass('btn-outline-secondary').addClass('btn-dark active');
-        wishFilter = $(this).attr('data-filter');
-        wishLimit  = wishPageSize; // 切換分類時重置回前 6 筆
+        $('#wishlistFilterGroup button').on('click', function() {
+            $('#wishlistFilterGroup button').removeClass('btn-dark active').addClass('btn-outline-secondary');
+            $(this).removeClass('btn-outline-secondary').addClass('btn-dark active');
+            wishFilter = $(this).attr('data-filter');
+            wishLimit = wishPageSize; // 切換分類時重置回前 6 筆
+            renderWishlistView();
+        });
+
+        $('#btnLoadMoreWish').on('click', function() {
+            wishLimit += wishPageSize;
+            renderWishlistView();
+        });
+
+        // 頁面載入後初始化收藏清單顯示
         renderWishlistView();
-    });
 
-    $('#btnLoadMoreWish').on('click', function() {
-        wishLimit += wishPageSize;
-        renderWishlistView();
-    });
+        // 預載課程與梯次資料映射表
+        const consoleCoursesMap = <?php echo json_encode((object)$courses_detail_map, JSON_UNESCAPED_UNICODE); ?>;
+        let selectedConfirmCourseId = 0;
 
-    // 頁面載入後初始化收藏清單顯示
-    renderWishlistView();
+        // 1. 「近期課程與服務排程提醒」 -> 點擊「查看詳情 / 進入教室」即時彈窗（完整顯示 Zoom ID、密碼與連結）
+        $(document).on('click', '.btn-console-schedule-detail', function() {
+            const title = $(this).attr('data-title');
+            const isConsult = $(this).attr('data-is-consult') === '1';
+            const isConfirmed = $(this).attr('data-confirmed') === '1';
+            const timeStr = $(this).attr('data-time');
+            const batch = $(this).attr('data-batch');
+            const progress = $(this).attr('data-progress');
+            const zoomId = ($(this).attr('data-zoom-id') || '').trim();
+            const zoomPwd = ($(this).attr('data-zoom-pwd') || '').trim();
+            const zoomUrl = ($(this).attr('data-zoom-url') || '').trim();
+            const topic = ($(this).attr('data-topic') || '').trim();
 
-    // 預載課程與梯次資料映射表
-    const consoleCoursesMap = <?php echo json_encode((object)$courses_detail_map, JSON_UNESCAPED_UNICODE); ?>;
-    let selectedConfirmCourseId = 0;
-
-    // 1. 「近期課程與服務排程提醒」 -> 點擊「查看詳情 / 進入教室」即時彈窗
-    $(document).on('click', '.btn-console-schedule-detail', function() {
-        const title     = $(this).attr('data-title');
-        const isConsult = $(this).attr('data-is-consult') === '1';
-        const timeStr   = $(this).attr('data-time');
-        const batch     = $(this).attr('data-batch');
-        const progress  = $(this).attr('data-progress');
-        const meeting   = ($(this).attr('data-meeting') || '').trim();
-        const topic     = ($(this).attr('data-topic') || '').trim();
-        const isUrl     = /^https?:\/\//i.test(meeting);
-
-        $('#ciModalTitle').text(title);
-        const detailHtml = `
+            $('#ciModalTitle').text(title);
+            const detailHtml = `
             <div class="p-3 rounded-3 bg-black border border-secondary small">
                 <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
                     <span class="text-white-50">類型梯次</span>
-                    <strong class="text-warning">${isConsult ? '一對一專屬顧問輔導' : `線上/實體課程（第 ${batch} 梯）`}</strong>
+                    <strong class="text-warning">${isConsult ? (isConfirmed ? '一對一專屬顧問輔導（已確認）' : '一對一顧問預約（待審核確認）') : `線上/實體課程（第 ${batch} 梯）`}</strong>
                 </div>
                 <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
                     <span class="text-white-50">排程時間</span>
@@ -1237,235 +1366,298 @@ $(function() {
                     <div class="text-white-50 mb-1">預約諮詢主題與備註：</div>
                     <div class="text-white">${$('<div>').text(topic).html()}</div>
                 </div>` : ''}
+                ${zoomId ? `
+                <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                    <span class="text-white-50">Zoom 會議室 ID / 密碼</span>
+                    <strong class="text-warning font-monospace">${$('<div>').text(zoomId).html()} ${zoomPwd ? `｜ 密碼：${$('<div>').text(zoomPwd).html()}` : ''}</strong>
+                </div>` : ''}
                 <div class="pt-3 text-center">
-                    ${meeting
-                        ? (isUrl
-                            ? `<a href="${meeting}" target="_blank" class="btn btn-warning text-dark fw-bold px-4 py-2"><i class="bi bi-camera-video-fill me-1"></i>立即進入線上會議室 / 教室</a>`
-                            : `<div class="text-warning">專屬會議室代碼：<code>${$('<div>').text(meeting).html()}</code></div>`)
-                        : `<div class="text-white-50">專屬教室與課程內容已準備就緒，祝您學習愉快！</div>`
+                    ${zoomUrl
+                        ? `<a href="${zoomUrl}" target="_blank" class="btn btn-warning text-dark fw-bold px-4 py-2"><i class="bi bi-camera-video-fill me-1"></i>立即進入 Zoom 線上會議室</a>`
+                        : `<div class="text-white-50">${isConsult && !isConfirmed ? '顧問審核確認最終歸屬後，系統將自動建立 Zoom 會議室並推播連結給您！' : '專屬教室與課程內容已準備就緒，祝您學習愉快！'}</div>`
                     }
                 </div>
             </div>`;
 
-        $('#ciModalBody').html(detailHtml);
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('consoleInstantModal')).show();
-    });
+            $('#ciModalBody').html(detailHtml);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('consoleInstantModal')).show();
+        });
 
-    // 2. 「收藏與追蹤」 -> 點擊「檢視素材」即時呼叫 act_access_resource 彈窗預覽
-    $(document).on('click', '.btn-console-view-res', function() {
-        const resId = $(this).attr('data-res-id');
-        if (window.fslLoader) window.fslLoader.show();
+        // 1-B. 雙向即時線上客服與自動應答發送
+        const $chatBox = $('#liveChatBox');
+        if ($chatBox.length) $chatBox.scrollTop($chatBox[0].scrollHeight);
 
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_access_resource',
-            res_id: resId,
-            use_mode: 'preview'
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
+        $('#support-tab').on('shown.bs.tab', function() {
+            if ($chatBox.length) $chatBox.scrollTop($chatBox[0].scrollHeight);
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_chat_mark_read'
+            });
+        });
 
-            if (res.success !== 1) {
-                showConsoleAlert('danger', res.message || '您尚未取得此素材存取權限，請至「課程與服務 -> 限定內容專區」兌換解鎖。');
-                return;
-            }
+        $('#formSendLiveChat').on('submit', function(e) {
+            e.preventDefault();
+            const msgText = $('#liveChatInput').val().trim();
+            if (!msgText) return;
 
-            $('#ciModalTitle').text(res.res_title);
-            const rType = parseInt(res.res_type, 10);
-            const mUrl  = res.res_media_url || '';
-            let bodyHtml = '';
+            const safeMsg = $('<div>').text(msgText).html().replace(/\n/g, '<br>');
+            $('#liveChatInput').val('');
+            $chatBox.append(`
+            <div class="d-flex justify-content-end mb-2">
+                <div class="bg-dark text-white rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
+                    <div>${safeMsg}</div>
+                    <div class="text-white-50 text-end mt-1" style="font-size: 0.68rem;">傳送中...</div>
+                </div>
+            </div>
+        `);
+            $chatBox.scrollTop($chatBox[0].scrollHeight);
 
-            if (rType === 4) {
-                //let ytId = '';
-                let bodyHtml = '';
-                const m = mUrl.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                if (m && m[1]) {
-                    //ytId = m[1];
-                    var embedPath = "em" + "bed";
-                    bodyHtml = "https://youtube.com" + "/" + embedPath + "/" + m[1];
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_chat_send',
+                parent_id: $('#liveChatParentId').val(),
+                content: msgText
+            }, function(res) {
+                if (res.success === 1) {
+                    $('#liveChatParentId').val(res.parent_id);
+                    if (res.bot_replied === 1 && res.bot_text) {
+                        const safeBot = $('<div>').text(res.bot_text).html().replace(/\n/g, '<br>');
+                        $chatBox.append(`
+                        <div class="d-flex mb-2">
+                            <div class="bg-white border border-info rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
+                                <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>5SL 智能助理</div>
+                                <div>${safeBot}</div>
+                                <div class="text-muted mt-1" style="font-size: 0.68rem;">${res.bot_time}</div>
+                            </div>
+                        </div>
+                    `);
+                    } else {
+                        $chatBox.append(`
+                        <div class="text-center small text-muted my-2">
+                            <span class="badge bg-secondary-subtle text-secondary">已轉交專屬客服團隊，專員回覆後將第一時間通知您</span>
+                        </div>
+                    `);
+                    }
+                    $chatBox.scrollTop($chatBox[0].scrollHeight);
+                } else {
+                    showConsoleAlert('danger', res.message || '訊息發送失敗');
                 }
-                bodyHtml = bodyHtml
-                    ? `<div class="ratio ratio-16x9 bg-black rounded overflow-hidden">`
-                        + `<iframe src="`+ bodyHtml +`" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share; compute-pressure" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>`
-                        + `</iframe></div>`
-                    : `<div class="p-4 text-warning text-center">無法解析 YouTube 影片網址</div>`;
-            } else if (rType === 5) {
-                bodyHtml = `
+            }, 'json');
+        });
+
+        // 2. 「收藏與追蹤」 -> 點擊「檢視素材」即時呼叫 act_access_resource 彈窗預覽
+        $(document).on('click', '.btn-console-view-res', function() {
+            const resId = $(this).attr('data-res-id');
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_access_resource',
+                res_id: resId,
+                use_mode: 'preview'
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+
+                if (res.success !== 1) {
+                    showConsoleAlert('danger', res.message || '您尚未取得此素材存取權限，請至「課程與服務 -> 限定內容專區」兌換解鎖。');
+                    return;
+                }
+
+                $('#ciModalTitle').text(res.res_title);
+                const rType = parseInt(res.res_type, 10);
+                const mUrl = res.res_media_url || '';
+                let bodyHtml = '';
+
+                if (rType === 4) {
+                    //let ytId = '';
+                    let bodyHtml = '';
+                    const m = mUrl.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                    if (m && m[1]) {
+                        //ytId = m[1];
+                        var embedPath = "em" + "bed";
+                        bodyHtml = "https://youtube.com" + "/" + embedPath + "/" + m[1];
+                    }
+                    bodyHtml = bodyHtml ?
+                        `<div class="ratio ratio-16x9 bg-black rounded overflow-hidden">` +
+                        `<iframe src="` + bodyHtml + `" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share; compute-pressure" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>` +
+                        `</iframe></div>` :
+                        `<div class="p-4 text-warning text-center">無法解析 YouTube 影片網址</div>`;
+                } else if (rType === 5) {
+                    bodyHtml = `
                     <div class="p-4 bg-black rounded border border-secondary text-center">
                         <i class="bi bi-soundwave display-3 text-info mb-3 d-block"></i>
                         <h6 class="text-white mb-3">${$('<div>').text(res.res_title).html()}</h6>
                         <audio controls autoplay class="w-100"><source src="${mUrl}"></audio>
                     </div>`;
-            } else if (rType === 2) {
-                bodyHtml = `<div class="text-center"><img src="${mUrl}" class="img-fluid rounded shadow" style="max-height: 460px;" alt="素材圖檔"></div>`;
-            } else if (rType === 3) {
-                const isPdf = (res.res_file_ext || '').toUpperCase() === 'PDF' || mUrl.toLowerCase().endsWith('.pdf');
-                bodyHtml = isPdf
-                    ? `<div class="ratio ratio-16x9 bg-white rounded overflow-hidden"><iframe src="${mUrl}"></iframe></div>`
-                    : `<div class="p-4 bg-black rounded border border-secondary text-center">
+                } else if (rType === 2) {
+                    bodyHtml = `<div class="text-center"><img src="${mUrl}" class="img-fluid rounded shadow" style="max-height: 460px;" alt="素材圖檔"></div>`;
+                } else if (rType === 3) {
+                    const isPdf = (res.res_file_ext || '').toUpperCase() === 'PDF' || mUrl.toLowerCase().endsWith('.pdf');
+                    bodyHtml = isPdf ?
+                        `<div class="ratio ratio-16x9 bg-white rounded overflow-hidden"><iframe src="${mUrl}"></iframe></div>` :
+                        `<div class="p-4 bg-black rounded border border-secondary text-center">
                            <i class="bi bi-file-earmark-slides display-3 text-warning mb-2 d-block"></i>
                            <p class="text-white mb-3">文書簡報檔案 (${res.res_file_ext}) 已驗證通過</p>
                            ${res.can_download === 1 ? `<a href="${mUrl}" target="_blank" class="btn btn-warning text-dark fw-bold px-4"><i class="bi bi-download me-1"></i>立即下載檔案</a>` : ''}
                        </div>`;
+                } else {
+                    bodyHtml = `<div class="text-start p-4 bg-white text-dark rounded lh-lg" style="max-height: 440px; overflow-y: auto;">${res.res_body}</div>`;
+                }
+
+                if (res.can_download === 1 && mUrl && rType !== 3) {
+                    bodyHtml += `<div class="text-end mt-3"><a href="${mUrl}" target="_blank" class="btn btn-warning text-dark btn-sm fw-bold px-3"><i class="bi bi-download me-1"></i>下載原始檔案</a></div>`;
+                }
+
+                $('#ciModalBody').html(bodyHtml);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('consoleInstantModal')).show();
+            }, 'json');
+        });
+
+        // 確保會員關閉預覽彈窗時影片聲音也會立刻停止
+        $('#consoleInstantModal, #exclusiveMediaModal').on('hidden.bs.modal', function() {
+            $(this).find('.modal-body').empty();
+        });
+
+
+        // 3. 「前往報名 / 我要預約」 -> 開啟帶主圖、簡介、價格與梯次選擇的確認視窗
+        $(document).on('click', '.btn-open-course-confirm', function() {
+            const cid = parseInt($(this).attr('data-course-id'), 10) || 0;
+            const info = consoleCoursesMap[cid];
+            if (!info) return;
+
+            selectedConfirmCourseId = cid;
+            const isConsult = (info.course_type === 2);
+
+            $('#ccModalCover').attr('src', info.cover_url);
+            $('#ccModalTypeBadge').text(isConsult ? '一對一顧問預約' : '陪跑與線上課程');
+            $('#ccModalTitle').text(info.course_title);
+            $('#ccModalBrief').text(info.course_brief);
+            $('#ccModalPrice').text('NT$ ' + info.course_cost.toLocaleString());
+            $('#btnConfirmCourseCart').html(`<i class="bi bi-check2-circle me-1"></i>${isConsult ? '同意預約並前往結帳' : '同意報名並前往結帳'}`);
+
+            const $sel = $('#ccModalSessionSelect');
+            $sel.empty();
+            if (Array.isArray(info.sessions) && info.sessions.length > 0) {
+                $('#ccModalSessionWrap').removeClass('d-none');
+                info.sessions.forEach(function(s) {
+                    $sel.append(`<option value="${s.sess_id}">${s.label}</option>`);
+                });
             } else {
-                bodyHtml = `<div class="text-start p-4 bg-white text-dark rounded lh-lg" style="max-height: 440px; overflow-y: auto;">${res.res_body}</div>`;
+                $('#ccModalSessionWrap').addClass('d-none');
             }
 
-            if (res.can_download === 1 && mUrl && rType !== 3) {
-                bodyHtml += `<div class="text-end mt-3"><a href="${mUrl}" target="_blank" class="btn btn-warning text-dark btn-sm fw-bold px-3"><i class="bi bi-download me-1"></i>下載原始檔案</a></div>`;
-            }
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('courseConfirmModal')).show();
+        });
 
-            $('#ciModalBody').html(bodyHtml);
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('consoleInstantModal')).show();
-        }, 'json');
-    });
+        // 點擊確認視窗的「同意並加入購物車結帳」
+        $('#btnConfirmCourseCart').on('click', function() {
+            if (!selectedConfirmCourseId) return;
+            const sessId = $('#ccModalSessionSelect').val() || 0;
 
-    // 確保會員關閉預覽彈窗時影片聲音也會立刻停止
-    $('#consoleInstantModal, #exclusiveMediaModal').on('hidden.bs.modal', function() {
-        $(this).find('.modal-body').empty();
-    });
+            bootstrap.Modal.getInstance(document.getElementById('courseConfirmModal')).hide();
+            if (window.fslLoader) window.fslLoader.show();
 
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_cart_add',
+                item_type: 1,
+                course_id: selectedConfirmCourseId,
+                sess_id: sessId,
+                qty: 1
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) {
+                    window.location.href = '5sl_myCart.php';
+                } else {
+                    showConsoleAlert('danger', res.message || '加入購物車失敗，請稍後再試。');
+                }
+            }, 'json');
+        });
 
-    // 3. 「前往報名 / 我要預約」 -> 開啟帶主圖、簡介、價格與梯次選擇的確認視窗
-    $(document).on('click', '.btn-open-course-confirm', function() {
-        const cid  = parseInt($(this).attr('data-course-id'), 10) || 0;
-        const info = consoleCoursesMap[cid];
-        if (!info) return;
+        // 4. 商品類「立即購買」 -> 開啟帶主圖、簡介、單價與數量選擇的確認視窗
+        const consoleMerchMap = <?php echo json_encode((object)$merch_detail_map, JSON_UNESCAPED_UNICODE); ?>;
+        let selectedConfirmMerchId = 0;
+        let selectedMerchUnitPrice = 0;
+        let selectedMerchMaxStock = 99;
 
-        selectedConfirmCourseId = cid;
-        const isConsult = (info.course_type === 2);
-
-        $('#ccModalCover').attr('src', info.cover_url);
-        $('#ccModalTypeBadge').text(isConsult ? '一對一顧問預約' : '陪跑與線上課程');
-        $('#ccModalTitle').text(info.course_title);
-        $('#ccModalBrief').text(info.course_brief);
-        $('#ccModalPrice').text('NT$ ' + info.course_cost.toLocaleString());
-        $('#btnConfirmCourseCart').html(`<i class="bi bi-check2-circle me-1"></i>${isConsult ? '同意預約並前往結帳' : '同意報名並前往結帳'}`);
-
-        const $sel = $('#ccModalSessionSelect');
-        $sel.empty();
-        if (Array.isArray(info.sessions) && info.sessions.length > 0) {
-            $('#ccModalSessionWrap').removeClass('d-none');
-            info.sessions.forEach(function(s) {
-                $sel.append(`<option value="${s.sess_id}">${s.label}</option>`);
-            });
-        } else {
-            $('#ccModalSessionWrap').addClass('d-none');
+        function updateMerchModalTotal() {
+            const qty = parseInt($('#mcModalQtyInput').val(), 10) || 1;
+            const total = selectedMerchUnitPrice * qty;
+            $('#mcModalTotalPrice').text('NT$ ' + total.toLocaleString());
         }
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('courseConfirmModal')).show();
-    });
+        $(document).on('click', '.btn-open-merch-confirm', function() {
+            const mid = parseInt($(this).attr('data-merch-id'), 10) || 0;
+            const info = consoleMerchMap[mid];
+            if (!info) return;
 
-    // 點擊確認視窗的「同意並加入購物車結帳」
-    $('#btnConfirmCourseCart').on('click', function() {
-        if (!selectedConfirmCourseId) return;
-        const sessId = $('#ccModalSessionSelect').val() || 0;
+            selectedConfirmMerchId = mid;
+            selectedMerchUnitPrice = info.unit_price;
+            selectedMerchMaxStock = (info.merch_stock > 0) ? info.merch_stock : 99;
 
-        bootstrap.Modal.getInstance(document.getElementById('courseConfirmModal')).hide();
-        if (window.fslLoader) window.fslLoader.show();
+            const isDigital = (info.merch_type === 2);
 
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_cart_add',
-            item_type: 1,
-            course_id: selectedConfirmCourseId,
-            sess_id: sessId,
-            qty: 1
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (res.success === 1) {
-                window.location.href = '5sl_myCart.php';
+            $('#mcModalCover').attr('src', info.cover_url);
+            $('#mcModalTypeBadge')
+                .removeClass('bg-primary bg-success')
+                .addClass(isDigital ? 'bg-success' : 'bg-primary')
+                .text(isDigital ? '數位影音 / 音檔物件' : '實體美學商品');
+            $('#mcModalTitle').text(info.merch_title);
+            $('#mcModalBrief').text(info.merch_brief);
+            $('#mcModalUnitPrice').text('NT$ ' + info.unit_price.toLocaleString());
+            $('#mcModalQtyInput').val(1);
+
+            if (isDigital) {
+                $('#mcModalQtyGroup').addClass('d-none');
+                $('#mcModalDigitalQtyBadge').removeClass('d-none');
             } else {
-                showConsoleAlert('danger', res.message || '加入購物車失敗，請稍後再試。');
+                $('#mcModalQtyGroup').removeClass('d-none');
+                $('#mcModalDigitalQtyBadge').addClass('d-none');
             }
-        }, 'json');
-    });
 
-    // 4. 商品類「立即購買」 -> 開啟帶主圖、簡介、單價與數量選擇的確認視窗
-    const consoleMerchMap = <?php echo json_encode((object)$merch_detail_map, JSON_UNESCAPED_UNICODE); ?>;
-    let selectedConfirmMerchId = 0;
-    let selectedMerchUnitPrice = 0;
-    let selectedMerchMaxStock  = 99;
-
-    function updateMerchModalTotal() {
-        const qty   = parseInt($('#mcModalQtyInput').val(), 10) || 1;
-        const total = selectedMerchUnitPrice * qty;
-        $('#mcModalTotalPrice').text('NT$ ' + total.toLocaleString());
-    }
-
-    $(document).on('click', '.btn-open-merch-confirm', function() {
-        const mid  = parseInt($(this).attr('data-merch-id'), 10) || 0;
-        const info = consoleMerchMap[mid];
-        if (!info) return;
-
-        selectedConfirmMerchId = mid;
-        selectedMerchUnitPrice = info.unit_price;
-        selectedMerchMaxStock  = (info.merch_stock > 0) ? info.merch_stock : 99;
-
-        const isDigital = (info.merch_type === 2);
-
-        $('#mcModalCover').attr('src', info.cover_url);
-        $('#mcModalTypeBadge')
-            .removeClass('bg-primary bg-success')
-            .addClass(isDigital ? 'bg-success' : 'bg-primary')
-            .text(isDigital ? '數位影音 / 音檔物件' : '實體美學商品');
-        $('#mcModalTitle').text(info.merch_title);
-        $('#mcModalBrief').text(info.merch_brief);
-        $('#mcModalUnitPrice').text('NT$ ' + info.unit_price.toLocaleString());
-        $('#mcModalQtyInput').val(1);
-
-        if (isDigital) {
-            $('#mcModalQtyGroup').addClass('d-none');
-            $('#mcModalDigitalQtyBadge').removeClass('d-none');
-        } else {
-            $('#mcModalQtyGroup').removeClass('d-none');
-            $('#mcModalDigitalQtyBadge').addClass('d-none');
-        }
-
-        updateMerchModalTotal();
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('merchConfirmModal')).show();
-    });
-
-    $('#btnMcQtyMinus').on('click', function() {
-        let qty = parseInt($('#mcModalQtyInput').val(), 10) || 1;
-        if (qty > 1) {
-            $('#mcModalQtyInput').val(qty - 1);
             updateMerchModalTotal();
-        }
-    });
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('merchConfirmModal')).show();
+        });
 
-    $('#btnMcQtyPlus').on('click', function() {
-        let qty = parseInt($('#mcModalQtyInput').val(), 10) || 1;
-        if (qty < selectedMerchMaxStock) {
-            $('#mcModalQtyInput').val(qty + 1);
-            updateMerchModalTotal();
-        }
-    });
-
-    // 點擊確認視窗的「同意購買並前往結帳」
-    $('#btnConfirmMerchCart').on('click', function() {
-        if (!selectedConfirmMerchId) return;
-        const qty = parseInt($('#mcModalQtyInput').val(), 10) || 1;
-
-        bootstrap.Modal.getInstance(document.getElementById('merchConfirmModal')).hide();
-        if (window.fslLoader) window.fslLoader.show();
-
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_cart_add',
-            item_type: 2,
-            merch_id: selectedConfirmMerchId,
-            qty: qty
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (res.success === 1) {
-                window.location.href = '5sl_myCart.php';
-            } else {
-                showConsoleAlert('danger', res.message || '加入購物車失敗，請稍後再試。');
+        $('#btnMcQtyMinus').on('click', function() {
+            let qty = parseInt($('#mcModalQtyInput').val(), 10) || 1;
+            if (qty > 1) {
+                $('#mcModalQtyInput').val(qty - 1);
+                updateMerchModalTotal();
             }
-        }, 'json');
+        });
+
+        $('#btnMcQtyPlus').on('click', function() {
+            let qty = parseInt($('#mcModalQtyInput').val(), 10) || 1;
+            if (qty < selectedMerchMaxStock) {
+                $('#mcModalQtyInput').val(qty + 1);
+                updateMerchModalTotal();
+            }
+        });
+
+        // 點擊確認視窗的「同意購買並前往結帳」
+        $('#btnConfirmMerchCart').on('click', function() {
+            if (!selectedConfirmMerchId) return;
+            const qty = parseInt($('#mcModalQtyInput').val(), 10) || 1;
+
+            bootstrap.Modal.getInstance(document.getElementById('merchConfirmModal')).hide();
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_cart_add',
+                item_type: 2,
+                merch_id: selectedConfirmMerchId,
+                qty: qty
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) {
+                    window.location.href = '5sl_myCart.php';
+                } else {
+                    showConsoleAlert('danger', res.message || '加入購物車失敗，請稍後再試。');
+                }
+            }, 'json');
+        });
+
+
+
+
+
+
     });
-
-
-
-
-
-
-});
 </script>

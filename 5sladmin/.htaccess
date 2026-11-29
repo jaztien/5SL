@@ -1,0 +1,23 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. 禁止外部瀏覽器直接存取核心設定與類別庫
+    RewriteRule ^(includeFiles|classFiles)/ - [F,L]
+
+    # 2. 禁止外部網址直接出現 /pageFiles/ 真實路徑
+    RewriteCond %{THE_REQUEST} \s/+.*?/5sladmin/pageFiles/ [NC]
+    RewriteRule ^ - [F,L]
+
+    # 3. 後台登入頁乾淨網址：直接輸入 /5sladmin/ 或 /5sladmin/login 皆開啟 5sladmin.php
+    RewriteRule ^$ 5sladmin.php [L,QSA]
+    RewriteRule ^login/?$ 5sladmin.php [L,QSA]
+
+    # 4. 閒置鎖定畫面乾淨網址：/5sladmin/lock -> lockscreen.php
+    RewriteRule ^lock/?$ lockscreen.php [L,QSA]
+
+    # 5. 後台主外框乾淨網址：/5sladmin/console -> pageFiles/5sladmin_iframe.php
+    RewriteRule ^console/?$ pageFiles/5sladmin_iframe.php [L,QSA]
+
+    # 6. 子頁面統一虛擬路徑：/5sladmin/v/頁面代號 -> pageFiles/頁面代號.php
+    RewriteRule ^v/([a-zA-Z0-9_-]+)(?:\.php)?/?$ pageFiles/$1.php [L,QSA]
+</IfModule>

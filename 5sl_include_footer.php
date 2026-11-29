@@ -250,24 +250,59 @@ window.fslWheelConfig = {
                 }
             };
 
-            // 核心狀態記憶體：用來記憶當前是誰想關閉 ('wheel' 或 'coupon')
-            // 🎯 3. 二次確認：使用者按「繼續操作」➜ 溫和退場，隱藏防呆黑紗
+            // =======================================================================
+            // 全站黑金高奢自定義確認彈窗 window.fslConfirm & 提示彈窗 window.fslAlert
+            // =======================================================================
+            let pendingConfirmCallback = null;
+
+            window.fslConfirm = function(title, message, onYes, yesText = '確定執行', noText = '取消') {
+                pendingConfirmCallback = (typeof onYes === 'function') ? onYes : null;
+                $('#fslConfirmIcon').attr('class', 'text-warning fs-1 mb-2').html('<i class="bi bi-question-circle-fill"></i>');
+                $('#fslConfirmTitle').text(title || '操作確認');
+                $('#fslConfirmMessage').html(message || '確定要執行此操作嗎？');
+                $('#fslConfirmNo').removeClass('d-none').text(noText);
+                $('#fslConfirmYes').text(yesText);
+                $('#fslConfirmAlertMask').addClass('show');
+            };
+
+            window.fslAlert = function(title, message, type = 'info', okText = '我知道了') {
+                pendingConfirmCallback = null;
+                const iconMap = {
+                    success: { cls: 'text-success fs-1 mb-2', icon: 'bi-check-circle-fill' },
+                    danger:  { cls: 'text-danger fs-1 mb-2',  icon: 'bi-x-circle-fill' },
+                    warning: { cls: 'text-warning fs-1 mb-2', icon: 'bi-exclamation-triangle-fill' },
+                    info:    { cls: 'text-info fs-1 mb-2',    icon: 'bi-info-circle-fill' }
+                };
+                const cfg = iconMap[type] || iconMap.info;
+                $('#fslConfirmIcon').attr('class', cfg.cls).html(`<i class="bi ${cfg.icon}"></i>`);
+                $('#fslConfirmTitle').text(title || '系統提示');
+                $('#fslConfirmMessage').html(message || '');
+                $('#fslConfirmNo').addClass('d-none');
+                $('#fslConfirmYes').text(okText);
+                $('#fslConfirmAlertMask').addClass('show');
+            };
+
             $(document).off('click', '#fslConfirmNo').on('click', '#fslConfirmNo', function(e) {
                 e.preventDefault();
+                pendingConfirmCallback = null;
                 $('#fslConfirmAlertMask').removeClass('show');
             });
 
-            // 🎯 4. 二次確認：使用者按「是，放棄」➜ 根據畫面上正在進行的動作，現地分流處理
             $(document).off('click', '#fslConfirmYes').on('click', '#fslConfirmYes', function(e) {
                 e.preventDefault();
                 $('#fslConfirmAlertMask').removeClass('show');
 
-                // 🚀【現地狀態感知】：如果 3D 優惠券大舞台正亮著（有 .show 類別），優先摧毀它
+                if (typeof pendingConfirmCallback === 'function') {
+                    const cb = pendingConfirmCallback;
+                    pendingConfirmCallback = null;
+                    cb();
+                    return;
+                }
+
+                // 向下相容：若無自訂回呼且 3D 優惠券大舞台或大轉盤正開啟，執行退場關閉
                 if ($('#couponGiftModal').hasClass('show') && window.fslEpicEngine) {
                     window.fslEpicEngine.close();
                 }
-
-                // 🚀【現地狀態感知】：如果此時大轉盤是醒著的（正在顯示），命令它淡出隱形
                 if ($('#fslGlobalWheelPanel').is(':visible')) {
                     $('#fslGlobalWheelPanel').fadeOut(300);
                 }
@@ -445,18 +480,19 @@ window.fslWheelConfig = {
 
         }); // jQuery 閉合
     </script>
-    <!-- 🚀【萬用高奢雙重防呆二次確認彈窗實體】 -->
+    <!-- 🚀【全站通用黑金高奢確認與提示彈窗實體】 -->
     <div class="fsl-confirm-alert-mask" id="fslConfirmAlertMask">
         <div class="fsl-confirm-alert-box">
-            <div class="text-warning fs-1 mb-2"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <h5 class="text-white fw-bold mb-2">確定要放棄？</h5>
-            <p class="text-muted small mb-4">當前操作尚未儲存，放棄後將無法復原。</p>
+            <div class="text-warning fs-1 mb-2" id="fslConfirmIcon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h5 class="text-white fw-bold mb-2" id="fslConfirmTitle">確定要放棄？</h5>
+            <p class="text-white-50 small mb-4" id="fslConfirmMessage">當前操作尚未儲存，放棄後將無法復原。</p>
             <div class="d-flex gap-2 justify-content-center">
-                <button type="button" class="btn btn-outline-secondary btn-sm px-3 fw-bold text-white-50" id="fslConfirmNo">繼續操作</button>
-                <button type="button" class="btn btn-warning btn-sm px-4 fw-bold" id="fslConfirmYes">是，放棄</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3 fw-bold text-white-50" id="fslConfirmNo">取消</button>
+                <button type="button" class="btn btn-warning text-dark btn-sm px-4 fw-bold" id="fslConfirmYes">確定執行</button>
             </div>
         </div>
     </div>
+
 </body>
 
 </html>

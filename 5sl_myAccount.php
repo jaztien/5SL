@@ -6,6 +6,23 @@ include_once '5sl_include_header.php';
 $mb_id = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
 $locJS = _fn_getCachedJsonData('5sladmin/jsonFiles/locations.json');
 $res = DB->row('SELECT * FROM fsl_members WHERE mb_id=?',array($_SESSION['mbID'] ?? 0));
+// 檢查新會員或資料尚未完善者 (mb_status === 2) 目前缺漏哪些指定欄位
+$missing_fields = [];
+$dec_name  = !empty($res['mb_name']) ? _fn_secure_crypto($res['mb_name'], 'de') : '';
+$dec_phone = !empty($res['mb_cellphone']) ? _fn_secure_crypto($res['mb_cellphone'], 'de') : '';
+$dec_add   = !empty($res['mb_add']) ? _fn_secure_crypto($res['mb_add'], 'de') : '';
+
+if (trim($dec_name) === '') $missing_fields[] = '真實姓名';
+if (empty($res['mb_gender']) || $res['mb_gender'] === 'N') $missing_fields[] = '性別';
+if (trim((string)($res['mb_title'] ?? '')) === '') $missing_fields[] = '顯示暱稱';
+if (trim($dec_phone) === '') $missing_fields[] = '行動電話';
+if (empty($res['mb_birth'])) $missing_fields[] = '出生年月日';
+if (empty($res['mb_city']) || empty($res['mb_district'])) $missing_fields[] = '居住城市與行政區';
+//if (trim($dec_add) === '') $missing_fields[] = '聯絡通訊地址';
+if (!file_exists('./5sladmin/uploadFiles/mb/mbphoto_' . $mb_id . '_.jpg')) $missing_fields[] = '個人專屬頭像';
+
+$need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_fields);
+
 ?>
 
 <div class="container my-5 py-4">
@@ -33,6 +50,132 @@ $res = DB->row('SELECT * FROM fsl_members WHERE mb_id=?',array($_SESSION['mbID']
                             <span class="badge bg-dark text-warning border border-warning px-3 py-2">
                                 <i class="bi bi-shield-check me-1"></i>已認證會員
                             </span>
+                        </div>
+                    </div>
+                    <?php if ($need_profile_guide): ?>
+                        <div id="profileIncompleteBanner" class="p-4 rounded-3 mb-4 shadow-sm text-white" style="background: linear-gradient(135deg, #16181b 0%, #2b3035 100%); border-left: 5px solid #ffc107;">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="d-flex align-items-center justify-content-center rounded-circle bg-warning text-dark flex-shrink-0" style="width: 44px; height: 44px;">
+                                    <i class="bi bi-pencil-square fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-warning mb-1">
+                                        <i class="bi bi-stars me-1"></i>歡迎加入人生第五季！請完成以下基本資料設定
+                                    </h6>
+                                    <p class="small text-white-50 mb-2">
+                                        為了確保課程通知、實體教材寄送與一對一顧問諮詢順利進行，請補齊下方欄位；全部完成後系統將自動為您開通完整會員資格並贈送 <strong class="text-warning">100 PTS</strong> 迎新點數！
+                                    </p>
+                                    <?php if (!empty($missing_fields)): ?>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <span class="small text-white-50 me-1">尚待補齊：</span>
+                                            <?php foreach ($missing_fields as $mf): ?>
+                                                <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"><?php echo htmlspecialchars($mf); ?></span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                    <?php
+                    require_once('5sladmin/includeFiles/oauth_config.inc.php');
+                    $hasGoogle    = !empty($res['mb_googlesub']);
+                    $hasLine      = !empty($res['mb_linesub']);
+                    $isLineFriend = ((int)($res['mb_line_friend'] ?? 0) === 1);
+                    $lineAddUrl   = (defined('LINE_OA_BASIC_ID') && LINE_OA_BASIC_ID !== '' && LINE_OA_BASIC_ID !== '@您的官方帳號ID')
+                        ? ('https://' . 'line.me' . '/R/ti/p/' . rawurlencode(LINE_OA_BASIC_ID))
+                        : '5sl_oauth_line.php';
+                    ?>
+
+                    <?php if (!empty($_GET['oauth_ok'])): ?>
+                        <div class="alert alert-success small fw-bold py-2 px-3 mb-3">
+                            <i class="bi bi-check-circle-fill me-1"></i>社群帳號綁定與狀態同步已完成！
+                        </div>
+                    <?php elseif (!empty($_GET['oauth_msg'])): ?>
+                        <div class="alert alert-danger small fw-bold py-2 px-3 mb-3">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i><?php echo htmlspecialchars($_GET['oauth_msg']); ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- 社群快速登入綁定 & LINE 官方帳號好友狀態卡片 -->
+                    <div class="p-3 p-md-4 rounded-3 border bg-light mb-4">
+                        <div class="fw-bold text-dark small mb-3">
+                            <i class="bi bi-link-45deg me-1 text-primary fs-5 align-middle"></i>社群帳號連動與 LINE 官方即時通知設定
+                        </div>
+                        <div class="row g-3">
+                            <!-- Google 綁定狀態 -->
+                            <div class="col-md-5">
+                                <div class="p-3 bg-white rounded-3 border h-100 d-flex flex-column justify-content-between">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold text-dark small"><i class="bi bi-google text-danger me-1"></i>Google 帳戶</span>
+                                        <?php if ($hasGoogle): ?>
+                                            <span class="badge bg-success">已綁定</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-secondary">未綁定</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="text-muted mb-3" style="font-size: 0.75rem;">
+                                        <?php echo $hasGoogle ? '可使用 Google 帳戶一鍵快速登入。' : '綁定後即可使用 Google 帳戶快速登入。'; ?>
+                                    </div>
+                                    <?php if ($hasGoogle): ?>
+                                        <button type="button" class="btn btn-outline-danger btn-sm w-100 btn-unbind-oauth" data-provider="google">
+                                            解除 Google 綁定
+                                        </button>
+                                    <?php else: ?>
+                                        <a href="5sl_oauth_google.php" class="btn btn-outline-dark btn-sm w-100 fw-bold">
+                                            <i class="bi bi-google text-danger me-1"></i>立即綁定 Google
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <!-- LINE 綁定與官方帳號好友狀態 -->
+                            <div class="col-md-7">
+                                <div class="p-3 bg-white rounded-3 border <?php echo ($hasLine && !$isLineFriend) ? 'border-warning' : ''; ?> h-100 d-flex flex-column justify-content-between">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
+                                        <span class="fw-bold text-dark small"><i class="bi bi-chat-fill text-success me-1"></i>LINE 帳戶與官方通知</span>
+                                        <div>
+                                            <?php if (!$hasLine): ?>
+                                                <span class="badge bg-secondary">未綁定 LINE</span>
+                                            <?php elseif ($isLineFriend): ?>
+                                                <span class="badge bg-success"><i class="bi bi-bell-fill me-1"></i>已加入官方帳號好友</span>
+                                            <?php else: ?>
+                                                <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle-fill me-1"></i>尚未加入官方好友</span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-muted mb-3" style="font-size: 0.75rem;">
+                                        <?php if (!$hasLine): ?>
+                                            綁定 LINE 並加入「人生第五季」官方帳號好友，即可透過 LINE 接收上課提醒與 Zoom 教室連結。
+                                        <?php elseif ($isLineFriend): ?>
+                                            您已成功加入官方帳號好友，系統將自動透過 LINE 推播重要課程與預約通知！
+                                        <?php else: ?>
+                                            您已綁定 LINE 登入，但尚未將官方帳號加為好友（將無法收到 LINE 推播提醒），請點擊下方按鈕加入：
+                                        <?php endif; ?>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <?php if (!$hasLine): ?>
+                                            <a href="5sl_oauth_line.php" class="btn btn-success btn-sm flex-grow-1 fw-bold" style="background-color:#06C755; border-color:#06C755;">
+                                                <i class="bi bi-chat-fill me-1"></i>綁定 LINE 並加入官方好友
+                                            </a>
+                                        <?php else: ?>
+                                            <?php if (!$isLineFriend): ?>
+                                                <a href="<?php echo htmlspecialchars($lineAddUrl); ?>" <?php echo (strpos($lineAddUrl, 'http') === 0) ? 'target="_blank"' : ''; ?> class="btn btn-success btn-sm fw-bold flex-grow-1" style="background-color:#06C755; border-color:#06C755;">
+                                                    <i class="bi bi-person-plus-fill me-1"></i>加入官方帳號好友
+                                                </a>
+                                                <a href="authFiles/5sl_oauth_line.php" class="btn btn-outline-success btn-sm fw-bold" title="若剛加入好友，點此同步最新狀態">
+                                                    <i class="bi bi-arrow-repeat me-1"></i>同步狀態
+                                                </a>
+                                            <?php endif; ?>
+                                            <button type="button" class="btn btn-outline-danger btn-sm btn-unbind-oauth" data-provider="line">
+                                                解除綁定
+                                            </button>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -166,19 +309,24 @@ $res = DB->row('SELECT * FROM fsl_members WHERE mb_id=?',array($_SESSION['mbID']
                                         }
                                         ?>
                                         </select>
-
                                     </div>
 
-
-
-
-                                    <div class="col-12">
+                                    <div class="col-6">
                                         <label for="mb_add" class="form-label small fw-bold text-dark">聯絡通訊地址</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-white"><i class="bi bi-geo-alt"></i></span>
                                             <input type="text" class="form-control" id="mb_add" name="mb_add" placeholder="請輸入聯絡地址" value="<?php echo isset($res['mb_add']) ? _fn_secure_crypto($res['mb_add'], 'de') : ''; ?>">
                                         </div>
                                     </div>
+                                    <div class="col-md-6">
+                                        <label for="mb_line" class="form-label small fw-bold text-dark">聯絡用 LINE ID <span class="text-muted fw-normal">(選填，供顧問人工聯繫)</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white"><i class="bi bi-chat-dots text-success"></i></span>
+                                            <input type="text" class="form-control" id="mb_line" name="mb_line" placeholder="請輸入您的 LINE 搜尋 ID" value="<?php echo htmlspecialchars($res['mb_line'] ?? ''); ?>">
+                                        </div>
+                                    </div>
+
+                                    
                                 </div>
 
                                 <div class="mt-4 pt-3 border-top text-end">
@@ -388,23 +536,26 @@ $(function() {
                 if (res.success === 1) {
                     showAccountAlert('success', res.message || '個人資料已成功更新並同步儲存！');
 
-                    // 若為首次完整填寫個人資料並升級為正式會員，觸發 3D 慶祝獎勵卡片
-                    if (res.profile_upgraded === 1 && window.fslEpicEngine) {
-                        window.fslEpicEngine.trigger({
-                            contentType: 'html',
-                            contentSource: window.fslEpicEngine.createCouponTemplate({
-                                bgUrl: 'imageFiles/test/<?php echo rand(1,18); ?>.jpg',
-                                points: (res.reward_pts || 100).toString(),
-                                unit: 'PTS',
-                                title: 'PROFILE COMPLETED!',
-                                subTitle: '感謝完整填寫會員資料，帳戶已正式啟用！',
-                                label: '★ 專屬完善資料獎勵點數已匯入您的帳戶 ★'
-                            }),
-                            theme: 'celebration',
-                            onConfirm: function(close) {
-                                close();
-                            }
-                        });
+                    // 若為首次完整填寫個人資料並升級為正式會員，淡出頂部提醒框並觸發 3D 慶祝獎勵卡片
+                    if (res.profile_upgraded === 1) {
+                        $('#profileIncompleteBanner').fadeOut(300);
+                        if (window.fslEpicEngine) {
+                            window.fslEpicEngine.trigger({
+                                contentType: 'html',
+                                contentSource: window.fslEpicEngine.createCouponTemplate({
+                                    bgUrl: 'imageFiles/test/<?php echo rand(1,18); ?>.jpg',
+                                    points: (res.reward_pts || 100).toString(),
+                                    unit: 'PTS',
+                                    title: 'PROFILE COMPLETED!',
+                                    subTitle: '感謝完整填寫會員資料，帳戶已正式啟用！',
+                                    label: '★ 專屬完善資料獎勵點數已匯入您的帳戶 ★'
+                                }),
+                                theme: 'celebration',
+                                onConfirm: function(close) {
+                                    close();
+                                }
+                            });
+                        }
                     }
                 } else {
                     showAccountAlert('danger', res.message || '資料更新失敗，請檢查欄位後再試。');
@@ -482,6 +633,25 @@ $(function() {
         });
     });
 
+    // 解除 Google / LINE 社群帳號綁定
+    $(document).on('click', '.btn-unbind-oauth', function() {
+        const provider = $(this).attr('data-provider');
+        const label = (provider === 'google') ? 'Google' : 'LINE';
+        fslConfirm(`解除 ${label} 綁定`, `確定要解除目前綁定的 ${label} 帳戶嗎？解除後將無法使用該社群帳號一鍵登入。`, function() {
+            if (window.fslLoader) window.fslLoader.show();
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_unbind_oauth',
+                provider: provider
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) {
+                    window.location.href = '5sl_myAccount.php?oauth_ok=1';
+                } else {
+                    fslAlert('解除失敗', res.message || '無法解除綁定，請確認您已設定登入密碼。', 'danger');
+                }
+            }, 'json');
+        }, '確認解除', '保留綁定');
+    });
 
 
 

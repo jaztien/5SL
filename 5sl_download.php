@@ -1,6 +1,7 @@
 <?php
-require_once('5sladmin/includeFiles/init.inc.php');
+require_once('5sladmin/includeFiles/cli.init.inc.php');
 require_once('5sladmin/includeFiles/db.inc.php');
+require_once('5sladmin/includeFiles/common.lib.php');
 
 $medID = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($medID <= 0) {
@@ -15,8 +16,9 @@ if (!$media) {
 }
 
 $allowMode = (int)($media['med_allow_download'] ?? 0);
-$mbID      = (int)($_SESSION['SESS_MB_ID'] ?? 0);
+$mbID      = (int)($_SESSION['mbID'] ?? $_SESSION['SESS_MB_ID'] ?? $_SESSION['user_id'] ?? 0);
 $isAdmin   = !empty($_SESSION['SESS_AD_ID']);
+
 
 // 1. 權限檢核（後台管理者預覽測試不受限制）
 if (!$isAdmin) {
@@ -68,8 +70,11 @@ if (!$isAdmin) {
   }
 }
 
-// 2. 累計安全下載次數
+// 2. 累計安全下載次數並寫入操作紀錄留痕
 DB->query("UPDATE fsl_media SET med_dl_count = med_dl_count + 1 WHERE med_id = ?", array($medID));
+if (!$isAdmin && $mbID > 0 && function_exists('_fn_write_op_log')) {
+  _fn_write_op_log(5, 501, [$media['med_title'], $media['med_category'] ?: '檔案庫'], 1, $mbID);
+}
 
 $medSource = (int)($media['med_source'] ?? 1);
 $rawUrl    = trim((string)($media['med_url'] ?? ''));

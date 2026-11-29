@@ -336,9 +336,19 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                                             <span class="fw-bold">應付實付總額</span>
                                             <span class="fs-3 fw-bold text-warning">NT$ <span id="summaryFinal"><?php echo number_format($subtotal_twd); ?></span></span>
                                         </div>
+                                        <div class="form-check text-start mb-3">
+                                            <input class="form-check-input" type="checkbox" id="chkAgreeCheckoutTerms" required>
+                                            <label class="form-check-label small text-white-50" for="chkAgreeCheckoutTerms">
+                                                我已詳細閱讀並同意 <a href="5sl_terms.php" target="_blank" class="text-warning text-decoration-underline">服務條款</a> 與 <a href="5sl_refund.php" target="_blank" class="text-warning text-decoration-underline">退費退款政策</a>
+                                            </label>
+                                        </div>
                                         <button type="submit" class="btn btn-warning text-dark fw-bold w-100 py-2 shadow-sm">
                                             <i class="bi bi-lock-fill me-1"></i>確認送出並建立訂單
                                         </button>
+                                        <div class="text-center text-white-50 mt-2" style="font-size: 0.72rem;">
+                                            點擊送出後，課程與預約名額將為您自動保留
+                                        </div>
+
                                         <div class="text-center text-white-50 mt-2" style="font-size: 0.72rem;">
                                             點擊送出即代表同意服務條款，課程與預約將自動保留名額
                                         </div>
@@ -421,25 +431,26 @@ $(function() {
         const $row   = $(this).closest('.cart-row-item');
         const cartId = $row.attr('data-cart-id');
 
-        $.post('./funcFiles/5sl_act_member.php', { action: 'act_cart_update', op: 'remove', cart_id: cartId }, function(res) {
-            if (res.success === 1) {
-                // 同步更新導航列選單內的購物車品項筆數徽章
-                if (res.cart_count > 0) {
-                    $('.nav-cart-badge').text(res.cart_count).removeClass('d-none');
-                } else {
-                    $('.nav-cart-badge').text('0').addClass('d-none');
-                }
-
-                $row.fadeOut(200, function() {
-                    $(this).remove();
-                    if ($('.cart-row-item').length === 0) {
-                        window.location.reload();
+        fslConfirm('移除購物車項目', '確定要從購物車中移除此項目嗎？', function() {
+            $.post('./funcFiles/5sl_act_member.php', { action: 'act_cart_update', op: 'remove', cart_id: cartId }, function(res) {
+                if (res.success === 1) {
+                    if (res.cart_count > 0) {
+                        $('.nav-cart-badge').text(res.cart_count).removeClass('d-none');
                     } else {
-                        recalculateCart();
+                        $('.nav-cart-badge').text('0').addClass('d-none');
                     }
-                });
-            }
-        }, 'json');
+
+                    $row.fadeOut(200, function() {
+                        $(this).remove();
+                        if ($('.cart-row-item').length === 0) {
+                            window.location.reload();
+                        } else {
+                            recalculateCart();
+                        }
+                    });
+                }
+            }, 'json');
+        }, '確定移除', '保留');
     });
 
 
@@ -451,7 +462,7 @@ $(function() {
         recalculateCart();
     });
 
-    // 發票類型與載具方式切換（改用委派事件確保 100% 觸發並顯示輸入框）
+    // 發票類型與載具方式切換
     $(document).on('change', '#selectInvType', function() {
         if ($(this).val() === '2') {
             $('#carrierBox, #carrierCodeBox').addClass('d-none');
@@ -475,46 +486,46 @@ $(function() {
         }
     });
 
-    // 4. 一鍵送出結帳表單 (呼叫 5sl_act_member.php -> act_checkout)
+    // 4. 一鍵送出結帳表單 (使用黑金確認彈窗 fslConfirm + 完整表單序列化)
     $('#formExpressCheckout').on('submit', function(e) {
         e.preventDefault();
-        if (window.fslLoader) window.fslLoader.show();
-        //const formData = $(this).serialize() + '&action=act_checkout';
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_checkout',
-            use_pts: usePts,
-            grec_id: selectedGrecId,
-            pay_gateway: payGateway,
-            pay_method: payMethod,
-            receiver_name: recvName,
-            receiver_phone: recvPhone,
-            receiver_address: recvAddr,
-            ord_note: ordNote,
+        if (!$('#chkAgreeCheckoutTerms').is(':checked')) {
+            fslAlert('請先確認條款', '請先勾選同意《服務條款》與《退費退款政策》後再送出訂單！', 'warning');
+            return;
+        }
 
-            // ▼ 就是把這 6 個「電子發票與載具」欄位加進來傳給後端 ▼
-            inv_type: $('input[name="checkoutInvType"]:checked').val(),   // 1=二聯式個人, 2=三聯式公司
-            carrier_type: $('#checkoutCarrierType').val(),                // 0=會員載具, 1=手機條碼, 2=自然人憑證
-            inv_carrier_code: $('#checkoutCarrierCode').val().trim(),     // 載具條碼 (如 /AB12345)
-            inv_tax_id: $('#checkoutTaxId').val().trim(),                 // 公司 8 碼統一編號
-            inv_company_title: $('#checkoutCompanyTitle').val().trim(),   // 公司發票抬頭
-            save_default_inv: $('#chkSaveDefaultInv').is(':checked') ? 1 : 0 // 1=記憶為預設載具, 0=不記憶
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (res.success === 1) {
-                alert(`${res.message}\n即將為您跳轉至「我的訂購」檢視訂單與電子發票明細！`);
-                window.location.href = '5sl_myOrders.php';
-            } else {
-                const $box = $('#cartAlertBox');
-                $box.removeClass('d-none alert-success').addClass('d-flex alert-danger');
-                $('#cartAlertIcon').addClass('bi-exclamation-triangle-fill');
-                $('#cartAlertMsg').text(res.message || '結帳處理失敗，請確認欄位後再試。');
-                $('html, body').animate({ scrollTop: $box.offset().top - 120 }, 300);
+        const $form    = $(this);
+        const finalTxt = $('#summaryFinal').text();
+
+        fslConfirm('確認建立訂單', `本次實付總金額為 <strong>NT$ ${finalTxt}</strong>，確定要送出並建立訂單嗎？`, function() {
+            if (window.fslLoader) window.fslLoader.show();
+
+            let postData = $form.serialize() + '&action=act_checkout';
+            if (!$('#chkSaveDefaultInv').is(':checked')) {
+                postData += '&save_default_inv=0';
             }
-        }, 'json').fail(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            alert('網路連線異常，請稍後再試。');
-        });
+
+            $.post('./funcFiles/5sl_act_member.php', postData, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) {
+                    fslAlert('訂單建立成功', `${res.message}<br>即將為您跳轉至「我的訂購」檢視訂單與電子發票明細！`, 'success', '前往我的訂購');
+                    $(document).one('click', '#fslConfirmYes', function() {
+                        window.location.href = '5sl_myOrders.php';
+                    });
+                } else {
+                    const $box = $('#cartAlertBox');
+                    $box.removeClass('d-none alert-success').addClass('d-flex alert-danger');
+                    $('#cartAlertIcon').addClass('bi-exclamation-triangle-fill');
+                    $('#cartAlertMsg').text(res.message || '結帳處理失敗，請確認欄位後再試。');
+                    $('html, body').animate({ scrollTop: $box.offset().top - 120 }, 300);
+                }
+            }, 'json').fail(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                fslAlert('連線異常', '網路連線異常，請稍後再試。', 'danger');
+            });
+        }, '確認結帳', '再檢查一下');
     });
+
 
 });
 </script>
