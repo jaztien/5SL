@@ -192,7 +192,7 @@ foreach ($events as $ev) {
             $shortT = mb_strimwidth($userText, 0, 40, '...', 'UTF-8');
             DB->query(
                 "INSERT INTO fsl_messages (parent_id, msg_created, msg_category, sender_type, sender_id, target_mode, msg_title, msg_content, msg_reply_status, msg_last_reply_at, msg_status)
-                 VALUES (0, ?, 1, 1, ?, 'admin', ?, ?, 0, ?, 1)",
+                 VALUES (0, ?, 1, 1, ?, 1, ?, ?, 0, ?, 1)",
                 [$nowStr, $mbId, "LINE 官方帳號來訊：{$shortT}", $userText, $nowStr]
             );
         }

@@ -69,7 +69,7 @@ switch ($formAcce) {
   // =========================================================================
   case 'func_noti_addnew':
     $noCat      = (int)($formData['no_category'] ?? 1);
-    $targetMode = trim((string)($formData['target_mode'] ?? 'single'));
+    $targetMode = trim((string)($formData['target_mode'] ?? 2));
     $rawTitle   = trim((string)($formData['no_title'] ?? ''));
     $rawContent = trim((string)($formData['no_content'] ?? ''));
     $noLink     = trim((string)($formData['no_link'] ?? ''));

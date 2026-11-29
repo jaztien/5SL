@@ -102,6 +102,10 @@ $replyStaLabels = array(
   3 => array('text' => '已結案歸檔', 'cls' => 'text-secondary fw-bold')
 );
 $currReplySta = (int)($res['msg_reply_status'] ?? 0);
+
+
+$geJS = _fn_getCachedJsonData('../jsonFiles/5sl_general.json');
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -192,7 +196,7 @@ $currReplySta = (int)($res['msg_reply_status'] ?? 0);
                       </li>
                       <li class="list-group-item px-0 d-flex justify-content-between">
                         <b>對象模式</b>
-                        <span class="fw-semibold"><?php echo htmlspecialchars($res['target_mode']); ?></span>
+                        <span class="fw-semibold"><?php echo htmlspecialchars($geJS['msgmode'][$res['target_mode']]['text'] ?? ''); ?></span>
                       </li>
                       <?php if ((int)$res['sender_type'] === 1):
                         $mName = !empty($res['sender_mb_name']) ? _fn_safe_dec_name($res['sender_mb_name']) : '會員 #' . $res['sender_id'];
@@ -311,20 +315,13 @@ $currReplySta = (int)($res['msg_reply_status'] ?? 0);
                         <div class="col-md-4">
                           <label for="msg_category" class="form-label small fw-bold">訊息分類 <span class="text-danger">*</span></label>
                           <select class="form-select" id="msg_category" name="msg_category" required>
-                            <option value="4">4 - 官方分眾公告</option>
-                            <option value="5">5 - 顧問專屬關懷</option>
-                            <option value="2">2 - 課程與報名相關</option>
-                            <option value="3">3 - 訂單與帳務問題</option>
-                            <option value="1">1 - 一般諮詢客服</option>
+                            <?php echo init_select_options($geJS['msgcate']); ?>
                           </select>
                         </div>
                         <div class="col-md-5">
                           <label for="target_mode" class="form-label small fw-bold">發送對象模式 <span class="text-danger">*</span></label>
                           <select class="form-select" id="target_mode" name="target_mode" required>
-                            <option value="single">single - 單一指定會員</option>
-                            <option value="multi">multi - 多筆指定會員（複選）</option>
-                            <option value="filter">filter - 條件篩選會員（等級/課程/梯次）</option>
-                            <option value="all">all - 全體有效會員廣播</option>
+                            <?php echo init_select_options($geJS['msgmode'], [1]); ?>
                           </select>
                         </div>
                         <div class="col-md-3 d-flex align-items-end">
@@ -520,9 +517,9 @@ $currReplySta = (int)($res['msg_reply_status'] ?? 0);
       $('#target_mode').on('change', function() {
         const mode = $(this).val();
         $('.target-panel').addClass('d-none');
-        if (mode === 'single') $('#panel_single').removeClass('d-none');
-        if (mode === 'multi') $('#panel_multi').removeClass('d-none');
-        if (mode === 'filter') $('#panel_filter').removeClass('d-none');
+        if (mode == 2) $('#panel_single').removeClass('d-none');
+        if (mode == 3) $('#panel_multi').removeClass('d-none');
+        if (mode == 4) $('#panel_filter').removeClass('d-none');
       });
 
       // 2. 試算條件篩選符合會員人數

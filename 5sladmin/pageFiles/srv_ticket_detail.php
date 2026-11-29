@@ -48,13 +48,18 @@ $replies = DB->query("
 // 載入管理員清單供轉派負責人
 $admins = DB->query("SELECT ad_id, ad_name FROM fsl_administrator WHERE ad_status = 1 ORDER BY ad_id ASC") ?: [];
 
+$geJS = _fn_getCachedJsonData('../jsonFiles/5sl_general.json');
+//$catLabels = $geJS['svcate'];
+/*
 $catLabels = [
-    'course'  => '課程諮詢與改期',
-    'refund'  => '退費與帳務',
-    'invoice' => '電子發票修改',
-    'system'  => '系統操作問題',
-    'general' => '其他服務諮詢'
+    0 => '不分類',
+    1 => '課程諮詢與改期',
+    2 => '退費與帳務',
+    3 => '電子發票修改',
+    4 => '系統操作問題',
+    5 => '其他服務諮詢'
 ];
+*/
 $ordStaMap = [
     1 => '待付款',
     2 => '已付款處理中',
@@ -113,7 +118,7 @@ $ordStaMap = [
                 <div class="card border-0 shadow-sm mb-3">
                     <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
                         <div>
-                            <span class="badge text-bg-primary me-1"><?php echo htmlspecialchars($catLabels[$tkt['tkt_type']] ?? '其他'); ?></span>
+                            <span class="badge text-bg-primary me-1"><?php echo htmlspecialchars($geJS['svcate'][(int)$tkt['tkt_type']]['text'] ?? '其他'); ?></span>
                             <span class="fw-bold fs-6"><?php echo htmlspecialchars($tkt['tkt_subject']); ?></span>
                         </div>
                         <small class="text-muted">立案時間：<?php echo htmlspecialchars($tkt['tkt_created']); ?></small>

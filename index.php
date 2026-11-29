@@ -69,6 +69,8 @@ if (defined('DB')) {
         }
     }
 }
+//----------------------------------------------------//
+$geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
 
 ?>
 <link rel="stylesheet" href="cssFiles/5sl_mainpage.css">
@@ -947,8 +949,7 @@ if (defined('DB')) {
     </div>
 </section>
 
-<!-- 與我們取得聯繫
-<!-- 與我們取得聯繫 -->
+<!-- 與我們取得聯繫  -->
 <section id="contactus" class="py-5 text-dark">
     <div class="container py-4" style="max-width: 680px;">
         <div class="text-center fsl-header-gap">
@@ -979,11 +980,7 @@ if (defined('DB')) {
             <div class="mb-3">
                 <label class="form-label fw-bold small text-warning">諮詢項目 <span class="text-danger">*</span></label>
                 <select class="form-select border-secondary" id="contactProjectType" name="project_type" required>
-                    <option value="" selected disabled>請選擇您的需求項目...</option>
-                    <option value="1">課程系統與一對一陪跑方案諮詢</option>
-                    <option value="2">企業／團體客製化生命藝術沙龍包班</option>
-                    <option value="3">講座邀約、媒體採訪與品牌合作</option>
-                    <option value="4">帳號帳務與其他問題建議</option>
+                    <?php echo init_select_options($geJS['svcate'] ?? []); ?>
                 </select>
             </div>
             <div class="mb-4">

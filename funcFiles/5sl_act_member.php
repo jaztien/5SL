@@ -898,9 +898,10 @@ try {
                 '課程與報名相關' => 1,
                 '訂單與帳務問題' => 2,
                 '發票與統編修改' => 3,
-                '網站與系統操作' => 4
+                '網站與系統操作' => 4,
+                '其他問題建議'   => 5
             ];
-            $tktType = $tktTypeMap[$category] ?? 0;
+            $tktType = $tktTypeMap[$category] ?? 5;
 
             try {
                 DB->query(
@@ -2692,14 +2693,14 @@ try {
                 $shortTitle = mb_strimwidth($content, 0, 40, '...', 'UTF-8');
                 DB->query(
                     "INSERT INTO fsl_messages (parent_id, msg_created, msg_category, sender_type, sender_id, target_mode, msg_title, msg_content, msg_reply_status, msg_last_reply_at, msg_status)
-                     VALUES (0, ?, 1, 1, ?, 'admin', ?, ?, 0, ?, 1)",
+                     VALUES (0, ?, 1, 1, ?, 1, ?, ?, 0, ?, 1)",
                     [$nowStr, $mb_id, "線上諮詢：{$shortTitle}", $content, $nowStr]
                 );
                 $parent_id = (int)DB->lastInsertId();
             } else {
                 DB->query(
                     "INSERT INTO fsl_messages (parent_id, msg_created, msg_category, sender_type, sender_id, target_mode, msg_title, msg_content, msg_reply_status, msg_status)
-                     VALUES (?, ?, 1, 1, ?, 'admin', '會員追問回覆', ?, 0, 1)",
+                     VALUES (?, ?, 1, 1, ?, 1, '會員追問回覆', ?, 0, 1)",
                     [$parent_id, $nowStr, $mb_id, $content]
                 );
                 DB->query(
@@ -2731,13 +2732,13 @@ try {
             } catch (Throwable $e) {
             }
 
-            // 3. 若命中自動應答，立即寫入機器人回覆 (sender_type = 3, sender_id = $matchedRobId, target_mode = 'single')
+            // 3. 若命中自動應答，立即寫入機器人回覆 (sender_type = 3, sender_id = $matchedRobId, target_mode = 2)
             if ($botReplyText !== '' && $matchedRobId > 0) {
                 $botTime = date('Y-m-d H:i:s');
                 $targetJson = json_encode([(int)$mb_id]);
                 DB->query(
                     "INSERT INTO fsl_messages (parent_id, msg_created, msg_category, sender_type, sender_id, target_mode, target_mb_ids, msg_title, msg_content, msg_reply_status, msg_status)
-                     VALUES (?, ?, 1, 3, ?, 'single', ?, '智能助理自動回覆', ?, 2, 1)",
+                     VALUES (?, ?, 1, 3, ?, 2, ?, '智能助理自動回覆', ?, 2, 1)",
                     [$parent_id, $botTime, $matchedRobId, $targetJson, $botReplyText]
                 );
                 $botMsgId = (int)DB->lastInsertId();
@@ -2779,7 +2780,7 @@ try {
                      LEFT JOIN fsl_message_reads rd ON m.msg_id = rd.msg_id AND rd.mb_id = ?
                      WHERE m.msg_status = 1 AND m.sender_type IN (2, 3) AND rd.msg_id IS NULL
                        AND (
-                         (m.target_mode IN ('single', 'multi') AND JSON_CONTAINS(m.target_mb_ids, CAST(? AS JSON)))
+                         (m.target_mode IN (2, 3) AND JSON_CONTAINS(m.target_mb_ids, CAST(? AS JSON)))
                          OR m.parent_id IN (SELECT p.msg_id FROM fsl_messages p WHERE p.parent_id = 0 AND p.sender_type = 1 AND p.sender_id = ?)
                        )",
                     [$mb_id, (string)$mb_id, $mb_id]
@@ -2954,10 +2955,11 @@ try {
                 . $message;
 
             // 1. 寫入後台「服務工單中心」資料表 (fsl_service_tickets)，讓後台紅燈徽章即時收到
+            $contactTktType = ($projectType === 1) ? 1 : (($projectType === 4) ? 2 : 5);
             DB->query(
                 "INSERT INTO fsl_service_tickets (tkt_no, mb_id, tkt_type, tkt_priority, tkt_subject, tkt_content, tkt_status)
               VALUES (?, ?, ?, 2, ?, ?, 0)",
-                [$tktNo, $mb_id, in_array($projectType, [1, 2, 3, 4], true) ? $projectType : 4, $tktSubject, $tktContent]
+                [$tktNo, $mb_id, $contactTktType, $tktSubject, $tktContent]
             );
 
             // 2. 若為已登入會員，同步寫入前台問答紀錄與操作紀錄

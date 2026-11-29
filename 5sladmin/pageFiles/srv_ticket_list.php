@@ -85,14 +85,18 @@ $rows = DB->query("
   LIMIT {$offset}, {$pageSize}
 ", $binds) ?: [];
 
+$geJS = _fn_getCachedJsonData('../jsonFiles/5sl_general.json');
+$catLabels = $geJS['svcate'];
+/*
 $catLabels = [
-    'course'  => ['label' => '課程諮詢與改期', 'cls' => 'text-bg-primary'],
-    'refund'  => ['label' => '退費與帳務',     'cls' => 'text-bg-danger'],
-    'invoice' => ['label' => '電子發票修改',   'cls' => 'text-bg-info text-dark'],
-    'system'  => ['label' => '系統操作問題',   'cls' => 'text-bg-secondary'],
-    'general' => ['label' => '其他服務諮詢',   'cls' => 'text-bg-light border text-dark']
+    0 => ['label' => '不分類',         'cls' => 'text-bg-light border text-muted'],
+    1 => ['label' => '課程諮詢與改期', 'cls' => 'text-bg-primary'],
+    2 => ['label' => '退費與帳務',     'cls' => 'text-bg-danger'],
+    3 => ['label' => '電子發票修改',   'cls' => 'text-bg-info text-dark'],
+    4 => ['label' => '系統操作問題',   'cls' => 'text-bg-secondary'],
+    5 => ['label' => '其他服務諮詢',   'cls' => 'text-bg-dark']
 ];
-
+*/
 // 載入會員清單供「代客建立工單」下拉選單使用
 $memberList = DB->query("SELECT mb_id, mb_name, mb_email FROM fsl_members WHERE mb_status != 9 ORDER BY mb_id DESC LIMIT 200") ?: [];
 
@@ -204,10 +208,7 @@ $qsBase = http_build_query($queryWithoutPage);
                     <div class="col-6 col-md-2">
                         <label class="form-label small mb-1 text-muted">問題分類</label>
                         <select name="cat" class="form-select form-select-sm">
-                            <option value="">全部分類</option>
-                            <?php foreach ($catLabels as $cKey => $cInfo): ?>
-                                <option value="<?php echo $cKey; ?>" <?php echo $catFilter === $cKey ? 'selected' : ''; ?>><?php echo $cInfo['label']; ?></option>
-                            <?php endforeach; ?>
+                            <?php echo init_select_options($geJS['svcate'] ?? [],(string)$catFilter ?? 0) ; ?>
                         </select>
                     </div>
                     <div class="col-6 col-md-2">
@@ -256,7 +257,8 @@ $qsBase = http_build_query($queryWithoutPage);
                                 $tid     = (int)$r['tkt_id'];
                                 $sta     = (int)$r['tkt_status'];
                                 $prio    = (int)$r['tkt_priority'];
-                                $catInfo = $catLabels[$r['tkt_type']] ?? $catLabels['general'];
+                                //$catInfo = $catLabels[(int)$r['tkt_type']] ?? $catLabels[0];
+
                             ?>
                                 <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
                                     <td>
@@ -266,7 +268,7 @@ $qsBase = http_build_query($queryWithoutPage);
                                         <div class="small text-muted"><?php echo substr($r['tkt_created'], 0, 16); ?></div>
                                     </td>
                                     <td>
-                                        <span class="badge <?php echo $catInfo['cls']; ?> mb-1"><?php echo $catInfo['label']; ?></span>
+                                        <span class="badge <?php echo $geJS['svcate'][(int)$r['tkt_type']]['cls']; ?> mb-1"><?php echo $geJS['svcate'][(int)$r['tkt_type']]['text']; ?></span>
                                         <div>
                                             <?php if ($prio === 3): ?>
                                                 <span class="badge text-bg-danger"><i class="bi bi-fire"></i> 特急</span>
@@ -370,11 +372,11 @@ $qsBase = http_build_query($queryWithoutPage);
                         <div class="col-7">
                             <label class="form-label small fw-bold">問題分類</label>
                             <select class="form-select" id="new_tkt_type">
-                                <option value="course">課程諮詢與改期</option>
-                                <option value="refund">退費與帳務</option>
-                                <option value="invoice">電子發票修改</option>
-                                <option value="system">系統操作問題</option>
-                                <option value="general">其他服務諮詢</option>
+                                <option value="1">1 - 課程諮詢與改期</option>
+                                <option value="2">2 - 退費與帳務</option>
+                                <option value="3">3 - 電子發票修改</option>
+                                <option value="4">4 - 系統操作問題</option>
+                                <option value="0">0 - 其他服務諮詢</option>
                             </select>
                         </div>
                         <div class="col-5">

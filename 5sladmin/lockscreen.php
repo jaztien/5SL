@@ -188,7 +188,8 @@ $(function () {
       dataType: 'json',
       success: function (data) {
         if(data['RTN'] == 1){
-          window.location.replace("pageFiles/<?php echo $fullBackURL; ?>");
+          //window.location.replace("v/<?php echo $fullBackURL; ?>");
+          window.history.back();
         } else {
           showLocalToast(data['msgType'] || 'error', data['msgStr'] || '密碼驗證錯誤！');
           $('#reenterpass').val('').focus();
@@ -203,7 +204,7 @@ $(function () {
 
   //-------- 計時自動登出 ---------
   setTimeout(function() { 
-    window.location.replace("5sladmin.php");
+    window.location.replace("./");
   }, 1800000); // 30分鐘
 });
 

@@ -45,8 +45,8 @@ if ($mb_id > 0 && defined('DB')) {
                    AND m.sender_type IN (2, 3)
                    AND rd.msg_id IS NULL
                    AND (
-                     m.target_mode = 'all'
-                     OR (m.target_mode IN ('single', 'multi') AND JSON_CONTAINS(m.target_mb_ids, CAST(? AS JSON)))
+                     m.target_mode = '5'
+                     OR (m.target_mode IN (2, 3) AND JSON_CONTAINS(m.target_mb_ids, CAST(? AS JSON)))
                      OR m.parent_id IN (SELECT p.msg_id FROM fsl_messages p WHERE p.parent_id = 0 AND p.sender_type = 1 AND p.sender_id = ?)
                    )",
                 [$mb_id, (string)$mb_id, $mb_id]

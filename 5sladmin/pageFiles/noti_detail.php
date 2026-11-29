@@ -58,6 +58,9 @@ $catLabels = array(
   3 => '3 - 客服與支援 (support)',
   4 => '4 - 優惠與活動 (promo)'
 );
+
+$geJS = _fn_getCachedJsonData('../jsonFiles/5sl_general.json');
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -193,19 +196,13 @@ $catLabels = array(
                         <div class="col-md-4">
                           <label for="no_category" class="form-label small fw-bold">通知分類 <span class="text-danger">*</span></label>
                           <select class="form-select" id="no_category" name="no_category" required>
-                            <option value="1">1 - 系統公告 (system)</option>
-                            <option value="2">2 - 訂單與課程 (order)</option>
-                            <option value="3">3 - 客服與支援 (support)</option>
-                            <option value="4">4 - 優惠與活動 (promo)</option>
+                            <?php echo init_select_options($geJS['noticate']); ?>
                           </select>
                         </div>
                         <div class="col-md-4">
                           <label for="target_mode" class="form-label small fw-bold">接收對象模式 <span class="text-danger">*</span></label>
                           <select class="form-select" id="target_mode" name="target_mode" required>
-                            <option value="single">single - 單一指定會員</option>
-                            <option value="multi">multi - 多筆群組指定會員</option>
-                            <option value="filter">filter - 條件篩選會員</option>
-                            <option value="all">all - 全站 / 等級公告廣播</option>
+                            <?php echo init_select_options($geJS['msgmode'],[1]); ?>
                           </select>
                         </div>
                         <div class="col-md-4">
@@ -366,7 +363,7 @@ $catLabels = array(
         window.parent.toastr['warning']('請檢查標示紅框的必填欄位！');
         return false;
       }
-      if ($('#target_mode').val() === 'all') {
+      if ($('#target_mode').val() === 5) {
         if (!confirm('確定要發布全站分級公告通知嗎？')) return false;
       }
       ajaxPOST(frm);
@@ -422,10 +419,10 @@ $catLabels = array(
       $('#target_mode').on('change', function() {
         const mode = $(this).val();
         $('.target-panel').addClass('d-none');
-        if (mode === 'single') $('#panel_single').removeClass('d-none');
-        if (mode === 'multi') $('#panel_multi').removeClass('d-none');
-        if (mode === 'filter') $('#panel_filter').removeClass('d-none');
-        if (mode === 'all') $('#panel_all').removeClass('d-none');
+        if (mode == 2) $('#panel_single').removeClass('d-none');
+        if (mode == 3) $('#panel_multi').removeClass('d-none');
+        if (mode == 4) $('#panel_filter').removeClass('d-none');
+        if (mode == 5) $('#panel_all').removeClass('d-none');
       });
 
       // 2. 試算條件篩選符合會員人數

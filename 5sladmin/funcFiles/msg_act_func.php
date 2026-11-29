@@ -71,7 +71,7 @@ switch ($formAcce) {
   // =========================================================================
   case 'func_msg_addnew':
     $msgCat     = (int)($formData['msg_category'] ?? 4);
-    $targetMode = trim((string)($formData['target_mode'] ?? 'single'));
+    $targetMode = trim((string)($formData['target_mode'] ?? 2));
     $isPinned   = (int)($formData['msg_is_pinned'] ?? 0);
     $msgTitle   = trim((string)($formData['msg_title'] ?? ''));
     $msgContent = trim((string)($formData['msg_content'] ?? ''));
@@ -85,7 +85,7 @@ switch ($formAcce) {
     $targetMbIds  = array();
     $targetFilter = null;
 
-    if ($targetMode === 'single') {
+    if ($targetMode === 2) {
       $singleId = (int)($formData['single_mb_id'] ?? 0);
       if ($singleId <= 0) {
         echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '請選擇單一接收會員！']);
@@ -93,7 +93,7 @@ switch ($formAcce) {
       }
       $targetMbIds = array($singleId);
 
-    } elseif ($targetMode === 'multi') {
+    } elseif ($targetMode === 3) {
       $selRaw   = trim((string)($formData['multi_mb_ids'] ?? ''));
       $txtRaw   = trim((string)($formData['multi_mb_text'] ?? ''));
       $combined = $selRaw . ',' . $txtRaw;
@@ -108,7 +108,7 @@ switch ($formAcce) {
         exit();
       }
 
-    } elseif ($targetMode === 'filter') {
+    } elseif ($targetMode === 4) {
       $lv  = trim((string)($formData['filter_mb_level'] ?? ''));
       $cid = trim((string)($formData['filter_course_id'] ?? ''));
       $sid = trim((string)($formData['filter_sess_id'] ?? ''));
@@ -123,7 +123,7 @@ switch ($formAcce) {
         exit();
       }
 
-    } elseif ($targetMode === 'all') {
+    } elseif ($targetMode === 5) {
       $targetMbIds = array();
     } else {
       echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '無效的發送對象模式！']);
@@ -160,7 +160,7 @@ switch ($formAcce) {
       }
     }
 
-    $cntLabel = ($targetMode === 'all') ? '全體有效會員' : (count($targetMbIds) . ' 位會員');
+    $cntLabel = ($targetMode === 1) ? '全體有效會員' : (count($targetMbIds) . ' 位會員');
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
@@ -209,7 +209,7 @@ switch ($formAcce) {
       'msg_category'      => (int)$rootMsg['msg_category'],
       'sender_type'       => 2, // 後台管理者
       'sender_id'         => $adID,
-      'target_mode'       => ($targetMbId > 0) ? 'single' : $rootMsg['target_mode'],
+      'target_mode'       => ($targetMbId > 0) ? 2 : $rootMsg['target_mode'],
       'target_mb_ids'     => ($targetMbId > 0) ? json_encode(array($targetMbId)) : $rootMsg['target_mb_ids'],
       'msg_title'         => 'Re: ' . $rootMsg['msg_title'],
       'msg_content'       => $replyContent,

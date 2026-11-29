@@ -99,11 +99,11 @@ $replyStaMap = array(
 );
 
 $targetModeMap = array(
-  'admin'  => '<span class="text-danger fw-bold"><i class="bi bi-arrow-down-left-circle me-1"></i>會員來訊給後台</span>',
-  'single' => '<span class="text-primary"><i class="bi bi-person me-1"></i>單一指定會員</span>',
-  'multi'  => '<span class="text-info-emphasis"><i class="bi bi-people me-1"></i>多筆指定會員</span>',
-  'filter' => '<span class="text-warning-emphasis"><i class="bi bi-funnel me-1"></i>條件篩選受眾</span>',
-  'all'    => '<span class="text-success fw-bold"><i class="bi bi-broadcast me-1"></i>全體會員廣播</span>'
+  1  => '<span class="text-danger fw-bold"><i class="bi bi-arrow-down-left-circle me-1"></i>會員來訊給後台</span>',
+  2  => '<span class="text-primary"><i class="bi bi-person me-1"></i>單一指定會員</span>',
+  3  => '<span class="text-info-emphasis"><i class="bi bi-people me-1"></i>多筆指定會員</span>',
+  4  => '<span class="text-warning-emphasis"><i class="bi bi-funnel me-1"></i>條件篩選受眾</span>',
+  5  => '<span class="text-success fw-bold"><i class="bi bi-broadcast me-1"></i>全體會員廣播</span>'
 );
 ?>
 <!DOCTYPE html>
@@ -249,7 +249,7 @@ $targetModeMap = array(
                           $mid       = (int)$row['msg_id'];
                           $sType     = (int)$row['sender_type'];
                           $rSta      = (int)$row['msg_reply_status'];
-                          $tMode     = $row['target_mode'] ?? 'single';
+                          $tMode     = $row['target_mode'] ?? 2;
                           $isPinned  = (int)($row['msg_is_pinned'] ?? 0);
 
                           if ($sType === 1) {
@@ -337,11 +337,11 @@ $targetModeMap = array(
             <label class="form-label small text-white-50">發送對象模式</label>
             <select class="form-select form-select-sm" name="searchTarget">
               <option value="">-- 全部模式 --</option>
-              <option value="admin" <?php echo ($searchTarget === 'admin') ? 'selected' : ''; ?>>會員來訊給後台</option>
-              <option value="single" <?php echo ($searchTarget === 'single') ? 'selected' : ''; ?>>單一指定會員</option>
-              <option value="multi" <?php echo ($searchTarget === 'multi') ? 'selected' : ''; ?>>多筆指定會員</option>
-              <option value="filter" <?php echo ($searchTarget === 'filter') ? 'selected' : ''; ?>>條件篩選受眾</option>
-              <option value="all" <?php echo ($searchTarget === 'all') ? 'selected' : ''; ?>>全體會員廣播</option>
+              <option value="1" <?php echo ($searchTarget === '1') ? 'selected' : ''; ?>>會員來訊給後台</option>
+              <option value="2" <?php echo ($searchTarget === '2') ? 'selected' : ''; ?>>單一指定會員</option>
+              <option value="3" <?php echo ($searchTarget === '3') ? 'selected' : ''; ?>>多筆指定會員</option>
+              <option value="4" <?php echo ($searchTarget === '4') ? 'selected' : ''; ?>>條件篩選受眾</option>
+              <option value="5" <?php echo ($searchTarget === '5') ? 'selected' : ''; ?>>全體會員廣播</option>
             </select>
           </div>
           <div class="d-grid gap-2">

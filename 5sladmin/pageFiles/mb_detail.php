@@ -168,7 +168,7 @@ $locJS = _fn_getCachedJsonData("../jsonFiles/locations.json");
                     </div>
                   </div>
                   <h3 class="profile-username text-center mt-2" id="sideMbName"><?php echo !empty($res['mb_name']) ? _fn_secure_crypto(htmlspecialchars($res['mb_name']), 'de') : ($mbID > 0 ? '未填寫姓名' : '新建立會員'); ?></h3>
-                  <p class="text-warning text-center small mb-3" id="sideMbLevel"><?php echo $mbJS['levels'][$res['mb_level']]['title'] ?? '一般會員'; ?></p>
+                  <p class="text-warning text-center small mb-3" id="sideMbLevel"><?php echo $mbJS['levels'][$res['mb_level'] ?? 0]['title'] ?? '一般會員'; ?></p>
 
                   <ul class="list-group list-group-flush mb-3">
                     <li class="list-group-item px-0 d-flex justify-content-between">
