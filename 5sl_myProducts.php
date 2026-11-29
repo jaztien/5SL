@@ -316,7 +316,7 @@ foreach ($raw_resources as $rr) {
                                                     </div>
 
                                                     <?php if (!$is_paid): ?>
-                                                        <a href="5sl_myOrders.php" class="btn btn-outline-danger btn-sm w-100 fw-bold">
+                                                        <a href="member/orders" class="btn btn-outline-danger btn-sm w-100 fw-bold">
                                                             <i class="bi bi-credit-card me-1"></i>前往訂單完成付款
                                                         </a>
                                                     <?php else:

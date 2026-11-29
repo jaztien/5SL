@@ -8,7 +8,7 @@
         <div class="container footer-logo-row position-relative d-flex align-items-center">
             <!-- 獨立 LOGO 圖層：精準向上再升高 20px (透過 CSS margin-top 達成極致破格) -->
             <div class="sticky-logo-box">
-                <a href="index.php" class="d-inline-block">
+                <a href="./" class="d-inline-block">
                     <img src="imageFiles/5slLOGO_W_200x200.png" alt="5SL LOGO" class="img-fluid">
                 </a>
             </div>
@@ -31,7 +31,7 @@
         <div class="container footer-logo-row position-relative d-flex align-items-center">
             <!-- 獨立 LOGO 圖層：精準向上再升高 20px (透過 CSS margin-top 達成極致破格) -->
             <div class="sticky-logo-box">
-                <a href="index.php" class="d-inline-block">
+                <a href="./" class="d-inline-block">
                     <img src="imageFiles/5slLOGO_B&W_200x200.png" alt="5SL LOGO" class="img-fluid">
                 </a>
             </div>
@@ -66,11 +66,11 @@
                 <div class="col-6 col-md-3 col-lg-2 offset-lg-1">
                     <h6 class="fw-bold text-white mb-3 border-bottom border-secondary pb-2">快速導覽</h6>
                     <ul class="list-unstyled small lh-lg">
-                        <li class="mb-2"><a href="index.php" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>網站首頁</a></li>
-                        <li class="mb-2"><a href="index.php#features" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>服務項目</a></li>
-                        <li class="mb-2"><a href="index.php#portfolio" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>課程介紹</a></li>
-                        <li class="mb-2"><a href="index.php#pricing" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>資費方案</a></li>
-                        <li><a href="index.php#mentor" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>顧問講師</a></li>
+                        <li class="mb-2"><a href="./" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>網站首頁</a></li>
+                        <li class="mb-2"><a href="./#features" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>服務項目</a></li>
+                        <li class="mb-2"><a href="./#portfolio" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>課程介紹</a></li>
+                        <li class="mb-2"><a href="./#pricing" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>資費方案</a></li>
+                        <li><a href="./#mentor" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>顧問講師</a></li>
                     </ul>
                 </div>
 
@@ -78,11 +78,11 @@
                 <div class="col-6 col-md-3 col-lg-2">
                     <h6 class="fw-bold text-white mb-3 border-bottom border-secondary pb-2">法律與政策</h6>
                     <ul class="list-unstyled small lh-lg">
-                        <li class="mb-2"><a href="5sl_privacy.php" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>隱私權政策</a></li>
-                        <li class="mb-2"><a href="5sl_terms.php" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>服務條款</a></li>
-                        <li class="mb-2"><a href="5sl_delivery.php" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>商品交付政策</a></li>
-                        <li class="mb-2"><a href="5sl_refund.php" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>退費退款政策</a></li>
-                        <li><a href="index.php#faqSection" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>常見問題 FAQ</a></li>
+                        <li class="mb-2"><a href="privacy" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>隱私權政策</a></li>
+                        <li class="mb-2"><a href="terms" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>服務條款</a></li>
+                        <li class="mb-2"><a href="delivery" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>商品交付政策</a></li>
+                        <li class="mb-2"><a href="refund" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>退費退款政策</a></li>
+                        <li><a href="./#faqSection" class="footer-link-item"><i class="bi bi-chevron-right small me-1"></i>常見問題 FAQ</a></li>
                     </ul>
                 </div>
 
@@ -168,7 +168,7 @@
 $wheel_keycode = 'LUCKY_WHEEL_2026';
 $wheel_awards_js = [];
 
-if (isset($DB)) {
+if (defined('DB')) {
     $lot_row = DB->row("SELECT lot_id, lot_title FROM fsl_lotteries WHERE lot_keycode = ? AND lot_status = 1", [$wheel_keycode]);
     if ($lot_row) {
         $slot_rows = DB->query(
@@ -462,7 +462,7 @@ window.fslWheelConfig = {
                     },
                     success: function(response) {
                         if (response.success) {
-                            window.location.href = 'index.php';
+                            window.location.href = './';
                         }
                     }
                 });

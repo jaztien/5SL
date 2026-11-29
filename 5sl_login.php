@@ -187,7 +187,7 @@ include_once '5sl_include_header.php';
 
                 <div class="text-center mt-5">
                     <span class="text-muted small">還沒有帳號嗎？</span>
-                    <a href="5sl_signup.php" class="text-primary fw-bold small text-decoration-none ms-1">立即免費註冊</a>
+                    <a href="signup" class="text-primary fw-bold small text-decoration-none ms-1">立即免費註冊</a>
                 </div>
             </div>
 
@@ -308,8 +308,8 @@ include_once '5sl_include_footer.php';
 
                         // 2. 【成功動作】：當使用者點選彈出視窗的「確認」鈕，或是 1.5 秒後，自動重新導向到會員訊息中心
                         const targetPage = (response.need_complete == 1)
-                            ? '5sl_myAccount.php?complete_profile=1'
-                            : '5sl_myConsole.php';
+                            ? 'member/account?complete_profile=1'
+                            : 'member/console';
 
                         $('#authAlertModal').on('hidden.bs.modal', function () {
                             window.location.href = targetPage;
@@ -335,14 +335,13 @@ include_once '5sl_include_footer.php';
                     // 還原按鈕狀態
                     //$submitBtn.attr('disabled', false).text('安全登入系統');
 
-                    // 5. 【目前測試分支】：由於您尚未建立 funcFiles/5sl_act_member.php，目前會走此分支
-                    // 為了方便您測試，我們在這裡「模擬回傳成功」的動作，讓您直接看到導航列與頭像改變的效果！
+                    // 5. 為了方便您測試，我們在這裡「模擬回傳成功」的動作，讓您直接看到導航列與頭像改變的效果！
                     showPopup('📡', 'AJAX 失敗', r.error);
 
                     setTimeout(function() {
                         // 💡 注意：由於實際 MySQL 資料庫尚未建立，此處我們先導向首頁並帶入模擬參數，
                         // 日後經由 PHP 讀取 Session 後，導航列與大頭像就會 100% 完美自動變身。
-                        window.location.href = 'index.php';
+                        window.location.href = './';
                     }, 2000);
                 }
             });

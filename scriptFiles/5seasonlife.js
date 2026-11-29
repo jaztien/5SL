@@ -188,15 +188,15 @@ $(document).ready(function () {
           }
 
           if (redirect) {
-            window.location.href = "5sl_myCart.php";
+            window.location.href = "member/cart";
           } else {
             if (confirm(`「${res.item_title}」已加入購物車（目前共 ${res.cart_count} 項）！\n\n是否立即前往結帳？`)) {
-              window.location.href = "5sl_myCart.php";
+              window.location.href = "member/cart";
             }
           }
         } else if (res.need_login === 1) {
           alert("請先登入會員帳號，即可立即預約與結帳！");
-          window.location.href = "5sl_login.php";
+          window.location.href = "./login";
         } else {
           alert(res.message || "加入購物車失敗，請稍後再試。");
         }
@@ -235,7 +235,7 @@ $(document).ready(function () {
           }
         } else if (res.need_login === 1) {
           alert("請先登入會員帳號即可加入收藏！");
-          window.location.href = "5sl_login.php";
+          window.location.href = "login";
         }
       },
       "json"

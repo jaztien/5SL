@@ -78,7 +78,7 @@
                 // 檢查登入狀態
                 if (!this.isLoggedIn) {
                     alert('請先登入 Fifth Season Life 會員帳號，即可轉動幸運大轉盤！');
-                    window.location.href = '5sl_login.php';
+                    window.location.href = 'login';
                     return;
                 }
 
@@ -150,7 +150,7 @@
                                         if (claimRes.success === 1) {
                                             alert(claimRes.message);
                                             // 若目前正好在禮物與點券頁面，自動重新整理同步餘額與禮品櫃
-                                            if (window.location.pathname.indexOf('5sl_myGifts.php') !== -1) {
+                                            if (window.location.pathname.indexOf('member/gifts') !== -1) {
                                                 window.location.reload();
                                             }
                                         }

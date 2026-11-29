@@ -28,7 +28,7 @@ $error       = trim((string)($_GET['error'] ?? ''));
 
 // 若使用者在 LINE 授權頁按取消
 if ($error !== '') {
-    header('Location: ../5sl_login.php?oauth_err=' . urlencode('您已取消 LINE 授權登入'));
+    header('Location: ../login?oauth_err=' . urlencode('您已取消 LINE 授權登入'));
     exit();
 }
 
@@ -147,7 +147,7 @@ if (!empty($fsData['friendFlag'])) {
 // 強制要求必須取得電子郵件（排除情境 A 已登入會員單純綁定帳號的情況）
 $loggedInMbId = (int)($_SESSION['mbID'] ?? 0);
 if ($loggedInMbId <= 0 && $lMail === '') {
-    header('Location: ../5sl_login.php?oauth_err=' . urlencode('登入失敗：請於 LINE 授權畫面勾選允許提供「電子郵件地址」，以作為會員帳號識別與課程通知使用！'));
+    header('Location: ../login?oauth_err=' . urlencode('登入失敗：請於 LINE 授權畫面勾選允許提供「電子郵件地址」，以作為會員帳號識別與課程通知使用！'));
     exit();
 }
 
@@ -160,11 +160,11 @@ $loggedInMbId = (int)($_SESSION['mbID'] ?? 0);
 if ($loggedInMbId > 0) {
     $occupied = (int)DB->single("SELECT mb_id FROM fsl_members WHERE mb_linesub = ? AND mb_id != ?", [$lSub, $loggedInMbId]);
     if ($occupied > 0) {
-        header('Location: ../5sl_myAccount.php?oauth_msg=' . urlencode('此 LINE 帳號已綁定其他會員帳戶！'));
+        header('Location: ../member/account?oauth_msg=' . urlencode('此 LINE 帳號已綁定其他會員帳戶！'));
         exit();
     }
     DB->update('fsl_members', ['mb_linesub' => $lSub, 'mb_line_friend' => $isLineFriend, 'mb_updated' => '[EXPR]NOW()'], ['mb_id' => $loggedInMbId]);
-    header('Location: ../5sl_myAccount.php?oauth_ok=1');
+    header('Location: ../member/account?oauth_ok=1');
     exit();
 }
 
@@ -236,8 +236,8 @@ if (function_exists('_fn_write_op_log')) {
 
 // 若為新會員或基本資料尚未完善 (mb_status === 2)，直接導向帳號身份頁引導填寫
 if ((int)$member['mb_status'] === 2) {
-    header('Location: ../5sl_myAccount.php?complete_profile=1');
+    header('Location: ../member/account?complete_profile=1');
 } else {
-    header('Location: ../5sl_myConsole.php');
+    header('Location: ../member/console');
 }
 exit();

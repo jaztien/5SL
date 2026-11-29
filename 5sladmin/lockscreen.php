@@ -2,7 +2,7 @@
 header("Expires: Mon, 26 Jul 1990 05:00:00 GMT");
 session_start();
 if(!isset($_SESSION["SESS_AD_ID"]) || empty($_SESSION["SESS_AD_ID"])){
-	header("location: 5sladmin.php?e=9"); // 遺失 SESSION，可能閒置超時，系統自動登出！
+	header("location: ./?e=9"); // 遺失 SESSION，可能閒置超時，系統自動登出！
 	exit();
 }
 $adID = intval($_SESSION["SESS_AD_ID"]);
@@ -26,7 +26,7 @@ $fullBackURL = "5sladmin_iframe.php";
 if(!empty($backURI) && strlen($backURI) % 2 === 0){
   $fullBackURL = "5sladmin_iframe.php?backURI=".$backURI;
 } else {
-  header("Location: 5sladmin.php");
+  header("Location: ./");
   exit();
 }
 ?>
@@ -114,7 +114,7 @@ if(!empty($backURI) && strlen($backURI) % 2 === 0){
     操作功能已鎖定，請輸入密碼回復至鎖定前頁面
   </div>
   <div class="text-center mb-3">
-    <a href="5sladmin.php" class="text-decoration-none">或使用其他帳號登入</a>
+    <a href="login" class="text-decoration-none">或使用其他帳號登入</a>
   </div>
   <div class="help-block text-center small text-secondary mb-4">
     請注意！超過 30 分鐘沒有登入動作，將自動完全登出系統。

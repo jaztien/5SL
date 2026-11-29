@@ -8,7 +8,7 @@ $statusTitle = '無效的驗證連結';
 $statusMsg   = '找不到對應的驗證資訊，此連結可能已經使用過、格式不完整或已失效。';
 $memberTitle = '';
 
-if ($token !== '' && preg_match('/^[a-f0-9]{32}$/i', $token) && isset($DB)) {
+if ($token !== '' && preg_match('/^[a-f0-9]{32}$/i', $token) && defined('DB')) {
     $vcRow = DB->row(
         "SELECT vc.vc_id, vc.mb_id, vc.vc_expiretime, m.mb_title, m.mb_email_verified
          FROM fsl_verify_codes vc
@@ -72,7 +72,7 @@ if ($token !== '' && preg_match('/^[a-f0-9]{32}$/i', $token) && isset($DB)) {
                         </div>
                         <h5 class="fw-bold text-dark mb-2"><?php echo htmlspecialchars($statusTitle); ?></h5>
                         <p class="text-muted small lh-lg mb-4"><?php echo htmlspecialchars($statusMsg); ?></p>
-                        <a href="5sl_login.php" class="btn btn-dark text-warning fw-bold w-100 py-2 shadow-sm">
+                        <a href="login" class="btn btn-dark text-warning fw-bold w-100 py-2 shadow-sm">
                             <i class="bi bi-box-arrow-in-right me-1"></i>立即前往會員登入
                         </a>
 
@@ -99,8 +99,8 @@ if ($token !== '' && preg_match('/^[a-f0-9]{32}$/i', $token) && isset($DB)) {
                         <h5 class="fw-bold text-dark mb-2"><?php echo htmlspecialchars($statusTitle); ?></h5>
                         <p class="text-muted small lh-lg mb-4"><?php echo htmlspecialchars($statusMsg); ?></p>
                         <div class="d-grid gap-2">
-                            <a href="5sl_login.php" class="btn btn-dark text-warning fw-bold py-2">返回會員登入頁（可重發驗證信）</a>
-                            <a href="5sl_signup.php" class="btn btn-outline-secondary btn-sm">前往註冊新帳號</a>
+                            <a href="login" class="btn btn-dark text-warning fw-bold py-2">返回會員登入頁（可重發驗證信）</a>
+                            <a href="signup" class="btn btn-outline-secondary btn-sm">前往註冊新帳號</a>
                         </div>
                     <?php endif; ?>
                 </div>

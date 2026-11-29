@@ -6,7 +6,7 @@ $token      = trim($_GET['token'] ?? '');
 $tokenValid = false;
 $errMsg     = '無效或已過期的密碼重設連結，請返回登入頁重新申請。';
 
-if ($token !== '' && preg_match('/^[a-f0-9]{32}$/i', $token) && isset($DB)) {
+if ($token !== '' && preg_match('/^[a-f0-9]{32}$/i', $token) && defined('DB')) {
     $vcRow = DB->row(
         "SELECT vc_id, vc_expiretime FROM fsl_verify_codes WHERE vc_verifycode = ? AND vc_mode = 2 LIMIT 1",
         [$token]
@@ -54,7 +54,7 @@ if ($token !== '' && preg_match('/^[a-f0-9]{32}$/i', $token) && isset($DB)) {
                             </div>
                             <h5 class="fw-bold text-dark mb-2">連結已失效</h5>
                             <p class="text-muted small mb-4"><?php echo htmlspecialchars($errMsg); ?></p>
-                            <a href="5sl_login.php" class="btn btn-dark text-warning fw-bold w-100 py-2">返回會員登入頁</a>
+                            <a href="login" class="btn btn-dark text-warning fw-bold w-100 py-2">返回會員登入頁</a>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -89,7 +89,7 @@ $(function() {
             if (res.success === 1) {
                 $('#resetPwdAlert').removeClass('text-danger').addClass('text-success').text(res.message);
                 setTimeout(function() {
-                    window.location.href = '5sl_login.php';
+                    window.location.href = 'login';
                 }, 1500);
             } else {
                 $('#resetPwdAlert').removeClass('text-success').addClass('text-danger').text(res.message || '重設失敗');

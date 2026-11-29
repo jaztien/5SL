@@ -393,7 +393,7 @@ if (is_array($all_merch_rows)) {
                             <h5 class="fw-bold text-dark mb-0">
                                 <i class="bi bi-calendar2-week-fill me-2 text-warning"></i>近期課程與服務排程提醒
                             </h5>
-                            <a href="5sl_myProducts.php" class="small text-decoration-none fw-bold text-primary">
+                            <a href="member/products" class="small text-decoration-none fw-bold text-primary">
                                 管理全部課程與預約 <i class="bi bi-chevron-right"></i>
                             </a>
                         </div>
@@ -403,7 +403,7 @@ if (is_array($all_merch_rows)) {
                                 <div class="col-12">
                                     <div class="p-4 rounded-3 border bg-light text-center">
                                         <p class="text-muted small mb-2">目前尚無已排定的近期課程或一對一顧問預約行程。</p>
-                                        <a href="5sl_myProducts.php" class="btn btn-dark text-warning btn-sm fw-bold px-3">
+                                        <a href="member/products" class="btn btn-dark text-warning btn-sm fw-bold px-3">
                                             <i class="bi bi-calendar-plus me-1"></i>立即預約一對一顧問輔導
                                         </a>
                                     </div>

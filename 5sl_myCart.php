@@ -2,7 +2,7 @@
 // 宣告當前頁面身分為 myCart（購物車與結帳）
 $current_page = 'myCart';
 
-// 引入共用頁首（Session 檢查與 $DB 已於此載入）
+// 引入共用頁首（Session 檢查與 DB 已於此載入）
 include_once '5sl_include_header.php';
 
 $mb_id = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
@@ -147,8 +147,8 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                             <h5 class="fw-bold text-dark mb-2">您的購物車目前還是空的</h5>
                             <p class="text-muted small mb-4">探索《步步向光》陪跑課程、一對一深度陪談或生命整理美學商品，開啟您的第五季旅程！</p>
                             <div class="d-flex justify-content-center gap-2">
-                                <a href="index.php#pricing" class="btn btn-dark text-warning fw-bold px-4">前往探索課程與服務</a>
-                                <a href="5sl_myOrders.php" class="btn btn-outline-secondary px-4">檢視歷史訂單</a>
+                                <a href="./#pricing" class="btn btn-dark text-warning fw-bold px-4">前往探索課程與服務</a>
+                                <a href="member/orders" class="btn btn-outline-secondary px-4">檢視歷史訂單</a>
                             </div>
                         </div>
                     <?php else: ?>
@@ -339,7 +339,7 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                                         <div class="form-check text-start mb-3">
                                             <input class="form-check-input" type="checkbox" id="chkAgreeCheckoutTerms" required>
                                             <label class="form-check-label small text-white-50" for="chkAgreeCheckoutTerms">
-                                                我已詳細閱讀並同意 <a href="5sl_terms.php" target="_blank" class="text-warning text-decoration-underline">服務條款</a> 與 <a href="5sl_refund.php" target="_blank" class="text-warning text-decoration-underline">退費退款政策</a>
+                                                我已詳細閱讀並同意 <a href="terms" target="_blank" class="text-warning text-decoration-underline">服務條款</a> 與 <a href="refund" target="_blank" class="text-warning text-decoration-underline">退費退款政策</a>
                                             </label>
                                         </div>
                                         <button type="submit" class="btn btn-warning text-dark fw-bold w-100 py-2 shadow-sm">

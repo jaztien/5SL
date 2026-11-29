@@ -31,7 +31,7 @@ echo '('.$length.')';
 exit();
 
 $prARR = array();
-$prr = $DB->query("SELECT * FROM fh.merch_prices WHERE merch_id=?",array(96));
+$prr = DB->query("SELECT * FROM fh.merch_prices WHERE merch_id=?",array(96));
 $i = 0;
 while($i<count($prr)){
   $prARR['date'][$i] =  date_format(date_create($prr[$i]['mdpr_create']),"Y-m-d");
@@ -71,7 +71,7 @@ exit();
 $adID = 1;
 $mbID = 96;
 $mbNickname = '測試會員';
-$ilog = $DB->insSysLogs($adID, $mbID, 1111, '["'.$adID.'","'.$mbNickname.'"]');//寫入操作記錄
+$ilog = DB->insSysLogs($adID, $mbID, 1111, '["'.$adID.'","'.$mbNickname.'"]');//寫入操作記錄
 echo $ilog;
 exit();
 echo (new DateTime('2026-08-30 12:34:56'))->modify('+180 days')->format('Y-m-d H:i:s');
@@ -179,7 +179,7 @@ exit();
     $currCol = $_POST['currCol'] ?? '';//單字元 int 會員種類
     $rawPassword = '11111111';
     $listSql = "SELECT * FROM members";
-    $sr = $DB->query($listSql);
+    $sr = DB->query($listSql);
     if (!empty($sr) && is_array($sr)) {
         foreach ($sr as $item) {
           if(!isset($item[$currCol]) || empty($item[$currCol])){
@@ -212,11 +212,11 @@ exit();
                 $check['mb_account'] == _fn_FH_crypto($item['mb_account']) && 
                 $check['mb_password'] == 1 && 
                 $check['mb_email'] == _fn_FH_crypto($item['mb_email'])){
-                $DB->beginTransaction();
+                DB->beginTransaction();
                 try {
-                    //$up = $DB->update('fh.members', $upARR, array('mb_id'=>$item['mb_id']));
+                    //$up = DB->update('fh.members', $upARR, array('mb_id'=>$item['mb_id']));
                     $up = 1;
-                    $DB->commit();
+                    DB->commit();
                     if ($up) {
                         echo "<div style='color:green;'>更新成功</div>";
                         echo "ID: " . $item['mb_id'] . "<br>";
@@ -226,7 +226,7 @@ exit();
                         echo "<br><br>";
                     }
                 } catch (Exception $e) {
-                    $DB->rollBack();
+                    DB->rollBack();
                     echo "<div style='color:red;'>更新失敗</div>";
                     echo "ID: " . $item['mb_id'] . "<br>";
                 }
@@ -252,7 +252,7 @@ exit();
             //if($newDEval == $oldDEval){
               $upARR[$currCol] = $newENval;
               //if($currCol == 'mb_account') $upARR['mb_account_hash'] = $newHash;
-              //$up = $DB->update('fh.members', $upARR, array('mb_id'=>$item['mb_id']));
+              //$up = DB->update('fh.members', $upARR, array('mb_id'=>$item['mb_id']));
               $up = 1;
               if($up){
                 echo "<div style='color:green;'>更新成功</div>";
@@ -339,7 +339,7 @@ exit();
             }//當 $ifCotype 賦值時，「合作方種類」欄位為其一的搜尋條件
 */
         echo '[{"id":"0","text":"查無資料"}]';exit();
-        $res = $DB->query($sql,array($search));
+        $res = DB->query($sql,array($search));
         $totalMB = count($res);
 
         if($totalMB>0){
@@ -403,7 +403,7 @@ foreach ($idArray2 as $key => $value) {
   $inArr = array(
     "prep_m_bcid" => $value,
   );
-  $invIns = $DB->insert('fh.prep_bcmodel',$inArr);
+  $invIns = DB->insert('fh.prep_bcmodel',$inArr);
 }
 
 
@@ -514,9 +514,9 @@ $coordArray = explode(' ', $coordinates);
 print_r(_fn_stringto_geography($coordinates));
 //echo $coordinates;
 exit();
-//$pres = $DB->query("INSERT INTO fh.coordtest (test_coordinates) VALUES(geography::STGeomFromText('POLYGON((121.4821322 24.9620919,121.4818416 24.9613964,121.4810703 24.9611803,121.4808971 24.9611067,121.4812800 24.9601489,121.4820740 24.9589330,121.4825353 24.9585051,121.4830396 24.9583397,121.4840052 24.9586704,121.4843377 24.9586023,121.4852132 24.9589384,121.4848323 24.9597265,121.4845110 24.9603806,121.4837919 24.9601923,121.4831162 24.9600272,121.4826616 24.9603507,121.4824937 24.9606955,121.4826325 24.9611024,121.4828851 24.9616230,121.4827685 24.9620126,121.4821322 24.9620919))', 4326))", array());
-//$pres = $DB->query("INSERT INTO fh.coordtest (test_coordinates) VALUES(geography::STGeomFromText('POINT(121.4821322 24.9620919)', 4326))", array());
-$pres = $DB->query("SELECT test_coordinates.EnvelopeCenter().Lat AS lat,test_coordinates.EnvelopeCenter().Long AS lng FROM fh.coordtest WHERE test_id = ?", array(2));
+//$pres = DB->query("INSERT INTO fh.coordtest (test_coordinates) VALUES(geography::STGeomFromText('POLYGON((121.4821322 24.9620919,121.4818416 24.9613964,121.4810703 24.9611803,121.4808971 24.9611067,121.4812800 24.9601489,121.4820740 24.9589330,121.4825353 24.9585051,121.4830396 24.9583397,121.4840052 24.9586704,121.4843377 24.9586023,121.4852132 24.9589384,121.4848323 24.9597265,121.4845110 24.9603806,121.4837919 24.9601923,121.4831162 24.9600272,121.4826616 24.9603507,121.4824937 24.9606955,121.4826325 24.9611024,121.4828851 24.9616230,121.4827685 24.9620126,121.4821322 24.9620919))', 4326))", array());
+//$pres = DB->query("INSERT INTO fh.coordtest (test_coordinates) VALUES(geography::STGeomFromText('POINT(121.4821322 24.9620919)', 4326))", array());
+$pres = DB->query("SELECT test_coordinates.EnvelopeCenter().Lat AS lat,test_coordinates.EnvelopeCenter().Long AS lng FROM fh.coordtest WHERE test_id = ?", array(2));
 //使用CURL截取網頁內容 @g.EnvelopeCenter().Lat
 
     //$setURL = "https://www.openstreetmap.org/way/261259401";
@@ -531,7 +531,7 @@ exit();
 echo $commGet;
 /*
 
-$pres = $DB->query("
+$pres = DB->query("
 SELECT
  test_coordinates.STDistance(geography::STGeomFromText('Point(121.48419369910161 24.95877879854515)', 4326)) AS disTance
  ,test_coordinates.STGeometryType() AS coordType 
@@ -554,8 +554,8 @@ exit();
 
 
 
-$res = $DB->query("SELECT merch_add,merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) AS Distance FROM fh.merchandise WHERE merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) < ?", array(500));
-//$res = $DB->query("SELECT merch_add,merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) AS Distance FROM fh.merchandise WHERE merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) < ?", array(500));
+$res = DB->query("SELECT merch_add,merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) AS Distance FROM fh.merchandise WHERE merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) < ?", array(500));
+//$res = DB->query("SELECT merch_add,merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) AS Distance FROM fh.merchandise WHERE merch_coordinates.STDistance(geography::STGeomFromText('Point(121.51399994 25.04879951)', 4326)) < ?", array(500));
 
 echo "<pre>";
 print_r($res);
@@ -567,7 +567,7 @@ echo "</pre>";
           FROM fh.merchandise
           WHERE merch_status >= ?
       ) AS c WHERE c.disTance < ?"; 
-  $Sres = $DB->query($Ssql, array(0, 500));
+  $Sres = DB->query($Ssql, array(0, 500));
 
 echo "<pre>";
 print_r($Sres);
@@ -579,7 +579,7 @@ exit();
 
 //scrc_coordinates = geography::STGeomFromText(null, 4326)
 $dt = strtotime('2025-05-21 21:28:27');
-$up = $DB->query("UPDATE fh.socialcircle SET scrc_coordinates = geography::STGeomFromText(null, 4326) WHERE scrc_id = ?", array(1));
+$up = DB->query("UPDATE fh.socialcircle SET scrc_coordinates = geography::STGeomFromText(null, 4326) WHERE scrc_id = ?", array(1));
 
 echo "<pre>";
 print_r($up);
@@ -599,7 +599,7 @@ $hcsql .= " AND opd_type='2'";//種類為加價購
 $hcsql .= " AND opd_mode='1'";//模式為依欄位值計時（精選好物僅能使用依欄位值計時模式）
 $hcsql .= " AND opd_startdate<=? AND opd_enddate>=?";//於有效時間內
 $hcsql .= " AND opd_status='1'";//狀態為啟用
-$hCres = $DB->query($hcsql, array(time(),time()));//使用 FETCH_COLUMN 來回傳一維陣列, PDO::FETCH_COLUMN
+$hCres = DB->query($hcsql, array(time(),time()));//使用 FETCH_COLUMN 來回傳一維陣列, PDO::FETCH_COLUMN
 //------------------- 將全部精選好物進行篩濾並分類 -------------------//
 $checkOpt = array();
 $rsOpt = array();
@@ -620,7 +620,7 @@ foreach($hCres AS $key => $value){
             $preSql .= ") IS NOT NULL THEN 1 ELSE 0 END) AS topHot";
         }
         $preSql .= " FROM fh.merchandise m WHERE m.merch_id=?";
-        $preRes = $DB->row($preSql, array($nowMdID));
+        $preRes = DB->row($preSql, array($nowMdID));
         //將結果加入對應銷售模式的陣列
         if($preRes['merch_rsoptions'] == 'S'){//售屋模式
             $rsOpt['S'][] = $value;
@@ -652,7 +652,7 @@ exit();
 
 
 $sql = "SELECT tn_title,tn_id,tn_entitle FROM fh.trafficnode WHERE tn_district=? AND tn_type=? AND tn_status=?";
-$res = $DB->query($sql, array(1101,1,1), PDO::FETCH_GROUP|PDO::FETCH_ASSOC);
+$res = DB->query($sql, array(1101,1,1), PDO::FETCH_GROUP|PDO::FETCH_ASSOC);
 $filterObj = array();
 foreach($res as $key => $value){
   $filterObj[] = array('tn_id'=>$value[0]['tn_id'],'tn_title'=>$key,'tn_entitle'=>$value[0]['tn_entitle']);
@@ -687,7 +687,7 @@ WHERE
   T.Distance < ?
 ";
 
-$res = $DB->query($sql,array(1000));
+$res = DB->query($sql,array(1000));
 echo "<pre>";
 print_r($res);
 echo "</pre>";
@@ -754,8 +754,8 @@ $Ssql .= " WHERE md.merch_status=?";
 //$Ssql .= " HAVING ((6378.138 * acos( cos( radians(?) ) * cos( radians(md.merch_lat) ) * cos( radians(md.merch_lng) - radians(?) ) + sin( radians(?) ) * sin( radians( md.merch_lat ) ) ) ) * 1000 ) < ?";
 //$Ssql .= " HAVING disTance < ?";
 //$Ssql .= " HAVING (CAST(md.merch_certarea AS INT) + CAST(md.merch_otherarea AS INT) + CAST(md.merch_amearea AS INT)) > ?";
-//$Sres = $DB->query($Ssql,array($searchLAT,$searchLNG,$searchLAT,1,50000));
-$Sres = $DB->query($Ssql,array(1));
+//$Sres = DB->query($Ssql,array($searchLAT,$searchLNG,$searchLAT,1,50000));
+$Sres = DB->query($Ssql,array(1));
 /*
 $countArray = array('totalNum'=>!empty($Sres[0]['totalNum']) ? $Sres[0]['totalNum'] : 0,'selfNum'=>!empty($Sres[0]['selfNum']) ? $Sres[0]['selfNum'] : 0,'agentNum'=>!empty($Sres[0]['agentNum']) ? $Sres[0]['agentNum'] : 0);
 $searchArray = $Sres;
@@ -786,7 +786,7 @@ $Ssql .= " WHERE md.merch_status=?";//,(GETDATE() - merch_finish) AS MDAge
 
 
 
-$res = $DB->query($sql,array($lat,$lat,$lng,1,4,1,50000));//搜尋距離臺北車站500公尺內目標
+$res = DB->query($sql,array($lat,$lat,$lng,1,4,1,50000));//搜尋距離臺北車站500公尺內目標
 
 
 var_export($res);

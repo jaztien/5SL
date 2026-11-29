@@ -175,7 +175,7 @@ include_once '5sl_include_header.php';
                     </div>
                     <div class="form-check mb-4">
                         <input class="form-check-input" type="checkbox" id="regAgree" required>
-                        <label class="form-check-label small text-muted" for="regAgree">我已詳細閱讀並同意 <a href="5sl_terms.php" target="_blank" class="text-primary text-decoration-none fw-bold">會員服務條款</a> 與 <a href="5sl_privacy.php" target="_blank" class="text-primary text-decoration-none fw-bold">隱私權政策</a> <span class="text-danger">*</span></label>
+                        <label class="form-check-label small text-muted" for="regAgree">我已詳細閱讀並同意 <a href="terms" target="_blank" class="text-primary text-decoration-none fw-bold">會員服務條款</a> 與 <a href="privacy" target="_blank" class="text-primary text-decoration-none fw-bold">隱私權政策</a> <span class="text-danger">*</span></label>
                     </div>
 
                     <!-- 收取通知與同意聲明 (維持不變)... -->
@@ -207,7 +207,7 @@ include_once '5sl_include_header.php';
 
                 <div class="text-center mt-5">
                     <span class="text-muted small">已經是會員了？</span>
-                    <a href="5sl_login.php" class="text-dark fw-bold small text-decoration-none ms-1">立即登入專區</a>
+                    <a href="login" class="text-dark fw-bold small text-decoration-none ms-1">立即登入專區</a>
                 </div>
             </div>
 
@@ -306,7 +306,7 @@ include_once '5sl_include_footer.php';
                         if (response.success == 1) {
                             showPopup('📧', '註冊申請成功', response.message || '認證信件已寄出，請前往您的 Email 完成驗證。');
                             $('#authAlertModal').on('hidden.bs.modal', function() {
-                                window.location.href = '5sl_login.php';
+                                window.location.href = 'login';
                             });
                         } else {
                             showPopup('❌', '註冊失敗', response.message || '註冊失敗，請檢查輸入資料。');

@@ -11,7 +11,7 @@ $mb_id = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
 $subnavi_items = [
     [
         'key'       => 'myConsole',
-        'url'       => '5sl_myConsole.php',
+        'url'       => 'member/console',
         'icon'      => 'bi-grid-1x2-fill',
         'label'     => '訊息中心',
         'sub'       => '通知與客服主控台',
@@ -21,7 +21,7 @@ $subnavi_items = [
     ],
     [
         'key'      => 'myAccount',
-        'url'      => '5sl_myAccount.php',
+        'url'      => 'member/account',
         'icon'     => 'bi-person-badge-fill',
         'label'    => '帳號身份',
         'sub'      => '個人資料與密碼安全',
@@ -29,7 +29,7 @@ $subnavi_items = [
     ],
     [
         'key'      => 'myProducts',
-        'url'      => '5sl_myProducts.php',
+        'url'      => 'member/products',
         'icon'     => 'bi-journal-bookmark-fill',
         'label'    => '課程與服務',
         'sub'      => '限定內容與訂閱管理',
@@ -37,7 +37,7 @@ $subnavi_items = [
     ],
     [
         'key'      => 'myGifts',
-        'url'      => '5sl_myGifts.php',
+        'url'      => 'member/gifts',
         'icon'     => 'bi-gift-fill',
         'label'    => '禮物與點券',
         'sub'      => 'VIP 等級與紅利錢包',
@@ -47,7 +47,7 @@ $subnavi_items = [
     ],
     [
         'key'      => 'myOrders',
-        'url'      => '5sl_myOrders.php',
+        'url'      => 'member/orders',
         'icon'     => 'bi-receipt-cutoff',
         'label'    => '我的訂購',
         'sub'      => '歷史訂單與售後申請',
@@ -55,7 +55,7 @@ $subnavi_items = [
     ],
     [
         'key'      => 'myQuests',
-        'url'      => '5sl_myQuests.php',
+        'url'      => 'member/quests',
         'icon'     => 'bi-trophy-fill',
         'label'    => '我的任務',
         'sub'      => '等級挑戰與通關大禮',
@@ -97,7 +97,7 @@ $subnavi_items = [
                 <div class="fs-4 fw-bold text-warning" style="font-family: 'Montserrat', sans-serif;">
                     <?php echo number_format($member_pts ?? 0); ?> <span class="fs-6 fw-normal text-white-50">PTS</span>
                 </div>
-                <a href="5sl_myGifts.php" class="text-warning text-decoration-none fw-bold" style="font-size: 0.75rem;">
+                <a href="member/gifts" class="text-warning text-decoration-none fw-bold" style="font-size: 0.75rem;">
                     兌換 <i class="bi bi-chevron-right"></i>
                 </a>
             </div>

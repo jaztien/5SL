@@ -9,6 +9,13 @@ $currURI   = "5sladmin_startpage.html";
 if (!empty($iFrameURI) && strlen($iFrameURI) % 2 === 0) {
   $currURI = hex2bin($iFrameURI);
 }
+// 統一剝除內部連結的 .php 副檔名（保留 ? 查詢參數）
+$fnCleanAdminUrl = function ($url) {
+  $u = trim((string)$url);
+  if ($u === '' || $u === '#') return '#';
+  return preg_replace('/\.php(?=\?|$)/i', '', $u);
+};
+$currURI = $fnCleanAdminUrl($currURI);
 
 $currAdId = (int)($_SESSION['SESS_AD_ID'] ?? 0);
 
@@ -265,27 +272,27 @@ unset($lv1);
               </span>
               <?php if ($pendingMsgCount > 0): ?>
                 <div class="dropdown-divider"></div>
-                <a href="msg_list.php" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="msg_list" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
                   <span><i class="bi bi-chat-left-text text-danger me-2"></i>會員雙向留言待回覆</span>
                   <span class="badge text-bg-danger rounded-pill"><?php echo $pendingMsgCount; ?></span>
                 </a>
               <?php endif; ?>
               <?php if ($pendingRobotCount > 0): ?>
                 <div class="dropdown-divider"></div>
-                <a href="robot_list.php" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="robot_list" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
                   <span><i class="bi bi-robot text-danger me-2"></i>自動應答待優化對話</span>
                   <span class="badge text-bg-danger rounded-pill"><?php echo $pendingRobotCount; ?></span>
                 </a>
               <?php endif; ?>
               <?php if ($pendingTicketCount > 0): ?>
                 <div class="dropdown-divider"></div>
-                <a href="srv_ticket_list.php" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="srv_ticket_list" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
                   <span><i class="bi bi-headset text-danger me-2"></i>服務工單待受理/處理</span>
                   <span class="badge text-bg-danger rounded-pill"><?php echo $pendingTicketCount; ?></span>
                 </a>
               <?php endif; ?>
               <div class="dropdown-divider"></div>
-              <a href="msg_list.php" target="iFrame_main" class="dropdown-item dropdown-footer">瀏覽所有前後台雙向訊息</a>
+              <a href="msg_list" target="iFrame_main" class="dropdown-item dropdown-footer">瀏覽所有前後台雙向訊息</a>
             </div>
           </li>
 
@@ -301,34 +308,34 @@ unset($lv1);
               </span>
               <?php if ($pendingConsultCount > 0): ?>
                 <div class="dropdown-divider"></div>
-                <a href="consult_booking_list.php" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="consult_booking_list" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
                   <span><i class="bi bi-calendar-check text-danger me-2"></i>一對一諮詢預約待審核</span>
                   <span class="badge text-bg-danger rounded-pill"><?php echo $pendingConsultCount; ?></span>
                 </a>
               <?php endif; ?>
               <?php if ($unreadAdminNotiCount > 0): ?>
                 <div class="dropdown-divider"></div>
-                <a href="noti_list.php" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="noti_list" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
                   <span><i class="bi bi-person-check-fill text-success me-2"></i>指派給您的未讀通知</span>
                   <span class="badge text-bg-success rounded-pill"><?php echo $unreadAdminNotiCount; ?></span>
                 </a>
               <?php endif; ?>
               <?php if ($pendingArtiCount > 0): ?>
                 <div class="dropdown-divider"></div>
-                <a href="art_list.php" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="art_list" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
                   <span><i class="bi bi-file-earmark-richtext text-warning me-2"></i>圖文模板待審案件</span>
                   <span class="badge text-bg-warning rounded-pill"><?php echo $pendingArtiCount; ?></span>
                 </a>
               <?php endif; ?>
               <?php if ($fragTableCount > 0): ?>
                 <div class="dropdown-divider"></div>
-                <a href="sys_db_maint.php" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
+                <a href="sys_db_maint" target="iFrame_main" class="dropdown-item d-flex justify-content-between align-items-center">
                   <span><i class="bi bi-database-gear text-danger me-2"></i>資料表建議最佳化維護</span>
                   <span class="badge text-bg-danger rounded-pill"><?php echo $fragTableCount; ?></span>
                 </a>
               <?php endif; ?>
               <div class="dropdown-divider"></div>
-              <a href="noti_list.php" target="iFrame_main" class="dropdown-item dropdown-footer">瀏覽所有站內通知紀錄</a>
+              <a href="noti_list" target="iFrame_main" class="dropdown-item dropdown-footer">瀏覽所有站內通知紀錄</a>
             </div>
           </li>
 
@@ -344,7 +351,7 @@ unset($lv1);
               </div>
               <span class="dropdown-header text-center d-block"><?php echo $_SESSION['SESS_AD_NICK']; ?></span>
               <div class="dropdown-divider"></div>
-              <a href="ad_profile.php?currID=<?php echo $_SESSION['SESS_AD_ID']; ?>" target="iFrame_main" class="dropdown-item" style="cursor:pointer;">
+              <a href="ad_profile?currID=<?php echo $_SESSION['SESS_AD_ID']; ?>" target="iFrame_main" class="dropdown-item" style="cursor:pointer;">
                 <i class="bi bi-person float-end mt-1"></i> 編輯個人資料
               </a>
               <div class="dropdown-divider"></div>
@@ -397,8 +404,9 @@ unset($lv1);
                   $topIcon  = !empty($rawIcon1) ? ' '.str_replace('fa-', 'bi-', $rawIcon1) : ' bi-folder';
 
                   echo '<li data-pagecode="'.$sidebar[$i]['pagecode'].'" class="nav-item">';
-                  $target1 = ($sidebar[$i]['url'] != '#' && !empty($sidebar[$i]['url'])) ? ' target="iFrame_main"' : '';
-                  echo '<a href="'.$sidebar[$i]['url'].'"'.$target1.' class="nav-link">';
+                  $url1    = $fnCleanAdminUrl($sidebar[$i]['url'] ?? '');
+                  $target1 = ($url1 != '#') ? ' target="iFrame_main"' : '';
+                  echo '<a href="'.$url1.'"'.$target1.' class="nav-link">';
                   echo '<i class="nav-icon bi'.$topIcon.'"></i>';
                   echo '<p>';
                   echo $sidebar[$i]['title'];
@@ -430,8 +438,9 @@ unset($lv1);
                           }
 
                           echo '<li data-pagecode="'.$sidebar2[$si]['pagecode'].'" class="nav-item">';
-                          $target2 = ($sidebar2[$si]['url'] != '#' && !empty($sidebar2[$si]['url'])) ? ' target="iFrame_main"' : '';
-                          echo '<a href="'.$sidebar2[$si]['url'].'"'.$target2.' class="nav-link">';
+                          $url2    = $fnCleanAdminUrl($sidebar2[$si]['url'] ?? '');
+                          $target2 = ($url2 != '#') ? ' target="iFrame_main"' : '';
+                          echo '<a href="'.$url2.'"'.$target2.' class="nav-link">';
                           echo '<i class="nav-icon'.$subIcon2.'"></i>';
                           echo '<p>';
                           echo $sidebar2[$si]['title'];
@@ -457,8 +466,9 @@ unset($lv1);
                               $ti = 0;
                               while ($ti < $subnum3) {
                                   echo '<li data-pagecode="'.$sidebar3[$ti]['pagecode'].'" class="nav-item">';
-                                  $target3 = ($sidebar3[$ti]['url'] != '#' && !empty($sidebar3[$ti]['url'])) ? ' target="iFrame_main"' : '';
-                                  echo '<a href="'.$sidebar3[$ti]['url'].'"'.$target3.' class="nav-link">';
+                                  $url3    = $fnCleanAdminUrl($sidebar3[$ti]['url'] ?? '');
+                                  $target3 = ($url3 != '#') ? ' target="iFrame_main"' : '';
+                                  echo '<a href="'.$url3.'"'.$target3.' class="nav-link">';
                                   echo '<i class="nav-icon bi bi-circle"></i>';
                                   echo '<p>';
                                   echo $sidebar3[$ti]['title'];

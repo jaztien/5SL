@@ -28,7 +28,7 @@ if (isset($current_page) && in_array($current_page, $protected_member_pages, tru
     if (!isset($_SESSION['mbID']) || empty($_SESSION['mbID'])) {
         
         // 紀錄原本想前往的網址，登入成功後可自動導回原頁面
-        $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? '5sl_myConsole.php';
+        $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? 'member/console';
         $_SESSION['auth_flash_msg'] = '請先登入您的會員帳號，方可存取會員中心功能。';
 
         // 若為 AJAX 異步請求，回傳標準 401 JSON 狀態碼
@@ -38,13 +38,13 @@ if (isset($current_page) && in_array($current_page, $protected_member_pages, tru
                 'success' => false,
                 'code' => 401,
                 'message' => '登入逾時或尚未登入，請重新登入。',
-                'redirect' => '5sl_login.php'
+                'redirect' => 'login'
             ]);
             exit;
         }
 
         // 一般網頁瀏覽請求：立即在伺服器端阻斷並導向登入頁
-        header('Location: 5sl_login.php');
+        header('Location: login');
         exit;
     }
 }

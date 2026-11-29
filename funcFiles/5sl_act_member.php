@@ -1984,7 +1984,7 @@ try {
 
                     // 結帳前再次核對該課程/特惠子方案是否符合優惠資格規則
                     if (function_exists('_fn_checkEligibility')) {
-                        $elig = _fn_checkEligibility($DB, $mb_id, 1, $cid);
+                        $elig = _fn_checkEligibility(DB, $mb_id, 1, $cid);
                         if (!$elig['pass']) {
                             echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => $elig['message']]);
                             exit;

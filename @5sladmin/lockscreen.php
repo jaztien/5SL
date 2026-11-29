@@ -106,7 +106,7 @@ if(!empty($backURI) && strlen($backURI) % 2 === 0){
     操作功能已鎖定，請輸入密碼回復至鎖定前頁面
   </div>
   <div class="text-center">
-    <a href="5sladmin.php"><!-- Or sign in as a different user -->或使用其他帳號登入</a>
+    <a href="login"><!-- Or sign in as a different user -->或使用其他帳號登入</a>
   </div>
   <div class="help-block text-center small">
     請注意！超過10分鐘沒有登入動作，將自動完全登出系統。

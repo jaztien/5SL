@@ -38,13 +38,13 @@ if (isset($current_page) && in_array($current_page, $protected_member_pages, tru
                 'success' => false,
                 'code' => 401,
                 'message' => '登入逾時或尚未登入，請重新登入。',
-                'redirect' => '5sl_login.php'
+                'redirect' => 'login'
             ]);
             exit;
         }
 
         // 一般網頁瀏覽請求：立即在伺服器端阻斷並導向登入頁
-        header('Location: 5sl_login.php');
+        header('Location: login');
         exit;
     }
 }

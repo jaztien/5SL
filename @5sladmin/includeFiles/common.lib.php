@@ -1567,13 +1567,13 @@ function _fn_hours_passed(?string $created_at): string
 
 /**
  * 通用資格與優惠條件規則驗證引擎
- * @param object $DB          PDO 資料庫物件
+ * @param object DB          PDO 資料庫物件
  * @param int    $mb_id       會員 ID
  * @param int    $target_type 1=課程方案, 2=禮品優惠, 3=限定素材
  * @param int    $target_id   目標主鍵 ID
  * @return array ['pass' => bool, 'message' => string]
  */
-function _fn_checkEligibility($DB, $mb_id, $target_type, $target_id) {
+function _fn_checkEligibility($pdoDB, $mb_id, $target_type, $target_id) {
     $rules = DB->query(
         "SELECT * FROM fsl_eligibility_rules WHERE erule_target_type = ? AND erule_target_id = ? AND erule_status = 1 ORDER BY erule_sort ASC, erule_id ASC",
         array((int)$target_type, (int)$target_id)
@@ -1667,7 +1667,7 @@ function _fn_checkEligibility($DB, $mb_id, $target_type, $target_id) {
             // 8. 白名單自訂 PHP 擴充函式 (例如 erule_val = '_fn_custom_rule_vip_first_order')
             case 'php_callback':
                 if (preg_match('/^_fn_custom_rule_[a-zA-Z0-9_]+$/', $val) && function_exists($val)) {
-                    $ok = (bool)$val($DB, $member, $target_id);
+                    $ok = (bool)$val($pdoDB, $member, $target_id);
                 }
                 break;
         }

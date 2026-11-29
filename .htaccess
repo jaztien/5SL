@@ -1,7 +1,29 @@
-      
 <IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^HOME([0-9]*)/$ ad_home.php?msg=$1
-</IfModule>
+    RewriteEngine On
 
+    # 1. 真實存在的圖片、CSS、JS、AJAX 與 OAuth 回調檔直接放行，不影響現有功能
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 2. 前台公開頁面乾淨網址
+    RewriteRule ^login/?$          5sl_login.php [L,QSA]
+    RewriteRule ^signup/?$         5sl_signup.php [L,QSA]
+    RewriteRule ^highlights/?$     5sl_highlights.php [L,QSA]
+    RewriteRule ^privacy/?$        5sl_privacy.php [L,QSA]
+    RewriteRule ^terms/?$          5sl_terms.php [L,QSA]
+    RewriteRule ^delivery/?$       5sl_delivery.php [L,QSA]
+    RewriteRule ^refund/?$         5sl_refund.php [L,QSA]
+    RewriteRule ^verify-email/?$   5sl_verify_email.php [L,QSA]
+    RewriteRule ^reset-password/?$ 5sl_reset_pwd.php [L,QSA]
+    RewriteRule ^download/?$       5sl_download.php [L,QSA]
+
+    # 3. 會員中心六大頁面 + 購物車乾淨網址（/member/...）
+    RewriteRule ^member/console/?$  5sl_myConsole.php [L,QSA]
+    RewriteRule ^member/account/?$  5sl_myAccount.php [L,QSA]
+    RewriteRule ^member/products/?$ 5sl_myProducts.php [L,QSA]
+    RewriteRule ^member/gifts/?$    5sl_myGifts.php [L,QSA]
+    RewriteRule ^member/orders/?$   5sl_myOrders.php [L,QSA]
+    RewriteRule ^member/quests/?$   5sl_myQuests.php [L,QSA]
+    RewriteRule ^member/cart/?$     5sl_myCart.php [L,QSA]
+</IfModule>

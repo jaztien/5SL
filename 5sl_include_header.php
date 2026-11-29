@@ -13,7 +13,7 @@ $pending_quests     = 0;
 $global_claim_count = 0;
 $global_todo_count  = 0;
 
-if ($mb_id > 0 && isset($DB)) {
+if ($mb_id > 0 && defined('DB')) {
     try {
         $mb_lvl = (int)($_SESSION['mbLevel'] ?? $_SESSION['user_lvl'] ?? 0);
 
@@ -120,6 +120,10 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
+    <?php
+    $siteRootUri = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/';
+    ?>
+    <base href="<?php echo htmlspecialchars($siteRootUri); ?>">
     <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta charset="utf-8">
@@ -147,7 +151,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
     <!-- Header 導航列（還原最乾淨原生結構，絕不撐寬破壞排版） -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center py-0" href="index.php">
+            <a class="navbar-brand d-flex align-items-center py-0" href="./">
                 <img src="./imageFiles/5slLOGO_W_100x100.png" alt="5SL LOGO" style="max-height: 40px; width: auto; object-fit: contain; margin-right: 20px;" onerror="this.style.display='none';">
                 <div class="d-flex flex-column lh-1">
                     <span class="brand-text-en fw-bold">
@@ -175,8 +179,8 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                                 </div>
                                 <div class="text-white fw-bold small">歡迎回來，<?php echo $_SESSION['mbTitle'] ?? '會員'; ?></div>
                                 <div class="d-flex justify-content-center gap-2 mt-2">
-                                    <a href="5sl_myConsole.php" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.75rem;">主控台</a>
-                                    <a href="5sl_myCart.php" class="btn btn-sm btn-warning text-dark fw-bold py-0 px-2" style="font-size: 0.75rem;">
+                                    <a href="myConsole" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.75rem;">主控台</a>
+                                    <a href="myCart" class="btn btn-sm btn-warning text-dark fw-bold py-0 px-2" style="font-size: 0.75rem;">
                                         購物車 <span class="badge bg-dark text-warning nav-cart-badge <?php echo ($global_cart_count > 0) ? '' : 'd-none'; ?>"><?php echo $global_cart_count; ?></span>
                                     </a>
                                     <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger py-0 px-2 btn-ajax-logout" style="font-size: 0.75rem;">安全登出</a>
@@ -192,16 +196,16 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                         <?php endif; ?>
                     </li>
 
-                    <li class="nav-item"><a class="nav-link <?php echo ($current_page == 'index') ? 'active' : ''; ?>" href="index.php">首頁</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.php#coreservices">服務</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.php#courseinfo">課程</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.php#pricing">價格</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.php#mentor">講師</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.php#faqSection">FAQ</a></li>
+                    <li class="nav-item"><a class="nav-link <?php echo ($current_page == 'index') ? 'active' : ''; ?>" href="./">首頁</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./#coreservices">服務</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./#courseinfo">課程</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./#pricing">價格</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./#mentor">講師</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./#faqSection">FAQ</a></li>
 
                     <?php if (!isset($_SESSION['mbID'])): ?>
                         <li class="nav-item">
-                            <a class="nav-link <?php echo ($current_page == 'login') ? 'active' : ''; ?>" href="5sl_login.php">登入</a>
+                            <a class="nav-link <?php echo ($current_page == 'login') ? 'active' : ''; ?>" href="login">登入</a>
                         </li>
                     <?php else: ?>
                         <!-- 📱 手機版專用：會員中心下拉選單 (d-lg-none) -->
@@ -214,29 +218,29 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                             </a>
                             <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-0">
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myConsole') ? 'active' : ''; ?>" href="5sl_myConsole.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myConsole') ? 'active' : ''; ?>" href="member/console">
                                         <span><i class="bi bi-grid-1x2 me-2"></i>訊息中心</span>
                                         <?php if ($global_unread_msg > 0): ?><span class="badge rounded-pill bg-danger ms-2"><?php echo $global_unread_msg; ?></span><?php endif; ?>
                                     </a>
                                 </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="5sl_myAccount.php"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="5sl_myProducts.php"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
+                                <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="member/account"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
+                                <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="member/products"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="5sl_myGifts.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="member/gifts">
                                         <span><i class="bi bi-gift me-2"></i>禮物與點券</span>
                                         <?php if ($pending_gifts > 0): ?><span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_gifts; ?></span><?php endif; ?>
                                     </a>
                                 </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myOrders') ? 'active' : ''; ?>" href="5sl_myOrders.php"><i class="bi bi-receipt-cutoff me-2"></i>我的訂購</a></li>
+                                <li><a class="dropdown-item <?php echo ($current_page == 'myOrders') ? 'active' : ''; ?>" href="member/orders"><i class="bi bi-receipt-cutoff me-2"></i>我的訂購</a></li>
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myQuests') ? 'active' : ''; ?>" href="5sl_myQuests.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myQuests') ? 'active' : ''; ?>" href="member/quests">
                                         <span><i class="bi bi-trophy me-2"></i>我的任務</span>
                                         <?php if ($pending_quests > 0): ?><span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_quests; ?></span><?php endif; ?>
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider opacity-25"></li>
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myCart') ? 'active' : ''; ?>" href="5sl_myCart.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myCart') ? 'active' : ''; ?>" href="member/cart">
                                         <span><i class="bi bi-cart3 me-2"></i>購物車</span>
                                         <span class="badge rounded-pill bg-danger ms-2 nav-cart-badge <?php echo ($global_cart_count > 0) ? '' : 'd-none'; ?>"><?php echo $global_cart_count; ?></span>
                                     </a>
@@ -248,7 +252,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
 
                         <!-- 💻 電腦版專用：最右側圓形小頭像＋待辦總數紅標 (d-none d-lg-block) -->
                         <li class="nav-item dropdown d-none d-lg-block ms-lg-3 fsl-avatar-hover-menu">
-                            <a href="5sl_myConsole.php" class="d-inline-flex align-items-center text-decoration-none dropdown-toggle text-white" id="userMenu" title="進入會員訊息中心">
+                            <a href="member/console" class="d-inline-flex align-items-center text-decoration-none dropdown-toggle text-white" id="userMenu" title="進入會員訊息中心">
                                 <div class="position-relative d-inline-block">
                                     <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" class="user-avatar" alt="User Avatar">
                                     <span id="headerAvatarBadge"
@@ -260,26 +264,26 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow-lg border-0" aria-labelledby="userMenu">
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myConsole') ? 'active' : ''; ?>" href="5sl_myConsole.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myConsole') ? 'active' : ''; ?>" href="member/console">
                                         <span><i class="bi bi-grid-1x2 me-2"></i>訊息中心</span>
                                         <?php if ($global_unread_msg > 0): ?>
                                             <span class="badge rounded-pill bg-danger ms-2"><?php echo $global_unread_msg; ?></span>
                                         <?php endif; ?>
                                     </a>
                                 </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="5sl_myAccount.php"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="5sl_myProducts.php"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
+                                <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="member/account"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
+                                <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="member/products"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="5sl_myGifts.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="member/gifts">
                                         <span><i class="bi bi-gift me-2"></i>禮物與點券</span>
                                         <?php if ($pending_gifts > 0): ?>
                                             <span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_gifts; ?></span>
                                         <?php endif; ?>
                                     </a>
                                 </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myOrders') ? 'active' : ''; ?>" href="5sl_myOrders.php"><i class="bi bi-receipt-cutoff me-2"></i>我的訂購</a></li>
+                                <li><a class="dropdown-item <?php echo ($current_page == 'myOrders') ? 'active' : ''; ?>" href="member/orders"><i class="bi bi-receipt-cutoff me-2"></i>我的訂購</a></li>
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myQuests') ? 'active' : ''; ?>" href="5sl_myQuests.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myQuests') ? 'active' : ''; ?>" href="member/quests">
                                         <span><i class="bi bi-trophy me-2"></i>我的任務</span>
                                         <?php if ($pending_quests > 0): ?>
                                             <span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_quests; ?></span>
@@ -288,7 +292,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                                 </li>
                                 <li><hr class="dropdown-divider opacity-25"></li>
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myCart') ? 'active' : ''; ?>" href="5sl_myCart.php">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myCart') ? 'active' : ''; ?>" href="member/cart">
                                         <span><i class="bi bi-cart3 me-2"></i>購物車</span>
                                         <span class="badge rounded-pill bg-danger ms-2 nav-cart-badge <?php echo ($global_cart_count > 0) ? '' : 'd-none'; ?>"><?php echo $global_cart_count; ?></span>
                                     </a>
