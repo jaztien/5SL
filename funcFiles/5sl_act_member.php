@@ -36,8 +36,10 @@ try {
         'act_send_reset_pwd',
         'act_do_reset_pwd',
         'act_cart_add',
-        'act_toggle_wishlist'
+        'act_toggle_wishlist',
+        'act_contact_submit'
     ];
+
 
     if ($mb_id <= 0 && !in_array($action, $guest_allowed, true)) {
         echo json_encode(['success' => 0, 'need_login' => 1, 'code' => '[@-errorcode-@]', 'message' => '登入已逾時，請重新登入會員帳號']);
@@ -893,12 +895,12 @@ try {
 
             // 2. 同步雙寫入後台「服務工單中心」資料表 (fsl_service_tickets)，讓後台紅燈徽章與受理列表即時收到
             $tktTypeMap = [
-                '課程與觀看權限'     => 1,
-                '訂單、發票與帳務'   => 2,
-                '客製化專案技術諮詢' => 4,
-                '帳號安全與其他建議' => 3
+                '課程與報名相關' => 1,
+                '訂單與帳務問題' => 2,
+                '發票與統編修改' => 3,
+                '網站與系統操作' => 4
             ];
-            $tktType = $tktTypeMap[$category] ?? 4;
+            $tktType = $tktTypeMap[$category] ?? 0;
 
             try {
                 DB->query(
@@ -2924,6 +2926,66 @@ try {
             exit();
             break;
 
+        // =========================================================================
+        // 動作 act_contact_submit ：首頁「與我們取得聯繫」表單寫入後台服務工單 (fsl_service_tickets)
+        // =========================================================================
+        case "act_contact_submit":
+            $username     = trim((string)($_POST['username'] ?? ''));
+            $phone        = trim((string)($_POST['phone'] ?? ''));
+            $email        = trim((string)($_POST['email'] ?? ''));
+            $projectType  = (int)($_POST['project_type'] ?? 4);
+            $projectLabel = trim((string)($_POST['project_label'] ?? '一般諮詢'));
+            $message      = trim((string)($_POST['message'] ?? ''));
+
+            if ($username === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $message === '') {
+                echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '請完整填寫姓名、正確的電子信箱與需求描述！']);
+                exit();
+            }
+
+            $tktNo      = 'TKT-' . date('Ymd') . '-' . str_pad(mt_rand(1, 999), 3, '0', STR_PAD_LEFT);
+            $senderTag  = ($mb_id > 0) ? "已登入會員 #{$mb_id}" : "官網訪客";
+            $tktSubject = "[官網聯繫｜{$projectLabel}] {$username}";
+            $tktContent = "【來源身份】{$senderTag}\n"
+                . "【聯絡姓名】{$username}\n"
+                . "【電子信箱】{$email}\n"
+                . "【聯絡電話】" . ($phone !== '' ? $phone : '未填寫') . "\n"
+                . "【諮詢類別】{$projectLabel}\n"
+                . "------------------------------\n"
+                . $message;
+
+            // 1. 寫入後台「服務工單中心」資料表 (fsl_service_tickets)，讓後台紅燈徽章即時收到
+            DB->query(
+                "INSERT INTO fsl_service_tickets (tkt_no, mb_id, tkt_type, tkt_priority, tkt_subject, tkt_content, tkt_status)
+              VALUES (?, ?, ?, 2, ?, ?, 0)",
+                [$tktNo, $mb_id, in_array($projectType, [1, 2, 3, 4], true) ? $projectType : 4, $tktSubject, $tktContent]
+            );
+
+            // 2. 若為已登入會員，同步寫入前台問答紀錄與操作紀錄
+            if ($mb_id > 0) {
+                DB->query(
+                    "INSERT INTO fsl_support_tickets (spt_ticketno, mb_id, spt_category, spt_subject, spt_status) VALUES (?, ?, ?, ?, 2)",
+                    [$tktNo, $mb_id, $projectLabel, $tktSubject]
+                );
+                $sptId = (int)DB->single("SELECT spt_id FROM fsl_support_tickets WHERE spt_ticketno = ?", [$tktNo]);
+                if ($sptId > 0) {
+                    DB->query(
+                        "INSERT INTO fsl_support_replies (spt_id, spr_sender, spr_senderid, spr_message) VALUES (?, 1, ?, ?)",
+                        [$sptId, $mb_id, $tktContent]
+                    );
+                }
+                if (function_exists('_fn_write_op_log')) {
+                    _fn_write_op_log(9, 901, [$tktNo, $projectLabel, $tktSubject]);
+                }
+            }
+
+            echo json_encode([
+                'success'   => 1,
+                'code'      => '[@-successcode-@]',
+                'message'   => '我們已收到您的聯繫需求，專屬顧問團隊將於 1 個工作日內透過信箱或電話與您聯繫！',
+                'ticket_no' => $tktNo
+            ]);
+            exit();
+            break;
 
 
 

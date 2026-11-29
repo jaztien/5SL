@@ -51,7 +51,7 @@ switch ($formAcce) {
     $targetMbId = ($adId > 0) ? (int)($_POST['mb_id'] ?? 0) : $mbId;
     $threadId   = !empty($_POST['thread_id']) ? (int)$_POST['thread_id'] : null;
     $ordId      = !empty($_POST['ord_id']) ? (int)$_POST['ord_id'] : null;
-    $category   = trim((string)($_POST['tkt_category'] ?? 'general')) ?: 'general';
+    $category   = trim((string)($_POST['tkt_type'] ?? 'general')) ?: 'general';
     $priority   = max(1, min(3, (int)($_POST['tkt_priority'] ?? ($category === 'refund' ? 3 : 1))));
     $subject    = trim((string)($_POST['tkt_subject'] ?? ''));
     $content    = trim((string)($_POST['tkt_content'] ?? ''));
@@ -67,7 +67,7 @@ switch ($formAcce) {
       'mb_id'        => $targetMbId,
       'thread_id'    => $threadId,
       'ord_id'       => $ordId,
-      'tkt_category' => $category,
+      'tkt_type' => $category,
       'tkt_priority' => $priority,
       'tkt_subject'  => $subject,
       'tkt_content'  => $content,

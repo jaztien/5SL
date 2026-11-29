@@ -113,7 +113,7 @@ $ordStaMap = [
                 <div class="card border-0 shadow-sm mb-3">
                     <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
                         <div>
-                            <span class="badge text-bg-primary me-1"><?php echo htmlspecialchars($catLabels[$tkt['tkt_category']] ?? '其他'); ?></span>
+                            <span class="badge text-bg-primary me-1"><?php echo htmlspecialchars($catLabels[$tkt['tkt_type']] ?? '其他'); ?></span>
                             <span class="fw-bold fs-6"><?php echo htmlspecialchars($tkt['tkt_subject']); ?></span>
                         </div>
                         <small class="text-muted">立案時間：<?php echo htmlspecialchars($tkt['tkt_created']); ?></small>

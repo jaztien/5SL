@@ -948,46 +948,61 @@ if (defined('DB')) {
 </section>
 
 <!-- 與我們取得聯繫
-<section id="contactus" class="py-5 text-white" style="background-image: url('imageFiles/mainBG4.jpg');"> -->
+<!-- 與我們取得聯繫 -->
 <section id="contactus" class="py-5 text-dark">
-    <div class="container py-4" style="max-width: 650px;">
+    <div class="container py-4" style="max-width: 680px;">
         <div class="text-center fsl-header-gap">
-            <h2 class="fsl-section-title-box bg-white bg-opacity-50 mb-3">與我們取得聯繫</h2>
-            <p class="fs-5 text-dark-50 mb-0">歡迎留下您的需求，我們將儘速回覆</p>
+            <h2 class="fsl-section-title-box bg-white bg-opacity-75 mb-3">與我們取得聯繫</h2>
+            <p class="fs-5 text-dark mb-0">歡迎留下您的需求與想說的話，專屬顧問團隊將儘速與您聯繫</p>
             <hr class="fsl-section-divider">
         </div>
-        <form action="thank-you.php" method="POST" class="card bg-dark bg-opacity-50 text-white border border-secondary border-opacity-25 shadow-sm p-4 p-md-5">
-            <div class="mb-3">
-                <label class="form-label fw-bold small text-white-50">您的姓名</label>
-                <input type="text" class="form-control border-secondary" name="username" placeholder="例如：王小明" required>
+        <form id="formHomeContactUs" class="card bg-dark bg-opacity-85 text-white border border-warning border-opacity-50 shadow-lg p-4 p-md-5 rounded-4">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-warning">您的姓名 / 稱呼 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control border-secondary" id="contactUsername" name="username"
+                        value="<?php echo htmlspecialchars($_SESSION['mbTitle'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                        placeholder="例如：林小姐 / 王先生" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-warning">聯絡電話（選填）</label>
+                    <input type="tel" class="form-control border-secondary" id="contactPhone" name="phone"
+                        placeholder="例如：0912-345-678">
+                </div>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold small text-white-50">電子信箱</label>
-                <input type="email" class="form-control border-secondary" name="email" placeholder="example@email.com" required>
+                <label class="form-label fw-bold small text-warning">電子信箱 <span class="text-danger">*</span></label>
+                <input type="email" class="form-control border-secondary" id="contactEmail" name="email"
+                    value="<?php echo htmlspecialchars($_SESSION['mbEmail'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                    placeholder="example@email.com" required>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold small text-white-50">諮詢項目</label>
-                <select class="form-select border-secondary" name="project_type">
-                    <option selected disabled>請選擇您的需求項目...</option>
-                    <option value="1">xxxx</option>
-                    <option value="2">xxxx</option>
-                    <option value="3">xxxx</option>
+                <label class="form-label fw-bold small text-warning">諮詢項目 <span class="text-danger">*</span></label>
+                <select class="form-select border-secondary" id="contactProjectType" name="project_type" required>
+                    <option value="" selected disabled>請選擇您的需求項目...</option>
+                    <option value="1">課程系統與一對一陪跑方案諮詢</option>
+                    <option value="2">企業／團體客製化生命藝術沙龍包班</option>
+                    <option value="3">講座邀約、媒體採訪與品牌合作</option>
+                    <option value="4">帳號帳務與其他問題建議</option>
                 </select>
             </div>
             <div class="mb-4">
-                <label class="form-label fw-bold small text-white-50">需求描述</label>
-                <textarea class="form-control border-secondary" name="message" rows="4" placeholder="請填寫您希望建置的功能或大方向..."></textarea>
+                <label class="form-label fw-bold small text-warning">需求描述與想諮詢的重點 <span class="text-danger">*</span></label>
+                <textarea class="form-control border-secondary" id="contactMessage" name="message" rows="4"
+                    placeholder="請簡述您目前的期待、預計參與人數或希望顧問協助的方向..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-warning text-dark w-100 fw-bold py-2">確認送出表單</button>
+            <button type="submit" class="btn btn-warning text-dark w-100 fw-bold py-2 shadow-sm">
+                <i class="bi bi-send-fill me-1"></i>確認送出聯繫表單
+            </button>
         </form>
     </div>
 </section>
 
 <!-- Footer 之前留白區 -->
-        <section class="py-5">
-            <p>&nbsp;</p>
-        </section>
-        
+<section class="py-5">
+    <p>&nbsp;</p>
+</section>
+
 <!-- 首頁聲音檔播放 Lightbox -->
 <div class="modal fade" id="homeAudioLightboxModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -1051,369 +1066,509 @@ include_once '5sl_include_footer.php';
 ?>
 
 <script>
-$(function() {
-    // 1. 滾動智慧緩入監聽 (IntersectionObserver)
-    if ("IntersectionObserver" in window) {
-        const scrollObserver = new IntersectionObserver(function(entries, observer) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    $(entry.target).addClass("active");
-                    observer.unobserve(entry.target);
-                }
+    $(function() {
+        // 1. 滾動智慧緩入監聽 (IntersectionObserver)
+        if ("IntersectionObserver" in window) {
+            const scrollObserver = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        $(entry.target).addClass("active");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                root: null,
+                rootMargin: "0px 0px -50px 0px",
+                threshold: 0.35
             });
-        }, { root: null, rootMargin: "0px 0px -50px 0px", threshold: 0.35 });
 
-        $(".reveal-on-scroll, .reveal-from-left, .reveal-from-right").each(function() {
-            scrollObserver.observe(this);
-        });
-    } else {
-        $(".reveal-on-scroll, .reveal-from-left, .reveal-from-right").addClass("active");
-    }
-
-    // 2. 原生滾動視差景深引擎 (Parallax)
-    const $parallaxZones = $(".parallax-bg-zone");
-    if ($parallaxZones.length > 0) {
-        let ticked = false;
-        function updateParallax() {
-            const scrollTop = $(window).scrollTop();
-            const windowHeight = $(window).height();
-            $parallaxZones.each(function() {
-                const $zone = $(this);
-                const $bg = $zone.find(".parallax-bg");
-                if ($bg.length === 0) return;
-                const zoneTop = $zone.offset().top;
-                const zoneHeight = $zone.outerHeight();
-                if (scrollTop + windowHeight > zoneTop && scrollTop < zoneTop + zoneHeight) {
-                    const translateY = (scrollTop - zoneTop) * 0.55;
-                    $bg.css("transform", "translate3d(0, " + translateY + "px, 0)");
-                }
+            $(".reveal-on-scroll, .reveal-from-left, .reveal-from-right").each(function() {
+                scrollObserver.observe(this);
             });
-            ticked = false;
-        }
-        $(window).on("scroll.fsl_parallax", function() {
-            if (!ticked) {
-                window.requestAnimationFrame(updateParallax);
-                ticked = true;
-            }
-        });
-    }
-
-    // 3. 見證影片展示中控 (#videoLightboxModal)
-    const $videoModal = $("#videoLightboxModal");
-    const $videoIframe = $("#lightboxIframe");
-    if ($videoModal.length > 0 && $videoIframe.length > 0) {
-        $(document).on("click", ".video-play-btn[data-video-url]", function() {
-            const rawUrl = $(this).attr("data-video-url") || "";
-            let videoId = "";
-            if (rawUrl.indexOf("v=") !== -1) videoId = rawUrl.split("v=").pop().split("&").shift();
-            else if (rawUrl.indexOf("youtu.be/") !== -1) videoId = rawUrl.split("youtu.be/").pop().split("?").shift();
-
-            if (videoId !== "") {
-                const embedSrc = "https://" + "youtube.com" + "/em" + "bed/" + videoId + "?autoplay=1&rel=0&playsinline=1";
-                $videoIframe.attr("src", embedSrc);
-            }
-        });
-        $videoModal.on("hide.bs.modal", function() {
-            if (document.activeElement && this.contains(document.activeElement)) document.activeElement.blur();
-        });
-        $videoModal.on("hidden.bs.modal", function() {
-            $videoIframe.attr("src", "");
-        });
-    }
-
-    // 4. 價格方案無限多階景深輪播引擎 (#fslPricingStage)
-    const $pricingStage = $("#fslPricingStage");
-    const $pricingViewport = $("#fslPricingViewport");
-    if ($pricingStage.length > 0) {
-        const $realSlides = $pricingStage.children(".fsl-plan-slide");
-        const realCount = $realSlides.length;
-        let activeRealIndex = Math.floor(realCount / 2);
-
-        $realSlides.each(function(idx) {
-            if ($(this).hasClass("hottest") || $(this).find(".hottest").length > 0) {
-                activeRealIndex = idx;
-                return false;
-            }
-        });
-
-        const padCount = 3;
-        const spacerHtml = '<div class="fsl-plan-slide fsl-plan-spacer" aria-hidden="true"><div class="card h-100 fsl-plan-card"><div class="card-body"></div></div></div>';
-        $pricingStage.prepend(spacerHtml.repeat(padCount));
-        $pricingStage.append(spacerHtml.repeat(padCount));
-        const $allSlides = $pricingStage.children(".fsl-plan-slide");
-
-        const $dotsContainer = $("#fslPricingDots");
-        if ($dotsContainer.length > 0) {
-            $dotsContainer.empty();
-            for (let i = 0; i < realCount; i++) {
-                $dotsContainer.append('<button type="button" class="fsl-pricing-dot" data-target-idx="' + i + '" aria-label="切換至第 ' + (i + 1) + ' 個方案"></button>');
-            }
-        }
-
-        function getDepthConfig() {
-            const w = $(window).width();
-            if (w >= 1400) return { maxVisibleTier: 3, offsets: new Array(0, 300, 520, 680), scales: new Array(1, 0.85, 0.66, 0.48), opacities: new Array(1, 0.82, 0.58, 0.36) };
-            if (w >= 992)  return { maxVisibleTier: 2, offsets: new Array(0, 295, 510), scales: new Array(1, 0.84, 0.65), opacities: new Array(1, 0.8, 0.56) };
-            if (w >= 576)  return { maxVisibleTier: 2, offsets: new Array(0, 220, 360), scales: new Array(1, 0.8, 0.52), opacities: new Array(1, 0.72, 0.42) };
-            return { maxVisibleTier: 1, offsets: new Array(0, 155), scales: new Array(1, 0.76), opacities: new Array(1, 0.5) };
-        }
-        function renderPricingCarousel() {
-            const centerDomIndex = activeRealIndex + padCount;
-            const cfg = getDepthConfig();
-            $allSlides.each(function(domIdx) {
-                const diff = domIdx - centerDomIndex;
-                const absDiff = Math.abs(diff);
-                const dir = diff === 0 ? 0 : diff > 0 ? 1 : -1;
-                const $slide = $(this);
-                const isSpacer = $slide.hasClass("fsl-plan-spacer");
-                $slide.removeClass("is-center is-side-clickable is-far-blur").attr("data-diff", diff);
-
-                if (absDiff === 0) {
-                    $slide.addClass("is-center").css({ transform: "translate3d(0px, 0, 0) scale(1)", opacity: 1, zIndex: 50, pointerEvents: "auto" });
-                } else if (absDiff <= cfg.maxVisibleTier) {
-                    const tx = dir * cfg.offsets[absDiff];
-                    const sc = cfg.scales[absDiff];
-                    const op = cfg.opacities[absDiff];
-                    $slide.addClass(isSpacer ? "is-far-blur" : "is-side-clickable").css({ transform: "translate3d(" + tx + "px, 0, 0) scale(" + sc + ")", opacity: op, zIndex: 50 - absDiff * 10, pointerEvents: !isSpacer ? "auto" : "none" });
-                } else {
-                    const maxOffset = cfg.offsets[cfg.offsets.length - 1] + 140;
-                    $slide.addClass("is-far-blur").css({ transform: "translate3d(" + dir * maxOffset + "px, 0, 0) scale(0.25)", opacity: 0, zIndex: 1, pointerEvents: "none" });
-                }
-            });
-            $("#fslPricingPrev").prop("disabled", activeRealIndex <= 0);
-            $("#fslPricingNext").prop("disabled", activeRealIndex >= realCount - 1);
-            $dotsContainer.find(".fsl-pricing-dot").removeClass("active");
-            $dotsContainer.find('.fsl-pricing-dot[data-target-idx="' + activeRealIndex + '"]').addClass("active");
-        }
-
-        function goToPlan(newIdx) {
-            activeRealIndex = Math.max(0, Math.min(realCount - 1, newIdx));
-            renderPricingCarousel();
-        }
-
-        renderPricingCarousel();
-        $(window).off("resize.fsl_pricing").on("resize.fsl_pricing", renderPricingCarousel);
-        $("#fslPricingPrev").on("click", function() { goToPlan(activeRealIndex - 1); });
-        $("#fslPricingNext").on("click", function() { goToPlan(activeRealIndex + 1); });
-        $pricingStage.on("click", ".fsl-plan-slide.is-side-clickable", function() {
-            const diff = parseInt($(this).attr("data-diff"), 10) || 0;
-            if (diff !== 0) goToPlan(activeRealIndex + diff);
-        });
-        $dotsContainer.on("click", ".fsl-pricing-dot", function() {
-            goToPlan(parseInt($(this).attr("data-target-idx"), 10));
-        });
-
-        let dragStartX = 0, isDragging = false;
-        $pricingViewport.on("mousedown touchstart", function(e) {
-            if ($(e.target).closest("a, button").length) return;
-            isDragging = true;
-            const point = e.type === "touchstart" ? e.originalEvent.touches.item(0) : e;
-            dragStartX = point.clientX;
-        });
-        $(window).on("mouseup.fsl_pricing_drag touchend.fsl_pricing_drag", function(e) {
-            if (!isDragging) return;
-            isDragging = false;
-            const point = e.type === "touchend" ? e.originalEvent.changedTouches.item(0) : e;
-            const deltaX = point.clientX - dragStartX;
-            if (deltaX > 45) goToPlan(activeRealIndex - 1);
-            else if (deltaX < -45) goToPlan(activeRealIndex + 1);
-        });
-    }
-
-    // 5. 課程&活動花絮水平滑動藝廊 + 三種 Lightbox
-    const $highlightsViewport = $("#fslHighlightsViewport");
-    const $highlightsTrack = $("#fslHighlightsTrack");
-    if ($highlightsViewport.length > 0 && $highlightsTrack.length > 0) {
-        const viewportEl = $highlightsViewport.get(0);
-        const trackEl = $highlightsTrack.get(0);
-        let currentX = 0, minX = 0, isDown = false, startPointerX = 0, startTrackX = 0, lastPointerX = 0, lastTime = 0, velocity = 0, rafId = null, totalDragDistance = 0;
-
-        function applyTransform(x) { trackEl.style.transform = "translate3d(" + x.toFixed(2) + "px, 0, 0)"; }
-        function updateNavButtons() {
-            $("#fslHighlightsPrev").prop("disabled", currentX >= -2);
-            $("#fslHighlightsNext").prop("disabled", currentX <= minX + 2);
-        }
-        function recalcBounds() {
-            minX = Math.min(0, viewportEl.clientWidth - trackEl.scrollWidth);
-            currentX = Math.max(minX, Math.min(0, currentX));
-            applyTransform(currentX);
-            updateNavButtons();
-        }
-        function stopAnimation() {
-            if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-            $highlightsViewport.removeClass("is-gliding");
-        }
-        function smoothGlideBy(distance) {
-            stopAnimation();
-            const startPos = currentX;
-            const targetPos = Math.max(minX, Math.min(0, startPos + distance));
-            if (Math.abs(targetPos - startPos) < 1) return;
-            const startTime = performance.now();
-            $highlightsViewport.addClass("is-gliding");
-            function step(now) {
-                const progress = Math.min((now - startTime) / 520, 1);
-                currentX = startPos + (targetPos - startPos) * (1 - Math.pow(1 - progress, 3));
-                applyTransform(currentX);
-                if (progress < 1) rafId = requestAnimationFrame(step);
-                else { rafId = null; $highlightsViewport.removeClass("is-gliding"); updateNavButtons(); }
-            }
-            rafId = requestAnimationFrame(step);
-        }
-
-        $("#fslHighlightsPrev").on("click", function() {
-            const cardW = $highlightsTrack.find(".fsl-highlight-item").first().outerWidth(true) || 314;
-            smoothGlideBy(window.innerWidth < 768 ? cardW : cardW * 2);
-        });
-        $("#fslHighlightsNext").on("click", function() {
-            const cardW = $highlightsTrack.find(".fsl-highlight-item").first().outerWidth(true) || 314;
-            smoothGlideBy(-(window.innerWidth < 768 ? cardW : cardW * 2));
-        });
-
-        function getClientX(e) {
-            return e.type.indexOf("touch") === 0
-                ? (e.originalEvent.touches.length ? e.originalEvent.touches : e.originalEvent.changedTouches).item(0).clientX
-                : e.clientX;
-        }
-        $highlightsViewport.on("mousedown touchstart", function(e) {
-            if (e.type === "mousedown" && e.button !== 0) return;
-            stopAnimation();
-            isDown = true;
-            totalDragDistance = 0;
-            startPointerX = lastPointerX = getClientX(e);
-            startTrackX = currentX;
-            lastTime = performance.now();
-            velocity = 0;
-        });
-        $(window).on("mousemove.fsl_highlights touchmove.fsl_highlights", function(e) {
-            if (!isDown) return;
-            if (e.type === "mousemove") e.preventDefault();
-            const now = performance.now(), px = getClientX(e), dt = now - lastTime, dx = px - lastPointerX;
-            totalDragDistance = Math.max(totalDragDistance, Math.abs(px - startPointerX));
-            if (totalDragDistance > 6) $highlightsViewport.addClass("is-dragging");
-            if (dt > 0) velocity = velocity * 0.35 + ((dx / dt) * 16.67) * 0.65;
-            let nextX = startTrackX + (px - startPointerX);
-            if (nextX > 0) nextX *= 0.25;
-            if (nextX < minX) nextX = minX + (nextX - minX) * 0.25;
-            currentX = nextX;
-            applyTransform(currentX);
-            lastPointerX = px;
-            lastTime = now;
-        });
-        $(window).on("mouseup.fsl_highlights touchend.fsl_highlights", function() {
-            if (!isDown) return;
-            isDown = false;
-            $highlightsViewport.removeClass("is-dragging");
-            if (currentX > 0) { smoothGlideBy(-currentX); return; }
-            if (currentX < minX) { smoothGlideBy(minX - currentX); return; }
-            updateNavButtons();
-        });
-
-        $highlightsTrack.on("click", ".fsl-highlight-card", function(e) {
-            e.preventDefault();
-            if (totalDragDistance > 8) return;
-            const $card = $(this);
-            const mType = parseInt($card.attr("data-media-type"), 10) || 1;
-            const mainImg = $card.attr("data-main-img") || "";
-            const mediaUrl = ($card.attr("data-media-url") || "").trim();
-            const title = $card.attr("data-title") || "";
-            const desc = $card.attr("data-desc") || "";
-            const dateStr = $card.attr("data-date") || "";
-
-            if (mType === 2 && mediaUrl !== "") {
-                let ytId = "";
-                if (mediaUrl.indexOf("v=") !== -1) ytId = mediaUrl.split("v=").pop().split("&").shift();
-                else if (mediaUrl.indexOf("youtu.be/") !== -1) ytId = mediaUrl.split("youtu.be/").pop().split("?").shift();
-                else if (mediaUrl.indexOf("/embed/") !== -1) ytId = mediaUrl.split("/embed/").pop().split("?").shift();
-                if (ytId !== "") {
-                    $("#lightboxIframe").attr("src", "https://" + "youtube.com" + "/em" + "bed/" + ytId + "?autoplay=1&rel=0&playsinline=1");
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById("videoLightboxModal")).show();
-                }
-            } else if (mType === 3 && mediaUrl !== "") {
-                $("#homeAudioCover").attr("src", mainImg);
-                $("#homeAudioDate").text(dateStr);
-                $("#homeAudioTitle").text(title);
-                $("#homeAudioDesc").text(desc);
-                const player = document.getElementById("homeAudioPlayer");
-                player.src = mediaUrl;
-                bootstrap.Modal.getOrCreateInstance(document.getElementById("homeAudioLightboxModal")).show();
-                player.play().catch(function() {});
-            } else {
-                $("#previewLightboxImg").attr("src", mainImg);
-                $("#previewLightboxTitle").text(title);
-                $("#previewLightboxDesc").text(desc);
-                bootstrap.Modal.getOrCreateInstance(document.getElementById("imagePreviewModal")).show();
-            }
-        });
-
-        $("#homeAudioLightboxModal").on("hidden.bs.modal", function() {
-            const player = document.getElementById("homeAudioPlayer");
-            if (player) { player.pause(); player.currentTime = 0; player.src = ""; }
-        });
-
-        $(window).off("resize.fsl_highlights").on("resize.fsl_highlights", recalcBounds);
-        recalcBounds();
-        setTimeout(recalcBounds, 300);
-    }
-
-    // 6. 常見問題 FAQ 分類標籤快速篩選
-    $("#fslFaqFilterBar").on("click", ".fsl-faq-filter-btn", function() {
-        const $btn = $(this);
-        const filterCat = $btn.attr("data-faq-filter");
-        $("#fslFaqFilterBar .fsl-faq-filter-btn").removeClass("active");
-        $btn.addClass("active");
-        const $items = $("#faqAccordion .accordion-item");
-        if (filterCat === "all") $items.stop(true, true).fadeIn(250);
-        else $items.each(function() { $(this).attr("data-faq-cat") === filterCat ? $(this).stop(true, true).fadeIn(250) : $(this).stop(true, true).hide(); });
-    });
-
-    // 7. 首頁課程與價格方案預約確認彈窗 (#homeCourseConfirmModal)
-    const homeCoursesMap = <?php echo json_encode((object)$home_courses_map, JSON_UNESCAPED_UNICODE); ?>;
-    const isMemberLoggedIn = <?php echo ($mb_id > 0) ? 'true' : 'false'; ?>;
-    let selectedHomeCourseId = 0;
-
-    $(document).on("click", ".btn-home-book-course", function(e) {
-        e.preventDefault();
-        const cid = parseInt($(this).attr("data-course-id"), 10) || 0;
-        const info = homeCoursesMap[cid];
-        if (!info) { alert("此方案目前尚未開放線上預約或已下架，請聯繫客服人員！"); return; }
-
-        selectedHomeCourseId = cid;
-        const isConsult = (info.course_type === 2);
-        $("#hcModalCover").attr("src", info.cover_url);
-        $("#hcModalTypeBadge").text(isConsult ? "一對一顧問預約" : "陪跑與線上課程");
-        $("#hcModalTitle").text(info.course_title);
-        $("#hcModalBrief").text(info.course_brief);
-        $("#hcModalPrice").text("NT$ " + info.course_cost.toLocaleString());
-        $("#btnHomeConfirmAddCart").html(`<i class="bi bi-check2-circle me-1"></i>${isConsult ? "同意預約並前往結帳" : "同意報名並前往結帳"}`);
-
-        const $sel = $("#hcModalSessionSelect").empty();
-        if (Array.isArray(info.sessions) && info.sessions.length > 0) {
-            $("#hcModalSessionWrap").removeClass("d-none");
-            info.sessions.forEach(function(s) { $sel.append(`<option value="${s.sess_id}">${s.label}</option>`); });
         } else {
-            $("#hcModalSessionWrap").addClass("d-none");
+            $(".reveal-on-scroll, .reveal-from-left, .reveal-from-right").addClass("active");
         }
-        bootstrap.Modal.getOrCreateInstance(document.getElementById("homeCourseConfirmModal")).show();
+
+        // 2. 原生滾動視差景深引擎 (Parallax)
+        const $parallaxZones = $(".parallax-bg-zone");
+        if ($parallaxZones.length > 0) {
+            let ticked = false;
+
+            function updateParallax() {
+                const scrollTop = $(window).scrollTop();
+                const windowHeight = $(window).height();
+                $parallaxZones.each(function() {
+                    const $zone = $(this);
+                    const $bg = $zone.find(".parallax-bg");
+                    if ($bg.length === 0) return;
+                    const zoneTop = $zone.offset().top;
+                    const zoneHeight = $zone.outerHeight();
+                    if (scrollTop + windowHeight > zoneTop && scrollTop < zoneTop + zoneHeight) {
+                        const translateY = (scrollTop - zoneTop) * 0.55;
+                        $bg.css("transform", "translate3d(0, " + translateY + "px, 0)");
+                    }
+                });
+                ticked = false;
+            }
+            $(window).on("scroll.fsl_parallax", function() {
+                if (!ticked) {
+                    window.requestAnimationFrame(updateParallax);
+                    ticked = true;
+                }
+            });
+        }
+
+        // 3. 見證影片展示中控 (#videoLightboxModal)
+        const $videoModal = $("#videoLightboxModal");
+        const $videoIframe = $("#lightboxIframe");
+        if ($videoModal.length > 0 && $videoIframe.length > 0) {
+            $(document).on("click", ".video-play-btn[data-video-url]", function() {
+                const rawUrl = $(this).attr("data-video-url") || "";
+                let videoId = "";
+                if (rawUrl.indexOf("v=") !== -1) videoId = rawUrl.split("v=").pop().split("&").shift();
+                else if (rawUrl.indexOf("youtu.be/") !== -1) videoId = rawUrl.split("youtu.be/").pop().split("?").shift();
+
+                if (videoId !== "") {
+                    const embedSrc = "https://" + "youtube.com" + "/em" + "bed/" + videoId + "?autoplay=1&rel=0&playsinline=1";
+                    $videoIframe.attr("src", embedSrc);
+                }
+            });
+            $videoModal.on("hide.bs.modal", function() {
+                if (document.activeElement && this.contains(document.activeElement)) document.activeElement.blur();
+            });
+            $videoModal.on("hidden.bs.modal", function() {
+                $videoIframe.attr("src", "");
+            });
+        }
+
+        // 4. 價格方案無限多階景深輪播引擎 (#fslPricingStage)
+        const $pricingStage = $("#fslPricingStage");
+        const $pricingViewport = $("#fslPricingViewport");
+        if ($pricingStage.length > 0) {
+            const $realSlides = $pricingStage.children(".fsl-plan-slide");
+            const realCount = $realSlides.length;
+            let activeRealIndex = Math.floor(realCount / 2);
+
+            $realSlides.each(function(idx) {
+                if ($(this).hasClass("hottest") || $(this).find(".hottest").length > 0) {
+                    activeRealIndex = idx;
+                    return false;
+                }
+            });
+
+            const padCount = 3;
+            const spacerHtml = '<div class="fsl-plan-slide fsl-plan-spacer" aria-hidden="true"><div class="card h-100 fsl-plan-card"><div class="card-body"></div></div></div>';
+            $pricingStage.prepend(spacerHtml.repeat(padCount));
+            $pricingStage.append(spacerHtml.repeat(padCount));
+            const $allSlides = $pricingStage.children(".fsl-plan-slide");
+
+            const $dotsContainer = $("#fslPricingDots");
+            if ($dotsContainer.length > 0) {
+                $dotsContainer.empty();
+                for (let i = 0; i < realCount; i++) {
+                    $dotsContainer.append('<button type="button" class="fsl-pricing-dot" data-target-idx="' + i + '" aria-label="切換至第 ' + (i + 1) + ' 個方案"></button>');
+                }
+            }
+
+            function getDepthConfig() {
+                const w = $(window).width();
+                if (w >= 1400) return {
+                    maxVisibleTier: 3,
+                    offsets: new Array(0, 300, 520, 680),
+                    scales: new Array(1, 0.85, 0.66, 0.48),
+                    opacities: new Array(1, 0.82, 0.58, 0.36)
+                };
+                if (w >= 992) return {
+                    maxVisibleTier: 2,
+                    offsets: new Array(0, 295, 510),
+                    scales: new Array(1, 0.84, 0.65),
+                    opacities: new Array(1, 0.8, 0.56)
+                };
+                if (w >= 576) return {
+                    maxVisibleTier: 2,
+                    offsets: new Array(0, 220, 360),
+                    scales: new Array(1, 0.8, 0.52),
+                    opacities: new Array(1, 0.72, 0.42)
+                };
+                return {
+                    maxVisibleTier: 1,
+                    offsets: new Array(0, 155),
+                    scales: new Array(1, 0.76),
+                    opacities: new Array(1, 0.5)
+                };
+            }
+
+            function renderPricingCarousel() {
+                const centerDomIndex = activeRealIndex + padCount;
+                const cfg = getDepthConfig();
+                $allSlides.each(function(domIdx) {
+                    const diff = domIdx - centerDomIndex;
+                    const absDiff = Math.abs(diff);
+                    const dir = diff === 0 ? 0 : diff > 0 ? 1 : -1;
+                    const $slide = $(this);
+                    const isSpacer = $slide.hasClass("fsl-plan-spacer");
+                    $slide.removeClass("is-center is-side-clickable is-far-blur").attr("data-diff", diff);
+
+                    if (absDiff === 0) {
+                        $slide.addClass("is-center").css({
+                            transform: "translate3d(0px, 0, 0) scale(1)",
+                            opacity: 1,
+                            zIndex: 50,
+                            pointerEvents: "auto"
+                        });
+                    } else if (absDiff <= cfg.maxVisibleTier) {
+                        const tx = dir * cfg.offsets[absDiff];
+                        const sc = cfg.scales[absDiff];
+                        const op = cfg.opacities[absDiff];
+                        $slide.addClass(isSpacer ? "is-far-blur" : "is-side-clickable").css({
+                            transform: "translate3d(" + tx + "px, 0, 0) scale(" + sc + ")",
+                            opacity: op,
+                            zIndex: 50 - absDiff * 10,
+                            pointerEvents: !isSpacer ? "auto" : "none"
+                        });
+                    } else {
+                        const maxOffset = cfg.offsets[cfg.offsets.length - 1] + 140;
+                        $slide.addClass("is-far-blur").css({
+                            transform: "translate3d(" + dir * maxOffset + "px, 0, 0) scale(0.25)",
+                            opacity: 0,
+                            zIndex: 1,
+                            pointerEvents: "none"
+                        });
+                    }
+                });
+                $("#fslPricingPrev").prop("disabled", activeRealIndex <= 0);
+                $("#fslPricingNext").prop("disabled", activeRealIndex >= realCount - 1);
+                $dotsContainer.find(".fsl-pricing-dot").removeClass("active");
+                $dotsContainer.find('.fsl-pricing-dot[data-target-idx="' + activeRealIndex + '"]').addClass("active");
+            }
+
+            function goToPlan(newIdx) {
+                activeRealIndex = Math.max(0, Math.min(realCount - 1, newIdx));
+                renderPricingCarousel();
+            }
+
+            renderPricingCarousel();
+            $(window).off("resize.fsl_pricing").on("resize.fsl_pricing", renderPricingCarousel);
+            $("#fslPricingPrev").on("click", function() {
+                goToPlan(activeRealIndex - 1);
+            });
+            $("#fslPricingNext").on("click", function() {
+                goToPlan(activeRealIndex + 1);
+            });
+            $pricingStage.on("click", ".fsl-plan-slide.is-side-clickable", function() {
+                const diff = parseInt($(this).attr("data-diff"), 10) || 0;
+                if (diff !== 0) goToPlan(activeRealIndex + diff);
+            });
+            $dotsContainer.on("click", ".fsl-pricing-dot", function() {
+                goToPlan(parseInt($(this).attr("data-target-idx"), 10));
+            });
+
+            let dragStartX = 0,
+                isDragging = false;
+            $pricingViewport.on("mousedown touchstart", function(e) {
+                if ($(e.target).closest("a, button").length) return;
+                isDragging = true;
+                const point = e.type === "touchstart" ? e.originalEvent.touches.item(0) : e;
+                dragStartX = point.clientX;
+            });
+            $(window).on("mouseup.fsl_pricing_drag touchend.fsl_pricing_drag", function(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                const point = e.type === "touchend" ? e.originalEvent.changedTouches.item(0) : e;
+                const deltaX = point.clientX - dragStartX;
+                if (deltaX > 45) goToPlan(activeRealIndex - 1);
+                else if (deltaX < -45) goToPlan(activeRealIndex + 1);
+            });
+        }
+
+        // 5. 課程&活動花絮水平滑動藝廊 + 三種 Lightbox
+        const $highlightsViewport = $("#fslHighlightsViewport");
+        const $highlightsTrack = $("#fslHighlightsTrack");
+        if ($highlightsViewport.length > 0 && $highlightsTrack.length > 0) {
+            const viewportEl = $highlightsViewport.get(0);
+            const trackEl = $highlightsTrack.get(0);
+            let currentX = 0,
+                minX = 0,
+                isDown = false,
+                startPointerX = 0,
+                startTrackX = 0,
+                lastPointerX = 0,
+                lastTime = 0,
+                velocity = 0,
+                rafId = null,
+                totalDragDistance = 0;
+
+            function applyTransform(x) {
+                trackEl.style.transform = "translate3d(" + x.toFixed(2) + "px, 0, 0)";
+            }
+
+            function updateNavButtons() {
+                $("#fslHighlightsPrev").prop("disabled", currentX >= -2);
+                $("#fslHighlightsNext").prop("disabled", currentX <= minX + 2);
+            }
+
+            function recalcBounds() {
+                minX = Math.min(0, viewportEl.clientWidth - trackEl.scrollWidth);
+                currentX = Math.max(minX, Math.min(0, currentX));
+                applyTransform(currentX);
+                updateNavButtons();
+            }
+
+            function stopAnimation() {
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                $highlightsViewport.removeClass("is-gliding");
+            }
+
+            function smoothGlideBy(distance) {
+                stopAnimation();
+                const startPos = currentX;
+                const targetPos = Math.max(minX, Math.min(0, startPos + distance));
+                if (Math.abs(targetPos - startPos) < 1) return;
+                const startTime = performance.now();
+                $highlightsViewport.addClass("is-gliding");
+
+                function step(now) {
+                    const progress = Math.min((now - startTime) / 520, 1);
+                    currentX = startPos + (targetPos - startPos) * (1 - Math.pow(1 - progress, 3));
+                    applyTransform(currentX);
+                    if (progress < 1) rafId = requestAnimationFrame(step);
+                    else {
+                        rafId = null;
+                        $highlightsViewport.removeClass("is-gliding");
+                        updateNavButtons();
+                    }
+                }
+                rafId = requestAnimationFrame(step);
+            }
+
+            $("#fslHighlightsPrev").on("click", function() {
+                const cardW = $highlightsTrack.find(".fsl-highlight-item").first().outerWidth(true) || 314;
+                smoothGlideBy(window.innerWidth < 768 ? cardW : cardW * 2);
+            });
+            $("#fslHighlightsNext").on("click", function() {
+                const cardW = $highlightsTrack.find(".fsl-highlight-item").first().outerWidth(true) || 314;
+                smoothGlideBy(-(window.innerWidth < 768 ? cardW : cardW * 2));
+            });
+
+            function getClientX(e) {
+                return e.type.indexOf("touch") === 0 ?
+                    (e.originalEvent.touches.length ? e.originalEvent.touches : e.originalEvent.changedTouches).item(0).clientX :
+                    e.clientX;
+            }
+            $highlightsViewport.on("mousedown touchstart", function(e) {
+                if (e.type === "mousedown" && e.button !== 0) return;
+                stopAnimation();
+                isDown = true;
+                totalDragDistance = 0;
+                startPointerX = lastPointerX = getClientX(e);
+                startTrackX = currentX;
+                lastTime = performance.now();
+                velocity = 0;
+            });
+            $(window).on("mousemove.fsl_highlights touchmove.fsl_highlights", function(e) {
+                if (!isDown) return;
+                if (e.type === "mousemove") e.preventDefault();
+                const now = performance.now(),
+                    px = getClientX(e),
+                    dt = now - lastTime,
+                    dx = px - lastPointerX;
+                totalDragDistance = Math.max(totalDragDistance, Math.abs(px - startPointerX));
+                if (totalDragDistance > 6) $highlightsViewport.addClass("is-dragging");
+                if (dt > 0) velocity = velocity * 0.35 + ((dx / dt) * 16.67) * 0.65;
+                let nextX = startTrackX + (px - startPointerX);
+                if (nextX > 0) nextX *= 0.25;
+                if (nextX < minX) nextX = minX + (nextX - minX) * 0.25;
+                currentX = nextX;
+                applyTransform(currentX);
+                lastPointerX = px;
+                lastTime = now;
+            });
+            $(window).on("mouseup.fsl_highlights touchend.fsl_highlights", function() {
+                if (!isDown) return;
+                isDown = false;
+                $highlightsViewport.removeClass("is-dragging");
+                if (currentX > 0) {
+                    smoothGlideBy(-currentX);
+                    return;
+                }
+                if (currentX < minX) {
+                    smoothGlideBy(minX - currentX);
+                    return;
+                }
+                updateNavButtons();
+            });
+
+            $highlightsTrack.on("click", ".fsl-highlight-card", function(e) {
+                e.preventDefault();
+                if (totalDragDistance > 8) return;
+                const $card = $(this);
+                const mType = parseInt($card.attr("data-media-type"), 10) || 1;
+                const mainImg = $card.attr("data-main-img") || "";
+                const mediaUrl = ($card.attr("data-media-url") || "").trim();
+                const title = $card.attr("data-title") || "";
+                const desc = $card.attr("data-desc") || "";
+                const dateStr = $card.attr("data-date") || "";
+
+                if (mType === 2 && mediaUrl !== "") {
+                    let ytId = "";
+                    if (mediaUrl.indexOf("v=") !== -1) ytId = mediaUrl.split("v=").pop().split("&").shift();
+                    else if (mediaUrl.indexOf("youtu.be/") !== -1) ytId = mediaUrl.split("youtu.be/").pop().split("?").shift();
+                    else if (mediaUrl.indexOf("/embed/") !== -1) ytId = mediaUrl.split("/embed/").pop().split("?").shift();
+                    if (ytId !== "") {
+                        $("#lightboxIframe").attr("src", "https://" + "youtube.com" + "/em" + "bed/" + ytId + "?autoplay=1&rel=0&playsinline=1");
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById("videoLightboxModal")).show();
+                    }
+                } else if (mType === 3 && mediaUrl !== "") {
+                    $("#homeAudioCover").attr("src", mainImg);
+                    $("#homeAudioDate").text(dateStr);
+                    $("#homeAudioTitle").text(title);
+                    $("#homeAudioDesc").text(desc);
+                    const player = document.getElementById("homeAudioPlayer");
+                    player.src = mediaUrl;
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById("homeAudioLightboxModal")).show();
+                    player.play().catch(function() {});
+                } else {
+                    $("#previewLightboxImg").attr("src", mainImg);
+                    $("#previewLightboxTitle").text(title);
+                    $("#previewLightboxDesc").text(desc);
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById("imagePreviewModal")).show();
+                }
+            });
+
+            $("#homeAudioLightboxModal").on("hidden.bs.modal", function() {
+                const player = document.getElementById("homeAudioPlayer");
+                if (player) {
+                    player.pause();
+                    player.currentTime = 0;
+                    player.src = "";
+                }
+            });
+
+            $(window).off("resize.fsl_highlights").on("resize.fsl_highlights", recalcBounds);
+            recalcBounds();
+            setTimeout(recalcBounds, 300);
+        }
+
+        // 6. 常見問題 FAQ 分類標籤快速篩選
+        $("#fslFaqFilterBar").on("click", ".fsl-faq-filter-btn", function() {
+            const $btn = $(this);
+            const filterCat = $btn.attr("data-faq-filter");
+            $("#fslFaqFilterBar .fsl-faq-filter-btn").removeClass("active");
+            $btn.addClass("active");
+            const $items = $("#faqAccordion .accordion-item");
+            if (filterCat === "all") $items.stop(true, true).fadeIn(250);
+            else $items.each(function() {
+                $(this).attr("data-faq-cat") === filterCat ? $(this).stop(true, true).fadeIn(250) : $(this).stop(true, true).hide();
+            });
+        });
+
+        // 7. 首頁課程與價格方案預約確認彈窗 (#homeCourseConfirmModal)
+        const homeCoursesMap = <?php echo json_encode((object)$home_courses_map, JSON_UNESCAPED_UNICODE); ?>;
+        const isMemberLoggedIn = <?php echo ($mb_id > 0) ? 'true' : 'false'; ?>;
+        let selectedHomeCourseId = 0;
+
+        $(document).on("click", ".btn-home-book-course", function(e) {
+            e.preventDefault();
+            const cid = parseInt($(this).attr("data-course-id"), 10) || 0;
+            const info = homeCoursesMap[cid];
+            if (!info) {
+                alert("此方案目前尚未開放線上預約或已下架，請聯繫客服人員！");
+                return;
+            }
+
+            selectedHomeCourseId = cid;
+            const isConsult = (info.course_type === 2);
+            $("#hcModalCover").attr("src", info.cover_url);
+            $("#hcModalTypeBadge").text(isConsult ? "一對一顧問預約" : "陪跑與線上課程");
+            $("#hcModalTitle").text(info.course_title);
+            $("#hcModalBrief").text(info.course_brief);
+            $("#hcModalPrice").text("NT$ " + info.course_cost.toLocaleString());
+            $("#btnHomeConfirmAddCart").html(`<i class="bi bi-check2-circle me-1"></i>${isConsult ? "同意預約並前往結帳" : "同意報名並前往結帳"}`);
+
+            const $sel = $("#hcModalSessionSelect").empty();
+            if (Array.isArray(info.sessions) && info.sessions.length > 0) {
+                $("#hcModalSessionWrap").removeClass("d-none");
+                info.sessions.forEach(function(s) {
+                    $sel.append(`<option value="${s.sess_id}">${s.label}</option>`);
+                });
+            } else {
+                $("#hcModalSessionWrap").addClass("d-none");
+            }
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("homeCourseConfirmModal")).show();
+        });
+
+        $("#btnHomeConfirmAddCart").on("click", function() {
+            if (!isMemberLoggedIn) {
+                alert("請先登入 Fifth Season Life 會員帳號！");
+                window.location.href = "login";
+                return;
+            }
+            if (!selectedHomeCourseId) return;
+            const sessId = $("#hcModalSessionSelect").val() || 0;
+            bootstrap.Modal.getInstance(document.getElementById("homeCourseConfirmModal")).hide();
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post("./funcFiles/5sl_act_member.php", {
+                action: "act_cart_add",
+                item_type: 1,
+                course_id: selectedHomeCourseId,
+                sess_id: sessId,
+                qty: 1
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) window.location.href = "member/cart";
+                else if (res.need_login === 1) window.location.href = "login";
+                else alert(res.message || "加入購物車失敗，請稍後再試。");
+            }, "json");
+        });
+        // 8. 首頁「與我們取得聯繫」AJAX 送出（黑金確認彈窗 + 寫入後台服務工單）
+        $("#formHomeContactUs").on("submit", function(e) {
+            e.preventDefault();
+            const username = $("#contactUsername").val().trim();
+            const phone = $("#contactPhone").val().trim();
+            const email = $("#contactEmail").val().trim();
+            const projectType = $("#contactProjectType").val();
+            const projectText = $("#contactProjectType option:selected").text();
+            const message = $("#contactMessage").val().trim();
+
+            if (!username || !email || !projectType || !message) {
+                fslAlert("欄位未填寫完整", "請完整填寫姓名、電子信箱、諮詢項目與需求描述！", "warning");
+                return;
+            }
+
+            fslConfirm("確認送出聯繫表單", `確定要送出「<strong>${projectText}</strong>」的聯繫需求嗎？`, function() {
+                if (window.fslLoader) window.fslLoader.show();
+                $.post("./funcFiles/5sl_act_member.php", {
+                    action: "act_contact_submit",
+                    username: username,
+                    phone: phone,
+                    email: email,
+                    project_type: projectType,
+                    project_label: projectText,
+                    message: message
+                }, function(res) {
+                    console.log(res);
+                    if (window.fslLoader) window.fslLoader.hide();
+                    if (res.success === 1) {
+                        $("#formHomeContactUs")[0].reset();
+                        fslAlert(
+                            "感謝您的來訊！",
+                            `${res.message}<br><span class="text-warning fw-bold">追蹤單號：${res.ticket_no}</span>`,
+                            "success"
+                        );
+                    } else {
+                        fslAlert("送出失敗", res.message || "表單送出失敗，請稍後再試。", "danger");
+                    }
+                }, "json").fail(function() {
+                    if (window.fslLoader) window.fslLoader.hide();
+                    fslAlert("連線異常", "網路連線異常，請稍後再試。", "danger");
+                });
+            }, "確認送出", "再修改一下");
+        });
+
+
     });
-
-    $("#btnHomeConfirmAddCart").on("click", function() {
-        if (!isMemberLoggedIn) { alert("請先登入 Fifth Season Life 會員帳號！"); window.location.href = "login"; return; }
-        if (!selectedHomeCourseId) return;
-        const sessId = $("#hcModalSessionSelect").val() || 0;
-        bootstrap.Modal.getInstance(document.getElementById("homeCourseConfirmModal")).hide();
-        if (window.fslLoader) window.fslLoader.show();
-
-        $.post("./funcFiles/5sl_act_member.php", { action: "act_cart_add", item_type: 1, course_id: selectedHomeCourseId, sess_id: sessId, qty: 1 }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (res.success === 1) window.location.href = "member/cart";
-            else if (res.need_login === 1) window.location.href = "login";
-            else alert(res.message || "加入購物車失敗，請稍後再試。");
-        }, "json");
-    });
-
-
-});
-
 </script>
-
-

@@ -39,7 +39,7 @@ if ($staFilter !== '') {
     $binds[] = (int)$staFilter;
 }
 if ($catFilter !== '') {
-    $conds[] = 't.tkt_category = ?';
+    $conds[] = 't.tkt_type = ?';
     $binds[] = $catFilter;
 }
 if ($prioFilter !== '') {
@@ -256,7 +256,7 @@ $qsBase = http_build_query($queryWithoutPage);
                                 $tid     = (int)$r['tkt_id'];
                                 $sta     = (int)$r['tkt_status'];
                                 $prio    = (int)$r['tkt_priority'];
-                                $catInfo = $catLabels[$r['tkt_category']] ?? $catLabels['general'];
+                                $catInfo = $catLabels[$r['tkt_type']] ?? $catLabels['general'];
                             ?>
                                 <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
                                     <td>
@@ -369,7 +369,7 @@ $qsBase = http_build_query($queryWithoutPage);
                     <div class="row g-2 mb-3">
                         <div class="col-7">
                             <label class="form-label small fw-bold">問題分類</label>
-                            <select class="form-select" id="new_tkt_category">
+                            <select class="form-select" id="new_tkt_type">
                                 <option value="course">課程諮詢與改期</option>
                                 <option value="refund">退費與帳務</option>
                                 <option value="invoice">電子發票修改</option>
@@ -444,7 +444,7 @@ $qsBase = http_build_query($queryWithoutPage);
                     formAcce: 'func_srv_ticket_create',
                     token: CSRF_TOKEN,
                     mb_id: $('#new_tkt_mb_id').val(),
-                    tkt_category: $('#new_tkt_category').val(),
+                    tkt_type: $('#new_tkt_type').val(),
                     tkt_priority: $('#new_tkt_priority').val(),
                     tkt_subject: $('#new_tkt_subject').val(),
                     tkt_content: $('#new_tkt_content').val()
