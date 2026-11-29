@@ -553,6 +553,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'art_list.php'));
       });
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

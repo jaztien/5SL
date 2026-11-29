@@ -482,7 +482,9 @@ $geJS = _fn_getCachedJsonData('../jsonFiles/5sl_general.json');
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'noti_list.php'));
       });
-      $('body').on('keypress click', function() {
+                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            $('body').on('keypress click', function() {
+
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });

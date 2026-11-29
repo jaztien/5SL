@@ -608,17 +608,17 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
       </div>
     </main>
 
-  <?php if ($csID > 0): ?>
-    <!-- Modal: 新增開課梯次與 Zoom 會議室設定（共用 include_sess_form.php） -->
-    <div class="modal fade" id="modalNewSession" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header bg-success text-white py-2">
-            <h6 class="modal-title fw-bold"><i class="bi bi-plus-circle me-1"></i>新增開課梯次與 Zoom 會議室設定</h6>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <?php
+    <?php if ($csID > 0): ?>
+      <!-- Modal: 新增開課梯次與 Zoom 會議室設定（共用 include_sess_form.php） -->
+      <div class="modal fade" id="modalNewSession" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header bg-success text-white py-2">
+              <h6 class="modal-title fw-bold"><i class="bi bi-plus-circle me-1"></i>新增開課梯次與 Zoom 會議室設定</h6>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <?php
               $backupRes       = $res;
               $backupCourses   = $masterCourses;
               $isModalSessForm = true;
@@ -639,18 +639,18 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
               include('include_sess_form.php');
               $res           = $backupRes;
               $masterCourses = $backupCourses;
-            ?>
-          </div>
-          <div class="modal-footer py-2">
-            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
-            <button type="button" class="btn btn-success btn-sm fw-bold" id="btnSaveModalSession">
-              <i class="bi bi-check-lg me-1"></i>確認建立梯次
-            </button>
+              ?>
+            </div>
+            <div class="modal-footer py-2">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+              <button type="button" class="btn btn-success btn-sm fw-bold" id="btnSaveModalSession">
+                <i class="bi bi-check-lg me-1"></i>確認建立梯次
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  <?php endif; ?>
+    <?php endif; ?>
 
 
   </div>
@@ -870,6 +870,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'cs_list.php'));
       });
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

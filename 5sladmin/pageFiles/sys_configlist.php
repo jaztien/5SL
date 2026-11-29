@@ -587,7 +587,9 @@ while ($i < count($sr)) {
       [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
 
       //* iFrame 頁面中安全滯留倒數功能 scripts
-      $('body').on('keypress click', function() {
+                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            $('body').on('keypress click', function() {
+
         if (window.parent && window.parent.$) {
           let timerElm = window.parent.$('#timer_on_exhausted');
           if (timerElm.length) {

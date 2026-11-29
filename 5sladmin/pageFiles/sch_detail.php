@@ -590,7 +590,9 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
         window.location.replace(getCurrentURI('', '<?php echo $fromCal ? "sch_cal_list.php" : "sch_list.php"; ?>'));
       });
 
-      $('body').on('keypress click', function() {
+                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            $('body').on('keypress click', function() {
+
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });

@@ -536,7 +536,8 @@ $admJS = _fn_getCachedJsonData("../jsonFiles/adminpage.json");
                                 <tr>
                                   <td><?php echo $log['lg_code']; ?></td>
                                   <td><?php echo $log['lg_created']; ?></td>
-                                  <td><?php //echo _fn_getLogString($log['lg_params'], $log['lg_string']); ?></td>
+                                  <td><?php //echo _fn_getLogString($log['lg_params'], $log['lg_string']); 
+                                      ?></td>
                                 </tr>
                               <?php } ?>
                             </tbody>
@@ -801,6 +802,7 @@ $admJS = _fn_getCachedJsonData("../jsonFiles/adminpage.json");
     //***************** jQuery FUNCTIONs 區域調用 ******************//
     //************************************************************//
     $(document).ready(function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) {

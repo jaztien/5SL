@@ -304,7 +304,7 @@ $adJS = _fn_getCachedJsonData("../jsonFiles/administrator.json");
       // 動態顯示筆數
       $('#resultCount').html('<?php echo $totalNum > $maxResult ? $totalNum . "筆符合，表列" . $maxResult : $totalNum; ?>');
 
-      //* iFrame 頁面中安全滯留倒數功能 scripts
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) {

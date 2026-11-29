@@ -76,6 +76,14 @@
           "default": "1000"
         },
         {
+          "title": "JSON檔案視覺化管理",
+          "pagecode": "PG_SYS_JSON",
+          "url": "sys_json_editor.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
+        },
+        {
           "title": "資料表維護管理",
           "pagecode": "PG_SYS_DB",
           "url": "sys_db_maint.php",

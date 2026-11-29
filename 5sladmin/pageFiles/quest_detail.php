@@ -593,7 +593,9 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'quest_list.php'));
       });
-      $('body').on('keypress click', function() {
+                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            $('body').on('keypress click', function() {
+
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });

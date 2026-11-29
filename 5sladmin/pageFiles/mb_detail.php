@@ -920,7 +920,9 @@ $locJS = _fn_getCachedJsonData("../jsonFiles/locations.json");
         }
       });
 
-      $('body').on('keypress click', function() {
+                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            $('body').on('keypress click', function() {
+
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });

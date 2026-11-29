@@ -1,0 +1,443 @@
+[
+  {
+    "config_code": "comp_abbr",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "人生第五季",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_address",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "新北市淡水區新市一路一段266-9號2F",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_email",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "light@5seasonlife.com",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_enabbr",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "5SL",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_enname",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "Fifth Season Life Studio",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_enshort",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "5SeasonLife",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_fax",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "02-98765431",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_fullname",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "人生第五季生命藝術工作室",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_shortname",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "人生第五季",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_tel",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "+886 932 323 507",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "comp_tollfree",
+    "config_group": "comp",
+    "config_crypt": 0,
+    "config_value": "0800-123456",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "imglist",
+    "config_group": "admin",
+    "config_crypt": 0,
+    "config_value": "{\"statusCode\":200,\"result\":[{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/cat.jpg\",\"name\":\"Tabby\",\"alt\":\"Tabby\",\"tag\":\"\\u55b5\\u55da\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/cat1.jpg\",\"name\":\"Cat paw\",\"alt\":\"Cat paw\",\"tag\":\"Cat\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/cat2.jpg\",\"name\":\"Cat\",\"alt\":\"Cat\",\"tag\":\"Cat\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/dog.jpg\",\"name\":\"Dog\",\"alt\":\"Dog\",\"tag\":\"Dog\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/welsh_Corgi.jpg\",\"name\":\"Welsh Corgi\",\"alt\":\"Welsh Corgi\",\"tag\":\"Dog\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/retriever.jpg\",\"name\":\"Retriever\",\"alt\":\"Retriever\",\"tag\":\"Dog\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/tiger1.jpg\",\"name\":\"Tiger-1\",\"alt\":\"Tiger\",\"tag\":\"Tiger\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/tiger2.jpg\",\"name\":\"Tiger-2\",\"alt\":\"Tiger\",\"tag\":\"Tiger\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/tiger3.jpg\",\"name\":\"Tiger-3\",\"alt\":\"Tiger\",\"tag\":\"Tiger\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/white-eagle.jpg\",\"name\":\"White eagle\",\"alt\":\"Bird-White eagle\",\"tag\":\"Bird\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/ara.jpg\",\"name\":\"Ara\",\"alt\":\"Bird-Ara\",\"tag\":\"Bird\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/dove.jpg\",\"name\":\"Dove\",\"alt\":\"Bird-Dove\",\"tag\":\"Bird\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/istockphoto-488580536-612x612-1.jpg\",\"name\":null,\"alt\":null,\"tag\":\"\\u52d5\\u7269\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/j17jQ1wvYCVYZFwHzzPTPQ.jpg\",\"name\":null,\"alt\":null,\"tag\":\"\\u52d5\\u7269\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/shutterstock_108823424.jpg\",\"name\":null,\"alt\":null,\"tag\":\"\\u52d5\\u7269\"},{\"src\":\"..\\/WebStore\\/uploadFiles\\/sysimg\\/shutterstock_791842963.jpg\",\"name\":null,\"alt\":null,\"tag\":\"\\u52d5\\u7269\"}]}",
+    "config_autoload": 0
+  },
+  {
+    "config_code": "inv_akey",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "3a0a006c-683d-4380-947e-da5a13f9b0ea",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_auth",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "MWY1ZmM2MjhlYzVlZGUyZWIxNjY0MTM4NWY4MGM5MmRjYTZiYWJkMTdjYjk4MGNmYWY5ODZmYjIwNDg4N2QwNQ==",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_seed",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "PiggyTailOnMyCat",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_taxid",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "90113379",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_test",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "1",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_testurl",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "https://eguitest.uxifs.com/eGUICenter/InvoiceService/UploadInvoiceAutoTrackNo",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_token",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "P9IUD5A3dTEPjwUbGIE2KQ==",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_tokendate",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "2024-12-15 12:50:11",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "inv_url",
+    "config_group": "invoice",
+    "config_crypt": 0,
+    "config_value": "https://egui.uxifs.com/eivo/Published/eInvoiceService.asmx",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_bcc1add",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_bcc1title",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_bcc2add",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_bcc2title",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_cc1add",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "jaztien@gmail.com",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_cc1title",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "田恕仁",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_cc2add",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_cc2title",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_fromadd",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "light@5seasonlife.com",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_fromtitle",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "人生第五季生命藝術工作室",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_notifyadd",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "light@5seasonlife.com",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mail_notifytItle",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "田田姐",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "mess_robot",
+    "config_group": "mess",
+    "config_crypt": 0,
+    "config_value": "1",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "page_metades",
+    "config_group": "webpage",
+    "config_crypt": 0,
+    "config_value": "描述",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "page_title",
+    "config_group": "webpage",
+    "config_crypt": 0,
+    "config_value": "人生第五季-步步向光",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_authcode",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "b5e6986d-8636-4aa0-8c93-441ad14b2098",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_backendurl",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "https://www.full-house.com.tw/WebStore/api_qpay_backendURL.php",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_hashA1",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "1558DD36081C4187",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_hashA2",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "B826496DB4F04B98",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_hashB1",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "F64A91AF213742EB",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_hashB2",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "9EA0FED661C344C4",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_returnurl",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "https://www.full-house.com.tw/WebStore/api_qpay_returnURL.php",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_shopno",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "NA0443_001",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_test",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "1",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_testurl",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "https://apisbx.sinopac.com/funBIZ-Sbx/QPay.WebAPI/api/",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "qpay_url",
+    "config_group": "qpay",
+    "config_crypt": 0,
+    "config_value": "https://api.sinopac.com/funBIZ-Sbx/QPay.WebAPI/api/",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "smtp_accuont",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "jaztien@gmail.com",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "smtp_host",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "smtp.gmail.com",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "smtp_pass",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "uikw gwnp zvcs sbhi",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "smtp_smode",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "1",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "smtp_sslport",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "465",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "smtp_tlsport",
+    "config_group": "mailserver",
+    "config_crypt": 0,
+    "config_value": "587",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "sys_idleout",
+    "config_group": "sys",
+    "config_crypt": 0,
+    "config_value": "600",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "sys_serverstatus",
+    "config_group": "sys",
+    "config_crypt": 0,
+    "config_value": "1",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "sys_stopbrief",
+    "config_group": "sys",
+    "config_crypt": 0,
+    "config_value": "系統維護中......！",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "sys_stopdes",
+    "config_group": "sys",
+    "config_crypt": 0,
+    "config_value": "系統將於本月10日AM 00:00起關機維修，預計維護時間48小時，系統將於12日00:00開啟，若造成不便還請見諒！",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "sys_stopdirto",
+    "config_group": "sys",
+    "config_crypt": 0,
+    "config_value": "https://bulletin.fullhouse.com.tw",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "sys_version",
+    "config_group": "sys",
+    "config_crypt": 0,
+    "config_value": "1.0.1",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "zoom_accountid",
+    "config_group": "zoom",
+    "config_crypt": 0,
+    "config_value": "aSV8ksGWQsmT3_0XcLTrng",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "zoom_clientid",
+    "config_group": "zoom",
+    "config_crypt": 0,
+    "config_value": "6ufGliFST1WCtd7NbvZUGQ",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "zoom_clientsecret",
+    "config_group": "zoom",
+    "config_crypt": 0,
+    "config_value": "7CINeUoSvb6iLMhUJgUMFI4MBK36f4ul",
+    "config_autoload": 1
+  },
+  {
+    "config_code": "zoom_secrettoken",
+    "config_group": "zoom",
+    "config_crypt": 0,
+    "config_value": "84XEwEDkQBGawFUbwEHV-A",
+    "config_autoload": 1
+  }
+]

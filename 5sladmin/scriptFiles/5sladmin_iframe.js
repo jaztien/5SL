@@ -457,7 +457,9 @@ $(document).ready(function() {
         $(timerNode).backward_timer('start');
     }
 
-    $('body').on('keypress click', function() {
+                //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            $('body').on('keypress click', function() {
+
         if ($('#timer_on_exhausted').length && typeof $('#timer_on_exhausted').backward_timer === 'function') {
             $('#timer_on_exhausted').backward_timer('reset');
         }
