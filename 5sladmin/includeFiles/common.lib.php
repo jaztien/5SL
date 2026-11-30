@@ -271,6 +271,7 @@ function get_json_value($jsonArr, $selected='', $short = false)
 	}
 	return false;
 }
+
 /**
  * 從 5sl_configurations.json 快速讀取設定（支援單一純值、單一項目陣列、群組陣列與自動解密）
  *
