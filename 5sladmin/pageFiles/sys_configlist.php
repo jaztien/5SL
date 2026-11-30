@@ -9,14 +9,53 @@ define('bkRedir', 1);
 require_once('../includeFiles/page.basic.inc.php');
 require_once('../includeFiles/common.lib.php');
 
-$sr = DB->query("SELECT * FROM fsl_configurations WHERE config_autoload=?", array('1'));
-$i = 0;
-$cr = array();
-while ($i < count($sr)) {
-  $ari = array($sr[$i]['config_code'] => ($sr[$i]['config_crypt'] == 1) ? $sr[$i]['config_value'] : $sr[$i]['config_value']);
-  $cr = array_merge($cr, $ari);
-  $i++;
+@require_once('../includeFiles/secrets.inc.php');
+
+// 1. 讀取一般設定檔 5sl_configurations.json 並展平進 $cr
+$cr      = [];
+$jsonCfg = _fn_getCachedJsonData('../jsonFiles/5sl_configurations.json');
+if (is_array($jsonCfg) && !empty($jsonCfg)) {
+  $flatCfg = array_merge(...array_values($jsonCfg));
+  foreach ($flatCfg as $k => $info) {
+    $cr[$k] = is_array($info) ? ($info['config_value'] ?? '') : (string)$info;
+  }
 }
+
+// 2. 讀取 secrets.inc.php 內的機密常數（優先覆蓋同名鍵值，如 zoom_clientsecret / smtp_pass 等）
+$secretConstKeys = [
+  'zoom_accountid',
+  'zoom_clientid',
+  'zoom_clientsecret',
+  'zoom_secrettoken',
+  'smtp_pass',
+  'inv_akey',
+  'inv_auth',
+  'inv_seed',
+  'inv_token',
+  'qpay_authcode',
+  'qpay_hashA1',
+  'qpay_hashA2',
+  'qpay_hashB1',
+  'qpay_hashB2',
+  'google_client_id',
+  'google_client_secret',
+  'line_channel_id',
+  'line_channel_secret',
+  'line_msg_access_token',
+  'line_msg_channel_secret',
+  'slp_merchant_id',
+  'slp_api_key',
+  'slp_client_key',
+  'slp_sign_key'
+
+];
+foreach ($secretConstKeys as $sk) {
+  $constName = strtoupper($sk);
+  if (defined($constName)) {
+    $cr[$sk] = (string)constant($constName);
+  }
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -278,6 +317,52 @@ while ($i < count($sr)) {
                   </div>
                 </div>
 
+                <!-- 3-2. Google & LINE 第三方登入與推播憑證卡片 -->
+                <div class="card shadow-sm mb-3">
+                  <div class="card-header text-bg-dark bg-gradient d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0"><i class="bi bi-shield-lock me-2 text-warning"></i>Google &amp; LINE OAuth 憑證</h5>
+                    <button type="button" id="btnOAuthPing" class="btn btn-sm btn-warning text-dark fw-semibold" title="驗證 Google 與 LINE 憑證及官方帳號連線">
+                      <i class="bi bi-plug-fill me-1"></i>測試連線
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <div class="fw-bold small text-danger mb-2"><i class="bi bi-google me-1"></i>Google OAuth 2.0 登入</div>
+                    <div class="mb-3">
+                      <label for="google_client_id" class="form-label">Google Client ID</label>
+                      <input type="text" class="form-control" id="google_client_id" name="google_client_id" value="<?php echo htmlspecialchars($cr['google_client_id'] ?? ''); ?>" placeholder="://googleusercontent.com" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="mb-3">
+                      <label for="google_client_secret" class="form-label">Google Client Secret</label>
+                      <input type="text" class="form-control" id="google_client_secret" name="google_client_secret" value="<?php echo htmlspecialchars($cr['google_client_secret'] ?? ''); ?>" placeholder="GOCSPX-xxxx" <?php echo NreadOnly; ?>>
+                    </div>
+
+                    <hr class="grouphr">
+                    <div class="fw-bold small text-success mb-2"><i class="bi bi-chat-fill me-1"></i>LINE Login v2.1 &amp; Messaging API 推播</div>
+                    <div class="row g-2 mb-3">
+                      <div class="col-sm-6">
+                        <label for="line_channel_id" class="form-label">LINE Login Channel ID</label>
+                        <input type="text" class="form-control" id="line_channel_id" name="line_channel_id" value="<?php echo htmlspecialchars($cr['line_channel_id'] ?? ''); ?>" placeholder="純數字 Channel ID" <?php echo NreadOnly; ?>>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="line_oa_basic_id" class="form-label">官方帳號 ID（含 @）</label>
+                        <input type="text" class="form-control" id="line_oa_basic_id" name="line_oa_basic_id" value="<?php echo htmlspecialchars($cr['line_oa_basic_id'] ?? ''); ?>" placeholder="例如：@5slstudio" <?php echo NreadOnly; ?>>
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label for="line_channel_secret" class="form-label">LINE Login Channel Secret</label>
+                      <input type="text" class="form-control" id="line_channel_secret" name="line_channel_secret" value="<?php echo htmlspecialchars($cr['line_channel_secret'] ?? ''); ?>" placeholder="LINE Login Channel Secret" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="mb-3">
+                      <label for="line_msg_channel_secret" class="form-label">Messaging API Channel Secret（Webhook 簽章）</label>
+                      <input type="text" class="form-control" id="line_msg_channel_secret" name="line_msg_channel_secret" value="<?php echo htmlspecialchars($cr['line_msg_channel_secret'] ?? ''); ?>" placeholder="Messaging API Channel Secret" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="mb-0">
+                      <label for="line_msg_access_token" class="form-label">Messaging API Access Token（Long-lived）</label>
+                      <input type="text" class="form-control" id="line_msg_access_token" name="line_msg_access_token" value="<?php echo htmlspecialchars($cr['line_msg_access_token'] ?? ''); ?>" placeholder="貼上長期有效的 Channel Access Token" <?php echo NreadOnly; ?>>
+                    </div>
+                  </div>
+                </div>
+
               </div>
               <!-- /左側欄位 -->
 
@@ -345,6 +430,43 @@ while ($i < count($sr)) {
                     <div class="mb-0">
                       <label for="page_metades" class="form-label">頁面描述</label>
                       <textarea class="form-control" id="page_metades" name="page_metades" rows="3"><?php echo $cr['page_metades'] ?? ''; ?></textarea>
+                    </div>
+                  </div>
+                </div>
+                <!-- 5-2. SHOPLINE Payments 線上金流參數設定 -->
+                <div class="card shadow-sm mb-3">
+                  <div class="card-header text-bg-dark bg-gradient d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0"><i class="bi bi-wallet2 me-2 text-warning"></i>SHOPLINE Payments 線上金流</h5>
+                    <span class="badge bg-warning text-dark">主力金流</span>
+                  </div>
+                  <div class="card-body">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="fw-semibold text-success">正式環境 (Live)</span>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input switch-env-danger" type="checkbox" role="switch" id="slp_test" name="slp_test" value="1" <?php echo (!isset($cr['slp_test']) || $cr['slp_test'] == "1") ? " checked" : ""; ?><?php echo NdisAble; ?>>
+                        <label class="form-check-label fw-semibold text-danger" for="slp_test">沙盒測試環境 (Sandbox)</label>
+                      </div>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                      <label for="slp_merchant_id" class="form-label">特店編號 (Merchant ID)</label>
+                      <input type="text" class="form-control" id="slp_merchant_id" name="slp_merchant_id" value="<?php echo htmlspecialchars($cr['slp_merchant_id'] ?? ''); ?>" placeholder="請填入 SHOPLINE Payments Merchant ID" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="mb-3">
+                      <label for="slp_api_key" class="form-label">API 金鑰 (API Key)</label>
+                      <input type="text" class="form-control" id="slp_api_key" name="slp_api_key" value="<?php echo htmlspecialchars($cr['slp_api_key'] ?? ''); ?>" placeholder="請填入 API Key" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="mb-3">
+                      <label for="slp_client_key" class="form-label">前端用戶金鑰 (Client Key)</label>
+                      <input type="text" class="form-control" id="slp_client_key" name="slp_client_key" value="<?php echo htmlspecialchars($cr['slp_client_key'] ?? ''); ?>" placeholder="請填入 Client Key" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="mb-3">
+                      <label for="slp_sign_key" class="form-label">Webhook 簽章密鑰 (Sign Key)</label>
+                      <input type="text" class="form-control" id="slp_sign_key" name="slp_sign_key" value="<?php echo htmlspecialchars($cr['slp_sign_key'] ?? ''); ?>" placeholder="請填入 Webhook Sign Key（用於驗證付款成功通知）" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="p-2 bg-light rounded border small text-muted">
+                      <strong>Webhook 通知接收網址（請貼至 SHOPLINE 後台）：</strong><br>
+                      <code class="text-primary">https://xn--cjs57rx3scsg.com</code>
                     </div>
                   </div>
                 </div>
@@ -577,46 +699,6 @@ while ($i < count($sr)) {
         alert(msg);
       }
     }
-
-    ////////////////////////////////////////////////////////////////
-    // ---------------- jQuery FUNCTIONs 區域調用 ---------------- //
-    ////////////////////////////////////////////////////////////////
-    $(document).ready(function() {
-      // 初始化 Bootstrap 5 Tooltips
-      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-      [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
-
-      //* iFrame 頁面中安全滯留倒數功能 scripts
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
-
-        if (window.parent && window.parent.$) {
-          let timerElm = window.parent.$('#timer_on_exhausted');
-          if (timerElm.length) {
-            timerElm.backward_timer('reset');
-          }
-        }
-      });
-
-      //------------------ QPay & 發票 API 測試/運行環境同步切換 ---------------------------
-      $("#qpay_test, #inv_test").on('change', function() {
-        var isChecked = $(this).is(":checked");
-        var trigerOn = ($(this).prop("id") == 'qpay_test') ? $("#inv_test") : $("#qpay_test");
-        trigerOn.prop('checked', isChecked);
-      });
-
-      //---------------- ZOOM API Check -------------------------
-      $("#btnZoomPing").on('click', function() {
-        sendNotify('info', 'Zoom API 測試功能尚未完成，請稍後再使用！');
-      });
-
-      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
-      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
-      if (window.parent && typeof window.parent.treeviewCheck === 'function') {
-        window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
-      }
-    });
-
     ////////////////////////////////////////////////////////////////     
     // ------------------ JAVASCRIPTS FUNCTIONs ----------------- //
     ////////////////////////////////////////////////////////////////
@@ -665,6 +747,12 @@ while ($i < count($sr)) {
           value: '0'
         });
       }
+      if (!$("#slp_test").is(':checked')) {
+        datA.push({
+          name: 'slp_test',
+          value: '0'
+        });
+      }
 
       $.ajax({
         type: typE,
@@ -693,6 +781,109 @@ while ($i < count($sr)) {
         }
       });
     }
+
+    ////////////////////////////////////////////////////////////////
+    // ---------------- jQuery FUNCTIONs 區域調用 ---------------- //
+    ////////////////////////////////////////////////////////////////
+    $(document).ready(function() {
+      // 初始化 Bootstrap 5 Tooltips
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+      [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+
+      //* iFrame 頁面中安全滯留倒數功能 scripts
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
+
+        if (window.parent && window.parent.$) {
+          let timerElm = window.parent.$('#timer_on_exhausted');
+          if (timerElm.length) {
+            timerElm.backward_timer('reset');
+          }
+        }
+      });
+
+      //------------------ QPay & 發票 API 測試/運行環境同步切換 ---------------------------
+      $("#qpay_test, #inv_test").on('change', function() {
+        var isChecked = $(this).is(":checked");
+        var trigerOn = ($(this).prop("id") == 'qpay_test') ? $("#inv_test") : $("#qpay_test");
+        trigerOn.prop('checked', isChecked);
+      });
+
+      //---------------- ZOOM API Check -------------------------
+      $("#btnZoomPing").on('click', function() {
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
+        $.post('../funcFiles/sys_act_func.php', {
+          formAcce: 'func_zoom_ping',
+          arrDatA: [0],
+          token: getTokenVal(),
+          zoom_accountid: $('#zoom_accountid').val(),
+          zoom_clientid: $('#zoom_clientid').val(),
+          zoom_clientsecret: $('#zoom_clientsecret').val()
+        }, function(res) {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify(res.msgType || 'info', res.msgStr);
+        }, 'json').fail(function() {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify('error', '無法連線至伺服器執行 Zoom API 測試！');
+        });
+      });
+      //---------------- Google & LINE API Check ----------------
+      $("#btnOAuthPing").on('click', function() {
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
+        $.post('../funcFiles/sys_act_func.php', {
+          formAcce: 'func_oauth_ping',
+          arrDatA: [0],
+          token: getTokenVal(),
+          google_client_id: $('#google_client_id').val(),
+          google_client_secret: $('#google_client_secret').val(),
+          line_channel_id: $('#line_channel_id').val(),
+          line_channel_secret: $('#line_channel_secret').val(),
+          line_msg_access_token: $('#line_msg_access_token').val()
+        }, function(res) {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify(res.msgType || 'info', res.msgStr);
+        }, 'json').fail(function() {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify('error', '無法連線至伺服器執行 Google / LINE 測試！');
+        });
+      });
+
+
+      //自動把 smtp_pass、zoom_clientsecret、inv_auth、qpay_hash* 等機密欄位轉成密碼遮罩並附上「👁️ 顯示/隱藏」按鈕
+      const secretIds = [
+        'smtp_pass',
+        'zoom_accountid', 'zoom_clientid', 'zoom_clientsecret', 'zoom_secrettoken',
+        'google_client_id', 'google_client_secret',
+        'line_channel_id', 'line_channel_secret', 'line_msg_channel_secret', 'line_msg_access_token',
+        'inv_akey', 'inv_auth', 'inv_seed', 'inv_token',
+        'qpay_authcode', 'qpay_hashA1', 'qpay_hashA2', 'qpay_hashB1', 'qpay_hashB2', 'slp_merchant_id',
+        'slp_api_key', 'slp_client_key', 'slp_sign_key'
+
+      ];
+      secretIds.forEach(function(id) {
+        const $inp = $('#' + id);
+        if ($inp.length && !$inp.parent().hasClass('input-group')) {
+          $inp.attr('type', 'password').wrap('<div class="input-group"></div>');
+          const $btn = $('<button type="button" class="btn btn-outline-secondary" title="顯示/隱藏金鑰"><i class="bi bi-eye"></i></button>');
+          $btn.on('click', function() {
+            const isPwd = $inp.attr('type') === 'password';
+            $inp.attr('type', isPwd ? 'text' : 'password');
+            $(this).find('i').attr('class', isPwd ? 'bi bi-eye-slash' : 'bi bi-eye');
+          });
+          $inp.after($btn);
+        }
+      });
+
+
+
+
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+      if (window.parent && typeof window.parent.treeviewCheck === 'function') {
+        window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
+      }
+    });
   </script>
 </body>
 

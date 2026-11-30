@@ -248,21 +248,20 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                                             <div class="col-6">
                                                 <label class="form-label small fw-bold text-muted">線上支付管道</label>
                                                 <select class="form-select form-select-sm" name="pay_gateway">
-                                                    <option value="ECPay">綠界金流 ECPay</option>
-                                                    <option value="NewebPay">藍新金流 NewebPay</option>
-                                                    <option value="LinePay">LINE Pay 行動支付</option>
+                                                    <option value="ShoplinePayments" selected>SHOPLINE Payments 線上金流</option>
                                                 </select>
                                             </div>
                                             <div class="col-6">
-                                                <label class="form-label small fw-bold text-muted">付款別</label>
+                                                <label class="form-label small fw-bold text-muted">付款方式</label>
                                                 <select class="form-select form-select-sm" name="pay_method">
                                                     <option value="Credit">信用卡一次付清</option>
-                                                    <option value="Installment">信用卡分期零利率</option>
+                                                    <option value="Installment">信用卡分期付款</option>
+                                                    <option value="LinePay">LINE Pay 行動支付</option>
+                                                    <option value="ApplePay">Apple Pay</option>
                                                     <option value="ATM">ATM 虛擬帳號轉帳</option>
                                                 </select>
                                             </div>
                                         </div>
-
                                         <div class="row g-2 mb-2">
                                             <div class="col-5">
                                                 <label class="form-label small fw-bold text-muted">發票類型</label>
@@ -348,13 +347,6 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                                         <div class="text-center text-white-50 mt-2" style="font-size: 0.72rem;">
                                             點擊送出後，課程與預約名額將為您自動保留
                                         </div>
-
-                                        <div class="text-center text-white-50 mt-2" style="font-size: 0.72rem;">
-                                            點擊送出即代表同意服務條款，課程與預約將自動保留名額
-                                        </div>
-
-
-
                                     </div>
                                 </div>
 
@@ -434,21 +426,30 @@ $(function() {
         fslConfirm('移除購物車項目', '確定要從購物車中移除此項目嗎？', function() {
             $.post('./funcFiles/5sl_act_member.php', { action: 'act_cart_update', op: 'remove', cart_id: cartId }, function(res) {
                 if (res.success === 1) {
-                    if (res.cart_count > 0) {
-                        $('.nav-cart-badge').text(res.cart_count).removeClass('d-none');
+                    const needPay = (parseFloat(res.final_total || 0) > 0);
+                    if (needPay) {
+                        fslAlert(
+                            '訂單建立成功',
+                            `${res.message}<br>即將為您導向 <strong>SHOPLINE Payments</strong> 安全線上付款頁面！`,
+                            'success',
+                            '立即前往線上付款'
+                        );
+                        $(document).one('click', '#fslConfirmYes', function() {
+                            window.location.href = '5sl_pay_checkout.php?ord_no=' + encodeURIComponent(res.ord_no);
+                        });
                     } else {
-                        $('.nav-cart-badge').text('0').addClass('d-none');
+                        fslAlert(
+                            '訂單建立成功',
+                            `${res.message}<br>全額折抵完成，即將為您跳轉至「我的訂購」檢視明細！`,
+                            'success',
+                            '前往我的訂購'
+                        );
+                        $(document).one('click', '#fslConfirmYes', function() {
+                            window.location.href = 'member/orders';
+                        });
                     }
-
-                    $row.fadeOut(200, function() {
-                        $(this).remove();
-                        if ($('.cart-row-item').length === 0) {
-                            window.location.reload();
-                        } else {
-                            recalculateCart();
-                        }
-                    });
                 }
+
             }, 'json');
         }, '確定移除', '保留');
     });

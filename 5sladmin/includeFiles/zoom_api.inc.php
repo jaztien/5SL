@@ -1,314 +1,219 @@
 <?php
-/**
- * Fifth Season Life 人生第五季 - Zoom 專業版 (Pro) Server-to-Server OAuth API 完整接口庫
- * 支援功能：建立會議室、更改時間/參數、刪除會議室、查詢會議資訊、參加者預先註冊、取得會後出席名單
- */
-
 // =========================================================================
-// Zoom App 憑證設定區（請於 Zoom Marketplace 建立 Server-to-Server OAuth App 後填入）
-// 所需 Scopes：meeting:write:admin, meeting:read:admin, report:read:admin (或 user:read:admin)
+// Zoom Pro Server-to-Server OAuth 2.0 整合函式庫（自動對接 secrets.inc.php）
 // =========================================================================
-define('ZOOM_ACCOUNT_ID',    ''); // 必填：Zoom Account ID
-define('ZOOM_CLIENT_ID',     ''); // 必填：Zoom Client ID
-define('ZOOM_CLIENT_SECRET', ''); // 必填：Zoom Client Secret
-define('ZOOM_HOST_EMAIL',    'me'); // 主持人帳號（預設 'me' 代表 App 擁有者，或填指定授權主持人 Email）
-define('ZOOM_DRY_RUN',       true); // 尚未對接真實金鑰前設為 true（模擬測試模式）；正式上線改為 false
+@require_once(__DIR__ . '/secrets.inc.php');
 
-/**
- * 內部共用：取得 Zoom Server-to-Server OAuth Access Token
- */
-function _fn_zoom_get_access_token(): array {
-  static $cachedToken = null;
-  if ($cachedToken !== null) {
-    return ['ok' => true, 'access_token' => $cachedToken];
-  }
+if (!defined('ZOOM_ACCOUNTID'))    define('ZOOM_ACCOUNTID', '');
+if (!defined('ZOOM_CLIENTID'))     define('ZOOM_CLIENTID', '');
+if (!defined('ZOOM_CLIENTSECRET')) define('ZOOM_CLIENTSECRET', '');
+if (!defined('ZOOM_SECRETTOKEN'))  define('ZOOM_SECRETTOKEN', '');
 
-  if (ZOOM_ACCOUNT_ID === '' || ZOOM_CLIENT_ID === '' || ZOOM_CLIENT_SECRET === '') {
-    return ['ok' => false, 'msg' => '尚未設定 Zoom Account ID / Client ID / Client Secret 憑證！'];
-  }
-
-  $url = 'https://zoom.us' . urlencode(ZOOM_ACCOUNT_ID);
-  $authHeader = 'Authorization: Basic ' . base64_encode(ZOOM_CLIENT_ID . ':' . ZOOM_CLIENT_SECRET);
-
-  $ch = curl_init($url);
-  curl_setopt_array($ch, [
-    CURLOPT_POST           => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT        => 15,
-    CURLOPT_HTTPHEADER     => [$authHeader, 'Content-Type: application/x-www-form-urlencoded']
-  ]);
-  $resp = curl_exec($ch);
-  $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  $err  = curl_error($ch);
-  curl_close($ch);
-
-  if ($resp === false) {
-    return ['ok' => false, 'msg' => 'Zoom OAuth 連線失敗：' . $err];
-  }
-  $data = json_decode($resp, true) ?: [];
-  if ($code !== 200 || empty($data['access_token'])) {
-    return ['ok' => false, 'msg' => 'Zoom OAuth 授權失敗（HTTP ' . $code . '）：' . ($data['reason'] ?? $data['message'] ?? $resp)];
-  }
-
-  $cachedToken = $data['access_token'];
-  return ['ok' => true, 'access_token' => $cachedToken];
+// 只要三組核心憑證皆已填寫，自動關閉模擬模式進入真實 Zoom API 模式
+if (!defined('ZOOM_DRY_RUN')) {
+    $hasZoomCreds = (trim(ZOOM_ACCOUNTID) !== '' && trim(ZOOM_CLIENTID) !== '' && trim(ZOOM_CLIENTSECRET) !== '');
+    define('ZOOM_DRY_RUN', !$hasZoomCreds);
 }
 
 /**
- * 內部共用：統一發送 Zoom REST API v2 請求
+ * 取得 Zoom Server-to-Server OAuth Access Token（支持傳入臨時測試憑證）
  */
-function _fn_zoom_request(string $method, string $endpoint, ?array $payload = null): array {
-  $auth = _fn_zoom_get_access_token();
-  if (!$auth['ok']) {
-    return ['ok' => false, 'code' => 0, 'msg' => $auth['msg'], 'data' => []];
-  }
+function _fn_zoom_get_token(string $accId = '', string $cliId = '', string $cliSec = ''): array {
+    $aId = trim($accId !== '' ? $accId : ZOOM_ACCOUNTID);
+    $cId = trim($cliId !== '' ? $cliId : ZOOM_CLIENTID);
+    $cSc = trim($cliSec !== '' ? $cliSec : ZOOM_CLIENTSECRET);
 
-  $url = 'https://zoom.us' . ltrim($endpoint, '/');
-  $headers = [
-    'Authorization: Bearer ' . $auth['access_token'],
-    'Content-Type: application/json'
-  ];
+    if ($aId === '' || $cId === '' || $cSc === '') {
+        return ['ok' => false, 'msg' => 'Zoom Account ID、Client ID 或 Client Secret 尚未設定！'];
+    }
+    $tokenUrl = 'https://' . 'zoom.us' . '/oauth/token?grant_type=account_credentials&account_id=' . rawurlencode($aId);
+    $authHdr  = 'Authorization: Basic ' . base64_encode($cId . ':' . $cSc);
 
-  $ch = curl_init($url);
-  $opts = [
-    CURLOPT_CUSTOMREQUEST  => strtoupper($method),
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT        => 20,
-    CURLOPT_HTTPHEADER     => $headers
-  ];
-  if ($payload !== null) {
-    $opts[CURLOPT_POSTFIELDS] = json_encode($payload, JSON_UNESCAPED_UNICODE);
-  }
-  curl_setopt_array($ch, $opts);
+    $ch = curl_init($tokenUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [$authHdr, 'Content-Type: application/x-www-form-urlencoded']
+    ]);
+    $resp     = curl_exec($ch);
+    $curlErr  = curl_error($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
-  $resp = curl_exec($ch);
-  $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  $err  = curl_error($ch);
-  curl_close($ch);
+    if ($curlErr !== '') {
+        return ['ok' => false, 'msg' => 'cURL 連線失敗：' . $curlErr];
+    }
 
-  if ($resp === false) {
-    return ['ok' => false, 'code' => 0, 'msg' => 'Zoom API 連線失敗：' . $err, 'data' => []];
-  }
+    $data = json_decode((string)$resp, true) ?: [];
+    if ($httpCode === 200 && !empty($data['access_token'])) {
+        return ['ok' => true, 'token' => $data['access_token'], 'scope' => $data['scope'] ?? ''];
+    }
 
-  $data = ($resp !== '') ? (json_decode($resp, true) ?: []) : [];
-  $isOk = ($code >= 200 && $code < 300);
-
-  return [
-    'ok'   => $isOk,
-    'code' => $code,
-    'msg'  => $isOk ? 'OK' : ($data['message'] ?? "Zoom API 錯誤 (HTTP {$code})"),
-    'data' => $data
-  ];
+    $reason = $data['reason'] ?? $data['error'] ?? "HTTP {$httpCode}";
+    return ['ok' => false, 'msg' => "Zoom OAuth 驗證失敗：{$reason}"];
 }
 
 /**
- * 1. 建立 Zoom 線上諮詢/課程會議室
+ * 測試 Zoom API 連線並顯示已授權的 OAuth Scopes 權限
  */
-function _fn_zoom_create_meeting(string $topic, string $startAt, int $duration = 60, string $agenda = '', bool $enableRegistration = false): array {
-  if (ZOOM_DRY_RUN || ZOOM_ACCOUNT_ID === '' || ZOOM_CLIENT_ID === '' || ZOOM_CLIENT_SECRET === '') {
-    $mockId  = (string)random_int(81000000000, 89999999999);
-    $mockPwd = (string)random_int(100000, 999999);
+function _fn_zoom_ping(string $accId = '', string $cliId = '', string $cliSec = ''): array {
+    $tokRes = _fn_zoom_get_token($accId, $cliId, $cliSec);
+    if (!$tokRes['ok']) {
+        return $tokRes;
+    }
+
+    $scopes = trim((string)($tokRes['scope'] ?? ''));
+    $hasMeetingWrite = (strpos($scopes, 'meeting:write') !== false);
+
+    if ($hasMeetingWrite) {
+        return [
+            'ok'  => true,
+            'msg' => "Zoom Pro API 連線驗證成功！已具備建立會議室與註冊學員權限（Scopes：{$scopes}）"
+        ];
+    }
+
     return [
-      'ok'         => true,
-      'is_mock'    => true,
-      'meeting_id' => $mockId,
-      'password'   => $mockPwd,
-      'join_url'   => "https://zoom.us{$mockId}?pwd=TEST{$mockPwd}",
-      'start_url'  => "https://zoom.us{$mockId}?zak=TEST_HOST_TOKEN",
-      'msg'        => '已建立 Zoom 測試會議室（目前為 ZOOM_DRY_RUN 模擬模式）'
+        'ok'  => true,
+        'msg' => "Zoom OAuth Token 取得成功，但尚未偵測到 meeting:write 權限，請至 Zoom App Scopes 勾選 Meeting 建立與註冊權限（目前 Scopes：{$scopes}）"
     ];
-  }
-
-  $ts = strtotime($startAt) ?: time();
-  $settings = [
-    'host_video'        => true,
-    'participant_video' => true,
-    'waiting_room'      => isset($extraSettings['waiting_room']) ? (bool)$extraSettings['waiting_room'] : true,
-    'join_before_host'  => isset($extraSettings['join_before_host']) ? (bool)$extraSettings['join_before_host'] : false,
-    'jbh_time'          => (int)($extraSettings['jbh_time'] ?? 10),
-    'watermark'         => isset($extraSettings['watermark']) ? (bool)$extraSettings['watermark'] : false,
-    'mute_upon_entry'   => isset($extraSettings['mute_upon_entry']) ? (bool)$extraSettings['mute_upon_entry'] : true,
-    'auto_recording'    => 'none'
-  ];
-  if ($enableRegistration || !empty($extraSettings['approval_type'])) {
-    $settings['approval_type']     = 0; // 0 = 自動核准預先註冊並產生個人專屬加入連結
-    $settings['registration_type'] = 1;
-  }
-
-  $payload = [
-    'topic'      => mb_substr($topic, 0, 180),
-    'type'       => 2,
-    'start_time' => date('Y-m-d\TH:i:s', $ts),
-    'duration'   => max(15, $duration),
-    'timezone'   => 'Asia/Taipei',
-    'agenda'     => mb_substr($agenda, 0, 1000),
-    'settings'   => $settings
-  ];
-
-  $hostUser = urlencode(ZOOM_HOST_EMAIL ?: 'me');
-  $res = _fn_zoom_request('POST', "users/{$hostUser}/meetings", $payload);
-
-  if (!$res['ok'] || empty($res['data']['id'])) {
-    return ['ok' => false, 'msg' => $res['msg']];
-  }
-
-  return [
-    'ok'         => true,
-    'is_mock'    => false,
-    'meeting_id' => (string)$res['data']['id'],
-    'password'   => (string)($res['data']['password'] ?? ''),
-    'join_url'   => (string)($res['data']['join_url'] ?? ''),
-    'start_url'  => (string)($res['data']['start_url'] ?? ''),
-    'msg'        => 'Zoom 線上諮詢會議室已成功建立！'
-  ];
 }
 
 /**
- * 2. 遠端更改 Zoom 會議室時間、時長或主題 (PATCH /v2/meetings/{meetingId})
+ * 建立 Zoom 雲端會議室（支援預先註冊制 registration_type = 1）
  */
-function _fn_zoom_update_meeting(string $meetingId, array $fields): array {
-  $meetingId = trim($meetingId);
-  if ($meetingId === '') {
-    return ['ok' => false, 'msg' => '缺少 Zoom 會議室 ID'];
-  }
-  if (ZOOM_DRY_RUN || ZOOM_ACCOUNT_ID === '') {
-    return ['ok' => true, 'is_mock' => true, 'msg' => "已同步更新 Zoom 測試會議室 ({$meetingId}) 時間與設定"];
-  }
+function _fn_zoom_create_meeting(array $opts): array {
+    $topic     = trim((string)($opts['topic'] ?? '人生第五季線上課程'));
+    $startTime = trim((string)($opts['start_time'] ?? date('Y-m-d\TH:i:s', strtotime('+1 day'))));
+    $duration  = max(15, (int)($opts['duration'] ?? 60));
+    $password  = trim((string)($opts['password'] ?? substr(str_shuffle('23456789ABCDEFGHJKLMNPQRSTUVWXYZ'), 0, 6)));
+    $regEnable = !empty($opts['enable_registration']);
 
-  $payload = [];
-  if (!empty($fields['topic']))      $payload['topic']      = mb_substr((string)$fields['topic'], 0, 180);
-  if (!empty($fields['start_time'])) $payload['start_time'] = date('Y-m-d\TH:i:s', strtotime((string)$fields['start_time']));
-  if (!empty($fields['duration']))   $payload['duration']   = max(15, (int)$fields['duration']);
-  if (isset($fields['agenda']))      $payload['agenda']     = mb_substr((string)$fields['agenda'], 0, 1000);
-  $payload['timezone'] = 'Asia/Taipei';
+    if (ZOOM_DRY_RUN) {
+        $fakeId = (string)mt_rand(81000000000, 89999999999);
+        return [
+            'ok'         => true,
+            'dry_run'    => true,
+            'meeting_id' => $fakeId,
+            'password'   => $password,
+            'join_url'   => 'https://' . 'zoom.us' . '/j/' . $fakeId . '?pwd=' . $password,
+            'start_url'  => 'https://' . 'zoom.us' . '/s/' . $fakeId . '?zak=mock_host_token'
+        ];
+    }
 
-  $res = _fn_zoom_request('PATCH', 'meetings/' . urlencode($meetingId), $payload);
-  return [
-    'ok'  => $res['ok'],
-    'msg' => $res['ok'] ? 'Zoom 會議室時間與資訊已同步更新！' : $res['msg']
-  ];
-}
+    $tokRes = _fn_zoom_get_token();
+    if (!$tokRes['ok']) {
+        return ['ok' => false, 'msg' => $tokRes['msg']];
+    }
 
-/**
- * 3. 遠端刪除 / 取消 Zoom 會議室 (DELETE /v2/meetings/{meetingId})
- */
-function _fn_zoom_delete_meeting(string $meetingId): array {
-  $meetingId = trim($meetingId);
-  if ($meetingId === '') {
-    return ['ok' => true, 'msg' => '無需刪除（未建立 Zoom 會議室）'];
-  }
-  if (ZOOM_DRY_RUN || ZOOM_ACCOUNT_ID === '') {
-    return ['ok' => true, 'is_mock' => true, 'msg' => "已刪除 Zoom 測試會議室 ({$meetingId})"];
-  }
-
-  $res = _fn_zoom_request('DELETE', 'meetings/' . urlencode($meetingId));
-  // HTTP 204 (已刪除) 或 404 (雲端已不存在) 皆視為清理完成
-  $ok = ($res['ok'] || $res['code'] === 404);
-  return [
-    'ok'  => $ok,
-    'msg' => $ok ? 'Zoom 雲端會議室已刪除！' : $res['msg']
-  ];
-}
-
-/**
- * 4. 取得 Zoom 會議室最新資訊與狀態 (GET /v2/meetings/{meetingId})
- */
-function _fn_zoom_get_meeting(string $meetingId): array {
-  $meetingId = trim($meetingId);
-  if ($meetingId === '') {
-    return ['ok' => false, 'msg' => '缺少 Zoom 會議室 ID', 'data' => []];
-  }
-  if (ZOOM_DRY_RUN || ZOOM_ACCOUNT_ID === '') {
-    return [
-      'ok'   => true,
-      'msg'  => 'OK (Mock)',
-      'data' => [
-        'id'         => $meetingId,
-        'status'     => 'waiting',
-        'topic'      => '一對一顧問諮詢測試會議',
-        'start_time' => date('Y-m-d\TH:i:s'),
-        'duration'   => 60,
-        'join_url'   => "https://zoom.us{$meetingId}"
-      ]
+    $settings = [
+        'host_video'        => true,
+        'participant_video' => true,
+        'join_before_host'  => false,
+        'mute_upon_entry'   => true,
+        'waiting_room'      => true,
+        'auto_recording'    => 'cloud'
     ];
-  }
+    if ($regEnable) {
+        $settings['approval_type']     = 0; // 自動核准報名者並核發個人專屬 join_url
+        $settings['registration_type'] = 1;
+    }
 
-  $res = _fn_zoom_request('GET', 'meetings/' . urlencode($meetingId));
-  return [
-    'ok'   => $res['ok'],
-    'msg'  => $res['msg'],
-    'data' => $res['data']
-  ];
+    $payload = json_encode([
+        'topic'      => $topic,
+        'type'       => 2, // 預定會議 (Scheduled meeting)
+        'start_time' => $startTime,
+        'duration'   => $duration,
+        'timezone'   => 'Asia/Taipei',
+        'password'   => $password,
+        'settings'   => $settings
+    ], JSON_UNESCAPED_UNICODE);
+
+    $createUrl = 'https://' . 'api.zoom.us' . '/v2/users/me/meetings';
+    $ch = curl_init($createUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $tokRes['token'],
+            'Content-Type: application/json'
+        ],
+        CURLOPT_POSTFIELDS     => $payload
+    ]);
+    $resp     = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $res = json_decode((string)$resp, true) ?: [];
+    if ($httpCode === 201 && !empty($res['id'])) {
+        return [
+            'ok'         => true,
+            'dry_run'    => false,
+            'meeting_id' => (string)$res['id'],
+            'password'   => (string)($res['password'] ?? $password),
+            'join_url'   => (string)($res['join_url'] ?? ''),
+            'start_url'  => (string)($res['start_url'] ?? '')
+        ];
+    }
+
+    return ['ok' => false, 'msg' => '建立 Zoom 會議失敗：' . ($res['message'] ?? "HTTP {$httpCode}")];
 }
 
 /**
- * 5. 參加者管理：新增註冊參加者並取得個人專屬加入連結 (POST /v2/meetings/{meetingId}/registrants)
+ * 為學員註冊 Zoom 會議個人專屬入會連結 (registrant unique join_url)
  */
 function _fn_zoom_add_registrant(string $meetingId, string $email, string $firstName, string $lastName = ''): array {
-  $meetingId = trim($meetingId);
-  if ($meetingId === '' || $email === '') {
-    return ['ok' => false, 'msg' => '缺少會議室 ID 或參加者 Email'];
-  }
-  if (ZOOM_DRY_RUN || ZOOM_ACCOUNT_ID === '') {
-    $mockRegId = 'REG_' . substr(md5($email . $meetingId), 0, 10);
-    return [
-      'ok'            => true,
-      'registrant_id' => $mockRegId,
-      'join_url'      => "https://zoom.us{$meetingId}?tk={$mockRegId}",
-      'msg'           => '已將會員加入 Zoom 參加者名單（模擬模式）'
-    ];
-  }
+    $cleanId = preg_replace('/\D/', '', $meetingId);
+    if ($cleanId === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'msg' => '無效的 Zoom 會議室 ID 或學員電子信箱'];
+    }
 
-  $payload = [
-    'email'      => $email,
-    'first_name' => $firstName ?: '學員',
-    'last_name'  => $lastName ?: '會員'
-  ];
-  $res = _fn_zoom_request('POST', 'meetings/' . urlencode($meetingId) . '/registrants', $payload);
-  if (!$res['ok']) {
-    return ['ok' => false, 'msg' => $res['msg']];
-  }
+    if (ZOOM_DRY_RUN) {
+        return [
+            'ok'            => true,
+            'dry_run'       => true,
+            'registrant_id' => 'REG_' . bin2hex(random_bytes(4)),
+            'join_url'      => 'https://' . 'zoom.us' . '/w/' . $cleanId . '?tk=mock_' . bin2hex(random_bytes(6))
+        ];
+    }
 
-  return [
-    'ok'            => true,
-    'registrant_id' => (string)($res['data']['registrant_id'] ?? ''),
-    'join_url'      => (string)($res['data']['join_url'] ?? ''),
-    'msg'           => '已成功註冊參加者並取得專屬加入連結！'
-  ];
-}
+    $tokRes = _fn_zoom_get_token();
+    if (!$tokRes['ok']) {
+        return ['ok' => false, 'msg' => $tokRes['msg']];
+    }
 
-/**
- * 6. 課堂/諮詢出席稽核：取得已結束會議的實際參加者與停留時間 (GET /v2/past_meetings/{meetingId}/participants)
- */
-function _fn_zoom_get_past_participants(string $meetingId): array {
-  $meetingId = trim($meetingId);
-  if ($meetingId === '') {
-    return ['ok' => false, 'msg' => '缺少會議室 ID', 'participants' => []];
-  }
-  if (ZOOM_DRY_RUN || ZOOM_ACCOUNT_ID === '') {
-    return [
-      'ok'           => true,
-      'msg'          => '已取得模擬出席名單',
-      'participants' => [
-        [
-          'name'       => '測試學員',
-          'user_email' => 'member@example.com',
-          'join_time'  => date('Y-m-d\TH:i:s', strtotime('-55 minutes')),
-          'leave_time' => date('Y-m-d\TH:i:s', strtotime('-2 minutes')),
-          'duration'   => 3180 // 秒數（53 分鐘）
-        ]
-      ]
-    ];
-  }
+    $regUrl  = 'https://' . 'api.zoom.us' . '/v2/meetings/' . $cleanId . '/registrants';
+    $payload = json_encode([
+        'email'      => $email,
+        'first_name' => $firstName !== '' ? $firstName : '學員',
+        'last_name'  => $lastName
+    ], JSON_UNESCAPED_UNICODE);
 
-  $res = _fn_zoom_request('GET', 'past_meetings/' . urlencode($meetingId) . '/participants?page_size=100');
-  if (!$res['ok']) {
-    return ['ok' => false, 'msg' => $res['msg'], 'participants' => []];
-  }
+    $ch = curl_init($regUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $tokRes['token'],
+            'Content-Type: application/json'
+        ],
+        CURLOPT_POSTFIELDS     => $payload
+    ]);
+    $resp     = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
-  return [
-    'ok'           => true,
-    'msg'          => 'OK',
-    'participants' => $res['data']['participants'] ?? []
-  ];
+    $res = json_decode((string)$resp, true) ?: [];
+    if ($httpCode === 201 && !empty($res['join_url'])) {
+        return [
+            'ok'            => true,
+            'dry_run'       => false,
+            'registrant_id' => (string)($res['registrant_id'] ?? ''),
+            'join_url'      => (string)$res['join_url']
+        ];
+    }
+
+    return ['ok' => false, 'msg' => '註冊 Zoom 參加者失敗：' . ($res['message'] ?? "HTTP {$httpCode}")];
 }
