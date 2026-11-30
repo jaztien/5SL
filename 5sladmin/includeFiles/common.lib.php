@@ -197,7 +197,7 @@ function _fn_getCachedJsonData($jsonPath, $maxCacheAge = 604800)
 		error_log("[_fn_getCachedJsonData] 錯誤：JSON 解析失敗 (" . json_last_error_msg() . "): " . $jsonPath);
 		return array();
 	}
-			
+
 	$jsonData = $jsonData ?: array();
 
 	// 4. 寫入序列化快取檔案
@@ -257,7 +257,7 @@ function _fn_cleanAllCaches()
  * @param bool       $short 簡稱（通常控制在四個中文字元或是一個英文單字之內）
  * @return string 
  */
-function get_json_value($jsonArr, $selected='', $short = false)
+function get_json_value($jsonArr, $selected = '', $short = false)
 {
 	if (is_array($jsonArr) && !empty($jsonArr)) {
 		$jsonlayer = 0;
@@ -284,71 +284,72 @@ function get_json_value($jsonArr, $selected='', $short = false)
  * @param mixed  $default 查無該設定時的預設回傳值
  * @return mixed
  */
-function get_config_value(string $key, string $mode = 'value', $default = null) {
-    static $groupedCache = null;
-    static $flatCache    = null;
+function get_config_value(string $key, string $mode = 'value', $default = null)
+{
+	static $groupedCache = null;
+	static $flatCache    = null;
 
-    if ($groupedCache === null) {
-        $jsonPath     = __DIR__ . '/../jsonFiles/5sl_configurations.json';
-        $raw          = function_exists('_fn_getCachedJsonData')
-            ? _fn_getCachedJsonData($jsonPath)
-            : (json_decode((string)@file_get_contents($jsonPath), true) ?: []);
-        $groupedCache = is_array($raw) ? $raw : [];
-        $flatCache    = !empty($groupedCache) ? array_merge(...array_values($groupedCache)) : [];
-    }
+	if ($groupedCache === null) {
+		$jsonPath     = __DIR__ . '/../jsonFiles/5sl_configurations.json';
+		$raw          = function_exists('_fn_getCachedJsonData')
+			? _fn_getCachedJsonData($jsonPath)
+			: (json_decode((string)@file_get_contents($jsonPath), true) ?: []);
+		$groupedCache = is_array($raw) ? $raw : [];
+		$flatCache    = !empty($groupedCache) ? array_merge(...array_values($groupedCache)) : [];
+	}
 
-    // 輔助解密閉包：若 config_crypt 為 '1' 且存在解密函式則自動解密
-    $decodeItemValue = function (array $item) {
-        $val = $item['config_value'] ?? '';
-        if ((string)($item['config_crypt'] ?? '0') === '1' && $val !== '' && function_exists('_fn_secure_crypto')) {
-            return _fn_secure_crypto((string)$val, 'de');
-        }
-        return $val;
-    };
+	// 輔助解密閉包：若 config_crypt 為 '1' 且存在解密函式則自動解密
+	$decodeItemValue = function (array $item) {
+		$val = $item['config_value'] ?? '';
+		if ((string)($item['config_crypt'] ?? '0') === '1' && $val !== '' && function_exists('_fn_secure_crypto')) {
+			return _fn_secure_crypto((string)$val, 'de');
+		}
+		return $val;
+	};
 
-    // 模式 3A：取得整個群組的完整結構陣列（如 get_config_value('zoom', 'group')）
-    if ($mode === 'group') {
-        if (!isset($groupedCache[$key]) || !is_array($groupedCache[$key])) {
-            return $default ?? [];
-        }
-        $resGroup = $groupedCache[$key];
-        foreach ($resGroup as $cCode => $cItem) {
-            if (is_array($cItem)) {
-                $resGroup[$cCode]['config_value'] = $decodeItemValue($cItem);
-            }
-        }
-        return $resGroup;
-    }
+	// 模式 3A：取得整個群組的完整結構陣列（如 get_config_value('zoom', 'group')）
+	if ($mode === 'group') {
+		if (!isset($groupedCache[$key]) || !is_array($groupedCache[$key])) {
+			return $default ?? [];
+		}
+		$resGroup = $groupedCache[$key];
+		foreach ($resGroup as $cCode => $cItem) {
+			if (is_array($cItem)) {
+				$resGroup[$cCode]['config_value'] = $decodeItemValue($cItem);
+			}
+		}
+		return $resGroup;
+	}
 
-    // 模式 3B：取得整個群組精簡後的 ['config_code' => 'config_value'] 鍵值對陣列
-    if ($mode === 'group_values') {
-        if (!isset($groupedCache[$key]) || !is_array($groupedCache[$key])) {
-            return $default ?? [];
-        }
-        $simpleMap = [];
-        foreach ($groupedCache[$key] as $cCode => $cItem) {
-            if (is_array($cItem)) {
-                $simpleMap[$cCode] = $decodeItemValue($cItem);
-            }
-        }
-        return $simpleMap;
-    }
+	// 模式 3B：取得整個群組精簡後的 ['config_code' => 'config_value'] 鍵值對陣列
+	if ($mode === 'group_values') {
+		if (!isset($groupedCache[$key]) || !is_array($groupedCache[$key])) {
+			return $default ?? [];
+		}
+		$simpleMap = [];
+		foreach ($groupedCache[$key] as $cCode => $cItem) {
+			if (is_array($cItem)) {
+				$simpleMap[$cCode] = $decodeItemValue($cItem);
+			}
+		}
+		return $simpleMap;
+	}
 
-    // 模式 2：取得單一 config_code 的完整子層陣列（如 get_config_value('sys_version', 'item')）
-    if ($mode === 'item' || $mode === 'array') {
-        if (!isset($flatCache[$key]) || !is_array($flatCache[$key])) {
-            return $default;
-        }
-        $item = $flatCache[$key];
-        $item['config_value'] = $decodeItemValue($item);
-        return $item;
-    }
+	// 模式 2：取得單一 config_code 的完整子層陣列（如 get_config_value('sys_version', 'item')）
+	if ($mode === 'item' || $mode === 'array') {
+		if (!isset($flatCache[$key]) || !is_array($flatCache[$key])) {
+			return $default;
+		}
+		$item = $flatCache[$key];
+		$item['config_value'] = $decodeItemValue($item);
+		return $item;
+	}
 
-    // 模式 1（預設 'value'）：直接取得單一 config_value 純值（如 get_config_value('sys_version')）
-    if (!isset($flatCache[$key]) || !is_array($flatCache[$key])) {
-        return $default;
-    }
-    return $decodeItemValue($flatCache[$key]);
+	// 模式 1（預設 'value'）：直接取得單一 config_value 純值（如 get_config_value('sys_version')）
+	if (!isset($flatCache[$key]) || !is_array($flatCache[$key])) {
+		return $default;
+	}
+	return $decodeItemValue($flatCache[$key]);
 }
 
 /**
@@ -363,7 +364,7 @@ function get_config_value(string $key, string $mode = 'value', $default = null) 
  * @return string 
  */
 
-function init_select_options($jsonArr, $blocks=[], $selected='', $short = false, $showPH = false)
+function init_select_options($jsonArr, $blocks = [], $selected = '', $short = false, $showPH = false)
 {
 	$jsonlayer = 0;
 	if (is_array($jsonArr) && !empty($jsonArr)) {
@@ -381,8 +382,8 @@ function init_select_options($jsonArr, $blocks=[], $selected='', $short = false,
 		if ($jsonlayer) {
 			$value = $value[$valKey];
 		}
-		if($key == ""){
-			if (!empty($showPH)){
+		if ($key == "") {
+			if (!empty($showPH)) {
 				$optionSTR .= "<option value='' disabled>{$value}</option>";
 			}
 			continue;
@@ -390,7 +391,7 @@ function init_select_options($jsonArr, $blocks=[], $selected='', $short = false,
 		$optionSTR .= "<option value='{$key}'";
 		if ($selected !== '' && $selected === $key) {
 			$optionSTR .= " selected";
-		} else if(is_array($blocks) && !empty($blocks) && in_array($key, $blocks)){
+		} else if (is_array($blocks) && !empty($blocks) && in_array($key, $blocks)) {
 			$optionSTR .= " disabled";
 		}
 		$optionSTR .= ">{$value}</option>";
@@ -1602,104 +1603,90 @@ function _fn_upload_avatar($imgUp = null, $currID = 0, $upPath = '', $thumbSize 
 /////////////////////////////// Email Sending /////////////////////////////////////
 function _fn_email_sending($subJect = '', $htmlBody = '', $setTo = [], $setCC = [], $setBCC = [], $markerARR = [], $replaceARR = [])
 {
+	$setFrom      = (string)get_config_value('mail_fromadd', 'value', 'light@5seasonlife.com');
+	$setFromTitle = (string)get_config_value('mail_fromtitle', 'value', '人生第五季生命藝術工作室');
 
-	//取得紀錄內容
-	require '../pluginFiles/phpmailer/src/Exception.php';
-	require '../pluginFiles/phpmailer/src/PHPMailer.php';
-	require '../pluginFiles/phpmailer/src/SMTP.php';
-	/*
-    $getArtiARR = DB->row("SELECT arti_subscript,arti_body FROM articles WHERE arti_keycode=? AND arti_status=?",array('PUBSUCCESS',1));
-    if(!$getArtiARR || empty($getArtiARR['arti_subscript']) || empty($getArtiARR['arti_body'])){
-        return false;
-    }
-    */
-	$cDateTime = date('Y-m-d H:i:s');
-	//---- 設定固定值 ----//
-	$setHost = 'smtp.gmail.com';
-	$setPort = '587';
-	$setFrom = 'jaztien@gmail.com';
-	$setFromTitle = '人生第五季管理中心';
-	$setUsername = 'jaztien@gmail.com';
-	$setPassword = 'uikw gwnp zvcs sbhi'; //uikw gwnp zvcs sbhi (應用程式密碼)
-	//---- /設定固定值 ----//
-	//---- 設定變數值 ----//
-	//$markerARR=array("[@nowdate@]","[@currdate@]","[@username@]","[@userid@]","[@inpoint@]","[@nowpoint@]","[@comptel@]","[@compext@]");
-	//$toStr=array($cDateTime,"2024-06-08",CF_AD_NICK,1,"500","2650","02-23456789","888");
-
-	//$setFromMail = $setFrom[0];
-	//$setFromName = $setFrom[1];
-	//$setFrom=[$_SESSION['SESS_AD_EMAIL'],CF_AD_NICK];
-	//$setToMail = $_SESSION['SESS_AD_EMAIL'];
-	//$setToName = "mailto";
-	//---- /設定變數值 ----//
-
-	$htmlBody = stripslashes($htmlBody); //主文
-	$subJect = stripslashes($subJect);
+	$htmlBody = stripslashes((string)$htmlBody);
+	$subJect  = stripslashes((string)$subJect);
 	if (!empty($markerARR) && !empty($replaceARR)) {
-		$subJect = str_replace($markerARR, $replaceARR, $subJect);
-	} //標題
-	$subJect = "=?UTF-8?B?" . base64_encode($subJect) . "?="; //格式化標題(避免亂嗎)
-
-	$mail = new PHPMailer;
-	$mail->CharSet = 'UTF-8';
-	$mail->isSMTP();
-	$mail->SMTPDebug = 0; //0
-	$mail->Host = $setHost;
-	//$mail->Port = 465;  //SSL
-	$mail->Port = $setPort;  //TLS
-	//$mail->SMTPSecure = 'ssl';//ssl
-	$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-	$mail->SMTPAuth = true;
-
-	$mail->Username = $setUsername;
-	$mail->Password = $setPassword; //uikw gwnp zvcs sbhi (應用程式密碼)
-
-	//$mail->From = $setFromMail; //設定寄件人電郵
-	//$mail->FromName = $setFromName; //設定寄件人名稱
-	$mail->setFrom($setFrom, $setFromTitle);
-	for ($i = 0; $i < count($setTo); $i++) {
-		$mail->addAddress($setTo[$i][0], $setTo[$i][1]);
-	}
-	if (count($setCC) > 0) {
-		for ($i = 0; $i < count($setCC); $i++) {
-			$mail->addCC($setCC[$i][0], $setCC[$i][1]); //設定收件人電郵及名稱(CC)
-		}
-	}
-	if (count($setBCC) > 0) {
-		for ($i = 0; $i < count($setBCC); $i++) {
-			$mail->addBCC($setBCC[$i][0], $setBCC[$i][1]); //設定收件人電郵及名稱(BCC)
-		}
-	}
-	$mail->Subject = $subJect; //信件標題，解決亂碼問題
-
-	$mail->IsHTML(true);
-	//$htmlbody=str_replace("<table>",'<table width="100%">',$htmlbody);
-	//$htmlImgARR = explode("../uploadFiles/sysimg/",$htmlBody);
-	//---- 解析並替換 HTML 主文中的圖檔 ----//
-	$htmlImgARR = explode('data-file-name="', $htmlBody);
-	for ($i = 1; $i < count($htmlImgARR); $i++) {
-		$getPureARR = explode('" data-file-size="', $htmlImgARR[$i]);
-		$getPureName = trim($getPureARR[0]);
-		$getPureCID = pathinfo($getPureName, PATHINFO_FILENAME);
-		$htmlBody = str_replace("../uploadFiles/sysimg/" . $getPureName, "cid:" . $getPureCID, $htmlBody);
-		$mail->AddEmbeddedImage('../uploadFiles/sysimg/' . $getPureName, $getPureCID, $getPureName);
-		//$mail->AddEmbeddedImage('sysimg_20240901024320832.jpg');//cid:fh-logo02//嵌入圖檔
-	}
-	//---- /解析並替換 HTML 主文中的圖檔 ----//
-	//---- 解析並替換 HTML 主文中的文字 ----//
-	if (!empty($markerARR) && !empty($replaceARR)) {
+		$subJect  = str_replace($markerARR, $replaceARR, $subJect);
 		$htmlBody = str_replace($markerARR, $replaceARR, $htmlBody);
 	}
-	//---- /解析並替換 HTML 主文中的文字 ----//
-	//---- 送出 HTML 主文 ----//
-	$mail->Body = $htmlBody; //'This is the HTML message body in bold!';
-	//---- /送出 HTML 主文 ----//
-	//傳送 CC/BCC 
-	//$mail->addCC("personC@gmail.com", "person C"); //設定收件人電郵及名稱(CC)
-	//$mail->addBCC("personD@gmail.com", "person D"); //設定收件人電郵及名稱(BCC)
-	//$mail->addAttachment("image1.jpg", "picture.jpg"); //設定附件, 對方會看到附件名稱為 picture.jpg
 
-	return $mail->send();
+	// =========================================================================
+	// 【預留未來外掛區塊：PHPMailer / 第三方 SMTP API 套件串接區】
+	// 日後若將 PHPMailer 放入 5sladmin/pluginFiles/phpmailer/ 或改接 SendGrid/Mailgun，
+	// 可直接於此區塊啟用並 return true; 覆蓋下方內建 sendmail 寄信邏輯。
+	// =========================================================================
+	/*
+	$phpMailerPath = __DIR__ . '/../pluginFiles/phpmailer/src/PHPMailer.php';
+	if (is_file($phpMailerPath)) {
+		require_once __DIR__ . '/../pluginFiles/phpmailer/src/Exception.php';
+		require_once $phpMailerPath;
+		require_once __DIR__ . '/../pluginFiles/phpmailer/src/SMTP.php';
+		// ... 在此撰寫 PHPMailer SMTP 寄信實作 ...
+	}
+	*/
+	// =========================================================================
+	// 【/預留未來外掛區塊結束】
+	// =========================================================================
+
+	// 目前使用 PHP 內建 mail() / sendmail 發送 UTF-8 HTML 郵件
+	$encodedFromName = "=?UTF-8?B?" . base64_encode($setFromTitle) . "?=";
+	$encodedSubject  = "=?UTF-8?B?" . base64_encode($subJect) . "?=";
+
+	$headers   = [];
+	$headers[] = "MIME-Version: 1.0";
+	$headers[] = "Content-Type: text/html; charset=UTF-8";
+	$headers[] = "From: {$encodedFromName} <{$setFrom}>";
+	$headers[] = "Reply-To: {$setFrom}";
+
+	// 組合副本 (CC)
+	$ccList = [];
+	foreach ((array)$setCC as $ccItem) {
+		$ccMail = is_array($ccItem) ? trim((string)($ccItem[0] ?? '')) : trim((string)$ccItem);
+		if ($ccMail !== '' && filter_var($ccMail, FILTER_VALIDATE_EMAIL)) {
+			$ccName   = is_array($ccItem) ? trim((string)($ccItem[1] ?? '')) : '';
+			$ccList[] = ($ccName !== '') ? ("=?UTF-8?B?" . base64_encode($ccName) . "?= <{$ccMail}>") : $ccMail;
+		}
+	}
+	if (!empty($ccList)) {
+		$headers[] = "Cc: " . implode(', ', $ccList);
+	}
+
+	// 組合密件副本 (BCC)
+	$bccList = [];
+	foreach ((array)$setBCC as $bccItem) {
+		$bccMail = is_array($bccItem) ? trim((string)($bccItem[0] ?? '')) : trim((string)$bccItem);
+		if ($bccMail !== '' && filter_var($bccMail, FILTER_VALIDATE_EMAIL)) {
+			$bccName   = is_array($bccItem) ? trim((string)($bccItem[1] ?? '')) : '';
+			$bccList[] = ($bccName !== '') ? ("=?UTF-8?B?" . base64_encode($bccName) . "?= <{$bccMail}>") : $bccMail;
+		}
+	}
+	if (!empty($bccList)) {
+		$headers[] = "Bcc: " . implode(', ', $bccList);
+	}
+
+	$headerStr = implode("\r\n", $headers);
+	$allSent   = true;
+
+	foreach ((array)$setTo as $toItem) {
+		$toEmail = is_array($toItem) ? trim((string)($toItem[0] ?? '')) : trim((string)$toItem);
+		if ($toEmail === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+			continue;
+		}
+		$toName   = is_array($toItem) ? trim((string)($toItem[1] ?? '')) : '';
+		$toHeader = ($toName !== '')
+			? ("=?UTF-8?B?" . base64_encode($toName) . "?= <{$toEmail}>")
+			: $toEmail;
+
+		$ok = @mail($toHeader, $encodedSubject, $htmlBody, $headerStr);
+		if (!$ok) {
+			$allSent = false;
+		}
+	}
+
+	return $allSent;
 }
 
 /////////////////////////////// 會員等級計算 /////////////////////////////////////
@@ -2956,4 +2943,63 @@ function _fn_send_line_push($mbIdOrSub, string $text): array
 	$errData = json_decode((string)$resp, true) ?: [];
 	$errMsg  = $errData['message'] ?? "HTTP {$httpCode}";
 	return ['ok' => false, 'msg' => "LINE 推播失敗（可能尚未加入官方帳號好友）：{$errMsg}"];
+}
+
+/**
+ * 全站會員通知統一發送中樞：
+ * 1. 寫入站內通知 (fsl_notifications)
+ * 2. 檢查全站總開關 mail_noti_enable，開啟時自動寄送完全相同內容之電子郵件
+ * 3. 僅當明確傳入 $lineText 時（例如 Zoom 教室連結註冊成功）才發送一則 LINE 推播
+ */
+function _fn_send_member_notice(int $mbId, int $category, string $title, string $content, string $lineText = ''): array
+{
+	if ($mbId <= 0 || $title === '') {
+		return ['noti' => false, 'email' => false, 'line' => false];
+	}
+
+	$notiOk  = false;
+	$emailOk = false;
+	$lineOk  = false;
+
+	// 1. 寫入站內通知
+	try {
+		DB->insert('fsl_notifications', [
+			'mb_id'       => $mbId,
+			'no_category' => $category,
+			'no_title'    => $title,
+			'no_content'  => $content
+		]);
+		$notiOk = true;
+	} catch (Throwable $e) {
+		error_log('[_fn_send_member_notice] 站內信寫入失敗：' . $e->getMessage());
+	}
+
+	// 2. 檢查後台「全站站內信同步寄送電子郵件」總開關 (mail_noti_enable)
+	$mailEnabled = function_exists('get_config_value')
+		? ((string)get_config_value('mail_noti_enable', 'value', '1') === '1')
+		: true;
+
+	if ($mailEnabled) {
+		$mbRow = DB->row("SELECT mb_name, mb_title, mb_email FROM fsl_members WHERE mb_id = ?", [$mbId]);
+		if ($mbRow && !empty($mbRow['mb_email'])) {
+			$toEmail = _fn_safe_dec_name($mbRow['mb_email']);
+			$toName  = _fn_safe_dec_name($mbRow['mb_name']) ?: ($mbRow['mb_title'] ?? '貴賓會員');
+			if (filter_var($toEmail, FILTER_VALIDATE_EMAIL) && function_exists('_fn_email_sending')) {
+				$htmlBody = '<div style="font-family: sans-serif; line-height: 1.8; color: #212529;">'
+					. nl2br(htmlspecialchars($content, ENT_QUOTES, 'UTF-8'))
+					. '<hr style="border:0; border-top:1px solid #dee2e6; margin:20px 0;">'
+					. '<p style="font-size:12px; color:#6c757d;">本信件由 Fifth Season Life 人生第五季系統自動發送。</p>'
+					. '</div>';
+				$emailOk = (bool)_fn_email_sending($title, $htmlBody, [[$toEmail, $toName]]);
+			}
+		}
+	}
+
+	// 3. 僅當明確傳入 $lineText（課程 Zoom 註冊完成專屬推播）時才呼叫 LINE Push
+	if ($lineText !== '' && function_exists('_fn_send_line_push')) {
+		$lRes   = _fn_send_line_push($mbId, $lineText);
+		$lineOk = !empty($lRes['ok']);
+	}
+
+	return ['noti' => $notiOk, 'email' => $emailOk, 'line' => $lineOk];
 }

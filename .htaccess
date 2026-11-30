@@ -26,4 +26,7 @@
     RewriteRule ^member/orders/?$   5sl_myOrders.php [L,QSA]
     RewriteRule ^member/quests/?$   5sl_myQuests.php [L,QSA]
     RewriteRule ^member/cart/?$     5sl_myCart.php [L,QSA]
+    RewriteRule ^detail/?$ 5sl_detail.php [L,QSA]
+    RewriteRule ^detail/([a-zA-Z0-9_-]+)/([0-9]+)/?$ 5sl_detail.php?t=$1&id=$2 [L,QSA]
+
 </IfModule>

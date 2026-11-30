@@ -57,6 +57,15 @@ if (!is_array($itemRows)) $itemRows = array();
 $refundRows = DB->query("SELECT * FROM fsl_refunds WHERE ord_id = ? ORDER BY ref_id DESC", array($ordID));
 if (!is_array($refundRows)) $refundRows = array();
 
+// 判斷訂單是否包含實體商品（僅有課程 ordi_type=1 或數位商品 merch_type=2 時，中間物流選項皆 disabled）
+$hasPhysicalMerch = false;
+foreach ($itemRows as $it) {
+  if ((int)$it['ordi_type'] === 2 && (int)($it['merch_type'] ?? 1) === 1) {
+    $hasPhysicalMerch = true;
+    break;
+  }
+}
+
 $ordStatusLabels = array(
   1 => array('text' => '1 - 待付款', 'cls' => 'text-warning-emphasis fw-bold'),
   2 => array('text' => '2 - 已付款處理中', 'cls' => 'text-info fw-bold'),
@@ -248,8 +257,8 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                             <label class="form-label small fw-bold">訂單處理與物流狀態</label>
                             <select class="form-select" id="ord_status" name="ord_status">
                               <option value="1" <?php echo ($currOrdSta === 1) ? 'selected' : ''; ?>>1 - 待付款</option>
-                              <option value="2" <?php echo ($currOrdSta === 2) ? 'selected' : ''; ?>>2 - 已付款處理中</option>
-                              <option value="3" <?php echo ($currOrdSta === 3) ? 'selected' : ''; ?>>3 - 已出貨配送中</option>
+                              <option value="2" <?php echo ($currOrdSta === 2) ? 'selected' : ''; ?>>2 - 已付款處理中（準備中）</option>
+                              <option value="3" <?php echo ($currOrdSta === 3) ? 'selected' : ''; ?> <?php echo !$hasPhysicalMerch ? 'disabled' : ''; ?>>3 - 已出貨配送中<?php echo !$hasPhysicalMerch ? '（純課程免物流）' : ''; ?></option>
                               <option value="4" <?php echo ($currOrdSta === 4) ? 'selected' : ''; ?>>4 - 已完成</option>
                               <option value="5" <?php echo ($currOrdSta === 5) ? 'selected' : ''; ?>>5 - 售後退換申請中</option>
                               <option value="6" <?php echo ($currOrdSta === 6) ? 'selected' : ''; ?>>6 - 已退費 / 取消</option>
@@ -298,7 +307,10 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                             <?php endif; ?>
                           </div>
                           <div class="d-flex gap-2">
-                            <?php if ($iSta === 0): ?>
+                            <?php $invSysOn = ((string)get_config_value('inv_enable', 'value', '1') === '1'); ?>
+                            <?php if (!$invSysOn): ?>
+                              <span class="badge text-bg-secondary px-3 py-2">系統已停用電子發票（改採紙本／免開發票）</span>
+                            <?php elseif ($iSta === 0): ?>
                               <button type="button" class="btn btn-success btn-sm fw-bold" id="btnIssueInvoice">
                                 <i class="bi bi-receipt-cutoff me-1"></i>確認收款並立即開立發票
                               </button>
@@ -550,8 +562,8 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'ord_list.php'));
       });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

@@ -197,6 +197,15 @@ foreach ($secretConstKeys as $sk) {
                     <h5 class="card-title mb-0"><i class="bi bi-envelope-at me-2"></i>郵件與 SMTP 設定</h5>
                   </div>
                   <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-3 bg-light rounded border">
+                      <div>
+                        <span class="fw-bold text-dark small"><i class="bi bi-envelope-check-fill text-primary me-1"></i>全站站內信同步寄送電子郵件</span>
+                        <div class="text-muted" style="font-size: 0.72rem;">開啟後，凡發送站內通知皆同步寄出相同內容 Email</div>
+                      </div>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="mail_noti_enable" name="mail_noti_enable" value="1" <?php echo (!isset($cr['mail_noti_enable']) || $cr['mail_noti_enable'] == "1") ? " checked" : ""; ?><?php echo NdisAble; ?>>
+                      </div>
+                    </div>
                     <div class="mb-3">
                       <label for="mail_notifyadd" class="form-label">系統通知信箱</label>
                       <input type="email" class="form-control" id="mail_notifyadd" name="mail_notifyadd" value="<?php echo $cr['mail_notifyadd'] ?? ''; ?>" placeholder="系統通知信箱" required<?php echo NreadOnly; ?>>
@@ -538,6 +547,15 @@ foreach ($secretConstKeys as $sk) {
                     <h5 class="card-title mb-0"><i class="bi bi-receipt me-2"></i>發票開立參數設定</h5>
                   </div>
                   <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-3 bg-light rounded border">
+                      <div>
+                        <span class="fw-bold text-dark small"><i class="bi bi-receipt-cutoff text-success me-1"></i>啟用電子發票自動開立功能</span>
+                        <div class="text-muted" style="font-size: 0.72rem;">關閉時改採紙本發票或免開發票，所有電子發票開立功能暫停使用</div>
+                      </div>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="inv_enable" name="inv_enable" value="1" <?php echo (!isset($cr['inv_enable']) || $cr['inv_enable'] == "1") ? " checked" : ""; ?><?php echo NdisAble; ?>>
+                      </div>
+                    </div>
                     <div class="d-flex align-items-center gap-3">
                       <span class="fw-semibold text-success">正式環境</span>
                       <div class="form-check form-switch mb-0">
@@ -747,6 +765,15 @@ foreach ($secretConstKeys as $sk) {
           value: '0'
         });
       }
+      //電子郵件啟用開關未勾選時的 '0' 預設值
+      if (!$("#mail_noti_enable").is(':checked')) {
+        datA.push({ name: 'mail_noti_enable', value: '0' });
+      }
+      //電子發票啟用開關未勾選時的 '0' 預設值
+      if (!$("#inv_enable").is(':checked')) {
+        datA.push({ name: 'inv_enable', value: '0' });
+      }
+
       if (!$("#slp_test").is(':checked')) {
         datA.push({
           name: 'slp_test',

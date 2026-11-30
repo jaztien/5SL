@@ -30,6 +30,28 @@ $sql_cart = "
 $cart_rows = ($mb_id > 0) ? DB->query($sql_cart, [$mb_id]) : [];
 if (!is_array($cart_rows)) $cart_rows = [];
 
+// 預載所有未開課有效梯次（供購物車內直接更改梯次）
+$sessions_by_course = [];
+$wk_chars = ['日', '一', '二', '三', '四', '五', '六'];
+$all_open_sess = DB->query("
+    SELECT s.sess_id, s.course_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_enrollee, c.course_max
+    FROM fsl_course_sessions s
+    INNER JOIN fsl_courses c ON s.course_id = c.course_id
+    WHERE s.sess_status = 1 AND c.course_status = 1 AND s.sess_startdate >= CURDATE() AND s.sess_enrollee < c.course_max
+    ORDER BY s.sess_startdate ASC, s.sess_starttime ASC
+") ?: [];
+foreach ($all_open_sess as $os) {
+    $ts1 = strtotime($os['sess_startdate'] . ' ' . $os['sess_starttime']);
+    $ts2 = $ts1 + ((int)$os['sess_duration'] * 60);
+    $lbl = '第 ' . (int)$os['sess_batch'] . ' 梯 • ' . date('Y/m/d', $ts1) . ' (' . $wk_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . '-' . date('H:i', $ts2);
+    if (!empty($os['sess_altname'])) $lbl .= '｜' . $os['sess_altname'];
+    $sessions_by_course[(int)$os['course_id']][] = [
+        'sess_id' => (int)$os['sess_id'],
+        'label'   => $lbl
+    ];
+}
+
+
 // 整理購物車項目顯示數據
 $cart_items   = [];
 $subtotal_twd = 0;
@@ -48,6 +70,8 @@ foreach ($cart_rows as $cr) {
 
         $cart_items[] = [
             'cart_id'    => (int)$cr['cart_id'],
+            'course_id'  => (int)$cr['course_id'],
+            'sess_id'    => (int)$cr['sess_id'],
             'tag'        => $is_consult ? '一對一顧問預約' : '線上/實體課程',
             'tag_cls'    => $is_consult ? 'bg-info text-dark' : 'bg-warning text-dark',
             'title'      => $cr['course_title'],
@@ -103,6 +127,10 @@ $def_carrier_type  = (int)($mb_inv['mb_carrier_type'] ?? 0);
 $def_carrier_code  = $mb_inv['mb_carrier_code'] ?? '';
 $def_tax_id        = $mb_inv['mb_tax_id'] ?? '';
 $def_company_title = $mb_inv['mb_company_title'] ?? '';
+// 5. 讀取全站是否啟用電子發票總開關 (inv_enable: 1=啟用電子發票 / 0=改採紙本或免開發票)
+$is_einvoice_enabled = function_exists('get_config_value')
+    ? ((string)get_config_value('inv_enable', 'value', '1') === '1')
+    : true;
 
 ?>
 
@@ -161,11 +189,25 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                                         data-cart-id="<?php echo $ci['cart_id']; ?>"
                                         data-unit-price="<?php echo $ci['unit_price']; ?>">
                                         <div class="row align-items-center g-2">
+
                                             <div class="col-md-6">
                                                 <span class="badge <?php echo $ci['tag_cls']; ?> mb-1"><?php echo $ci['tag']; ?></span>
                                                 <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($ci['title']); ?></h6>
-                                                <small class="text-muted"><?php echo htmlspecialchars($ci['sub_info']); ?></small>
+                                                <?php if (!empty($ci['course_id']) && !empty($sessions_by_course[$ci['course_id']])): ?>
+                                                    <div class="mt-1" style="max-width: 320px;">
+                                                        <select class="form-select form-select-sm select-cart-session" data-cart-id="<?php echo $ci['cart_id']; ?>">
+                                                            <?php foreach ($sessions_by_course[$ci['course_id']] as $opt): ?>
+                                                                <option value="<?php echo $opt['sess_id']; ?>" <?php echo ((int)$ci['sess_id'] === (int)$opt['sess_id']) ? 'selected' : ''; ?>>
+                                                                    <?php echo htmlspecialchars($opt['label']); ?>
+                                                                </option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <small class="text-muted"><?php echo htmlspecialchars($ci['sub_info']); ?></small>
+                                                <?php endif; ?>
                                             </div>
+
                                             <div class="col-6 col-md-3">
                                                 <?php if ($ci['can_qty']): ?>
                                                     <div class="input-group input-group-sm" style="max-width: 115px;">
@@ -262,49 +304,70 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="row g-2 mb-2">
-                                            <div class="col-5">
-                                                <label class="form-label small fw-bold text-muted">發票類型</label>
-                                                <select class="form-select form-select-sm" id="selectInvType" name="inv_type">
-                                                    <option value="1" <?php echo ($def_inv_type === 1) ? 'selected' : ''; ?>>二聯式個人電子發票</option>
-                                                    <option value="2" <?php echo ($def_inv_type === 2) ? 'selected' : ''; ?>>三聯式公司統一編號</option>
-                                                </select>
+                                        <?php if ($is_einvoice_enabled): ?>
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-5">
+                                                    <label class="form-label small fw-bold text-muted">發票類型</label>
+                                                    <select class="form-select form-select-sm" id="selectInvType" name="inv_type">
+                                                        <option value="1" <?php echo ($def_inv_type === 1) ? 'selected' : ''; ?>>二聯式個人電子發票</option>
+                                                        <option value="2" <?php echo ($def_inv_type === 2) ? 'selected' : ''; ?>>三聯式公司統一編號</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-7 <?php echo ($def_inv_type === 2) ? 'd-none' : ''; ?>" id="carrierBox">
+                                                    <label class="form-label small fw-bold text-muted">載具方式</label>
+                                                    <select class="form-select form-select-sm" id="selectCarrierType" name="carrier_type">
+                                                        <option value="0" <?php echo ($def_carrier_type === 0) ? 'selected' : ''; ?>>會員載具（自動歸戶）</option>
+                                                        <option value="1" <?php echo ($def_carrier_type === 1) ? 'selected' : ''; ?>>手機條碼載具</option>
+                                                        <option value="2" <?php echo ($def_carrier_type === 2) ? 'selected' : ''; ?>>自然人憑證條碼</option>
+                                                    </select>
+                                                </div>
                                             </div>
-                                            <div class="col-7 <?php echo ($def_inv_type === 2) ? 'd-none' : ''; ?>" id="carrierBox">
-                                                <label class="form-label small fw-bold text-muted">載具方式</label>
-                                                <select class="form-select form-select-sm" id="selectCarrierType" name="carrier_type">
-                                                    <option value="0" <?php echo ($def_carrier_type === 0) ? 'selected' : ''; ?>>會員載具（自動歸戶）</option>
-                                                    <option value="1" <?php echo ($def_carrier_type === 1) ? 'selected' : ''; ?>>手機條碼載具</option>
-                                                    <option value="2" <?php echo ($def_carrier_type === 2) ? 'selected' : ''; ?>>自然人憑證條碼</option>
-                                                </select>
-                                            </div>
-                                        </div>
 
-                                        <!-- 載具條碼輸入框（選擇手機條碼或自然人憑證時顯示） -->
-                                        <div class="mb-2 <?php echo ($def_inv_type === 2 || $def_carrier_type === 0) ? 'd-none' : ''; ?>" id="carrierCodeBox">
-                                            <input type="text" class="form-control form-control-sm text-uppercase" id="inputCarrierCode" name="inv_carrier_code"
-                                                value="<?php echo htmlspecialchars($def_carrier_code); ?>"
-                                                placeholder="<?php echo ($def_carrier_type === 2) ? '請輸入自然人憑證（2碼英文+14碼數字）' : '請輸入手機條碼載具（例：/AB12345）'; ?>">
-                                        </div>
-
-                                        <!-- 三聯式公司統編輸入框 -->
-                                        <div class="row g-2 mb-2 <?php echo ($def_inv_type === 1) ? 'd-none' : ''; ?>" id="companyTaxBox">
-                                            <div class="col-5">
-                                                <input type="text" class="form-control form-control-sm" name="inv_tax_id" maxlength="8"
-                                                    value="<?php echo htmlspecialchars($def_tax_id); ?>" placeholder="8碼統一編號">
+                                            <!-- 載具條碼輸入框（選擇手機條碼或自然人憑證時顯示） -->
+                                            <div class="mb-2 <?php echo ($def_inv_type === 2 || $def_carrier_type === 0) ? 'd-none' : ''; ?>" id="carrierCodeBox">
+                                                <input type="text" class="form-control form-control-sm text-uppercase" id="inputCarrierCode" name="inv_carrier_code"
+                                                    value="<?php echo htmlspecialchars($def_carrier_code); ?>"
+                                                    placeholder="<?php echo ($def_carrier_type === 2) ? '請輸入自然人憑證（2碼英文+14碼數字）' : '請輸入手機條碼載具（例：/AB12345）'; ?>">
                                             </div>
-                                            <div class="col-7">
-                                                <input type="text" class="form-control form-control-sm" name="inv_company_title"
-                                                    value="<?php echo htmlspecialchars($def_company_title); ?>" placeholder="公司發票抬頭">
-                                            </div>
-                                        </div>
 
-                                        <div class="form-check mb-2">
-                                            <input class="form-check-input" type="checkbox" id="chkSaveDefaultInv" name="save_default_inv" value="1" checked>
-                                            <label class="form-check-label small text-muted" for="chkSaveDefaultInv">
-                                                記憶為我的常用電子發票設定（下次結帳自動帶入）
-                                            </label>
-                                        </div>
+                                            <!-- 三聯式公司統編輸入框 -->
+                                            <div class="row g-2 mb-2 <?php echo ($def_inv_type === 1) ? 'd-none' : ''; ?>" id="companyTaxBox">
+                                                <div class="col-5">
+                                                    <input type="text" class="form-control form-control-sm" name="inv_tax_id" maxlength="8"
+                                                        value="<?php echo htmlspecialchars($def_tax_id); ?>" placeholder="8碼統一編號">
+                                                </div>
+                                                <div class="col-7">
+                                                    <input type="text" class="form-control form-control-sm" name="inv_company_title"
+                                                        value="<?php echo htmlspecialchars($def_company_title); ?>" placeholder="公司發票抬頭">
+                                                </div>
+                                            </div>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="chkSaveDefaultInv" name="save_default_inv" value="1" checked>
+                                                <label class="form-check-label small text-muted" for="chkSaveDefaultInv">
+                                                    記憶為我的常用電子發票設定（下次結帳自動帶入）
+                                                </label>
+                                            </div>
+                                        <?php else: ?>
+                                            <!-- 全站已關閉電子發票：改採紙本發票或免開發票 -->
+                                            <input type="hidden" name="inv_type" value="0">
+                                            <input type="hidden" name="carrier_type" value="0">
+                                            <div class="p-2 mb-2 bg-white rounded border small text-muted">
+                                                <i class="bi bi-info-circle-fill text-primary me-1"></i>
+                                                本筆訂單採<strong>紙本發票隨貨寄出或免開發票</strong>（目前未啟用電子發票系統）。如需開立三聯式紙本統編，可於下方選填：
+                                            </div>
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-5">
+                                                    <input type="text" class="form-control form-control-sm" name="inv_tax_id" maxlength="8"
+                                                        value="<?php echo htmlspecialchars($def_tax_id); ?>" placeholder="統一編號（選填）">
+                                                </div>
+                                                <div class="col-7">
+                                                    <input type="text" class="form-control form-control-sm" name="inv_company_title"
+                                                        value="<?php echo htmlspecialchars($def_company_title); ?>" placeholder="公司抬頭（選填）">
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+
 
                                         <div>
                                             <input type="text" class="form-control form-control-sm" name="ord_note" placeholder="訂單備註或預約補充說明 (選填)">
@@ -509,15 +572,16 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                             });
                         } else {
                             fslAlert(
-                                '報名與訂購完成！',
-                                `${res.message}<br>課程權限已自動開通，即將前往「課程與服務」查看！`,
+                                '預約／訂購已送出（等待核定中）',
+                                `${res.message}<br>您的免費／全額折抵訂單已進入「準備中（等待管理者核定）」，即將為您跳轉至「我的訂購」！`,
                                 'success',
-                                '前往我的課程'
+                                '前往我的訂購'
                             );
                             $(document).one('click', '#fslConfirmYes', function() {
-                                window.location.href = 'member/products';
+                                window.location.href = 'member/orders';
                             });
                         }
+
                     } else {
                         const $box = $('#cartAlertBox');
                         $box.removeClass('d-none alert-success').addClass('d-flex alert-danger');
@@ -533,6 +597,24 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                 });
             }, '確認結帳', '再檢查一下');
         });
+
+        // 購物車內即時更換課程梯次
+        $(document).on('change', '.select-cart-session', function() {
+            const cartId = $(this).attr('data-cart-id');
+            const sessId = $(this).val();
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_cart_update',
+                op: 'session',
+                cart_id: cartId,
+                sess_id: sessId
+            }, function(res) {
+                if (res.success === 1 && typeof fslAlert === 'function') {
+                    // 靜默更新成功
+                }
+            }, 'json');
+        });
+
+
 
 
     });

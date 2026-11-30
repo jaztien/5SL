@@ -38,16 +38,16 @@ switch ($formAcce) {
       exit();
     }
 
+    $mbId       = (int)$ordRow['mb_id'];
     $oldStatus  = (int)$ordRow['ord_status'];
     $newStatus  = (int)($formData['ord_status'] ?? $oldStatus);
     $carrier    = trim((string)($formData['ord_shipping_carrier'] ?? ''));
     $shippingNo = trim((string)($formData['ord_shipping_no'] ?? ''));
     $adminNote  = trim((string)($formData['ord_admin_note'] ?? ''));
 
-    // 收件人敏感欄位加密儲存
     $recvName  = trim((string)($formData['ord_receiver_name'] ?? ''));
     $recvPhone = trim((string)($formData['ord_receiver_phone'] ?? ''));
-    $recvAddr  = trim((string)($formData['ord_receiver_address'] ?? ''));
+    $recvAddr  = trim((string)($formData['ord_receiver_addr'] ?? $formData['ord_receiver_address'] ?? ''));
 
     $upd = array(
       'ord_status'           => $newStatus,
@@ -59,25 +59,135 @@ switch ($formAcce) {
       'ord_receiver_address' => ($recvAddr !== '' ? _fn_secure_crypto($recvAddr, 'en') : null)
     );
 
-    // 若狀態首次切換為「3 - 已出貨配送中」，自動記錄出貨時間並推播通知給會員
+    // 狀態首次切換為「3 - 已出貨配送中」：站內信 + 同步 Email（不發 LINE 推播）
     if ($oldStatus !== 3 && $newStatus === 3) {
       $upd['ord_shipped_at'] = date('Y-m-d H:i:s');
       $trackTxt = ($shippingNo !== '') ? "（物流：{$carrier}，追蹤單號：{$shippingNo}）" : "";
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => (int)$ordRow['mb_id'],
-        'no_category' => 2,
-        'no_title'    => "【商品出貨通知】訂單 {$ordRow['ord_no']} 已寄出！",
-        'no_content'  => "親愛的會員您好，您的訂單（{$ordRow['ord_no']}）已完成打包並交寄出貨{$trackTxt}，請留意近期包裹配送動態。"
-      ));
+      if (function_exists('_fn_send_member_notice')) {
+        _fn_send_member_notice(
+          $mbId,
+          2,
+          "【商品出貨通知】訂單 {$ordRow['ord_no']} 已寄出！",
+          "親愛的會員您好，您的訂單（{$ordRow['ord_no']}）已完成打包並交寄出貨{$trackTxt}，請留意近期包裹配送動態。",
+          ''
+        );
+      }
     }
 
-
     DB->update('fsl_orders', $upd, ['ord_id' => $ordID]);
+
+    // ---------------------------------------------------------------------
+    // 狀態首次切換為「4 - 已完成」：
+    // 若訂單內含課程 -> 自動建立/註冊 Zoom 學員專屬連結 -> 產生會議室ID與加密連結後
+    // 發送「唯一一則」整合課務/宣傳訊息的 LINE 推播 ＋ 同步電子郵件與站內訊息
+    // ---------------------------------------------------------------------
+    $extraToast = '';
+    if ($oldStatus !== 4 && $newStatus === 4) {
+      $nowStr = date('Y-m-d H:i:s');
+      DB->query("UPDATE fsl_orders SET ord_paid_at = COALESCE(ord_paid_at, ?) WHERE ord_id = ?", [$nowStr, $ordID]);
+
+      // 1. 撈取該訂單底下所有課程報名紀錄
+      $enrolls = DB->query("
+        SELECT e.enr_id, e.course_id, e.sess_id, e.enr_pay_status,
+               c.course_title,
+               s.sess_batch, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_meetingid, s.sess_passcode
+        FROM fsl_course_enrolls e
+        INNER JOIN fsl_courses c ON e.course_id = c.course_id
+        LEFT JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
+        WHERE e.ord_id = ? AND e.enr_status != 0
+      ", [$ordID]) ?: [];
+
+      $zoomCards = [];
+      if (!empty($enrolls)) {
+        require_once(__DIR__ . '/../includeFiles/zoom_api.inc.php');
+
+        foreach ($enrolls as $enr) {
+          $enrId  = (int)$enr['enr_id'];
+          $sessId = (int)$enr['sess_id'];
+
+          // 確保報名付款狀態已轉為有效
+          if ((int)$enr['enr_pay_status'] === 0) {
+            DB->query("UPDATE fsl_course_enrolls SET enr_pay_status = 1 WHERE enr_id = ?", [$enrId]);
+            if ($sessId > 0) {
+              DB->query("UPDATE fsl_course_sessions SET sess_enrollee = sess_enrollee + 1 WHERE sess_id = ?", [$sessId]);
+            }
+          }
+
+          // 若該梯次尚未建立 Zoom 會議室，先自動向 Zoom 建立一間雲端會議室
+          $meetId   = preg_replace('/\s+/', '', (string)($enr['sess_meetingid'] ?? ''));
+          $meetPass = (string)($enr['sess_passcode'] ?? '');
+          if ($sessId > 0 && $meetId === '' && function_exists('_fn_zoom_create_meeting')) {
+            $startIso = (!empty($enr['sess_startdate']) ? $enr['sess_startdate'] : date('Y-m-d', strtotime('+1 day')))
+                      . 'T' . substr((string)($enr['sess_starttime'] ?? '19:00:00'), 0, 8);
+            $zm = _fn_zoom_create_meeting([
+              'topic'               => ($enr['course_title'] ?? '人生第五季課程') . ' - 第' . (int)$enr['sess_batch'] . '梯',
+              'start_time'          => $startIso,
+              'duration'            => max(30, (int)($enr['sess_duration'] ?? 90)),
+              'enable_registration' => true
+            ]);
+            if (!empty($zm['ok']) && !empty($zm['meeting_id'])) {
+              $meetId   = $zm['meeting_id'];
+              $meetPass = $zm['password'] ?? '';
+              DB->update('fsl_course_sessions', [
+                'sess_meetingid' => $meetId,
+                'sess_passcode'  => $meetPass,
+                'sess_join_url'  => $zm['join_url'] ?? '',
+                'sess_start_url' => $zm['start_url'] ?? ''
+              ], ['sess_id' => $sessId]);
+            }
+          }
+
+          // 註冊學員個人專屬 Zoom 加密連結（傳入 false 避免重複發信，由下方統一發送一則完整通知）
+          if (function_exists('_fn_enroll_register_zoom')) {
+            $regRes = _fn_enroll_register_zoom($enrId, false);
+            if (!empty($regRes['ok']) && !empty($regRes['zoom_url'])) {
+              $timeTxt = !empty($enr['sess_startdate'])
+                ? ($enr['sess_startdate'] . ' ' . substr((string)($enr['sess_starttime'] ?? ''), 0, 5))
+                : '依課務公告時間';
+              $zoomCards[] = "📚 課程名稱：{$enr['course_title']}（第 " . max(1, (int)$enr['sess_batch']) . " 梯）\n"
+                           . "🕒 上課時間：{$timeTxt}\n"
+                           . "🔑 會議室 ID：{$meetId}" . ($meetPass !== '' ? "｜密碼：{$meetPass}" : "") . "\n"
+                           . "🔗 個人專屬加密連結（請勿轉傳）：\n{$regRes['zoom_url']}";
+            }
+          }
+        }
+      }
+
+      // 2. 組合統一通知內文（包含課堂加密連結 + 課務/優惠/宣傳訊息）
+      $promoFooter = "✨ 【人生第五季課務與專屬禮遇】\n"
+                   . "• 課前 15 分鐘即可點擊專屬連結進入 Zoom 候教室，建議提前測試耳機與鏡頭。\n"
+                   . "• 完成課程簽到與課後回饋還可累積 PTS 紅利點數，兌換限定學習素材與一對一顧問諮詢優惠！";
+      if ($adminNote !== '') {
+        $promoFooter .= "\n📌 顧問團隊補充提醒：{$adminNote}";
+      }
+
+      if (!empty($zoomCards)) {
+        $noticeTitle   = "【課程開通與 Zoom 專屬教室連結】訂單 {$ordRow['ord_no']} 已核定完成！";
+        $noticeContent = "親愛的會員您好，您的訂單（{$ordRow['ord_no']}）已核定完成並完成 Zoom 教室註冊！以下是您的個人專屬上課資訊：\n\n"
+                       . implode("\n\n", $zoomCards)
+                       . "\n\n------------------------------\n"
+                       . $promoFooter;
+        // 僅當成功產生會議室 ID 與加密連結時，才帶入 $linePushPayload 發送唯一一則 LINE 推播
+        $linePushPayload = $noticeTitle . "\n\n" . $noticeContent;
+        $extraToast      = '（已完成 Zoom 學員註冊並發送唯一 LINE 推播、Email 與站內通知！）';
+      } else {
+        // 純實體／數位商品完成訂單：僅發站內信與同步 Email，不發 LINE 推播
+        $noticeTitle     = "【訂單完成通知】訂單 {$ordRow['ord_no']} 已完成確認";
+        $noticeContent   = "親愛的會員您好，您的訂單（{$ordRow['ord_no']}）已處理完成！感謝您對人生第五季的支持與信任。"
+                         . ($adminNote !== '' ? "\n補充說明：{$adminNote}" : '');
+        $linePushPayload = '';
+        $extraToast      = '（已發送站內通知與同步電子郵件！）';
+      }
+
+      if (function_exists('_fn_send_member_notice')) {
+        _fn_send_member_notice($mbId, 2, $noticeTitle, $noticeContent, $linePushPayload);
+      }
+    }
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => ($oldStatus !== 3 && $newStatus === 3) ? '訂單已更新為「已出貨」並發送出貨通知給會員！' : '訂單與物流配送資訊已儲存更新！'
+      'msgStr'  => '訂單狀態與配送資訊已更新！' . $extraToast
     ]);
     exit();
   break;
@@ -86,6 +196,14 @@ switch ($formAcce) {
   // 2. 確認收款入帳並立即開立電子發票 (func_ord_issueInvoice)
   // =========================================================================
   case 'func_ord_issueInvoice':
+    if ((string)get_config_value('inv_enable', 'value', '1') !== '1') {
+      echo json_encode([
+        'RTN'     => 0,
+        'msgType' => 'warning',
+        'msgStr'  => '系統設定目前已關閉「電子發票功能」（改採紙本發票或免開發票），所有電子發票開立功能皆已暫停使用！'
+      ], JSON_UNESCAPED_UNICODE);
+      exit();
+    }
     if ($ordID <= 0) {
       echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '無效的訂單 ID！']);
       exit();
@@ -124,7 +242,7 @@ switch ($formAcce) {
       'msgStr'  => '電子發票已正式開立並同步更新訂單入帳狀態！'
     ]);
     exit();
-  break;
+    break;
 
   // =========================================================================
   // 3. 執行電子發票作廢 / 折讓 (func_ord_voidInvoice)
@@ -144,7 +262,7 @@ switch ($formAcce) {
       'msgStr'  => '電子發票已執行作廢 / 折讓歸檔！'
     ]);
     exit();
-  break;
+    break;
 
   // =========================================================================
   // 4. 售後退換貨審核處理與自動退還 PTS 點數 (func_ord_refundAction)
@@ -189,7 +307,6 @@ switch ($formAcce) {
 
       echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '已核准售後申請並通知會員！']);
       exit();
-
     } elseif ($refundAct === 'reject') {
       DB->update('fsl_refunds', [
         'ref_status'       => 4,
@@ -208,7 +325,6 @@ switch ($formAcce) {
 
       echo json_encode(['RTN' => 1, 'msgType' => 'info', 'msgStr' => '已駁回售後申請並通知會員！']);
       exit();
-
     } elseif ($refundAct === 'complete') {
       // 1. 更新退換貨申請為 3-已完成退款/換貨
       DB->update('fsl_refunds', [
@@ -256,10 +372,10 @@ switch ($formAcce) {
 
     echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '未知的審核動作！']);
     exit();
-  break;
+    break;
 
   default:
     echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '未知的操作指令！']);
     exit();
-  break;
+    break;
 }

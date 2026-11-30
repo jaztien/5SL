@@ -22,17 +22,20 @@ if (!empty($mb_id) && $mb_id > 0 && defined('DB')) {
 // 預載所有上架課程詳細資訊與開放梯次（供首頁點擊「立即預約報名 / 我要預約」先跳出確認彈窗）
 $home_courses_map = array();
 if (defined('DB')) {
-    $cs_rows = DB->query("SELECT course_id, course_title, course_brief, course_cost, course_type, course_max FROM fsl_courses WHERE course_status = 1");
+    $cs_rows = DB->query("SELECT course_id, parent_id, course_title, course_brief, course_cost, course_type, course_max FROM fsl_courses WHERE course_status = 1");
     if (is_array($cs_rows)) {
         foreach ($cs_rows as $cr) {
             $cid = (int)$cr['course_id'];
-            $cover_path = './5sladmin/uploadFiles/cs/cimg_' . $cid . '_.jpg';
+            $pid = (int)($cr['parent_id'] ?? 0);
+            $imgId = ($pid > 0) ? $pid : $cid;
+            $cover_path = './5sladmin/uploadFiles/cs/cimg_' . $imgId . '_.jpg';
             $cover_url  = file_exists($cover_path)
                 ? ($cover_path . '?v=' . filemtime($cover_path))
-                : ('imageFiles/test/' . ((($cid - 1) % 18) + 1) . '.jpg');
+                : ('imageFiles/test/' . ((($imgId - 1) % 18) + 1) . '.jpg');
 
             $home_courses_map[$cid] = array(
                 'course_id'    => $cid,
+                'parent_id'    => $pid,
                 'course_title' => $cr['course_title'],
                 'course_brief' => strip_tags($cr['course_brief'] ?? '人生第五季精選陪跑與生命美學課程，陪伴您一步一步找回方向與力量。'),
                 'course_cost'  => (int)round((float)$cr['course_cost']),
@@ -47,7 +50,9 @@ if (defined('DB')) {
         SELECT s.sess_id, s.course_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_enrollee, c.course_max
         FROM fsl_course_sessions s
         INNER JOIN fsl_courses c ON s.course_id = c.course_id
-        WHERE s.sess_status = 1 AND c.course_status = 1 AND s.sess_enrollee < c.course_max
+        WHERE s.sess_status = 1 AND c.course_status = 1
+          AND s.sess_startdate >= CURDATE()
+          AND s.sess_enrollee < c.course_max
         ORDER BY s.sess_startdate ASC, s.sess_starttime ASC
     ");
     $wk_chars = array('日', '一', '二', '三', '四', '五', '六');
@@ -68,7 +73,16 @@ if (defined('DB')) {
             );
         }
     }
+
+    // 讓特惠子方案 (parent_id > 0) 自動繼承主課程的開放梯次
+    foreach ($home_courses_map as $cid => $cItem) {
+        $pid = (int)($cItem['parent_id'] ?? 0);
+        if ($pid > 0 && empty($cItem['sessions']) && !empty($home_courses_map[$pid]['sessions'])) {
+            $home_courses_map[$cid]['sessions'] = $home_courses_map[$pid]['sessions'];
+        }
+    }
 }
+
 //----------------------------------------------------//
 $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
 
@@ -336,6 +350,13 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                     <span class="fsl-corner fsl-corner-br"></span>
                     <img src="imageFiles/course01-3.jpg" class="img-fluid fsl-course-book-img" alt="步步向光－人生重啟陪跑系統" onerror="this.src='imageFiles/test/<?php echo rand(1, 18); ?>.jpg'">
                 </div>
+                <div class="mt-3 text-center">
+                    <a href="detail?t=fsl_courses&id=<?php echo $cid; ?>&body=course_body"
+                       class="btn btn-dark text-warning border border-warning border-opacity-50 fw-bold px-4 py-2 rounded-pill shadow-sm text-nowrap" style="min-width: 190px;">
+                        <i class="bi bi-file-earmark-richtext me-2"></i>查看詳細內容介紹
+                    </a>
+                </div>
+                
             </div>
             <div class="col-lg-6 ps-lg-5 reveal-from-right">
                 <div class="fsl-course-content-box">
@@ -402,10 +423,8 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                         <div class="d-flex align-items-center gap-2 mt-3">
                             <!-- 立即預約 / 報名課程（自動寫入 fsl_cart_items 並跳轉 5sl_myCart.php） -->
                             <button type="button"
-                                class="btn btn-dark text-warning fw-bold flex-grow-1 btn-fsl-add-cart"
-                                data-type="1"
-                                data-course-id="<?php echo $cid; ?>"
-                                data-redirect="1">
+                                class="btn btn-dark text-warning fw-bold flex-grow-1 btn-home-book-course"
+                                data-course-id="<?php echo $cid; ?>">
                                 <i class="bi bi-calendar-check me-1"></i>立即預約報名
                             </button>
 
@@ -438,6 +457,13 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                     <span class="fsl-corner fsl-corner-br"></span>
                     <img src="imageFiles/course02-3.jpg" class="img-fluid fsl-course-book-img" alt="身心之美－孵化課程系統" onerror="this.src='imageFiles/test/<?php echo rand(1, 18); ?>.jpg'">
                 </div>
+                <div class="mt-3 text-center">
+                    <a href="detail?t=fsl_courses&id=<?php echo $cid; ?>&body=course_body"
+                       class="btn btn-dark text-warning border border-warning border-opacity-50 fw-bold px-4 py-2 rounded-pill shadow-sm text-nowrap" style="min-width: 190px;">
+                        <i class="bi bi-file-earmark-richtext me-2"></i>查看詳細內容介紹
+                    </a>
+                </div>
+
             </div>
             <div class="col-lg-6 order-lg-1 pe-lg-5 reveal-from-left">
                 <div class="fsl-course-content-box">
@@ -532,13 +558,11 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                     ?>
                     <div class="d-flex align-items-center gap-2 mt-3">
                         <!-- 立即預約 / 報名課程（自動寫入 fsl_cart_items 並跳轉 5sl_myCart.php） -->
-                        <button type="button"
-                            class="btn btn-dark text-warning fw-bold flex-grow-1 btn-fsl-add-cart"
-                            data-type="1"
-                            data-course-id="<?php echo $cid; ?>"
-                            data-redirect="1">
-                            <i class="bi bi-calendar-check me-1"></i>立即預約報名
-                        </button>
+                         <button type="button"
+                             class="btn btn-dark text-warning fw-bold flex-grow-1 btn-home-book-course"
+                             data-course-id="<?php echo $cid; ?>">
+                             <i class="bi bi-calendar-check me-1"></i>立即預約報名
+                         </button>
 
                         <!-- 一鍵愛心收藏 / 取消收藏（自動寫入 fsl_wishlists） -->
                         <button type="button"
@@ -1486,14 +1510,15 @@ include_once '5sl_include_footer.php';
             $("#btnHomeConfirmAddCart").html(`<i class="bi bi-check2-circle me-1"></i>${isConsult ? "同意預約並前往結帳" : "同意報名並前往結帳"}`);
 
             const $sel = $("#hcModalSessionSelect").empty();
+            $("#hcModalSessionWrap").removeClass("d-none");
             if (Array.isArray(info.sessions) && info.sessions.length > 0) {
-                $("#hcModalSessionWrap").removeClass("d-none");
                 info.sessions.forEach(function(s) {
                     $sel.append(`<option value="${s.sess_id}">${s.label}</option>`);
                 });
             } else {
-                $("#hcModalSessionWrap").addClass("d-none");
+                $sel.append('<option value="0">-- 尚未排定新梯次（可先預約保留名額，開課前通知） --</option>');
             }
+
             bootstrap.Modal.getOrCreateInstance(document.getElementById("homeCourseConfirmModal")).show();
         });
 

@@ -194,7 +194,7 @@
           "default": "1000"
         },
         {
-          "title": "訂單發票與售後管理",
+          "title": "訂單與售後管理",
           "pagecode": "PG_ORDER",
           "url": "ord_list.php",
           "badgeClass": "",

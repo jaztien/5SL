@@ -106,6 +106,9 @@ $refStatusMap = array(
   3 => '<span class="badge text-bg-success">已完成退款換貨</span>',
   4 => '<span class="badge text-bg-secondary">已駁回申請</span>'
 );
+// 統計尚未完成之訂單筆數（1-待付款 / 2-已付款處理中 / 3-已出貨配送中 / 5-售後退換申請中）
+$unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_status IN (1, 2, 3, 5)");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -137,9 +140,13 @@ $refStatusMap = array(
         <div class="container-fluid">
           <div class="row mb-2 align-items-center">
             <div class="col-sm-6">
-              <h4 class="m-0">
-                訂單、發票與售後退換貨管理
-                <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="管理全站消費訂單、物流出貨追蹤、電子發票開立與作廢、以及售後退換貨審核退款"></i>
+              <h4 class="m-0 d-flex align-items-center gap-2">
+                <span>訂單與售後管理</span>
+                <?php if ($unfinishedOrdCnt > 0): ?>
+                  <span class="badge rounded-pill text-bg-danger fs-6">尚未完成 <?php echo $unfinishedOrdCnt; ?> 筆</span>
+                <?php else: ?>
+                  <span class="badge rounded-pill text-bg-success fs-6">全數已結案</span>
+                <?php endif; ?>
               </h4>
             </div>
             <div class="col-sm-6">
@@ -327,8 +334,8 @@ $refStatusMap = array(
       const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
       [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
 
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
@@ -350,7 +357,14 @@ $refStatusMap = array(
           window.location.replace('ord_list.php');
         }
       });
-
+      //---------- 同步更新外框左側選單 PG_ORDER 徽章 ---------//
+      if (window.parent && window.parent.$) {
+        const cnt = <?php echo (int)$unfinishedOrdCnt; ?>;
+        const $b = window.parent.$('#badge_PG_ORDER');
+        if ($b.length) {
+          $b.text(cnt > 0 ? cnt : '');
+        }
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

@@ -1884,8 +1884,9 @@ try {
         // =========================================================================
         case "act_cart_update":
             $cart_id = (int)($_POST['cart_id'] ?? 0);
-            $op      = trim($_POST['op'] ?? 'remove'); // qty | remove
+            $op      = trim($_POST['op'] ?? 'remove'); // qty | session | remove
             $qty     = max(1, (int)($_POST['qty'] ?? 1));
+            $sess_id = (int)($_POST['sess_id'] ?? 0);
 
             if ($cart_id <= 0) {
                 echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '無效的購物車項目編號']);
@@ -1894,9 +1895,12 @@ try {
 
             if ($op === 'qty') {
                 DB->query("UPDATE fsl_cart_items SET cart_qty = ? WHERE cart_id = ? AND mb_id = ?", [$qty, $cart_id, $mb_id]);
+            } elseif ($op === 'session') {
+                DB->query("UPDATE fsl_cart_items SET sess_id = ? WHERE cart_id = ? AND mb_id = ?", [$sess_id, $cart_id, $mb_id]);
             } else {
                 DB->query("DELETE FROM fsl_cart_items WHERE cart_id = ? AND mb_id = ?", [$cart_id, $mb_id]);
             }
+
 
             $cart_count = (int)DB->single("SELECT COUNT(*) FROM fsl_cart_items WHERE mb_id = ?", [$mb_id]);
 
@@ -1932,8 +1936,11 @@ try {
                 $carrier_type = ($inv_carrier !== '') ? 1 : 0;
             }
 
-            // 0. 檢核電子發票與載具格式
-            if ($inv_type === 1) {
+            // 0. 檢核電子發票與載具格式（inv_type === 0 代表全站未啟用電子發票，改採紙本或免開發票）
+            if ($inv_type === 0) {
+                $carrier_type = 0;
+                $inv_carrier  = '';
+            } elseif ($inv_type === 1) {
                 if ($carrier_type === 1 && !preg_match('/^\/[0-9A-Z.\-+]{7}$/', $inv_carrier)) {
                     echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '手機條碼載具格式不符（應為 / 開頭加上 7 碼英數字或符號，如 /AB12345）']);
                     exit;
@@ -2103,7 +2110,6 @@ try {
                     );
 
                     // 若為課程或一對一顧問預約，自動寫入主課程報名紀錄表 (master_course_id)
-                    // 若為課程或一對一顧問預約，自動寫入主課程報名紀錄表 (master_course_id)
                     if ($snap['ordi_type'] === 1 && !empty($snap['master_course_id'])) {
                         $sessVal = (int)($snap['sess_id'] ?? 0);
                         $enr_pay = ($final_total <= 0) ? 2 : 0; // 2=免費或折抵完成, 0=待付款占名額
@@ -2111,22 +2117,8 @@ try {
                             "INSERT IGNORE INTO fsl_course_enrolls (mb_id, course_id, sess_id, ord_id, enr_pay_status, enr_status) VALUES (?, ?, ?, ?, ?, 1)",
                             [$mb_id, $snap['master_course_id'], $sessVal, $ord_id, $enr_pay]
                         );
-                        if ($final_total <= 0) {
-                            if ($sessVal > 0) {
-                                DB->query("UPDATE fsl_course_sessions SET sess_enrollee = sess_enrollee + 1 WHERE sess_id = ?", [$sessVal]);
-                            }
-                            $newEnrId = (int)DB->single(
-                                "SELECT enr_id FROM fsl_course_enrolls WHERE mb_id = ? AND course_id = ? AND ord_id = ? ORDER BY enr_id DESC LIMIT 1",
-                                [$mb_id, $snap['master_course_id'], $ord_id]
-                            );
-                            if ($newEnrId > 0 && function_exists('_fn_enroll_register_zoom')) {
-                                _fn_enroll_register_zoom($newEnrId, true);
-                            }
-                            // 寫入站內課程開通通知
-                            DB->query(
-                                "INSERT INTO fsl_notifications (mb_id, no_category, no_title, no_content) VALUES (?, 2, ?, ?)",
-                                [$mb_id, "【課程開通通知】{$snap['ordi_title']}", "您已成功完成《{$snap['ordi_title']}》報名（單號：{$ord_no}），可立即前往「會員中心 ＞ 課程與服務」開始上課！"]
-                            );
+                        if ($final_total <= 0 && $sessVal > 0) {
+                            DB->query("UPDATE fsl_course_sessions SET sess_enrollee = sess_enrollee + 1 WHERE sess_id = ?", [$sessVal]);
                         }
                     } elseif ($snap['ordi_type'] === 2 && !empty($snap['merch_id'])) {
                         DB->query("UPDATE fsl_merchandise SET merch_sold = merch_sold + ? WHERE merch_id = ?", [$snap['ordi_qty'], $snap['merch_id']]);
@@ -2176,6 +2168,13 @@ try {
                 DB->query("DELETE FROM fsl_cart_items WHERE mb_id = ?", [$mb_id]);
 
                 DB->commit();
+                if ($final_total <= 0 && function_exists('_fn_send_member_notice')) {
+                    $totalItemCnt = array_sum(array_column($order_snapshots, 'ordi_qty'));
+                    $nTitle = "【預約／訂購待核定通知】訂單 {$ord_no}";
+                    $nBody  = "親愛的會員您好，您有 {$totalItemCnt} 筆課程或商品已完成預約或訂購（訂單編號：{$ord_no}），目前狀態為「準備中（等待管理者核定）」，請至「會員中心 ＞ 我的訂購」檢視最新進度！";
+                    _fn_send_member_notice($mb_id, 2, $nTitle, $nBody, '');
+                }
+
             } catch (Exception $e) {
                 DB->rollBack();
                 throw $e;

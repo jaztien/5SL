@@ -82,6 +82,13 @@ try {
 
 // (7) PG_ARTI / ITEM_ARTI：通知與待審類（圖文模版待辦案件數量，黃）
 $pendingArtiCount = (int)DB->single("SELECT COUNT(arti_id) FROM fsl_articles WHERE arti_status = ?", array(6));
+// (8) PG_ORDER：訂單與售後管理（尚未完成之訂單數，紅）
+$pendingOrderCount = 0;
+try {
+  $pendingOrderCount = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_status IN (1, 2, 3, 5)");
+} catch (Throwable $e) {
+  $pendingOrderCount = 0;
+}
 
 // 頂部右側雙向訊息下拉選單加總（紅色 Badge：雙向訊息 + 自動應答 + 服務工單）
 $topRedMsgTotal = $pendingMsgCount + $pendingRobotCount + $pendingTicketCount;
@@ -97,8 +104,10 @@ $leafBadges = array(
   'PG_NOTIFY'      => array('num' => $unreadAdminNotiCount, 'cls' => 'text-bg-success', 'prio' => 2),
   'PG_SCH_CONSULT' => array('num' => $pendingConsultCount,  'cls' => 'text-bg-danger',  'prio' => 3),
   'PG_SRV_TICKET'  => array('num' => $pendingTicketCount,   'cls' => 'text-bg-danger',  'prio' => 3),
+  'PG_ORDER'       => array('num' => $pendingOrderCount,    'cls' => 'text-bg-danger',  'prio' => 3),
   'PG_ARTI'        => array('num' => $pendingArtiCount,     'cls' => 'text-bg-warning', 'prio' => 1)
 );
+
 
 /* [*] TreeMenu 左側選單佈局，自動注入子分類 Badge 並向上加總至主分類 ------------ */
 $admJS   = _fn_getCachedJsonData("../jsonFiles/adminpage.json");
