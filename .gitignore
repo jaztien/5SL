@@ -5,7 +5,6 @@ _*
 @*
 *(*)*
 db.inc.php
-common.lib.php
 QPay.inc.php
 sendmail.lib.php
 secrets.inc.php
