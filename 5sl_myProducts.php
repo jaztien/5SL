@@ -14,14 +14,17 @@ $sql_enrolls = "
         e.enr_id, e.enr_quota_type, e.enr_pay_status, e.enr_status, e.enr_done_lessons, e.enr_last_watched, e.enr_expire_at, e.enr_topic,
         e.enr_zoom_url,
         c.course_id, c.course_title, c.course_type,
-        s.sess_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_lesson,
+        o.ord_no,
+        s.sess_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, COALESCE(s.sess_lesson, 1) AS sess_lesson,
         s.sess_meetingid, s.sess_passcode, s.sess_join_url
     FROM fsl_course_enrolls e
     INNER JOIN fsl_courses c ON e.course_id = c.course_id
-    INNER JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
+    LEFT JOIN fsl_orders o ON e.ord_id = o.ord_id
+    LEFT JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
     WHERE e.mb_id = ? AND e.enr_status != 0
-    ORDER BY e.enr_pay_status DESC, s.sess_startdate DESC, s.sess_starttime DESC
+    ORDER BY e.enr_pay_status DESC, s.sess_startdate DESC, e.enr_id DESC
 ";
+
 $all_enrolls = ($mb_id > 0) ? DB->query($sql_enrolls, [$mb_id]) : [];
 if (!is_array($all_enrolls)) $all_enrolls = [];
 
@@ -298,9 +301,13 @@ foreach ($raw_resources as $rr) {
                                                 <div class="card-body d-flex flex-column justify-content-between">
                                                     <div>
                                                         <div class="d-flex justify-content-between align-items-start mb-2">
-                                                            <?php if (!$is_paid): ?>
-                                                                <span class="badge bg-danger">待完成付款</span>
-                                                            <?php else: ?>
+                                                            <?php if (!$is_paid):
+                                                                $payLink = !empty($mc['ord_no']) ? ('5sl_pay_checkout.php?ord_no=' . rawurlencode($mc['ord_no'])) : 'member/orders';
+                                                            ?>
+                                                                <a href="<?php echo htmlspecialchars($payLink); ?>" class="btn btn-danger btn-sm w-100 fw-bold">
+                                                                    <i class="bi bi-credit-card me-1"></i>立即前往線上付款
+                                                                </a>
+
                                                                 <span class="badge bg-primary-subtle text-primary"><?php echo $exp_text; ?></span>
                                                             <?php endif; ?>
                                                             <small class="text-muted">第 <?php echo (int)$mc['sess_batch']; ?> 梯 • <?php echo $last_txt; ?></small>

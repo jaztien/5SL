@@ -2206,7 +2206,7 @@ function _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData
 		]);
 		$lessId = (int)DB->lastInsertId();
 
-		DB->insert('fsl_schedules', [
+		$schData = [
 			'sch_source'         => 2,
 			'course_id'          => (int)$courseId,
 			'cses_id'            => $lessId,
@@ -2223,10 +2223,19 @@ function _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData
 			'sch_channels'       => 'noti,email',
 			'arti_keycode'       => 'NOTI_COURSE_START',
 			'sch_exec_status'    => 0
-		]);
+		];
+
+		// 先檢查 fsl_schedules 是否已存在相同的 (sch_source=2, cses_id=$lessId)，避免撞到 uk_cses_sync
+		$existSchId = (int)DB->single("SELECT sch_id FROM fsl_schedules WHERE sch_source = 2 AND cses_id = ?", [$lessId]);
+		if ($existSchId > 0) {
+			DB->update('fsl_schedules', $schData, ['sch_id' => $existSchId]);
+		} else {
+			DB->insert('fsl_schedules', $schData);
+		}
 	}
 	return $lessons;
 }
+
 /**
  * 當梯次日期、時間、上課星期、堂數或開放狀態修改時，重算並同步更新尚未上課的單堂課次與課前提醒
  * （保留 less_status >= 2 已上完或延期紀錄，僅重整 less_status = 1 的未來課堂）

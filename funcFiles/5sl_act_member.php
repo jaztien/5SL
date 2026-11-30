@@ -2103,21 +2103,30 @@ try {
                     );
 
                     // 若為課程或一對一顧問預約，自動寫入主課程報名紀錄表 (master_course_id)
-                    if ($snap['ordi_type'] === 1 && !empty($snap['master_course_id']) && !empty($snap['sess_id'])) {
+                    // 若為課程或一對一顧問預約，自動寫入主課程報名紀錄表 (master_course_id)
+                    if ($snap['ordi_type'] === 1 && !empty($snap['master_course_id'])) {
+                        $sessVal = (int)($snap['sess_id'] ?? 0);
                         $enr_pay = ($final_total <= 0) ? 2 : 0; // 2=免費或折抵完成, 0=待付款占名額
                         DB->query(
                             "INSERT IGNORE INTO fsl_course_enrolls (mb_id, course_id, sess_id, ord_id, enr_pay_status, enr_status) VALUES (?, ?, ?, ?, ?, 1)",
-                            [$mb_id, $snap['master_course_id'], $snap['sess_id'], $ord_id, $enr_pay]
+                            [$mb_id, $snap['master_course_id'], $sessVal, $ord_id, $enr_pay]
                         );
                         if ($final_total <= 0) {
-                            DB->query("UPDATE fsl_course_sessions SET sess_enrollee = sess_enrollee + 1 WHERE sess_id = ?", [$snap['sess_id']]);
+                            if ($sessVal > 0) {
+                                DB->query("UPDATE fsl_course_sessions SET sess_enrollee = sess_enrollee + 1 WHERE sess_id = ?", [$sessVal]);
+                            }
                             $newEnrId = (int)DB->single(
-                                "SELECT enr_id FROM fsl_course_enrolls WHERE mb_id = ? AND course_id = ? AND sess_id = ? ORDER BY enr_id DESC LIMIT 1",
-                                [$mb_id, $snap['master_course_id'], $snap['sess_id']]
+                                "SELECT enr_id FROM fsl_course_enrolls WHERE mb_id = ? AND course_id = ? AND ord_id = ? ORDER BY enr_id DESC LIMIT 1",
+                                [$mb_id, $snap['master_course_id'], $ord_id]
                             );
                             if ($newEnrId > 0 && function_exists('_fn_enroll_register_zoom')) {
                                 _fn_enroll_register_zoom($newEnrId, true);
                             }
+                            // 寫入站內課程開通通知
+                            DB->query(
+                                "INSERT INTO fsl_notifications (mb_id, no_category, no_title, no_content) VALUES (?, 2, ?, ?)",
+                                [$mb_id, "【課程開通通知】{$snap['ordi_title']}", "您已成功完成《{$snap['ordi_title']}》報名（單號：{$ord_no}），可立即前往「會員中心 ＞ 課程與服務」開始上課！"]
+                            );
                         }
                     } elseif ($snap['ordi_type'] === 2 && !empty($snap['merch_id'])) {
                         DB->query("UPDATE fsl_merchandise SET merch_sold = merch_sold + ? WHERE merch_id = ?", [$snap['ordi_qty'], $snap['merch_id']]);

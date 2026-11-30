@@ -108,7 +108,7 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
 
 <div class="container my-5 py-4">
     <div class="row g-4 mt-2">
-        
+
         <!-- 左側：會員中心共用子導航列 -->
         <div class="col-md-4 col-lg-3">
             <?php include_once '5sl_include_subnavi.php'; ?>
@@ -118,7 +118,7 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
         <div class="col-md-8 col-lg-9">
             <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 620px;">
                 <div class="card-body p-0">
-                    
+
                     <!-- 頁面主標題 -->
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
                         <div>
@@ -158,8 +158,8 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                             <div class="d-flex flex-column gap-2" id="cartItemsWrapper">
                                 <?php foreach ($cart_items as $ci): ?>
                                     <div class="border rounded-3 p-3 bg-white shadow-sm cart-row-item"
-                                         data-cart-id="<?php echo $ci['cart_id']; ?>"
-                                         data-unit-price="<?php echo $ci['unit_price']; ?>">
+                                        data-cart-id="<?php echo $ci['cart_id']; ?>"
+                                        data-unit-price="<?php echo $ci['unit_price']; ?>">
                                         <div class="row align-items-center g-2">
                                             <div class="col-md-6">
                                                 <span class="badge <?php echo $ci['tag_cls']; ?> mb-1"><?php echo $ci['tag']; ?></span>
@@ -191,10 +191,10 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                         <!-- 極簡一頁式結帳表單 -->
                         <form id="formExpressCheckout">
                             <div class="row g-4">
-                                
+
                                 <!-- 左欄：優惠折抵、收件資訊與電子發票 -->
                                 <div class="col-lg-7">
-                                    
+
                                     <!-- 1. 優惠券與 PTS 紅利點數折抵 -->
                                     <div class="p-3 bg-light border rounded-3 mb-3">
                                         <h6 class="fw-bold text-dark mb-3"><i class="bi bi-ticket-perforated-fill me-2 text-warning"></i>優惠券與 PTS 點數折抵</h6>
@@ -357,7 +357,7 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
                 </div>
             </div>
         </div>
-        
+
     </div>
 </div>
 
@@ -374,159 +374,166 @@ $def_company_title = $mb_inv['mb_company_title'] ?? '';
 <?php include_once '5sl_include_footer.php'; ?>
 
 <script>
-$(function() {
-    const maxMemberPts = <?php echo $member_pts; ?>;
+    $(function() {
+        const maxMemberPts = <?php echo $member_pts; ?>;
 
-    // 1. 即時重算結帳金額
-    function recalculateCart() {
-        let subtotal = 0;
-        $('.cart-row-item').each(function() {
-            const unitPrice = parseInt($(this).attr('data-unit-price'), 10) || 0;
-            const qty = parseInt($(this).find('.input-cart-qty').val(), 10) || 1;
-            const rowSub = unitPrice * qty;
-            $(this).find('.row-subtotal').text(rowSub.toLocaleString());
-            subtotal += rowSub;
+        // 1. 即時重算結帳金額
+        function recalculateCart() {
+            let subtotal = 0;
+            $('.cart-row-item').each(function() {
+                const unitPrice = parseInt($(this).attr('data-unit-price'), 10) || 0;
+                const qty = parseInt($(this).find('.input-cart-qty').val(), 10) || 1;
+                const rowSub = unitPrice * qty;
+                $(this).find('.row-subtotal').text(rowSub.toLocaleString());
+                subtotal += rowSub;
+            });
+
+            const couponDisc = parseInt($('#selectCheckoutCoupon option:selected').attr('data-discount'), 10) || 0;
+            const maxDeduct = Math.max(0, subtotal - couponDisc);
+            let usePts = parseInt($('#inputUsePts').val(), 10) || 0;
+
+            if (usePts < 0) usePts = 0;
+            if (usePts > maxMemberPts) usePts = maxMemberPts;
+            if (usePts > maxDeduct) usePts = maxDeduct;
+            $('#inputUsePts').val(usePts);
+
+            const finalTotal = Math.max(0, subtotal - couponDisc - usePts);
+
+            $('#summarySubtotal').text(subtotal.toLocaleString());
+            $('#summaryCoupon').text(couponDisc.toLocaleString());
+            $('#summaryPts').text(usePts.toLocaleString());
+            $('#summaryFinal').text(finalTotal.toLocaleString());
+        }
+
+        // 2. 數量加減與移除購物車項目 (同步呼叫 act_cart_update)
+        $(document).on('click', '.btn-qty-plus, .btn-qty-minus', function() {
+            const $row = $(this).closest('.cart-row-item');
+            const cartId = $row.attr('data-cart-id');
+            const $input = $row.find('.input-cart-qty');
+            let qty = parseInt($input.val(), 10) || 1;
+
+            qty = $(this).hasClass('btn-qty-plus') ? (qty + 1) : Math.max(1, qty - 1);
+            $input.val(qty);
+            recalculateCart();
+
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_cart_update',
+                op: 'qty',
+                cart_id: cartId,
+                qty: qty
+            }, 'json');
         });
 
-        const couponDisc = parseInt($('#selectCheckoutCoupon option:selected').attr('data-discount'), 10) || 0;
-        const maxDeduct  = Math.max(0, subtotal - couponDisc);
-        let usePts       = parseInt($('#inputUsePts').val(), 10) || 0;
+        $(document).on('click', '.btn-remove-cart', function() {
+            const $row = $(this).closest('.cart-row-item');
+            const cartId = $row.attr('data-cart-id');
 
-        if (usePts < 0) usePts = 0;
-        if (usePts > maxMemberPts) usePts = maxMemberPts;
-        if (usePts > maxDeduct) usePts = maxDeduct;
-        $('#inputUsePts').val(usePts);
-
-        const finalTotal = Math.max(0, subtotal - couponDisc - usePts);
-
-        $('#summarySubtotal').text(subtotal.toLocaleString());
-        $('#summaryCoupon').text(couponDisc.toLocaleString());
-        $('#summaryPts').text(usePts.toLocaleString());
-        $('#summaryFinal').text(finalTotal.toLocaleString());
-    }
-
-    // 2. 數量加減與移除購物車項目 (同步呼叫 act_cart_update)
-    $(document).on('click', '.btn-qty-plus, .btn-qty-minus', function() {
-        const $row   = $(this).closest('.cart-row-item');
-        const cartId = $row.attr('data-cart-id');
-        const $input = $row.find('.input-cart-qty');
-        let qty      = parseInt($input.val(), 10) || 1;
-
-        qty = $(this).hasClass('btn-qty-plus') ? (qty + 1) : Math.max(1, qty - 1);
-        $input.val(qty);
-        recalculateCart();
-
-        $.post('./funcFiles/5sl_act_member.php', { action: 'act_cart_update', op: 'qty', cart_id: cartId, qty: qty }, 'json');
-    });
-
-    $(document).on('click', '.btn-remove-cart', function() {
-        const $row   = $(this).closest('.cart-row-item');
-        const cartId = $row.attr('data-cart-id');
-
-        fslConfirm('移除購物車項目', '確定要從購物車中移除此項目嗎？', function() {
-            $.post('./funcFiles/5sl_act_member.php', { action: 'act_cart_update', op: 'remove', cart_id: cartId }, function(res) {
-                if (res.success === 1) {
-                    const needPay = (parseFloat(res.final_total || 0) > 0);
-                    if (needPay) {
-                        fslAlert(
-                            '訂單建立成功',
-                            `${res.message}<br>即將為您導向 <strong>SHOPLINE Payments</strong> 安全線上付款頁面！`,
-                            'success',
-                            '立即前往線上付款'
-                        );
-                        $(document).one('click', '#fslConfirmYes', function() {
-                            window.location.href = '5sl_pay_checkout.php?ord_no=' + encodeURIComponent(res.ord_no);
-                        });
-                    } else {
-                        fslAlert(
-                            '訂單建立成功',
-                            `${res.message}<br>全額折抵完成，即將為您跳轉至「我的訂購」檢視明細！`,
-                            'success',
-                            '前往我的訂購'
-                        );
-                        $(document).one('click', '#fslConfirmYes', function() {
-                            window.location.href = 'member/orders';
-                        });
+            fslConfirm('移除購物車項目', '確定要從購物車中移除此項目嗎？', function() {
+                $.post('./funcFiles/5sl_act_member.php', {
+                    action: 'act_cart_update',
+                    op: 'remove',
+                    cart_id: cartId
+                }, function(res) {
+                    if (res.success === 1) {
+                        window.location.reload();
                     }
-                }
-
-            }, 'json');
-        }, '確定移除', '保留');
-    });
+                }, 'json');
+            }, '確定移除', '保留');
+        });
 
 
-    // 3. 優惠券、點數全額折抵與三聯式發票欄位切換
-    $('#selectCheckoutCoupon, #inputUsePts').on('change input', recalculateCart);
+        // 3. 優惠券、點數全額折抵與三聯式發票欄位切換
+        $('#selectCheckoutCoupon, #inputUsePts').on('change input', recalculateCart);
 
-    $('#btnUseAllPts').on('click', function() {
-        $('#inputUsePts').val(maxMemberPts);
-        recalculateCart();
-    });
+        $('#btnUseAllPts').on('click', function() {
+            $('#inputUsePts').val(maxMemberPts);
+            recalculateCart();
+        });
 
-    // 發票類型與載具方式切換
-    $(document).on('change', '#selectInvType', function() {
-        if ($(this).val() === '2') {
-            $('#carrierBox, #carrierCodeBox').addClass('d-none');
-            $('#companyTaxBox').removeClass('d-none');
-        } else {
-            $('#companyTaxBox').addClass('d-none');
-            $('#carrierBox').removeClass('d-none');
-            $('#selectCarrierType').trigger('change');
-        }
-    });
+        // 發票類型與載具方式切換
+        $(document).on('change', '#selectInvType', function() {
+            if ($(this).val() === '2') {
+                $('#carrierBox, #carrierCodeBox').addClass('d-none');
+                $('#companyTaxBox').removeClass('d-none');
+            } else {
+                $('#companyTaxBox').addClass('d-none');
+                $('#carrierBox').removeClass('d-none');
+                $('#selectCarrierType').trigger('change');
+            }
+        });
 
-    $(document).on('change', '#selectCarrierType', function() {
-        const cType = $(this).val();
-        if (cType === '0') {
-            $('#carrierCodeBox').addClass('d-none');
-        } else {
-            $('#carrierCodeBox').removeClass('d-none');
-            $('#inputCarrierCode')
-                .attr('placeholder', cType === '1' ? '請輸入手機條碼載具（例：/AB12345）' : '請輸入自然人憑證（2碼英文+14碼數字）')
-                .trigger('focus');
-        }
-    });
+        $(document).on('change', '#selectCarrierType', function() {
+            const cType = $(this).val();
+            if (cType === '0') {
+                $('#carrierCodeBox').addClass('d-none');
+            } else {
+                $('#carrierCodeBox').removeClass('d-none');
+                $('#inputCarrierCode')
+                    .attr('placeholder', cType === '1' ? '請輸入手機條碼載具（例：/AB12345）' : '請輸入自然人憑證（2碼英文+14碼數字）')
+                    .trigger('focus');
+            }
+        });
 
-    // 4. 一鍵送出結帳表單 (使用黑金確認彈窗 fslConfirm + 完整表單序列化)
-    $('#formExpressCheckout').on('submit', function(e) {
-        e.preventDefault();
-        if (!$('#chkAgreeCheckoutTerms').is(':checked')) {
-            fslAlert('請先確認條款', '請先勾選同意《服務條款》與《退費退款政策》後再送出訂單！', 'warning');
-            return;
-        }
-
-        const $form    = $(this);
-        const finalTxt = $('#summaryFinal').text();
-
-        fslConfirm('確認建立訂單', `本次實付總金額為 <strong>NT$ ${finalTxt}</strong>，確定要送出並建立訂單嗎？`, function() {
-            if (window.fslLoader) window.fslLoader.show();
-
-            let postData = $form.serialize() + '&action=act_checkout';
-            if (!$('#chkSaveDefaultInv').is(':checked')) {
-                postData += '&save_default_inv=0';
+        // 4. 一鍵送出結帳表單 (使用黑金確認彈窗 fslConfirm + 完整表單序列化)
+        $('#formExpressCheckout').on('submit', function(e) {
+            e.preventDefault();
+            if (!$('#chkAgreeCheckoutTerms').is(':checked')) {
+                fslAlert('請先確認條款', '請先勾選同意《服務條款》與《退費退款政策》後再送出訂單！', 'warning');
+                return;
             }
 
-            $.post('./funcFiles/5sl_act_member.php', postData, function(res) {
-                if (window.fslLoader) window.fslLoader.hide();
-                if (res.success === 1) {
-                    fslAlert('訂單建立成功', `${res.message}<br>即將為您跳轉至「我的訂購」檢視訂單與電子發票明細！`, 'success', '前往我的訂購');
-                    $(document).one('click', '#fslConfirmYes', function() {
-                        window.location.href = '5sl_myOrders.php';
-                    });
-                } else {
-                    const $box = $('#cartAlertBox');
-                    $box.removeClass('d-none alert-success').addClass('d-flex alert-danger');
-                    $('#cartAlertIcon').addClass('bi-exclamation-triangle-fill');
-                    $('#cartAlertMsg').text(res.message || '結帳處理失敗，請確認欄位後再試。');
-                    $('html, body').animate({ scrollTop: $box.offset().top - 120 }, 300);
+            const $form = $(this);
+            const finalTxt = $('#summaryFinal').text();
+
+            fslConfirm('確認建立訂單', `本次實付總金額為 <strong>NT$ ${finalTxt}</strong>，確定要送出並建立訂單嗎？`, function() {
+                if (window.fslLoader) window.fslLoader.show();
+
+                let postData = $form.serialize() + '&action=act_checkout';
+                if (!$('#chkSaveDefaultInv').is(':checked')) {
+                    postData += '&save_default_inv=0';
                 }
-            }, 'json').fail(function() {
-                if (window.fslLoader) window.fslLoader.hide();
-                fslAlert('連線異常', '網路連線異常，請稍後再試。', 'danger');
-            });
-        }, '確認結帳', '再檢查一下');
+
+                $.post('./funcFiles/5sl_act_member.php', postData, function(res) {
+                    if (window.fslLoader) window.fslLoader.hide();
+                    if (res.success === 1) {
+                        const needPay = (parseFloat(res.final_total || 0) > 0);
+                        if (needPay) {
+                            fslAlert(
+                                '訂單建立成功',
+                                `${res.message}<br>即將為您導向 <strong>SHOPLINE Payments</strong> 安全線上付款頁面！`,
+                                'success',
+                                '立即前往線上付款'
+                            );
+                            $(document).one('click', '#fslConfirmYes', function() {
+                                window.location.href = '5sl_pay_checkout.php?ord_no=' + encodeURIComponent(res.ord_no);
+                            });
+                        } else {
+                            fslAlert(
+                                '報名與訂購完成！',
+                                `${res.message}<br>課程權限已自動開通，即將前往「課程與服務」查看！`,
+                                'success',
+                                '前往我的課程'
+                            );
+                            $(document).one('click', '#fslConfirmYes', function() {
+                                window.location.href = 'member/products';
+                            });
+                        }
+                    } else {
+                        const $box = $('#cartAlertBox');
+                        $box.removeClass('d-none alert-success').addClass('d-flex alert-danger');
+                        $('#cartAlertIcon').addClass('bi-exclamation-triangle-fill');
+                        $('#cartAlertMsg').text(res.message || '結帳處理失敗，請確認欄位後再試。');
+                        $('html, body').animate({
+                            scrollTop: $box.offset().top - 120
+                        }, 300);
+                    }
+                }, 'json').fail(function() {
+                    if (window.fslLoader) window.fslLoader.hide();
+                    fslAlert('連線異常', '網路連線異常，請稍後再試。', 'danger');
+                });
+            }, '確認結帳', '再檢查一下');
+        });
+
+
     });
-
-
-});
 </script>
