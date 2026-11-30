@@ -65,7 +65,7 @@ switch ($formAcce) {
           'sess_batch'     => 1,
           'sess_startdate' => $startDate,
           'sess_starttime' => !empty($formData['course_starttime']) ? $formData['course_starttime'] : '14:00:00',
-          'sess_location'  => !empty($formData['course_location']) ? $formData['course_location'] : '線上視訊會議室',
+          //'sess_location'  => !empty($formData['course_location']) ? $formData['course_location'] : '線上視訊會議室',
           'sess_enrollee'  => 0,
           'sess_status'    => 1
         );

@@ -1,0 +1,2949 @@
+<?php
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\SMTP;
+use PHPMailer\PHPMailer\Exception;
+
+///////////////////////////////system functions/////////////////////////////////////
+//取得客戶端瀏覽器種類
+function _FUN_GET_BROWSER() {}
+//取得客戶端操作平臺
+function _FUN_GET_OS() {}
+//取得客戶端IP位置
+function _FUN_GET_IPADD()
+{
+	if (isset($_SERVER)) {
+		if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+			$ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+		} elseif (isset($_SERVER['HTTP_CLIENT_IP'])) {
+			$ip = $_SERVER['HTTP_CLIENT_IP'];
+		} else {
+			$ip = $_SERVER['REMOTE_ADDR'];
+		}
+	} else {
+		if (getenv('HTTP_X_FORWARDED_FOR')) {
+			$ip = getenv('HTTP_X_FORWARDED_FOR');
+		} elseif (getenv('HTTP_CLIENT_IP')) {
+			$ip = getenv('HTTP_CLIENT_IP');
+		} else {
+			$ip = getenv('REMOTE_ADDR');
+		}
+	}
+	return $ip;
+}
+/////////////////////////////// Configurations //////////////////////////////////////
+
+
+/////////////////////////////// Date & Time ////////////////////////////////////////
+//返回指定星期值的中文([星期(0-6)],[完整顯示])
+function _FUN_WEEK_BIG5($weeK = 0, $fulL = false)
+{
+	$getWEEK[0] = '日';
+	$getWEEK[1] = '一';
+	$getWEEK[2] = '二';
+	$getWEEK[3] = '三';
+	$getWEEK[4] = '四';
+	$getWEEK[5] = '五';
+	$getWEEK[6] = '六';
+	$getHEAD = $fulL == true ? '星期' : '';
+	return $getHEAD . $getWEEK[$weeK];
+}
+//返回指定日期(YYYYMMDD)處於特定期間內布林值([起始日],[終止日])
+function _FUN_INDATE($startDATE = '', $endDATE = '')
+{
+	$nowDATE = date('Ymd', CF_NOWTIME);
+	if (empty($startDATE) == true && empty($endDATE) == true) return true;
+	else {
+		if (!empty($startDATE) && !empty($endDATE)) {
+			if ($startDATE <= $nowDATE && $endDATE >= $nowDATE) return true;
+			else return false;
+		} elseif (!empty($startDATE) && empty($endDATE) == true) {
+			if ($startDATE <= $nowDATE) return true;
+			else return false;
+		} elseif (empty($startDATE) == true && !empty($endDATE)) {
+			if ($endDATE >= $nowDATE) return true;
+			else return false;
+		}
+	}
+}
+//指定日期(YYYYMMDD)轉正式日期時間([日期],[分格符])
+function _FUN_SHOWDATE($datE = '', $sP = '')
+{
+	if (!empty($datE) && !empty($sP)) return substr($datE, 0, 4) . $sP . substr($datE, 4, 2) . $sP . substr($datE, 6, 2);
+	else return $datE;
+}
+//時間格式轉換([日期],[分格],[格式 (YYYYMMDD,YYYYMMDDHHMM,YYYYMMDDhhmmss)])
+function _FUN_DATEFORMAT($datE = null, $sP = '', $typE = '')
+{
+	$yR = date('Y', strtotime($datE));
+	$mN = date('m', strtotime($datE));
+	$dY = date('d', strtotime($datE));
+	$hR = date('H', strtotime($datE));
+	$mI = date('i', strtotime($datE));
+	$sD = date('s', strtotime($datE));
+	if ($typE == 'YYYYMMDD') $rtn = $yR . $sP . $mN . $sP . $dY;
+	elseif ($typE == 'YYYYMMDDhhmm') $rtn = $yR . $sP . $mN . $sP . $dY . ' ' . $hR . ':' . $mI;
+	elseif ($typE == 'YYYYMMDDhhmmss') $rtn = $yR . $sP . $mN . $sP . $dY . ' ' . $hR . ':' . $mI . ':' . $sD;
+	else $rtn = $datE;
+	return $rtn;
+}
+//依TimeStamp取得當日日期 ([時間戳])
+function _FUN_DAY_NUM($datE = null)
+{
+	if (empty($datE) == true) return 0;
+	if (date("n", $datE) == 2) {
+		if (date("Y", $datE) % 4 == 0) return 29;
+		else return 28;
+	} elseif (date("n", $datE) == 4 || date("n", $datE) == 6 || date("n", $datE) == 9 || date("n", $datE) == 11) return 30;
+	else return 31;
+}
+/////////////////////////////// File & Folder /////////////////////////////////////
+//取得檔案附檔名或HEADER _FUN_FILE_TYPE([檔案名稱],[附檔名(none or false|HEADER true)])
+function _FUN_FILE_TYPE($filE = '', $heaD = false)
+{
+	$tempARR = explode('.', $filE);
+	$tempTYPE = strtolower($tempARR[sizeof($tempARR) - 1]);
+	if ($tempTYPE !== false) {
+		if ($heaD == true) {
+			$fileHEADS = array(
+				"jpg" => "image/pjpeg",
+				"jpge" => "image/pjpeg",
+				"png" => "image/x-png",
+				"bmp" => "image/bmp",
+				"gif" => "image/gif",
+				"wmv" => "video/x-ms-wmv",
+				"mp3" => "audio/mpeg",
+				"mpg" => "video/mpg",
+				"mpeg" => "video/mpg",
+				"rm" => "application/vnd.rn-realmedia",
+				"swf" => "application/x-shockwave-flash",
+				"asf" => "video/x-ms-asf",
+				"asx" => "video/x-ms-asf",
+				"avi" => "video/avi",
+				"rmvb" => "application/vnd.rn-realmedia-vbr",
+				"txt" => "text/plain",
+				"doc" => "application/msword",
+				"elx" => "application/vnd.ms-excel",
+				"pdf" => "application/pdf",
+				"ppt" => "application/vnd.ms-powerpoint",
+				"html" => "text/html",
+				"htm" => "text/html",
+				"zip" => "application/x-zip-compressed"
+			);
+			$rtn = $fileHEADS[$tempTYPE];
+			return !empty($rtn) ? $rtn : 'application/octet-stream';
+		} else return $tempTYPE;
+	} else return false;
+}
+function _FUN_FILE_BASETITLE($filE)
+{
+	$tempARR = explode('.', $filE);
+	return !empty($tempARR[0]) ? $tempARR[0] : false;
+}
+/////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////// 系統相關函式 //////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+ * 具備記憶體快取、檔案序列化快取、自動清理與錯誤日誌的共用函式
+ * 
+ * @param string $jsonPath JSON 檔案路徑
+ * @param int $maxCacheAge 快取最大存活時間（秒），預設 7 天 (604800 秒)，若 <= 0 則不主動過期
+ * @return array 解析後的陣列資料
+ * $artiJS = _fn_getCachedJsonData("../jsonFiles/articles.json");
+ */
+function _fn_getCachedJsonData($jsonPath, $maxCacheAge = 604800)
+{
+	static $memoryCaches = array();
+	// 1. 記憶體靜態快取檢查
+	if (isset($memoryCaches[$jsonPath])) {
+		return $memoryCaches[$jsonPath];
+	}
+
+	if (!file_exists($jsonPath)) {
+		error_log("[_fn_getCachedJsonData] 錯誤：找不到指定的 JSON 檔案: " . $jsonPath);
+		return array();
+	}
+
+	$fileMTime = filemtime($jsonPath);
+	$tempDir = sys_get_temp_dir();
+	$cacheFile = $tempDir . '/5sl_jsoncache_' . md5($jsonPath) . '.cache';
+	// 2. 檢查序列化快取檔案是否有效（存在、未過期、時間戳大於等於原檔）
+	if (file_exists($cacheFile)) {
+		$cacheMTime = filemtime($cacheFile);
+		$isExpired = ($maxCacheAge > 0 && (time() - $cacheMTime) > $maxCacheAge);
+
+		if (!$isExpired && $cacheMTime >= $fileMTime) {
+			$serializedData = @file_get_contents($cacheFile);
+			$cachedData = @unserialize($serializedData);
+
+			if ($cachedData !== false) {
+				$memoryCaches[$jsonPath] = $cachedData;
+				return $cachedData;
+			} else {
+				error_log("[_fn_getCachedJsonData] 警告：快取檔還原 (unserialize) 失敗，將重新讀取: " . $cacheFile);
+			}
+		}
+	}
+
+	// 3. 重新讀取與解析 JSON
+	$jsonGet = @file_get_contents($jsonPath);
+	if ($jsonGet === false) {
+		error_log("[_fn_getCachedJsonData] 錯誤：無法讀取檔案內容: " . $jsonPath);
+		return array();
+	}
+
+	$jsonData = json_decode($jsonGet, true);
+	if (json_last_error() !== JSON_ERROR_NONE) {
+		error_log("[_fn_getCachedJsonData] 錯誤：JSON 解析失敗 (" . json_last_error_msg() . "): " . $jsonPath);
+		return array();
+	}
+			
+	$jsonData = $jsonData ?: array();
+
+	// 4. 寫入序列化快取檔案
+	$putResult = @file_put_contents($cacheFile, serialize($jsonData), LOCK_EX);
+	if ($putResult === false) {
+		error_log("[_fn_getCachedJsonData] 警告：無法寫入快取暫存檔到: " . $cacheFile);
+	}
+
+	// 5. 附帶清理機制：隨機抽樣 (約 1%) 清理系統暫存夾中過期的舊快取檔案，避免硬碟被垃圾塞爆
+	if (mt_rand(1, 100) === 1) {
+		_fn_cleanExpiredCaches($tempDir, $maxCacheAge);
+	}
+
+	$memoryCaches[$jsonPath] = $jsonData;
+	return $jsonData;
+}
+
+/**
+ * 輔助函式：清理暫存夾內超過存活期限的舊快取檔
+ */
+function _fn_cleanExpiredCaches($dir = '', $maxAge = 0)
+{
+	if ($maxAge <= 0) return;
+
+	$files = glob($dir . '/5sl_jsoncache_*.cache');
+	if ($files === false) return;
+
+	$now = time();
+	foreach ($files as $file) {
+		if (is_file($file)) {
+			// 若檔案年齡大於限制時間則刪除
+			if (($now - @filemtime($file)) > $maxAge) {
+				@unlink($file);
+			}
+		}
+	}
+}
+
+function _fn_cleanAllCaches()
+{
+	$tempDir = sys_get_temp_dir();
+	$files = glob($tempDir . '/5sl_jsoncache_*.cache');
+	if ($files === false) return;
+	foreach ($files as $file) {
+		if (is_file($file)) {
+			@unlink($file);
+		}
+	}
+}
+
+/**
+ * 自動生成下拉選單中的 option 組成，取自預寫入的 json 檔案中，可自動偵測 json 的結構是單層還是複合式，
+ * 複合式的選單結構的 value 之下，會有 key 為「title」（全稱）以及「short」（簡稱）的選擇
+ *
+ * @param array      $jsonArr 這個選單的JSON結構，單指選單部份而非整個JSON檔案的結構
+ * @param int|string $selected 資料欄位中的值
+ * @param bool       $short 簡稱（通常控制在四個中文字元或是一個英文單字之內）
+ * @return string 
+ */
+function get_json_value($jsonArr, $selected='', $short = false)
+{
+	if (is_array($jsonArr) && !empty($jsonArr)) {
+		$jsonlayer = 0;
+		unset($jsonArr['_comment']);
+		$valKey = $short ? "short" : "title";
+		$firstItem = reset($jsonArr);
+		if (is_array($firstItem)) {
+			$jsonlayer = 1;
+		}
+		return $jsonlayer ? $jsonArr[$selected][$valKey] : $jsonArr[$selected];
+	}
+	return false;
+}
+/**
+ * 從 5sl_configurations.json 快速讀取設定（支援單一純值、單一項目陣列、群組陣列與自動解密）
+ *
+ * @param string $key     傳入 config_code（如 'sys_version'）或 config_group 名稱（如 'zoom'）
+ * @param string $mode    回傳模式：
+ *                        - 'value'        (預設)：直接回傳該 config_code 的 config_value 純值
+ *                        - 'item'         ：回傳該單一 config_code 的完整子層陣列（含 config_crypt / config_value / config_autoload）
+ *                        - 'group'        ：回傳整個群組的完整結構陣列（如 'zoom' 底下的所有項目）
+ *                        - 'group_values' ：回傳整個群組簡化後的 ['config_code' => 'config_value'] 一維陣列
+ * @param mixed  $default 查無該設定時的預設回傳值
+ * @return mixed
+ */
+function get_config_value(string $key, string $mode = 'value', $default = null) {
+    static $groupedCache = null;
+    static $flatCache    = null;
+
+    if ($groupedCache === null) {
+        $jsonPath     = __DIR__ . '/../jsonFiles/5sl_configurations.json';
+        $raw          = function_exists('_fn_getCachedJsonData')
+            ? _fn_getCachedJsonData($jsonPath)
+            : (json_decode((string)@file_get_contents($jsonPath), true) ?: []);
+        $groupedCache = is_array($raw) ? $raw : [];
+        $flatCache    = !empty($groupedCache) ? array_merge(...array_values($groupedCache)) : [];
+    }
+
+    // 輔助解密閉包：若 config_crypt 為 '1' 且存在解密函式則自動解密
+    $decodeItemValue = function (array $item) {
+        $val = $item['config_value'] ?? '';
+        if ((string)($item['config_crypt'] ?? '0') === '1' && $val !== '' && function_exists('_fn_secure_crypto')) {
+            return _fn_secure_crypto((string)$val, 'de');
+        }
+        return $val;
+    };
+
+    // 模式 3A：取得整個群組的完整結構陣列（如 get_config_value('zoom', 'group')）
+    if ($mode === 'group') {
+        if (!isset($groupedCache[$key]) || !is_array($groupedCache[$key])) {
+            return $default ?? [];
+        }
+        $resGroup = $groupedCache[$key];
+        foreach ($resGroup as $cCode => $cItem) {
+            if (is_array($cItem)) {
+                $resGroup[$cCode]['config_value'] = $decodeItemValue($cItem);
+            }
+        }
+        return $resGroup;
+    }
+
+    // 模式 3B：取得整個群組精簡後的 ['config_code' => 'config_value'] 鍵值對陣列
+    if ($mode === 'group_values') {
+        if (!isset($groupedCache[$key]) || !is_array($groupedCache[$key])) {
+            return $default ?? [];
+        }
+        $simpleMap = [];
+        foreach ($groupedCache[$key] as $cCode => $cItem) {
+            if (is_array($cItem)) {
+                $simpleMap[$cCode] = $decodeItemValue($cItem);
+            }
+        }
+        return $simpleMap;
+    }
+
+    // 模式 2：取得單一 config_code 的完整子層陣列（如 get_config_value('sys_version', 'item')）
+    if ($mode === 'item' || $mode === 'array') {
+        if (!isset($flatCache[$key]) || !is_array($flatCache[$key])) {
+            return $default;
+        }
+        $item = $flatCache[$key];
+        $item['config_value'] = $decodeItemValue($item);
+        return $item;
+    }
+
+    // 模式 1（預設 'value'）：直接取得單一 config_value 純值（如 get_config_value('sys_version')）
+    if (!isset($flatCache[$key]) || !is_array($flatCache[$key])) {
+        return $default;
+    }
+    return $decodeItemValue($flatCache[$key]);
+}
+
+/**
+ * 自動生成下拉選單中的 option 組成，取自預寫入的 json 檔案中，可自動偵測 json 的結構是單層還是複合式，
+ * 複合式的選單結構的 value 之下，會有 key 為「title」（全稱）以及「short」（簡稱）的選擇
+ *
+ * @param array      $jsonArr 這個選單的JSON結構，單指選單部份而非整個JSON檔案的結構
+ * @param array		 $blocks 哪些選項 disabled
+ * @param int|string $selected 資料欄位中的值
+ * @param bool       $short 簡稱（通常控制在四個中文字元或是一個英文單字之內）
+ * @param bool       $showPH 是否輸出值為“”的選項，通常為選項說明，即為 Placeholder
+ * @return string 
+ */
+
+function init_select_options($jsonArr, $blocks=[], $selected='', $short = false, $showPH = false)
+{
+	$jsonlayer = 0;
+	if (is_array($jsonArr) && !empty($jsonArr)) {
+		unset($jsonArr['_comment']);
+		$firstItem = reset($jsonArr);
+		if (is_array($firstItem)) {
+			$jsonlayer = 1;
+		}
+	} else {
+		return false;
+	}
+	$optionSTR = "";
+	$valKey = $short ? "short" : "text";
+	foreach ($jsonArr as $key => $value) {
+		if ($jsonlayer) {
+			$value = $value[$valKey];
+		}
+		if($key == ""){
+			if (!empty($showPH)){
+				$optionSTR .= "<option value='' disabled>{$value}</option>";
+			}
+			continue;
+		}
+		$optionSTR .= "<option value='{$key}'";
+		if ($selected !== '' && $selected === $key) {
+			$optionSTR .= " selected";
+		} else if(is_array($blocks) && !empty($blocks) && in_array($key, $blocks)){
+			$optionSTR .= " disabled";
+		}
+		$optionSTR .= ">{$value}</option>";
+	}
+	return $optionSTR;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////// 字串相關函式 //////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////
+
+function _fn_replace_unicode_esc($match = array())
+{
+	return mb_convert_encoding(pack('H*', $match[1]), 'UTF-8', 'UCS-2BE');
+}
+//轉換 unicode 為正常符號
+function _fn_unicode_decode($str = '')
+{
+	return preg_replace_callback('/\\\\u([0-9a-f]{4})/i', '_fn_replace_unicode_esc', $str);
+}
+//UTF8字串顯示限制 ([原始字串],[顯示字數],[尾端加註...])
+function _FUN_UTF8_TEXTCUT($sourceSTR = '', $cutLEN = 0, $appenD = false)
+{
+	$returnSTR = '';
+	$i = 0;
+	$n = 0;
+	$stringLEN = strlen($sourceSTR); //字符串的字節數
+	while (($n < $cutLEN) && ($i <= $stringLEN)) { //001
+		$tempSTR = substr($sourceSTR, $i, 1);
+		$ascNUM = Ord($tempSTR); //得到字符串中第$i位字符的ascii碼
+		if ($ascNUM >= 224) { //如果ASCII位高與224，
+			$returnSTR .= substr($sourceSTR, $i, 3); //根據UTF-8編碼規範，將3個連續的字符計為單個字符
+			$i = $i + 3; //實際Byte計為3
+			$n++; //字串長度計
+		} elseif ($ascNUM >= 192) { //如果ASCII位高與192，
+			$returnSTR .= substr($sourceSTR, $i, 2); //根據UTF-8編碼規範，將2個連續的字符計為單個字符
+			$i = $i + 2; //實際Byte計為2
+			$n++; //字串長度計1
+		} elseif ($ascNUM >= 65 && $ascNUM <= 90) { //如果是大寫字母，
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數仍計1個
+			$n = $n + 0.75; //但考慮整體美觀，大寫字母計成0.75個高位字符
+		} else { //其他情況下，包括小寫字母和半角標點符號，
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數計1個
+			$n = $n + 0.5; //小寫字母和半角標點等與半個高位字符寬...
+		}
+	} //001
+	if ($appenD == true && $stringLEN > $cutLEN) $returnSTR .= "…"; //超過長度時在尾處加上省略號
+	return $returnSTR;
+}
+//UTF8字串分行顯示 ([原始字串],[顯示字數],[顯示行數],[尾端加註...])
+function _FUN_UTF8_LINESTR($sourceSTR = '', $cutLEN = 0, $lineNUM = 0, $appenD = false)
+{
+	$returnSTR = '';
+	$aRR = array();
+	$i = 0;
+	$n = 0;
+	$l = 1;
+	$stringLEN = strlen($sourceSTR); //字符串的字節數
+	while ($i <= $stringLEN) { //001
+		$tempSTR = substr($sourceSTR, $i, 1);
+		$ascNUM = Ord($tempSTR); //得到字符串中第$i位字符的ascii碼
+		if ($ascNUM >= 224) { //如果ASCII位高與224，
+			$returnSTR .= substr($sourceSTR, $i, 3); //根據UTF-8編碼規範，將3個連續的字符計為單個字符
+			$i = $i + 3; //實際Byte計為3
+			$n++; //字串長度計1
+		} elseif ($ascNUM >= 192) { //如果ASCII位高與192，
+			$returnSTR .= substr($sourceSTR, $i, 2); //根據UTF-8編碼規範，將2個連續的字符計為單個字符
+			$i = $i + 2; //實際Byte計為2
+			$n++; //字串長度計1
+		} elseif ($ascNUM >= 65 && $ascNUM <= 90) { //如果是大寫字母
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數仍計1個
+			$n++; //但考慮整體美觀，大寫字母計成一個高位字符
+		} else { //其他情況下，包括小寫字母和半角標點符號，
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數計1個
+			$n = $n + 0.5; //小寫字母和半角標點等與半個高位字符寬...
+		}
+		if ($n == $cutLEN || $i == $stringLEN) {
+			if ($l == $lineNUM && $appenD == true) $returnSTR .= '...';
+			array_push($aRR, $returnSTR);
+			if ($l == $lineNUM) break;
+			else {
+				$returnSTR = '';
+				$l++;
+				$n = 0;
+			}
+		}
+	} //001
+	return $aRR;
+}
+function func_stripewhite($stR = '')
+{
+	return preg_replace("/\s+/", "", $stR);
+}
+//去除標點符號
+function _fn_str_removepunc($str = '')
+{
+	$str = str_replace([',', '、', '|', '.', '(', ')', '[', ']', '。', ':', '~', '「', '」', '‧'], '', $str); //「-」另外處理，因為當為英文單字中的「-」時則必須保留
+	return $str;
+}
+//全形字轉半形字用
+function _fn_str_f2h($str = '')
+{
+	//全形英數字及符號
+	$f = array("　", "０", "１", "２", "３", "４", "５", "６", "７", "８", "９", "Ａ", "Ｂ", "Ｃ", "Ｄ", "Ｅ", "Ｆ", "Ｇ", "Ｈ", "Ｉ", "Ｊ", "Ｋ", "Ｌ", "Ｍ", "Ｎ", "Ｏ", "Ｐ", "Ｑ", "Ｒ", "Ｓ", "Ｔ", "Ｕ", "Ｖ", "Ｗ", "Ｘ", "Ｙ", "Ｚ", "ａ", "ｂ", "ｃ", "ｄ", "ｅ", "ｆ", "ｇ", "ｈ", "ｉ", "ｊ", "ｋ", "ｌ", "ｍ", "ｎ", "ｏ", "ｐ", "ｑ", "ｒ", "ｓ", "ｔ", "ｕ", "ｖ", "ｗ", "ｘ", "ｙ", "ｚ", "～", "！", "＠", "＃", "＄", "％", "＾", "＆", "＊", "（", "）", "＿", "＋", "｜", "‘", "－", "＝", "＼", "｛", "｝", "〔", "〕", "：", "”", "；", "’", "＜", "＞", "？", "，", "．", "／");
+	//半形英數字及符號
+	$h = array(" ", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "~", "!", "@", "#", "\$", "%", "^", "&", "*", "(", ")", "_", "+", "|", "`", "-", "=", "\\\\", "{", "}", "[", "]", ":", "\"", ";", "'", "<", ">", "?", ",", ".", "/"); //注意"\\\\"為四條
+	return str_replace($f, $h, $str);
+}
+//羅馬數字修正
+function _fn_str_letter2rom($str = '')
+{
+	$str = str_replace(['VIII', 'III'], ['Ⅷ', 'Ⅲ'], $str);
+	$str = str_replace(['VII', 'II'], ['Ⅶ', 'Ⅱ'], $str);
+	if (preg_match('/\W^\-|\s(VI)\W^\-|\s/', $str)) {
+		$str = str_replace('VI', 'Ⅵ', $str);
+	}
+	if (preg_match('/\W^\-|\s(IV)\W^\-|\s/', $str)) {
+		$str = str_replace('IV', 'Ⅳ', $str);
+	}
+	if (preg_match('/\W^\-|\s(IX)\W^\-|\s/', $str)) {
+		$str = str_replace('IX', 'Ⅸ', $str);
+	}
+	if (preg_match('/\W^\-|\s(I)\W^\-|\s/', $str)) {
+		$str = str_replace('I', 'Ⅰ', $str);
+	}
+	if (preg_match('/\W^\-|\s(V)\W^\-|\s/', $str)) {
+		$str = str_replace('V', 'Ⅴ', $str);
+	}
+	if (preg_match('/\W^\-|\s(IX)\W^\-|\s/', $str)) {
+		$str = str_replace('X', 'Ⅹ', $str);
+	}
+	return $str;
+}
+//
+function _fn_str_extifexist($arr = null)
+{
+	$str = implode(",", $arr);
+	$rtn = preg_match('/大樓|華廈|別墅|透天|公寓|座|棟|區|特區|樂章|篇|樓/i', $str);
+	return $rtn;
+}
+//英文小寫轉大寫
+function _fn_str_min2maj($str = '')
+{
+	$min = array("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
+	$maj = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
+	return str_replace($min, $maj, $str);
+}
+//英文大寫轉小寫
+function _fn_str_maj2min($str = '')
+{
+	$maj = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
+	$min = array("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
+	return str_replace($maj, $min, $str);
+}
+
+//全形數字符號轉半形數字符號
+function _fn_num_2sect($str = '')
+{
+	//全形英數字及符號
+	$f = array("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25");
+	//半形英數字及符號
+	$h = array("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "二十一", "二十二", "二十三", "二十四", "二十五");
+	return str_replace($f, $h, $str);
+}
+//中文數字轉阿拉伯數字
+function _fn_num_b2h($str = '')
+{
+	$len = mb_strlen($str);
+	//全形英數字及符號
+	$f = array("〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ");
+	//半形英數字及符號
+	$h = array("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+	if ($len == 1) {
+		return str_replace($f, $h, $str);
+	} else if ($len == 2) {
+		if (mb_substr($str, 0, 1) == "十") {
+			$h[10] = "1";
+			return str_replace($f, $h, $str);
+		} else {
+			$h[10] = "0";
+			return str_replace($f, $h, $str);
+		}
+	} else {
+		$h[10] = "";
+		return str_replace($f, $h, $str);
+	}
+}
+
+//英文小寫轉大寫
+function _fn_key_yq2fh($str = '')
+{
+	$yq = array("manage_cost", "all_house_num", "ratio", "jbrate", "purpose_str", "purpose_other2", "structural_engine", "completion_date", "floor", "build", "layout", "meeting_address", "base_area_num", "land_division", "park_rate", "direction_rule", "all_park_num", "facility", "manage_committee", "property_company", "lend_rate", "price", "total_price", "park_price", "shop_price", "deal_time", "build_remark", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
+	$fh = array("bc_mfee", "bc_totalnum", "bc_parkratio", "bc_coverage", "bc_type", "bc_usefor", "bc_structure", "bc_date", "bc_floor", "bc_building", "bc_plan", "bc_meetadd", "bc_area", "bc_zoning", "bc_parkratio", "bc_direction", "bc_parknum", "bc_inpublic", "bc_rmc", "bc_pmc", "bc_loan", "bc_unitprice", "bc_totalprice", "bc_pprice", "bc_sprice", "bc_date", "bc_des", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
+	return str_replace($yq, $fh, $str);
+}
+//阿拉伯數字轉中文數字(運算數值)
+function numToWord($num = 0)
+{
+	if (!is_numeric($num)) return $num;
+	$chiNum = array('零', '一', '二', '三', '四', '五', '六', '七', '八', '九');
+	$chiUni = array('', '十', '百', '千', '萬', '億', '十', '百', '千');
+	$chiStr = '';
+	$num_str = (string)$num;
+	$count = strlen($num_str);
+	$last_flag = true;
+	$zero_flag = true;
+	$temp_num = null;
+	$chiStr = '';
+	if ($count == 2) {
+		$temp_num = $num_str[0];
+		$chiStr = $temp_num == 1 ? $chiUni[1] : $chiNum[$temp_num] . $chiUni[1];
+		$temp_num = $num_str[1];
+		$chiStr .= $temp_num == 0 ? '' : $chiNum[$temp_num];
+	} else if ($count > 2) {
+		$index = 0;
+		for ($i = $count - 1; $i >= 0; $i--) {
+			$temp_num = $num_str[$i];
+			if ($temp_num == 0) {
+				if (!$zero_flag && !$last_flag) {
+					$chiStr = $chiNum[$temp_num] . $chiStr;
+					$last_flag = true;
+				}
+			} else {
+				$chiStr = $chiNum[$temp_num] . $chiUni[$index % 9] . $chiStr;
+				$zero_flag = false;
+				$last_flag = false;
+			}
+			$index++;
+		}
+	} else {
+		$chiStr = $chiNum[$num_str[0]];
+	}
+	return $chiStr;
+}
+
+/**
+ * 【純記憶體零資料庫依賴】動態變數替換函式
+ * 支援傳入單一字串或任意多維關聯陣列（例如 ['title' => '...', 'body' => '...']）
+ *
+ * @param string|array $target 含有 {{變數}} 的字串或陣列
+ * @param array        $vars   替換變數對照表，如 ['member_name' => '林向光', 'pts' => 500]
+ * @return string|array        回傳替換完成後的字串或陣列
+ */
+function _fn_replace_tpl_vars($target, $vars = array())
+{
+	$defaultVars = array(
+		'date' => date('Y-m-d'),
+		'time' => date('H:i'),
+		'year' => date('Y')
+	);
+	$mergedVars = array_merge($defaultVars, (array)$vars);
+
+	$search  = array();
+	$replace = array();
+	foreach ($mergedVars as $k => $v) {
+		$cleanKey  = trim((string)$k, " \t\n\r\0\x0B{}");
+		$search[]  = '{{' . $cleanKey . '}}';
+		$replace[] = (string)$v;
+	}
+
+	if (is_array($target)) {
+		foreach ($target as $key => $val) {
+			if (is_string($val)) {
+				$target[$key] = str_replace($search, $replace, $val);
+			} elseif (is_array($val)) {
+				$target[$key] = _fn_replace_tpl_vars($val, $mergedVars);
+			}
+		}
+		return $target;
+	}
+
+	return str_replace($search, $replace, (string)$target);
+}
+
+/**
+ * 依唯一調用代碼 (arti_keycode) 從資料庫讀取動態模板並替換 {{變數}}
+ */
+function _fn_render_article_tpl($keycode, $vars = array())
+{
+	$keycode = strtoupper(trim((string)$keycode));
+	if ($keycode === '') return null;
+
+	$tpl = DB->row("SELECT arti_title, arti_subscript, arti_body FROM fsl_articles WHERE UPPER(arti_keycode) = ? AND arti_status = 1 LIMIT 1", array($keycode));
+	if (!$tpl) return null;
+
+	return _fn_replace_tpl_vars(array(
+		'title'     => (string)($tpl['arti_title'] ?? ''),
+		'subscript' => (string)($tpl['arti_subscript'] ?? ''),
+		'body'      => (string)($tpl['arti_body'] ?? '')
+	), $vars);
+}
+
+/*
+
+範例 1：傳入單一字串
+
+$msg = _fn_replace_tpl_vars('親愛的 {{member_name}} 您好，您已獲得 {{pts}} 點數！', [
+  'member_name' => '林向光',
+  'pts'         => 500
+]);
+結果：親愛的 林向光 您好，您已獲得 500 點數！
+
+範例 2：直接傳入陣列（可同時替換主旨與內文）
+
+$msg = _fn_replace_tpl_vars('親愛的 {{member_name}} 您好，您已獲得 {{pts}} 點數！', [
+  'member_name' => '林向光',
+  'pts'         => 500
+]);
+結果：親愛的 林向光 您好，您已獲得 500 點數！
+
+
+
+*/
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+//----------------------------------- CURRENCY INFO -------------------------------------	
+function _GET_CURR_PRICE($vaL = 0, $ratE = 1, $deC = 0, $eliM = 0, $spL = 1)
+{ //$eliM 0-保留0 1-去除0  $spL 0-不加','  1-加','
+	$getSPL = "";
+	if (!empty($vaL)) {
+		$getSPL = intval($spL) == 0 ? "" : ",";
+		$getVAL = number_format($vaL / $ratE, intval($deC), '.', $getSPL);
+		if ($deC > 0 && $eliM == 1) {
+			$valARR = @explode('.', $getVAL);
+			if (intval($valARR[1]) == 0) $getVAL = $valARR[0];
+			else {
+				$post = "";
+				for ($i = 1; $i <= $deC; $i++) {
+					if (intval(substr($valARR[1], 0 - $i, 1)) > 0) {
+						$post = substr($valARR[1], 0, ($deC + 1) - $i);
+						break;
+					}
+				}
+				$getVAL = !empty($post) ? $valARR[0] . "." . $post : $valARR[0];
+			}
+		}
+		return $getVAL;
+	} else return $eliM == 1 ? 0 : number_format(0, intval($deC), '.', $getSPL);
+}
+//----------------------------------- ONLINE PAYMENT -------------------------------------	
+function _GET_PAY_TYPE($typE = 0)
+{
+	switch ($typE) {
+		case 1:
+			return '信用卡';
+			break;
+		case 2:
+			return '虛擬帳號轉帳';
+			break;
+		case 4:
+			return 'WebATM';
+			break;
+		case 8:
+			return '便利商店';
+			break;
+		case 9:
+			return '7-11 ibon付款';
+			break;
+		case 10:
+			return '中國銀聯卡';
+			break;
+		case 11:
+			return 'PayPal';
+			break;
+		case 12:
+			return '全家 FamiPort';
+			break;
+		default:
+			return false;
+			break;
+	}
+}
+//----------------------------------- ONLINE PAYMENT -------------------------------------	
+
+
+//-- --------------------------------------------------------------------------------- --//
+//-- -------------------------------- New Functions----------------------------------- --//
+//-- --------------------------------------------------------------------------------- --//
+//取得前一頁網頁檔案名稱
+function _fn_get_prepage($include_extension = true)
+{
+	// 檢查是否有來源網址
+	if (!isset($_SERVER['HTTP_REFERER']) || empty($_SERVER['HTTP_REFERER'])) {
+		return false;
+	}
+	// 解析網址路徑 (例如: /folder/index.php)
+	$path = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+	if (!$path) {
+		return false;
+	}
+
+	// 取得檔案名稱 (例如: index.php)
+	$filename = basename($path);
+
+	// 如果不包含副檔名 (例如只要 "index")
+	if (!$include_extension) {
+		$filename = pathinfo($filename, PATHINFO_FILENAME);
+	}
+
+	return $filename;
+}
+//---------- 判斷網址是否存在 ----------  Prepare job
+function _fn_url_ifexists($url = '')
+{
+	$headers = @get_headers($url);
+	return stripos($headers[0], "200 OK") ? true : false;
+}
+
+/*
+function func_logToString($stR = '', $params = null)
+{
+	foreach ($params as $parameter_key => $parameter) {
+		$array_parameter_found = true;
+		$stR = preg_replace("/@" . $parameter_key . "/", $parameter, $stR);
+		// removes array form $params
+		unset($params[$parameter_key]);
+	}
+	return $stR;
+}
+
+function func_getPageGroup($ni = 0)
+{
+	$strARR[1] = "管理首頁控制檯";
+	$strARR[2] = "系統設定管理";
+	$strARR[3] = "會員管理";
+	$strARR[4] = "課程商品管理";
+	$strARR[5] = "知識庫文章管理";
+	$strARR[6] = "訊息傳遞管理";
+	$strARR[7] = "會員活動服務管理";
+	$strARR[8] = "廣告登載投放管理";
+	$strARR[9] = "財務會計資料管理";
+	if (isset($strARR[$ni])) {
+		return $strARR[$ni];
+	} else {
+		return false;
+	}
+}
+
+function _fn_getLogString($rVal = '', $oStr = '')
+{
+	// 💡 關鍵修正：將 $oStr 強制轉為 string，把 null 轉成 ""，完美解決 PHP 8.1+ 警告
+	$template_text = (string)$oStr;
+
+	$params = [];
+
+	// 型態正規化邏輯（維持不變）
+	if (is_array($rVal)) {
+		$params = $rVal;
+	} elseif (is_string($rVal)) {
+		$rVal = trim($rVal);
+		if (strpos($rVal, '[') === 0 && substr($rVal, -1) === ']') {
+			$decoded = json_decode($rVal, true);
+			$params = is_array($decoded) ? $decoded : [$rVal];
+		} elseif ($rVal !== '') {
+			$params = explode(',', $rVal);
+		}
+	}
+
+	$params = array_map('strval', $params);
+
+	// 執行取代（採用您提議的 ?? 現代化寫法）
+	$message = preg_replace_callback('/\{(\d+)\}/u', function ($matches) use ($params) {
+		$array_index = (int)$matches[1];
+		return $params[$array_index] ?? $matches[0];
+	}, $template_text);
+
+	return $message !== '' ? $message : '**沒有對應的樣板資料**';
+}
+
+*/
+//------------------
+function _fn_token_verify($uid = '', $key = '', $time = '', $token = '', $skiptime = false)
+{
+	if (empty($uid) || empty($key) || empty($time) || empty($token)) {
+		return array('exit' => true, 'rtn' => json_encode(array('done' => 0, 'code' => '0000', 'des' => '遺失 TOKEN 驗證值，操作失敗並終止！請重新操作或聯絡相關管理人員！！')));
+	} else {
+		$v_recall = $uid . '|' . _fn_safe_dec_name($key) . '|' . $time;
+		$v_recall = _fn_secure_crypto($v_recall);
+		if ($token != $v_recall) {
+			return array('exit' => true, 'rtn' => json_encode(array('done' => 0, 'code' => '0000', 'des' => 'TOKEN 驗證值比對不符，操作失敗並終止！請重新操作或聯絡相關管理人員！！')));
+		} else {
+			if ($skiptime == false && time() > $time) {
+				return array('exit' => true, 'rtn' => json_encode(array('done' => 0, 'code' => '0000', 'des' => 'TOKEN 使用期限已過，操作失敗並終止！請重新登入！！')));
+			}
+		}
+	}
+	return array('exit' => false);
+}
+//************************************ ****************************************//
+//***************************** 安全代碼/加密解密函式 ****************************//
+//************************************ ****************************************//
+function _fn_hash_hmac($str = '')
+{
+	$stringHash = hash_hmac(
+		'sha256',
+		$str,
+		'MyCatISaPuppy'
+	);
+	return $stringHash ?? $str;
+}
+//------------------- Password Encrypt/Decrypt
+//password_hash(【string】, PASSWORD_DEFAULT);
+//password_verify(【decrypted Password】, 【encrypted Password】);
+//----------------_fn_FH_crypto()-- 這個加解密功能準備被取代
+function _fn_FH_crypto($str = '', $crypto = 'de')
+{
+	$passCode = 'eighteenwalnuttrees';
+	$encryptMode = 'AES-256-CBC';
+	$keyCode = substr(hash('sha256', $passCode, true), 0, 32);
+	//$ivCode = chr(112).chr(105).chr(103).chr(103).chr(121).chr(115).chr(101).chr(118).chr(101).chr(114).chr(121).chr(119).chr(104).chr(101).chr(114).chr(101);//piggyseverywhere
+	$ivCode = chr(80) . chr(105) . chr(103) . chr(103) . chr(121) . Chr(84) . Chr(97) . Chr(105) . Chr(108) . Chr(79) . Chr(110) . Chr(77) . Chr(121) . Chr(67) . Chr(97) . Chr(116); //PiggyTailOnMyCat
+	if ($crypto == 'de') {
+		$crypted = openssl_decrypt(base64_decode($str), $encryptMode, $keyCode, OPENSSL_RAW_DATA, $ivCode);
+	} else {
+		$crypted = base64_encode(openssl_encrypt($str, $encryptMode, $keyCode, OPENSSL_RAW_DATA, $ivCode));
+	}
+	return empty($crypted) || $crypted == false ? '' : $crypted;
+}
+
+//動態隨機金鑰加解密
+//JazNOTE:每次加密的字串都不同，但是解碼後的字串保持原始是一樣的
+function _fn_secure_crypto($str = '', $action = 'en')
+{
+	$passCode = 'eighteenwalnuttrees';
+	$encryptMode = 'AES-256-CBC';
+	// 效能優化：金鑰可用單引號，這段維持不變
+	$keyCode = substr(hash('sha256', $passCode, true), 0, 32);
+	if ($action === 'de') {
+		// 先將 Base64 还原為二進位
+		$rawBinary = base64_decode($str);
+		if (strlen($rawBinary) < 32) return ''; // 安全檢查
+		// 前 16 Bytes 是 IV，後面才是真正的密文
+		$ivCode = substr($rawBinary, 0, 16);
+		$ciphertext = substr($rawBinary, 16);
+		$decrypted = openssl_decrypt($ciphertext, $encryptMode, $keyCode, OPENSSL_RAW_DATA, $ivCode);
+		return $decrypted ?: '';
+	} else {
+		//每次都產生全新、隨機、不可預測的 16 Bytes IV
+		$ivCode = openssl_random_pseudo_bytes(16);
+		//執行加密（維持原始二進位輸出）
+		$ciphertext = openssl_encrypt($str, $encryptMode, $keyCode, OPENSSL_RAW_DATA, $ivCode);
+		//將 [16 Bytes IV] + [密文] 拼接後，再一次做 Base64 轉碼存入資料庫
+		return base64_encode($ivCode . $ciphertext);
+	}
+}
+
+/** 安全解密會員姓名（相容未加密之廠商名稱或明文） */
+function _fn_safe_dec_name($val = '')
+{
+	$val = (string)($val ?? '');
+	if ($val === '' || !function_exists('_fn_secure_crypto')) return $val;
+	$dec = _fn_secure_crypto($val, 'de');
+	return ($dec !== false && $dec !== '') ? $dec : $val;
+}
+
+function _fn_FHMD5_encrypt($str = '')
+{
+	$origString = md5($str);
+	$saltH = substr($origString, 0, 12);
+	$saltT = substr($origString, -12);
+	return md5($saltH . $str . $saltT);
+}
+//************************************ ****************************************//
+//********************************* 圖像處理函式 ********************************//
+//************************************ ****************************************//
+function _fn_image_upload($imgUp = '', $patH = '', $newW = 800, $newH = 600)
+{
+	$imgUpRtn = true;
+	if ($imgUp == "@DELETE@") {
+		if (
+			!@unlink($patH . '_.jpg') || !@unlink($patH . '_thumb.jpg') || !@unlink($patH . '_tiny.jpg')
+		) {
+			$imgUpRtn = false;
+		}
+	} else {
+		$image_array_1 = explode(";", $imgUp);
+		$image_array_2 = explode(",", $image_array_1[1]);
+		$imgUp = base64_decode($image_array_2[1]);
+		if (file_put_contents($patH . '_.jpg', $imgUp) !== false) {
+			chmod($patH . '_.jpg', 0755);
+			$toThumb = _fn_resize_crop($patH . '_.jpg', $patH . '_thumb.jpg', (int)($newW / 2), (int)($newH / 2));
+			if ($toThumb) {
+				chmod($patH . '_thumb.jpg', 0755);
+				$toTiny = _fn_resize_crop($patH . '_.jpg', $patH . '_tiny.jpg', (int)($newW / 4), (int)($newH / 4));
+				if ($toTiny) {
+					chmod($patH . '_tiny.jpg', 0755);
+				} else {
+					@unlink($patH . '_thumb.jpg');
+					$imgUpRtn = false;
+				}
+			} else {
+				@unlink($patH . '_.jpg');
+				$imgUpRtn = false;
+			}
+		} else {
+			$imgUpRtn = false;
+		}
+		//---------------- 製作縮圖 ----------------//
+	}
+	return $imgUpRtn;
+}
+
+function _fn_image_unlink($patH = '')
+{
+	$imgUpRtn = true;
+	if (file_exists($patH . '_.jpg')) {
+		if (!@unlink($patH . '_.jpg')) {
+			$imgUpRtn = false;
+		}
+	}
+	if (file_exists($patH . '_thumb.jpg')) {
+		if (!@unlink($patH . '_thumb.jpg')) {
+			$imgUpRtn = false;
+		}
+	}
+	if (file_exists($patH . '_tiny.jpg')) {
+		if (!@unlink($patH . '_tiny.jpg')) {
+			$imgUpRtn = false;
+		}
+	}
+	return $imgUpRtn;
+}
+
+//取得圖像指定等比長寬 ([圖像路徑],[指定寬],[指定長])
+function _fn_image_newsize($patH = '', $newW = 0, $newH = 0)
+{
+	list($Mwidth, $Mheight) = @getimagesize($patH);
+	$landscape = $Mwidth > $Mheight ? 1 : 0;
+	$nMwidth = $newW;
+	$nMheight = ceil(($nMwidth * $Mheight) / $Mwidth);
+	if ($nMheight < $newH) {
+		$nMheight = $newH;
+		$nMwidth = floor(($Mwidth * $nMheight) / $Mheight);
+	}
+	$arr = array('LANDSCAPE' => $landscape, 'WIDTH' => $nMwidth, 'HEIGHT' => $nMheight);
+	return $arr;
+}
+
+function _fn_resize_image($file = null, $target = '', $w = 0, $h = 0, $crop = FALSE)
+{
+	list($width, $height) = getimagesize($file);
+	$r = $width / $height;
+	if ($crop) {
+		if ($width > $height) {
+			$width = ceil($width - ($width * abs($r - $w / $h)));
+		} else {
+			$height = ceil($height - ($height * abs($r - $w / $h)));
+		}
+		$newwidth = $w;
+		$newheight = $h;
+	} else {
+		if ($w / $h > $r) {
+			$newwidth = $h * $r;
+			$newheight = $h;
+		} else {
+			$newheight = $w / $r;
+			$newwidth = $w;
+		}
+	}
+	$src = @imagecreatefromjpeg($file);
+	$dst = @imagecreatetruecolor($newwidth, $newheight);
+	@imagecopyresampled($dst, $src, 0, 0, 0, 0, $newwidth, $newheight, $width, $height);
+	@imagejpeg($dst, $target, 75);
+	return $dst;
+}
+//$img_to_resize = _fn_resize_image(‘path-to-jpg-image’, 250, 250);
+
+function _fn_resize_crop($source_file = '', $dst_dir = '', $max_width = 0, $max_height = 0, $quality = 80)
+{
+	$imgsize = getimagesize($source_file);
+	$width = $imgsize[0];
+	$height = $imgsize[1];
+	$mime = $imgsize['mime'];
+	switch ($mime) {
+		case 'image/gif':
+			$image_create = "imagecreatefromgif";
+			$image = "imagegif";
+			break;
+		case 'image/png':
+			$image_create = "imagecreatefrompng";
+			$image = "imagepng";
+			$quality = 7;
+			break;
+		case 'image/jpeg':
+			$image_create = "imagecreatefromjpeg";
+			$image = "imagejpeg";
+			$quality = 80;
+			break;
+		default:
+			return false;
+			break;
+	}
+	$dst_img = @imagecreatetruecolor($max_width, $max_height);
+	$src_img = $image_create($source_file);
+	$width_new = $height * $max_width / $max_height;
+	$height_new = $width * $max_height / $max_width;
+	if ($width_new > $width) {
+		$h_point = (($height - $height_new) / 2);
+		@imagecopyresampled($dst_img, $src_img, 0, 0, 0, $h_point, $max_width, $max_height, $width, $height_new);
+	} else {
+		$w_point = (($width - $width_new) / 2);
+		@imagecopyresampled($dst_img, $src_img, 0, 0, $w_point, 0, $max_width, $max_height, $width_new, $height);
+	}
+	$image($dst_img, $dst_dir, $quality);
+	if ($dst_img) {
+		@imagedestroy($dst_img);
+	}
+	if ($src_img) {
+		@imagedestroy($src_img);
+	}
+	return $dst_img;
+}
+
+function _fn_image_autothumb($source_file = '', $dst_dir = '', $longsize = 0, $quality = 80)
+{
+	$imgsize = @getimagesize($source_file);
+	$width = $imgsize[0];
+	$height = $imgsize[1];
+	$mime = $imgsize['mime'];
+	switch ($mime) {
+		case 'image/gif':
+			$image_create = "imagecreatefromgif";
+			$image = "imagegif";
+			break;
+		case 'image/png':
+			$image_create = "imagecreatefrompng";
+			$image = "imagepng";
+			$quality = 7;
+			break;
+		case 'image/jpeg':
+			$image_create = "imagecreatefromjpeg";
+			$image = "imagejpeg";
+			$quality = 80;
+			break;
+		default:
+			return false;
+			break;
+	}
+	if ($width > $height) {
+		$r = $height / $width;
+		$width_new = $longsize;
+		$height_new = $width_new * $r;
+	} else if ($height > $width) {
+		$r = $width / $height;
+		$height_new = $longsize;
+		$width_new = $height_new * $r;
+	} else {
+		$width_new = $longsize;
+		$height_new = $longsize;
+	}
+	$dst_img = @imagecreatetruecolor($width_new, $height_new);
+	$src_img = $image_create($source_file);
+	@imagecopyresampled($dst_img, $src_img, 0, 0, 0, 0, $width_new, $height_new, $width, $height);
+
+	$image($dst_img, $dst_dir, $quality);
+	if ($dst_img) {
+		@imagedestroy($dst_img);
+	}
+	if ($src_img) {
+		@imagedestroy($src_img);
+	}
+	return $dst_img;
+}
+////////////////////////////////////////////////////////////////
+function _fn_get_citydistrict($distCode = '')
+{
+	if (empty($distCode)) {
+		return false;
+	} else {
+		if (strlen($distCode) != 4) {
+			return false;
+		}
+	}
+
+	$citY = substr($distCode, 0, 2);
+	//$disT = substr($distCode, 2, 2);
+	$locJS = _fn_getCachedJsonData("../jsonFiles/locations.json");
+	$getCityarea = $locJS[$citY]['text'] . $locJS[$citY]['district'][$distCode];
+
+	return $getCityarea;
+}
+
+
+//Google Map 相關
+//合成完整住址
+function _fn_get_fulladdress($citY = '', $disT = '', $adD = '', $sep = '')
+{
+	$getCityarea = '';
+	$getOnlyAdd = '';
+	$getFullAdd = '';
+	$getGEOAdd = '';
+	if ($sep == 'dash') {
+		$sep = '-';
+	} elseif ($sep == 'blank') {
+		$sep = ' ';
+	} elseif ($sep == 'dot') {
+		$sep = '.';
+	} elseif ($sep == 'underline') {
+		$sep = '_';
+	}
+	if (empty($citY) && empty($disT) && empty($adD)) {
+		return false;
+	}
+	if (!empty($adD)) {
+		$getOnlyAdd = preg_replace("/\s+/", "", _fn_str_f2h($adD));
+		$getOnlyAdd = _fn_tai_2tai($getOnlyAdd);
+	}
+	if (!empty($citY) && !empty($disT)) {
+		$locJS = _fn_getCachedJsonData("../jsonFiles/locations.json");
+		$getOnlyAdd = str_replace([$locJS[$citY]['text'], $locJS[$citY]['district']], '', $getOnlyAdd);
+		$getCityarea = $locJS[$citY]['text'] . $sep . $locJS[$citY]['district'][$disT];
+		$getFullAdd = $getCityarea . $getOnlyAdd;
+	}
+	if (!empty($getFullAdd)) {
+		$getGEOAdd = strchr($getFullAdd, "號", true) . "號";
+	}
+	return array("cityarea" => $getCityarea, "addonly" => $getOnlyAdd, "fulladd" => $getFullAdd, "geoadd" => $getGEOAdd);
+}
+//將主要地區文字「臺」轉換為簡寫「台」，以統一標準
+function _fn_tai_2tai($str = '')
+{
+	//「臺」
+	$f = array("臺灣", "臺北", "臺中", "臺南", "臺東");
+	//半形英數字及符號
+	$h = array("台灣", "台北", "台中", "台南", "台東");
+	return str_replace($f, $h, $str);
+}
+
+//
+function _fn_get_datetimeformat($datetimeStr = '')
+{
+	if (strlen($datetimeStr) < 12) {
+		return false;
+	}
+	$getY = substr($datetimeStr, 0, 4);
+	$getM = '-' . substr($datetimeStr, 4, 2);
+	$getD = '-' . substr($datetimeStr, 6, 2);
+	$getH = ' ' . substr($datetimeStr, 8, 2);
+	$getI = ':' . substr($datetimeStr, 10, 2);
+	$getS = ':00';
+	if (strlen($datetimeStr) == 14) {
+		$getS = ':' . substr($datetimeStr, 12, 2);
+	}
+	return $getY . $getM . $getD . $getH . $getI . $getS;
+}
+//////////////////////////// 擷取網頁內容 //////////////////////////
+function _fn_load_contents($sourceUrl = '', $curl = false)
+{ //此方式試用特定設定的站點
+	if (empty($sourceUrl)) {
+		return false;
+	}
+	if ($curl == true) {
+		$ch = curl_init();
+		curl_setopt($ch, CURLOPT_URL, $sourceUrl);
+		curl_setopt($ch, CURLOPT_HEADER, 0);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+		//curl_setopt($ch, CURLOPT_USERAGENT, "Google Bot");
+		//curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+		$rtnConts = curl_exec($ch);
+		curl_close($ch);
+		//if (empty($rtnConts)){ return false; }
+	} else { //當不用 CURL 時
+		$rtnConts = @file_get_contents($sourceUrl); //直接使用 PHP 內建函式 file_get_contents
+	}
+	return $rtnConts;
+}
+/////////////////////////// 截取兩個指定字串中間的字串 ////////////////////////
+function _fn_get_between($str = '', $start = 0, $end = 0)
+{
+	$start_pos = mb_stripos($str, $start);
+	$end_pos = mb_stripos($str, $end);
+	$getBetween = mb_substr($str, $start_pos + mb_strlen($start), $end_pos - $start_pos - mb_strlen($start));
+	return $getBetween;
+}
+//---- 陣列轉JASON字串 ---- Prepare job
+function _fn_str_arr2str($arr = null)
+{
+	if (count($arr) > 0) {
+		$string = "[";
+		foreach ($arr as $v) {
+			$string .= '"' . $v . '",';
+		}
+		$string = substr($string, 0, -1) . "]";
+	} else {
+		$string = '[]';
+	}
+	return $string;
+}
+
+//------------------ SMS Options ------------------------
+function _fn_SMS_messageSend($id = 0, $to = '', $mess = '', $delay = '')
+{
+	if (empty($id) || empty($to) || empty($mess)) {
+		$rtn = array('smsdone' => '0', 'smsdes' => '遺失重要傳遞值，請重新操作!!');
+		return false;
+	}
+	$curl = curl_init();
+	// url
+	$url = 'https://smsapi.mitake.com.tw/api/mtk/SmSend?'; //https://smsapi.mitake.com.tw/api/mtk/SmSend?CharsetURL=UTF-8
+	$url .= 'CharsetURL=UTF-8';
+	// parameters
+	$data = 'username=90113379SMS'; //username=90113379SMS&password=Sms90113379&dstaddr=0919218661&smbody=testAPI
+	$data .= '&password=Sms90113379';
+	$data .= '&dstaddr=' . $to;
+	$data .= '&smbody=' . urlencode($mess); //'親愛的會員,您的 5SeasonLife 人生第五季的簡訊驗證碼為 123456 ,請於5分鐘內完成驗證,謝謝!'
+	if (!empty($delay) || !is_numeric($delay)) {
+		$data .= '&dlvtime=' . $delay;
+	} //預約發送
+	// 設定curl網址
+	curl_setopt($curl, CURLOPT_URL, $url);
+	// 略過SSL驗證
+	curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+	curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
+	// 設定Header
+	curl_setopt($curl, CURLOPT_HTTPHEADER, array("Content-type: application/x-www-form-urlencoded"));
+	curl_setopt($curl, CURLOPT_POST, 1);
+	curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+	curl_setopt($curl, CURLOPT_HEADER, 0);
+	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+	// 執行
+	$output = curl_exec($curl);
+	curl_close($curl);
+	$output = preg_replace("/\r\n|\n|\r|\s/", ",", trim($output));
+	$output = preg_replace("/\[[0-9]\],/", "", $output);
+	$output = str_replace('=', '":"', $output);
+	$output = str_replace(',', '","', $output);
+	$output = '{"' . $output . '"}';
+	$respJS = json_decode($output, true); // msgid // statuscode // AccountPoint
+	$exArr = array('smsdone' => $respJS['statuscode'] <= 4 ? 1 : 0, 'smsdes' => $respJS['statuscode'] <= 4 ? '成功發送簡訊!!' : '發送簡訊失敗!!', 'mbid' => $id);
+	//$exArr = array('mbid'=>$id);
+	$rtnArray = array_merge($exArr, $respJS);
+	return $rtnArray;
+}
+//------------------ Invoice Options ------------------------
+function _fn_invoice_getToken($curlData = array())
+{
+
+	$curlData = array(
+		'Seed' => 'PiggyTailOnMyCat',
+		'Authorization' => 'MWY1ZmM2MjhlYzVlZGUyZWIxNjY0MTM4NWY4MGM5MmRjYTZiYWJkMTdjYjk4MGNmYWY5ODZmYjIwNDg4N2QwNQ==',
+		'SellerID' => '90113379'
+	);
+	//202412071749// P9IUD5A3dTEPjwUbGIE2KQ==
+
+	$curlData = json_encode($curlData);
+
+	$curl = curl_init();
+	$EGUIurl = 'http://eguitest.uxifs.com/eGUICenter/Account/Auth'; //測試取得驗證碼
+	//$EGUIurl = 'https://egui.uxifs.com/eGUICenter/Account/Auth';//正式取得驗證碼
+	//$EGUIurl = 'https://eguitest.uxifs.com/cbe/Published/eInvoiceService.asmx';//測試
+	//$EGUIurl = 'https://egui.uxifs.com/eivo/Published/eInvoiceService.asmx';//正式
+
+	// 設定curl網址
+	curl_setopt($curl, CURLOPT_URL, $EGUIurl);
+	// 略過SSL驗證
+	curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+	curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
+	// 設定Header
+	curl_setopt($curl, CURLOPT_HTTPHEADER, array(
+		'Content-Type: application/json',
+		'Content-Length: ' . strlen($curlData)
+	));
+	curl_setopt($curl, CURLOPT_POST, true);
+	curl_setopt($curl, CURLOPT_POSTFIELDS, $curlData); //json_data
+	curl_setopt($curl, CURLOPT_HEADER, false);
+	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+
+	$output = curl_exec($curl);
+	curl_close($curl);
+
+	//$output = json_decode($output, true);
+
+	return $output;
+}
+
+//------------------ Invoice Options ------------------------
+function _fn_invoice_requestSend($curlData = array())
+{
+	$curlData = $curlData;
+}
+
+//------------------ Export/Import Verification ----------------
+function _fn_csvio_getdata($filE = '', $getAll = false)
+{
+	$fpPath = "../dataFiles/csvio/" . $filE;
+	$fpFsize = filesize($fpPath) + 1;
+	$fpInfo = array();
+	if (($handle = fopen($fpPath, "r")) !== FALSE) {
+		$fpRow = 1;
+		while ($data = fgetcsv($handle, $fpFsize, ",")) {
+			if ($fpRow == 1) {
+				for ($c = 0; $c < 8; $c++) {
+					$fpInfo['verify'][$c] = $data[$c];
+				}
+			} elseif ($fpRow == 2) {
+				$num = count($data);
+				for ($c = 0; $c < $num; $c++) {
+					$fpInfo['column'][$c] = $data[$c];
+				}
+				if ($getAll == false) {
+					break;
+				}
+			} elseif ($fpRow == 3) {
+				//continue;
+			} else {
+				$num = count($data);
+				for ($c = 0; $c < $num; $c++) {
+					$fpInfo['data'][$fpRow - 4][$c] = $data[$c];
+				}
+			}
+			$fpRow++;
+		}
+		fclose($handle);
+		return $fpInfo;
+	}
+	return false;
+}
+
+//************************************ ****************************************//
+//********************************* 圖像上傳函式 ********************************//
+//************************************ ****************************************//
+//--------------- _fn_upload_multi 多圖像檔案上傳函式（課程商品管理使用） --------------
+function _fn_upload_multi($attachARR = null, $basePath = '', $imgBase = '', $fleBase = '', $thumbSize = [608, 342], $tinySize = [400, 225])
+{
+	if (empty($attachARR) || (empty($basePath) && (!empty($thumbSize) || !empty($tinySize))) || (!empty($basePath) && !empty($imgBase) && (empty($thumbSize) && empty($tinySize)))) {
+		return array(
+			'upCount' => 0,
+			'upDone' => 0,
+			'defaultIMG' => '',
+			'defaultFLE' => '',
+			'defaultLNK' => '',
+			'doUpdateArr' => null
+		);
+	}
+	$defaultUpArr = array('photos' => '', 'files' => '', 'links' => '');
+	$upCount = 0; //預計上傳的檔案數量
+	$upDone = 0; //實際完成上傳的檔案數量
+	$photoDeleteNum = 0;
+	//$subFolder=ceil(intval($merchID)/100);
+	//$basePath = "../uploadFiles/md/".$subFolder;
+	//$basePath = $basePath.$subFolder.'/';
+	if (!is_dir($basePath)) {
+		mkdir($basePath, 0755, true);
+	}
+	//$targetArr = array('photos'=>$basePath."/mdimg_".$merchID."_",'files'=>$basePath."/mdfile_".$merchID."_");
+	$targetArr = array('photos' => $basePath . $imgBase, 'files' => $basePath . $fleBase, 'links' => '');
+	$doUpdateArr = array();
+	$dolinkArr = array();
+	foreach ($targetArr as $key => $val) {
+		if (!isset($attachARR[$key]) || count($attachARR[$key]) == 0) {
+			continue;
+		}
+		$uploadARR = $attachARR[$key];
+		$cnt_upload = count($uploadARR);
+		//$cnt_upload = count($attachARR[$key]);
+		for ($i = 0; $i < $cnt_upload; $i++) {
+			if ($key == 'photos' || $key == 'files') { //當為圖檔或是檔案時
+				$uContent = isset($uploadARR[$i]['src']) ? $uploadARR[$i]['src'] : '';
+				$uIdx = isset($uploadARR[$i]['fileUpID']) ? $uploadARR[$i]['fileUpID'] : '';
+				$uDefault = isset($uploadARR[$i]['default']) ? $uploadARR[$i]['default'] : '';
+				if ($uIdx == '') {
+					continue;
+				}
+				//---------- 佈局檔案描述內容 ----------
+				$uTitle = isset($uploadARR[$i]['fileTitle']) ? $uploadARR[$i]['fileTitle'] : '';
+				$uDes = isset($uploadARR[$i]['fileDes']) ? $uploadARR[$i]['fileDes'] : '';
+				$uNote = isset($uploadARR[$i]['note']) ? $uploadARR[$i]['note'] : '';
+				//-----------------------------------
+				if (!empty($uContent)) {
+					$upCount++;
+					//data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/
+					$contSplit = explode(";", $uContent);
+					$mime_split = explode("/", $contSplit[0]);
+					$upExt = strtolower($mime_split[1]);
+					if ($upExt == 'jpeg') {
+						$upExt = 'jpg';
+					}
+					$getDataSplit = explode(",", $contSplit[1]);
+					$uptoPath = $val . $uIdx . "_";
+					$uptoName = $uptoPath . "." . $upExt;
+					$uData = base64_decode($getDataSplit[1]);
+					if (file_put_contents($uptoName, $uData)) { //992*558
+						chmod($uptoName, 0755);
+						if ($key == 'photos' && $upExt == 'jpg') {
+							if ($thumbSize && count($thumbSize) > 0) {
+								_fn_resize_image($uptoName, $uptoPath . "thumb." . $upExt, $thumbSize[0], $thumbSize[1]);
+							}
+							if ($tinySize && count($tinySize) > 0) {
+								_fn_resize_image($uptoPath . "thumb." . $upExt, $uptoPath . "tiny." . $upExt, $tinySize[0], $tinySize[1]);
+							}
+						}
+						$upDone++;
+						//[寫入JSON後儲存至欄位merch_fileinfo]
+						$doUpdateArr[$key][$uIdx]['title'] = $uTitle;
+						$doUpdateArr[$key][$uIdx]['des'] = $uDes;
+						$doUpdateArr[$key][$uIdx]['note'] = $uNote;
+					}
+				} //if (!empty($uContent))
+				else {
+					if ($key == 'photos' && $uDefault == '') {
+						$deleteLink = $basePath . $imgBase . $uIdx; //delete link
+						@unlink($deleteLink . "_.jpg");
+						@unlink($deleteLink . "_thumb.jpg");
+						@unlink($deleteLink . "_tiny.jpg");
+						$photoDeleteNum++;
+					}
+				}
+			} elseif ($key == 'links') {
+				$uContent = isset($uploadARR[$i]['linkurl']) ? $uploadARR[$i]['linkurl'] : '';
+				$uIdx = isset($uploadARR[$i]['linkUpID']) ? $uploadARR[$i]['linkUpID'] : '';
+				$uDefault = isset($uploadARR[$i]['default']) ? $uploadARR[$i]['default'] : '';
+				$uPlatform = isset($uploadARR[$i]['platform']) ? $uploadARR[$i]['platform'] : '';
+				if ($uIdx == '') {
+					continue;
+				}
+				//---------- 佈局檔案描述內容 ----------
+				$uTitle = isset($uploadARR[$i]['linkTitle']) ? $uploadARR[$i]['linkTitle'] : '';
+				$uDes = isset($uploadARR[$i]['linkDes']) ? $uploadARR[$i]['linkDes'] : '';
+				$uNote = isset($uploadARR[$i]['note']) ? $uploadARR[$i]['note'] : '';
+				//-----------------------------------
+				if (!empty($uContent)) {
+					//[寫入JSON後儲存至欄位merch_fileinfo]
+					$upCount++;
+					$dolinkArr[$uIdx]['linkurl'] = $uContent;
+					$dolinkArr[$uIdx]['linkUpID'] = $uIdx;
+					$dolinkArr[$uIdx]['default'] = $uDefault;
+					$dolinkArr[$uIdx]['platform'] = $uPlatform;
+					$dolinkArr[$uIdx]['linkTitle'] = $uTitle;
+					$dolinkArr[$uIdx]['linkDes'] = $uDes;
+					$dolinkArr[$uIdx]['note'] = $uNote;
+					$upDone++;
+				}
+			}
+			if ($uDefault) {
+				$defaultUpArr[$key] = $uIdx;
+			}
+		} //for
+	} //foreach
+
+	return array(
+		'upCount' => $upCount,
+		'upDone' => $upDone,
+		'defaultIMG' => $defaultUpArr['photos'],
+		'defaultFLE' => $defaultUpArr['files'],
+		'defaultLNK' => $defaultUpArr['links'],
+		'doUpdateArr' => $doUpdateArr,
+		'dolinkArr' => $dolinkArr,
+		'doPhotoDel' => $photoDeleteNum
+	);
+}
+//--------------- _fn_upload_multi 多圖像檔案上傳函式（課程商品管理使用） --------------
+function _fn_upload_avatar($imgUp = null, $currID = 0, $upPath = '', $thumbSize = [400, 300], $tinySize = [120, 90])
+{
+	if (empty($imgUp) || empty($currID) || empty($upPath)) {
+		return array('imgUpRtn' => false, 'imgUpDes' => '遺失重要傳遞值，操作失敗', 'newUpPhoto' => '');
+	}
+	$basePath = '../uploadFiles/' . $upPath . $currID;
+	$origPath = $basePath . '_.jpg';
+	$thumbPath = $basePath . '_thumb.jpg';
+	$tinyPath = $basePath . '_tiny.jpg';
+	$newUpPhoto = '';
+	$imgUpRtn = false;
+	$imgUpDes = '';
+	if ($imgUp == '@DELETE@') {
+		if (
+			@unlink($origPath) &&
+			@unlink($thumbPath) &&
+			@unlink($tinyPath)
+		) {
+			$imgUpRtn = true;
+			$imgUpDes = ',並成功刪除圖像';
+			if ($basePath === '../uploadFiles/ad/adphoto_' . CF_AD_ID) {
+				$_SESSION['SESS_AD_THUMB'] = 'imageFiles/nopic_user_128x128.jpg';
+				$newUpPhoto = '../imageFiles/nopic_user_200x200.jpg';
+			}
+		}
+	} else {
+		$image_array_1 = explode(";", $imgUp);
+		$image_array_2 = explode(",", $image_array_1[1]);
+		$imgUp = base64_decode($image_array_2[1]);
+		//$imageName = $origPath;
+		if (file_put_contents($origPath, $imgUp) !== false) {
+			chmod($origPath, 0755);
+		}
+		//---------------- 製作縮圖 ----------------//
+		//$thumbName = $thumbPath;
+		$toThumb = _fn_resize_crop($origPath, $thumbPath, $thumbSize[0], $thumbSize[1]);
+		if ($toThumb) {
+			chmod($thumbPath, 0755);
+			$toTiny = _fn_resize_image($thumbPath, $tinyPath, $tinySize[0], $tinySize[1]);
+			if ($toTiny) {
+				chmod($tinyPath, 0755);
+				$imgUpRtn = true;
+				$imgUpDes = ',並成功上傳圖像且製作縮圖成功';
+				$newUpPhoto = $thumbPath;
+			}
+		}
+	}
+	return array('imgUpRtn' => $imgUpRtn, 'imgUpDes' => $imgUpDes, 'newUpPhoto' => $newUpPhoto);
+}
+
+
+/////////////////////////////// Email Sending /////////////////////////////////////
+function _fn_email_sending($subJect = '', $htmlBody = '', $setTo = [], $setCC = [], $setBCC = [], $markerARR = [], $replaceARR = [])
+{
+
+	//取得紀錄內容
+	require '../pluginFiles/phpmailer/src/Exception.php';
+	require '../pluginFiles/phpmailer/src/PHPMailer.php';
+	require '../pluginFiles/phpmailer/src/SMTP.php';
+	/*
+    $getArtiARR = DB->row("SELECT arti_subscript,arti_body FROM articles WHERE arti_keycode=? AND arti_status=?",array('PUBSUCCESS',1));
+    if(!$getArtiARR || empty($getArtiARR['arti_subscript']) || empty($getArtiARR['arti_body'])){
+        return false;
+    }
+    */
+	$cDateTime = date('Y-m-d H:i:s');
+	//---- 設定固定值 ----//
+	$setHost = 'smtp.gmail.com';
+	$setPort = '587';
+	$setFrom = 'jaztien@gmail.com';
+	$setFromTitle = '人生第五季管理中心';
+	$setUsername = 'jaztien@gmail.com';
+	$setPassword = 'uikw gwnp zvcs sbhi'; //uikw gwnp zvcs sbhi (應用程式密碼)
+	//---- /設定固定值 ----//
+	//---- 設定變數值 ----//
+	//$markerARR=array("[@nowdate@]","[@currdate@]","[@username@]","[@userid@]","[@inpoint@]","[@nowpoint@]","[@comptel@]","[@compext@]");
+	//$toStr=array($cDateTime,"2024-06-08",CF_AD_NICK,1,"500","2650","02-23456789","888");
+
+	//$setFromMail = $setFrom[0];
+	//$setFromName = $setFrom[1];
+	//$setFrom=[$_SESSION['SESS_AD_EMAIL'],CF_AD_NICK];
+	//$setToMail = $_SESSION['SESS_AD_EMAIL'];
+	//$setToName = "mailto";
+	//---- /設定變數值 ----//
+
+	$htmlBody = stripslashes($htmlBody); //主文
+	$subJect = stripslashes($subJect);
+	if (!empty($markerARR) && !empty($replaceARR)) {
+		$subJect = str_replace($markerARR, $replaceARR, $subJect);
+	} //標題
+	$subJect = "=?UTF-8?B?" . base64_encode($subJect) . "?="; //格式化標題(避免亂嗎)
+
+	$mail = new PHPMailer;
+	$mail->CharSet = 'UTF-8';
+	$mail->isSMTP();
+	$mail->SMTPDebug = 0; //0
+	$mail->Host = $setHost;
+	//$mail->Port = 465;  //SSL
+	$mail->Port = $setPort;  //TLS
+	//$mail->SMTPSecure = 'ssl';//ssl
+	$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+	$mail->SMTPAuth = true;
+
+	$mail->Username = $setUsername;
+	$mail->Password = $setPassword; //uikw gwnp zvcs sbhi (應用程式密碼)
+
+	//$mail->From = $setFromMail; //設定寄件人電郵
+	//$mail->FromName = $setFromName; //設定寄件人名稱
+	$mail->setFrom($setFrom, $setFromTitle);
+	for ($i = 0; $i < count($setTo); $i++) {
+		$mail->addAddress($setTo[$i][0], $setTo[$i][1]);
+	}
+	if (count($setCC) > 0) {
+		for ($i = 0; $i < count($setCC); $i++) {
+			$mail->addCC($setCC[$i][0], $setCC[$i][1]); //設定收件人電郵及名稱(CC)
+		}
+	}
+	if (count($setBCC) > 0) {
+		for ($i = 0; $i < count($setBCC); $i++) {
+			$mail->addBCC($setBCC[$i][0], $setBCC[$i][1]); //設定收件人電郵及名稱(BCC)
+		}
+	}
+	$mail->Subject = $subJect; //信件標題，解決亂碼問題
+
+	$mail->IsHTML(true);
+	//$htmlbody=str_replace("<table>",'<table width="100%">',$htmlbody);
+	//$htmlImgARR = explode("../uploadFiles/sysimg/",$htmlBody);
+	//---- 解析並替換 HTML 主文中的圖檔 ----//
+	$htmlImgARR = explode('data-file-name="', $htmlBody);
+	for ($i = 1; $i < count($htmlImgARR); $i++) {
+		$getPureARR = explode('" data-file-size="', $htmlImgARR[$i]);
+		$getPureName = trim($getPureARR[0]);
+		$getPureCID = pathinfo($getPureName, PATHINFO_FILENAME);
+		$htmlBody = str_replace("../uploadFiles/sysimg/" . $getPureName, "cid:" . $getPureCID, $htmlBody);
+		$mail->AddEmbeddedImage('../uploadFiles/sysimg/' . $getPureName, $getPureCID, $getPureName);
+		//$mail->AddEmbeddedImage('sysimg_20240901024320832.jpg');//cid:fh-logo02//嵌入圖檔
+	}
+	//---- /解析並替換 HTML 主文中的圖檔 ----//
+	//---- 解析並替換 HTML 主文中的文字 ----//
+	if (!empty($markerARR) && !empty($replaceARR)) {
+		$htmlBody = str_replace($markerARR, $replaceARR, $htmlBody);
+	}
+	//---- /解析並替換 HTML 主文中的文字 ----//
+	//---- 送出 HTML 主文 ----//
+	$mail->Body = $htmlBody; //'This is the HTML message body in bold!';
+	//---- /送出 HTML 主文 ----//
+	//傳送 CC/BCC 
+	//$mail->addCC("personC@gmail.com", "person C"); //設定收件人電郵及名稱(CC)
+	//$mail->addBCC("personD@gmail.com", "person D"); //設定收件人電郵及名稱(BCC)
+	//$mail->addAttachment("image1.jpg", "picture.jpg"); //設定附件, 對方會看到附件名稱為 picture.jpg
+
+	return $mail->send();
+}
+
+/////////////////////////////// 會員等級計算 /////////////////////////////////////
+function _fn_mblevel_status($mbLevel = 0, $pointIN = 0)
+{
+	if (empty($mbLevel)) {
+		return false;
+	}
+	$geJS = _fn_getCachedJsonData("../jsonFiles/member.json");
+	$needUpdate = 0;
+	$newLevel = $mbLevel;
+	$nextIDX = $mbLevel < 5 ? intval($mbLevel + 1) : 5;
+	$newLvlObj = $geJS['levels'][$mbLevel];
+	$nextLvlObj = $geJS['levels'][$nextIDX];
+	foreach ($geJS['levels'] as $key => $value) {
+		if ($pointIN >= intval($value['min']) && $pointIN <= intval($value['max'])) {
+			if ($mbLevel != $key) {
+				$needUpdate = 1;
+				$newLevel = $key;
+				$newLvlObj = $value;
+				$nextIDX = $key < 5 ? intval($key + 1) : 5;
+				$nextLvlObj = $geJS['levels'][$nextIDX];
+				break;
+			}
+		}
+		continue;
+	}
+	return array('mbLevel' => $mbLevel, 'newLevel' => $newLevel, 'pointIN' => $pointIN, 'newLvlObj' => $newLvlObj, 'nextLvlObj' => $nextLvlObj, 'needUpdate' => $needUpdate);
+}
+/////////////////////////////// 應答室內容篩檢 /////////////////////////////////////
+function _fn_message_filter($message = '')
+{
+	$passThu = 1;
+	$count = 0;
+	$preArr = array(
+		'請問一下',
+		'請問你',
+		'請問您',
+		'請問',
+		'請教一下',
+		'請教你',
+		'請教您',
+		'請教',
+		'你好',
+		'您好',
+		'hello',
+		'hi',
+		'求助一下',
+		'求助',
+		'幫忙一下',
+		'幫幫忙',
+		'幫忙',
+		'請幫忙一下',
+		'請幫幫忙',
+		'請幫忙'
+	);
+	$postArr = array(
+		'請給我',
+		'為何',
+		'為什麼',
+		'是什麼',
+		'是啥',
+		'什麼是',
+		'什麼叫做',
+		'什麼叫',
+		'什麼又是',
+		'什麼又叫做',
+		'什麼又叫',
+		'是不是就是',
+		'是不是',
+		'代表什麼',
+		'表示什麼',
+		'意思是什麼',
+		'的說明',
+		'操作',
+		'進行',
+		'執行',
+		'還有',
+		'另外',
+		'除此之外',
+		'除了這個',
+		' '
+	);
+	if ($passThu == 1) {
+		$message = str_replace([',', '，', '。', '；', ';', '、'], '｜', $message);
+
+		$char = "，。、！？：；﹑•＂…‘’“”〝〞∕¦‖—　〈〉﹞﹝「」‹›〖〗】【»«』『〕〔》《﹐¸﹕︰﹔！¡？¿﹖﹌﹏﹋＇´ˊˋ―﹫︳︴¯＿￣﹢﹦﹤‐­˜﹟﹩﹠﹪﹡﹨﹍﹉﹎﹊ˇ︵︶︷︸︹︿﹀︺︽︾ˉ﹁﹂﹃﹄︻︼（）";
+		$pattern = array(
+			"/[[:punct:]]/i", //英文標點符號
+			'/[' . $char . ']/u', //中文標點符號
+			'/[ ]{2,}/'
+		);
+		$message = preg_replace($pattern, '', $message);
+		$message = strtolower($message);
+		$messSplit = explode('｜', $message);
+		$messSplit = array_values(array_filter($messSplit));
+		$count = count($messSplit);
+		if ($count == 1) {
+			$getIDX = array_search($messSplit[0], $preArr);
+			if ($getIDX > -1) {
+				//$message = $preArr[$getIDX];
+				//$passThu = 0;
+				return array($preArr[$getIDX]);
+			}
+		}
+	}
+
+	if ($passThu == 1) {
+		$message = str_replace(array_merge($preArr, $postArr), '', $message);
+		$messSplit = explode('｜', $message);
+		$messSplit = array_values(array_filter($messSplit));
+		if ($count > 0 && $count <= 5) {
+			return $messSplit;
+		}
+	}
+	return array();
+}
+
+//************************************ ****************************************//
+//********************************* 字串處理函式 ********************************//
+//************************************ ****************************************//
+//------------------------ 取得並生成 SQL Query 字串 -------------------------
+function _fn_getQueryString($aRR = array(), $moDE = 'up')
+{
+	if (empty($aRR)) {
+		return false;
+	}
+	$intoQuery = '';
+	$valueQuery = '';
+	$queryStr = '';
+	foreach ($aRR as $key => $val) {
+		if ($moDE == 'up') {
+			$queryStr .= $key . "='" . $val . "',";
+		} else {
+			$intoQuery .= $key . ',';
+			$valueQuery .= "'" . $val . "',";
+		}
+	}
+	if ($moDE == 'up') {
+		$queryStr = substr($queryStr, 0, -1);
+		return $queryStr;
+	} else {
+		$intoQuery = substr($intoQuery, 0, -1);
+		$valueQuery = substr($valueQuery, 0, -1);
+		return array('intoQuery' => $intoQuery, 'valueQuery' => $valueQuery);
+	}
+}
+//------------------------ 將字串隱藏（加「*」處理） -------------------------
+
+function _fn_maskStringCustom($str = '')
+{
+	$len = mb_strlen($str, 'UTF-8');
+	// 條件 1：長度小於等於 0，直接回傳空字串
+	if ($len <= 0) {
+		return '';
+	}
+	// 條件 2：長度等於 1，直接以「*」代替
+	if ($len == 1) {
+		return '*';
+	}
+	// 條件 3：長度等於 2，僅保留第一個字元，第二個字元變成「*」
+	if ($len == 2) {
+		return mb_substr($str, 0, 1, 'UTF-8') . '*';
+	}
+	// 條件 4：長度大於 2，保留首尾，其餘變成「*」
+	$first = mb_substr($str, 0, 1, 'UTF-8');
+	$last = mb_substr($str, -1, 1, 'UTF-8');
+	$mask = str_repeat('*', $len - 2);
+	return $first . $mask . $last;
+}
+
+//************************************ ****************************************//
+//******************************** 時間軸操作函式 *******************************//
+//************************************ ****************************************//
+//----------------- 取得日期區間內的日期陣列（以日期為單位） ----------------------
+function _fn_getDateFromRange($startdate = '', $enddate = '')
+{
+	$stimestamp = strtotime($startdate);
+	$etimestamp = strtotime($enddate);
+	// 計算日期段內有多少天
+	$days = ($etimestamp - $stimestamp) / 86400 + 1;
+	// 保存每天日期
+	$date = array();
+	for ($i = 0; $i < $days; $i++) {
+		//$date[] = date('Y-m-d', $stimestamp + (86400 * $i));
+		$nowStamp = $stimestamp + (86400 * $i);
+		$date[] = array(
+			'year' => date('Y', $nowStamp),
+			'month' => date('m', $nowStamp),
+			'day' => date('d', $nowStamp),
+			'week' => date('w', $nowStamp)
+		);
+	}
+	return $date;
+}
+/**
+ * 計算文章建立至今過了多少小時（保留一位小數）
+ * 
+ * @param string|null $created_at 文章建立時間 (格式: yyyy-mm-dd hh:mm:ss)
+ * @return string 回傳格式化後的字串（例如: "5.3 小時前"）
+ */
+function _fn_hours_passed(?string $created_at): string
+{
+	// 1. 檢查是否為空值
+	if (empty($created_at)) {
+		return false;
+	}
+	if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $created_at)) {
+		$created_at = $created_at . " 00:00:00";
+	}
+
+	// 2. 將字串轉為時間戳記
+	$created_time = strtotime($created_at);
+
+	// 如果解析失敗（非合法時間格式），防錯回傳
+	if ($created_time === false) {
+		//return '時間格式錯誤';
+		return false;
+	}
+
+	// 3. 計算與當下的秒數差並轉為小時
+	$passed_hours = (time() - $created_time) / 3600;
+
+	// 4. 防止未來時間導致負數
+	if ($passed_hours < 0) {
+		$passed_hours = 0.0;
+	}
+
+	// 5. 格式化回傳
+	return number_format($passed_hours, 1, '.', '');
+}
+
+
+//************************************ ****************************************//
+//*************************** 人生第五季後備工作操作函式 **************************//
+//************************************ ****************************************//
+/**
+ * 執行單一排程的多對象、多通路通知觸發引擎
+ * 支援：1-會員個別發送 / 2-依課程群組學員發送 / 3-自選多位會員 / 4-關係管理者或講師發送
+ * 通路：noti(站內通知) / email(電子郵件) / sms(簡訊佇列) / line(LINE推播佇列)
+ */
+function _fn_execute_single_schedule($schID)
+{
+	$sch = DB->row("SELECT * FROM fsl_schedules WHERE sch_id = ?", array((int)$schID));
+	if (!$sch) return '找不到指定排程';
+
+	$targetType = (int)$sch['sch_target_type'];
+	$targetIds  = array_filter(array_map('intval', explode(',', (string)($sch['sch_target_ids'] ?? ''))));
+	$channels   = array_filter(array_map('trim', explode(',', (string)($sch['sch_channels'] ?? 'noti'))));
+
+	// 1. 解析接收者清單：['type' => 1(會員)|2(管理者/講師), 'id' => ..., 'name' => ..., 'email' => ..., 'phone' => ...]
+	$recipients = array();
+
+	if ($targetType === 1 || $targetType === 3) {
+		// 1-會員個別發送 / 3-自選多位會員
+		if (!empty($targetIds)) {
+			$inList = implode(',', $targetIds);
+			$mRows  = DB->query("SELECT mb_id, mb_name, mb_email, mb_cellphone FROM fsl_members WHERE mb_id IN ({$inList}) AND mb_status = 1");
+			if (is_array($mRows)) {
+				foreach ($mRows as $m) {
+					$recipients[] = array(
+						'type'  => 1,
+						'id'    => (int)$m['mb_id'],
+						'name'  => _fn_safe_dec_name($m['mb_name']),
+						'email' => _fn_safe_dec_name($m['mb_email']),
+						'phone' => _fn_safe_dec_name($m['mb_cellphone'])
+					);
+				}
+			}
+		}
+	} elseif ($targetType === 2) {
+		// 2-依群組（特定課程所有已報名付費學員）發送
+		if (!empty($targetIds)) {
+			$inList = implode(',', $targetIds);
+			$eRows  = DB->query("
+        SELECT DISTINCT m.mb_id, m.mb_name, m.mb_email, m.mb_cellphone
+        FROM fsl_course_enrolls e
+        INNER JOIN fsl_members m ON e.mb_id = m.mb_id
+        WHERE e.course_id IN ({$inList}) AND e.enr_pay_status IN (1, 2) AND e.enr_status IN (1, 2, 3) AND m.mb_status = 1
+      ");
+			if (is_array($eRows)) {
+				foreach ($eRows as $m) {
+					$recipients[] = array(
+						'type'  => 1,
+						'id'    => (int)$m['mb_id'],
+						'name'  => _fn_safe_dec_name($m['mb_name']),
+						'email' => _fn_safe_dec_name($m['mb_email']),
+						'phone' => _fn_safe_dec_name($m['mb_cellphone'])
+					);
+				}
+			}
+		}
+	} elseif ($targetType === 4) {
+		// 4-關係管理者或講師發送 (fsl_admin)
+		if (!empty($targetIds)) {
+			$inList = implode(',', $targetIds);
+			$aRows  = DB->query("SELECT ad_id, ad_name, ad_email FROM fsl_admin WHERE ad_id IN ({$inList}) AND ad_status = 1");
+			if (is_array($aRows)) {
+				foreach ($aRows as $a) {
+					$recipients[] = array(
+						'type'  => 2,
+						'id'    => (int)$a['ad_id'],
+						'name'  => $a['ad_name'],
+						'email' => $a['ad_email'] ?? '',
+						'phone' => ''
+					);
+				}
+			}
+		}
+	}
+
+	// 2. 取得課程名稱（供變數替換）
+	$courseTitle = '';
+	if (!empty($sch['course_id'])) {
+		$courseTitle = (string)DB->single("SELECT course_title FROM fsl_courses WHERE course_id = ?", array((int)$sch['course_id']));
+	}
+
+	// 3. 取得通知/郵件基礎模板（優先讀取 arti_keycode，否則用 sch_msg_title / sch_msg_body）
+	$baseTitle = (string)($sch['sch_msg_title'] ?? $sch['sch_title']);
+	$baseBody  = (string)($sch['sch_msg_body'] ?? '');
+	if (!empty($sch['arti_keycode'])) {
+		$tplRow = DB->row("SELECT arti_title, arti_body FROM fsl_articles WHERE UPPER(arti_keycode) = ? AND arti_status = 1 LIMIT 1", array(strtoupper($sch['arti_keycode'])));
+		if ($tplRow) {
+			$baseTitle = $tplRow['arti_title'];
+			$baseBody  = $tplRow['arti_body'];
+		}
+	}
+
+	// 4. 逐一針對每位接收者與每個通路執行派發
+	$okCount = 0;
+	$nowStr  = date('Y-m-d H:i:s');
+
+	foreach ($recipients as $rcp) {
+		$vars = array(
+			'member_name'  => $rcp['name'],
+			'member_email' => $rcp['email'],
+			'course_title' => $courseTitle,
+			'date'         => substr($sch['sch_start_at'], 0, 10),
+			'url'          => 'https://www.5slife.com/'
+		);
+
+		$rendered = function_exists('_fn_replace_tpl_vars')
+			? _fn_replace_tpl_vars(['title' => $baseTitle, 'body' => $baseBody], $vars)
+			: ['title' => $baseTitle, 'body' => $baseBody];
+
+		foreach ($channels as $ch) {
+			$sendStatus = 1;
+			$sendNote   = '發送成功';
+
+			if ($ch === 'noti') {
+				if ($rcp['type'] === 1) {
+					DB->insert('fsl_notifications', array(
+						'mb_id'       => $rcp['id'],
+						'no_category' => 1,
+						'no_title'    => $rendered['title'],
+						'no_content'  => strip_tags($rendered['body'])
+					));
+					$okCount++;
+				} else {
+					$sendNote = '管理者/講師僅透過外部信箱或通訊通知';
+				}
+			} elseif ($ch === 'email') {
+				if (!empty($rcp['email']) && filter_var($rcp['email'], FILTER_VALIDATE_EMAIL)) {
+					// 預留呼叫全站 SMTP / PHPMailer 發信函式
+					if (function_exists('_fn_send_mail')) {
+						$mailOk = _fn_send_mail($rcp['email'], $rcp['name'], $rendered['title'], $rendered['body']);
+						$sendStatus = $mailOk ? 1 : 0;
+						$sendNote   = $mailOk ? 'Email 寄送成功' : 'SMTP 寄送失敗';
+					} else {
+						$sendNote = 'Email 已排入發信佇列 (' . $rcp['email'] . ')';
+					}
+					if ($sendStatus === 1) $okCount++;
+				} else {
+					$sendStatus = 0;
+					$sendNote   = '缺少有效 Email 信箱';
+				}
+			} elseif ($ch === 'sms') {
+				// 預留手機簡訊閘道串接介面 (如三竹 / Twilio)
+				$sendStatus = 2; // 2-待串接外部API佇列
+				$sendNote   = '已寫入簡訊發送佇列（預留閘道接口，手機：' . ($rcp['phone'] ?: '未填') . '）';
+				$okCount++;
+			} elseif ($ch === 'line') {
+				// 預留 LINE Messaging API Push 推播介面
+				$sendStatus = 2; // 2-待串接外部API佇列
+				$sendNote   = '已寫入 LINE 官方推播佇列（預留 Messaging API 接口）';
+				$okCount++;
+			}
+
+			DB->insert('fsl_schedule_logs', array(
+				'sch_id'         => (int)$sch['sch_id'],
+				'recipient_type' => $rcp['type'],
+				'recipient_id'   => $rcp['id'],
+				'channel'        => $ch,
+				'send_status'    => $sendStatus,
+				'send_note'      => $sendNote
+			));
+		}
+	}
+
+	$summary = "目標 " . count($recipients) . " 位對象，共派發 {$okCount} 筆通路任務";
+	DB->update('fsl_schedules', array(
+		'sch_exec_status' => 1,
+		'sch_executed_at' => $nowStr,
+		'sch_exec_result' => $summary
+	), ['sch_id' => (int)$sch['sch_id']]);
+
+	return "排程執行完畢：{$summary}";
+}
+/**
+ * 依據開課起始日、每週上課日與總堂數，推算完整課程堂次時間表與日曆週期規則
+ *
+ * 適用場景：後台排程日曆同步、課程梯次結訓日計算、學員點名表產生、每堂課前自動提醒排程
+ *
+ * @param string      $startDate   開課起始日期 (YYYY-MM-DD)，若當日非上課日會自動順延至最近一個符合的星期幾
+ * @param string|null $startTime   上課開始時間 (HH:mm 或 HH:mm:ss)，預設 '09:00'
+ * @param string|null $onWeek      每週上課日，逗號分隔數字 (0=週日, 1=週一 ... 6=週六)，例如 '2,4'；留空則自動抓取起始日之星期幾
+ * @param int|null    $lessonCnt   課程總堂數，預設 1
+ * @param int|null    $durationMin 單堂課時長（分鐘），預設 60（最低 15 分鐘）
+ * @return array{
+ *   first: array{lesson_no: int, date: string, start_at: string, end_at: string},
+ *   endDate: string,
+ *   recurrence: array|null,
+ *   sessions: array<int, array{lesson_no: int, date: string, start_at: string, end_at: string}>
+ * }
+ *
+ * @example 範例一：取得結訓日期與逐堂上課明細（適用於課程管理、點名簽到表）
+ * $plan = _fn_calc_course_schedule('2026-12-01', '19:00', '2,4', 8, 120);
+ * echo $plan['first']['start_at']; // 輸出首堂精準時間：'2026-12-01 19:00:00'
+ * echo $plan['endDate'];           // 輸出最後一堂結訓日：'2026-12-24'
+ * foreach ($plan['sessions'] as $les) {
+ *   // 依序走訪第 1 ~ 8 堂：$les['lesson_no'], $les['date'], $les['start_at'], $les['end_at']
+ * }
+ *
+ * @example 範例二：產生 bs-calendar 週期展開規則（適用於日曆排程同步）
+ * $plan = _fn_calc_course_schedule($ss['sess_startdate'], $ss['sess_starttime'], $ss['sess_onweek'], $ss['sess_lesson'], $ss['sess_duration']);
+ * // 單堂課時 $plan['recurrence'] 為 null；多堂課時自動回傳 ['frequency' => 'weekly', 'interval' => 1, 'daysOfWeek' =>, 'count' => 8]
+ */
+
+function _fn_calc_course_schedule($startDate, $startTime = '09:00', $onWeek = '', $lessonCnt = 1, $durationMin = 60)
+{
+	$tStr      = !empty($startTime) ? substr(trim($startTime), 0, 5) . ':00' : '09:00:00';
+	$durMin    = max(15, (int)$durationMin);
+	$lessonCnt = max(1, (int)$lessonCnt);
+	$daysArr   = array_values(array_filter(array_map('trim', explode(',', (string)$onWeek)), fn($d) => $d !== '' && is_numeric($d)));
+	$daysOfWk  = array_map('intval', $daysArr);
+	if (empty($daysOfWk)) $daysOfWk = [(int)date('w', strtotime($startDate))];
+	sort($daysOfWk);
+
+	$recurrence = ($lessonCnt > 1) ? [
+		'frequency' => 'weekly',
+		'interval' => 1,
+		'daysOfWeek' => $daysOfWk,
+		'count' => $lessonCnt
+	] : null;
+	$sessions = [];
+	$curTs    = strtotime($startDate);
+	$guard    = 0;
+	while (count($sessions) < $lessonCnt && $guard < 1000) {
+		if (in_array((int)date('w', $curTs), $daysOfWk, true)) {
+			$dStr  = date('Y-m-d', $curTs);
+			$sAt   = $dStr . ' ' . $tStr;
+			$eAt   = date('Y-m-d H:i:s', strtotime($sAt . " +{$durMin} minutes"));
+			$sessions[] = ['lesson_no' => count($sessions) + 1, 'date' => $dStr, 'start_at' => $sAt, 'end_at' => $eAt];
+		}
+		$curTs = strtotime('+1 day', $curTs);
+		$guard++;
+	}
+	$first = $sessions[0] ?? ['date' => $startDate, 'start_at' => "$startDate $tStr", 'end_at' => date('Y-m-d H:i:s', strtotime("$startDate $tStr +{$durMin} minutes"))];
+	$last  = end($sessions) ?: $first;
+	return ['first' => $first, 'endDate' => $last['date'], 'recurrence' => $recurrence, 'sessions' => $sessions];
+}
+function _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData)
+{
+	$startDate = trim((string)($sessData['sess_startdate'] ?? ''));
+	if ($startDate === '') return 0;
+
+	$calc = _fn_calc_course_schedule(
+		$startDate,
+		$sessData['sess_starttime'] ?? '09:00',
+		$sessData['sess_onweek'] ?? '',
+		$sessData['sess_lesson'] ?? 1,
+		$sessData['sess_duration'] ?? 60
+	);
+
+	$lessons = count($calc['sessions']);
+	$batchNo = (int)($sessData['sess_batch'] ?? 1);
+	$subName = !empty($sessData['sess_altname']) ? $sessData['sess_altname'] : "第{$batchNo}梯次";
+	$locStr  = trim((string)($sessData['sess_location'] ?? '線上視訊會議室'));
+
+	foreach ($calc['sessions'] as $item) {
+		$lNo       = (int)$item['lesson_no'];
+		$lessonTag = ($lessons > 1) ? " 第{$lNo}/{$lessons}堂" : '';
+		$title     = "{$courseTitle} ({$subName}{$lessonTag})";
+
+		DB->insert('fsl_course_lessons', [
+			'course_id'     => (int)$courseId,
+			'sess_id'       => (int)$sessId,
+			'less_no'       => $lNo,
+			'less_title'    => $title,
+			'less_start_at' => $item['start_at'],
+			'less_end_at'   => $item['end_at'],
+			'less_location' => $locStr,
+			'less_status'   => 1
+		]);
+		$lessId = (int)DB->lastInsertId();
+
+		DB->insert('fsl_schedules', [
+			'sch_source'         => 2,
+			'course_id'          => (int)$courseId,
+			'cses_id'            => $lessId,
+			'sch_category'       => 'remind',
+			'sch_title'          => "【課前提醒】{$title}",
+			'sch_color'          => '#f59e0b',
+			'sch_start_at'       => date('Y-m-d H:i:s', strtotime($item['start_at'] . ' -1 day')),
+			'sch_end_at'         => $item['start_at'],
+			'sch_all_day'        => 0,
+			'sch_trigger_enable' => 1,
+			'sch_trigger_at'     => date('Y-m-d H:i:s', strtotime($item['start_at'] . ' -1 day')),
+			'sch_target_type'    => 2,
+			'sch_target_ids'     => (string)$courseId,
+			'sch_channels'       => 'noti,email',
+			'arti_keycode'       => 'NOTI_COURSE_START',
+			'sch_exec_status'    => 0
+		]);
+	}
+	return $lessons;
+}
+/**
+ * 當梯次日期、時間、上課星期、堂數或開放狀態修改時，重算並同步更新尚未上課的單堂課次與課前提醒
+ * （保留 less_status >= 2 已上完或延期紀錄，僅重整 less_status = 1 的未來課堂）
+ *
+ * @param int    $courseId    課程主鍵 ID
+ * @param int    $sessId      開課梯次主鍵 ID
+ * @param string $courseTitle 課程名稱
+ * @param array  $sessData    最新梯次資料陣列
+ * @return int                重新產生的課堂筆數
+ */
+function _fn_sync_course_lessons($courseId, $sessId, $courseTitle, $sessData)
+{
+	if ($courseId <= 0 || $sessId <= 0) return 0;
+
+	// 1. 撈出該梯次所有「尚未上課 (less_status = 1)」的單堂課次 ID，連同其尚未執行的課前提醒排程一併清除
+	$pendingLessons = DB->query(
+		"SELECT less_id FROM fsl_course_lessons WHERE course_id = ? AND sess_id = ? AND less_status = 1",
+		array((int)$courseId, (int)$sessId)
+	);
+	if (is_array($pendingLessons) && !empty($pendingLessons)) {
+		$lessIds = array_column($pendingLessons, 'less_id');
+		$inList  = implode(',', array_map('intval', $lessIds));
+		DB->query("DELETE FROM fsl_schedules WHERE sch_source = 2 AND cses_id IN ({$inList}) AND sch_exec_status = 0");
+		DB->query("DELETE FROM fsl_course_lessons WHERE less_id IN ({$inList})");
+	}
+
+	// 2. 若梯次狀態為停開或刪除 (0 或 9)，則不再重新產生課堂
+	$sessStatus = (int)($sessData['sess_status'] ?? 1);
+	if ($sessStatus === 0 || $sessStatus === 9) {
+		return 0;
+	}
+
+	// 3. 依最新梯次參數重新展開寫入 fsl_course_lessons 與課前提醒排程
+	return _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData);
+}
+
+/**
+ * 依據課程梯次設定，自動展開各堂課起訖時間並批次寫入全站排程表 (fsl_schedules)
+ * 同時為每堂課建立開課前 24 小時的課前提醒通知觸發排程 (sch_source = 2)
+ *
+ * @param int    $courseId    課程主鍵 ID (對應 fsl_courses.course_id)
+ * @param int    $sessId      開課梯次主鍵 ID (對應 fsl_course_sessions.sess_id)
+ * @param string $courseTitle 課程名稱 (用於組裝排程標題)
+ * @param array  $sessData    梯次資料陣列，需包含 sess_startdate、sess_starttime、sess_onweek、sess_lesson、sess_duration、sess_batch、sess_altname
+ * @return int                實際寫入 fsl_schedules 的堂數筆數
+ */
+function _fn_insert_session_schedules($courseId, $sessId, $courseTitle, $sessData)
+{
+	$startDate = trim((string)($sessData['sess_startdate'] ?? ''));
+	if ($startDate === '') return 0;
+
+	$calc = _fn_calc_course_schedule(
+		$startDate,
+		$sessData['sess_starttime'] ?? '09:00',
+		$sessData['sess_onweek'] ?? '',
+		$sessData['sess_lesson'] ?? 1,
+		$sessData['sess_duration'] ?? 60
+	);
+
+	$lessons = count($calc['sessions']);
+	$batchNo = (int)($sessData['sess_batch'] ?? 1);
+	$subName = !empty($sessData['sess_altname']) ? $sessData['sess_altname'] : "第{$batchNo}梯次";
+
+	foreach ($calc['sessions'] as $item) {
+		$lessonTag = ($lessons > 1) ? " 第{$item['lesson_no']}/{$lessons}堂" : '';
+		$trigAt    = date('Y-m-d H:i:s', strtotime($item['start_at'] . ' -1 day'));
+
+		DB->insert('fsl_schedules', [
+			'sch_source'         => 2,
+			'course_id'          => (int)$courseId,
+			'cses_id'            => (int)$sessId,
+			'sch_category'       => 'course',
+			'sch_title'          => "【課堂】{$courseTitle} ({$subName}{$lessonTag})",
+			'sch_color'          => '#3b82f6',
+			'sch_start_at'       => $item['start_at'],
+			'sch_end_at'         => $item['end_at'],
+			'sch_all_day'        => 0,
+			'sch_trigger_enable' => 1,
+			'sch_trigger_at'     => $trigAt,
+			'sch_target_type'    => 2,
+			'sch_target_ids'     => (string)$courseId,
+			'sch_channels'       => 'noti,email',
+			'arti_keycode'       => 'NOTI_COURSE_START',
+			'sch_exec_status'    => 0
+		]);
+	}
+	return $lessons;
+}
+/**
+ * 當梯次日期、時間、上課星期或堂數修改時，重算並同步更新尚未執行的日曆排程
+ * （保留 sch_exec_status = 1 已完課紀錄，僅重整 sch_exec_status = 0 的未來排程）
+ *
+ * @param int    $courseId    課程主鍵 ID
+ * @param int    $sessId      開課梯次主鍵 ID
+ * @param string $courseTitle 課程名稱
+ * @param array  $sessData    最新梯次資料陣列
+ * @return int                重新產生的排程堂數
+ */
+function _fn_sync_session_schedules($courseId, $sessId, $courseTitle, $sessData)
+{
+	if ($courseId <= 0 || $sessId <= 0) return 0;
+
+	// 1. 清除該梯次所有「尚未執行/未上課 (sch_exec_status = 0)」的系統自動排程
+	DB->query(
+		"DELETE FROM fsl_schedules WHERE sch_source = 2 AND course_id = ? AND cses_id = ? AND sch_exec_status = 0",
+		array((int)$courseId, (int)$sessId)
+	);
+
+	// 2. 若梯次狀態為停開或刪除 (0 或 9)，則不再重新產生排程
+	$sessStatus = (int)($sessData['sess_status'] ?? 1);
+	if ($sessStatus === 0 || $sessStatus === 9) {
+		return 0;
+	}
+
+	// 3. 依最新開課日期、星期與總堂數重新展開寫入 fsl_schedules
+	return _fn_insert_session_schedules($courseId, $sessId, $courseTitle, $sessData);
+}
+
+
+/**
+ * 通用資格與優惠條件規則驗證引擎
+ * @param object DB          PDO 資料庫物件
+ * @param int    $mb_id       會員 ID
+ * @param int    $target_type 1=課程方案, 2=禮品優惠, 3=限定素材
+ * @param int    $target_id   目標主鍵 ID
+ * @return array ['pass' => bool, 'message' => string]
+ */
+function _fn_checkEligibility($pdoDB, $mb_id, $target_type, $target_id)
+{
+	$rules = DB->query(
+		"SELECT * FROM fsl_eligibility_rules WHERE erule_target_type = ? AND erule_target_id = ? AND erule_status = 1 ORDER BY erule_sort ASC, erule_id ASC",
+		array((int)$target_type, (int)$target_id)
+	);
+
+	// 若無設定任何限制條件，直接放行
+	if (empty($rules) || !is_array($rules)) {
+		return array('pass' => true, 'message' => '');
+	}
+
+	// 預先撈取會員基本資料（含加密欄位解密）
+	$member = ($mb_id > 0) ? DB->row("SELECT * FROM fsl_members WHERE mb_id = ?", array((int)$mb_id)) : null;
+	if (!$member) {
+		return array('pass' => false, 'message' => '請先登入會員帳號以驗證優惠資格！');
+	}
+
+	foreach ($rules as $r) {
+		$type = trim((string)$r['erule_type']);
+		$op   = strtoupper(trim((string)$r['erule_operator']));
+		$val  = trim((string)$r['erule_val']);
+		$msg  = trim((string)$r['erule_fail_msg']) ?: '您目前不符合此優惠方案的適用條件。';
+		$ok   = false;
+
+		switch ($type) {
+			// 1. 報名/活動時間區間 (BETWEEN: 2026-11-01 00:00:00,2026-11-30 23:59:59)
+			case 'time_range':
+				$parts = array_map('trim', explode(',', $val));
+				if (count($parts) === 2) {
+					$nowTs = time();
+					$ok = ($nowTs >= strtotime($parts[0]) && $nowTs <= strtotime($parts[1]));
+				}
+				break;
+
+			// 2. 會員性別 (F / M / N)
+			case 'gender':
+				$mbGender = strtoupper(trim((string)($member['mb_gender'] ?? 'N')));
+				$allowArr = array_map('trim', explode(',', strtoupper($val)));
+				$ok = ($op === 'NOT_IN' || $op === '!=')
+					? !in_array($mbGender, $allowArr, true)
+					: in_array($mbGender, $allowArr, true);
+				break;
+
+			// 3. 當月壽星驗證 (比對 fsl_members.mb_birth 的月份)
+			case 'birthday_month':
+				if (!empty($member['mb_birth'])) {
+					$birthMonth = (int)date('m', strtotime($member['mb_birth']));
+					$nowMonth   = (int)date('m');
+					$ok = ($birthMonth === $nowMonth);
+				}
+				break;
+
+			// 4. 居住城市篩選 (例如：01,02 代表台北市、新北市)
+			case 'city':
+				$mbCity   = trim((string)($member['mb_city'] ?? ''));
+				$cityList = array_map('trim', explode(',', $val));
+				$ok = ($mbCity !== '') && (
+					($op === 'NOT_IN' || $op === '!=')
+					? !in_array($mbCity, $cityList, true)
+					: in_array($mbCity, $cityList, true)
+				);
+				break;
+
+			// 5. 會員等級門檻 (mb_level)
+			case 'mb_level':
+				$mbLvl = (int)($member['mb_level'] ?? 1);
+				if ($op === '>=') $ok = ($mbLvl >= (int)$val);
+				elseif ($op === '<=') $ok = ($mbLvl <= (int)$val);
+				elseif ($op === 'IN') $ok = in_array((string)$mbLvl, array_map('trim', explode(',', $val)), true);
+				else $ok = ($mbLvl === (int)$val);
+				break;
+
+			// 6. MySQL 累計消費金額門檻查詢 (fsl_orders)
+			case 'total_spent':
+				$spent = (float)DB->single(
+					"SELECT COALESCE(SUM(ord_total), 0) FROM fsl_orders WHERE mb_id = ? AND ord_status IN (2, 3, 4)",
+					array((int)$mb_id)
+				);
+				$ok = ($op === '<=') ? ($spent <= (float)$val) : ($spent >= (float)$val);
+				break;
+
+			// 7. 身分證字號尾數篩選 (例如：1,3,5,7,9 代表奇數尾號)
+			case 'id_last_digit':
+				if (!empty($member['mb_idno'])) {
+					$deIdNo    = _fn_safe_dec_name($member['mb_idno']);
+					$lastDigit = substr(trim($deIdNo), -1);
+					$allowDigs = array_map('trim', explode(',', $val));
+					$ok = in_array($lastDigit, $allowDigs, true);
+				}
+				break;
+
+			// 8. 白名單自訂 PHP 擴充函式 (例如 erule_val = '_fn_custom_rule_vip_first_order')
+			case 'php_callback':
+				if (preg_match('/^_fn_custom_rule_[a-zA-Z0-9_]+$/', $val) && function_exists($val)) {
+					$ok = (bool)$val($pdoDB, $member, $target_id);
+				}
+				break;
+		}
+
+		// 只要有任何一條規則未通過，立即中斷並回傳該條規則的專屬提示警語
+		if (!$ok) {
+			return array('pass' => false, 'message' => $msg);
+		}
+	}
+
+	return array('pass' => true, 'message' => '');
+}
+
+
+function _fn_get_pointinfo($mb_id, $syncMember = false, $dbObj = null)
+{
+	$mb_id = (int)$mb_id;
+	$emptyInfo = array(
+		'available'    => 0,
+		'total_earned' => 0,
+		'total_spent'  => 0,
+		'last_balance' => 0,
+		'record_count' => 0
+	);
+	if ($mb_id <= 0) {
+		return $emptyInfo;
+	}
+
+	// 同時相容後台 DB 常數與前台 $DB 變數
+	/*
+		$db = $dbObj ?: (defined('DB') ? DB : ($GLOBALS['DB'] ?? null));
+		if (!$db) {
+			return $emptyInfo;
+		}
+		*/
+	// 1. 從 fsl_points 有效流水帳彙算總淨額、總入帳與總支出
+	$row = DB->row(
+		"SELECT
+				COALESCE(SUM(pt_trade), 0) AS net_available,
+				COALESCE(SUM(CASE WHEN pt_trade > 0 THEN pt_trade ELSE 0 END), 0) AS total_earned,
+				COALESCE(SUM(CASE WHEN pt_trade < 0 THEN ABS(pt_trade) ELSE 0 END), 0) AS total_spent,
+				COUNT(pt_id) AS record_count
+			FROM fsl_points
+			WHERE mb_id = ? AND pt_status = 1",
+		array($mb_id)
+	);
+
+	// 2. 取得最新一筆有效的流水帳結餘欄位 (pt_available)
+	$lastBal = (int)DB->single(
+		"SELECT pt_available FROM fsl_points WHERE mb_id = ? AND pt_status = 1 ORDER BY pt_id DESC LIMIT 1",
+		array($mb_id)
+	);
+
+	$available = max(0, (int)($row['net_available'] ?? 0));
+
+	// 3. 若開啟校準，則將 fsl_members.mb_points 同步為流水帳彙算出的精準餘額
+	if ($syncMember) {
+		DB->query("UPDATE fsl_members SET mb_points = ? WHERE mb_id = ?", array($available, $mb_id));
+	}
+
+	return array(
+		'available'    => $available,
+		'total_earned' => (int)($row['total_earned'] ?? 0),
+		'total_spent'  => (int)($row['total_spent'] ?? 0),
+		'last_balance' => $lastBal,
+		'record_count' => (int)($row['record_count'] ?? 0)
+	);
+}
+
+
+
+/**
+ * 自動應答機器人引擎：比對會員訊息並依權重隨機挑選不同口吻/語氣回覆寫入 fsl_messages
+ *
+ * @param int $triggerMsgId 會員剛發送的訊息 ID (fsl_messages.msg_id)
+ * @return array ['matched' => bool, 'robot_id' => int, 'reply_msg_id' => int, 'tone' => string]
+ */
+function _fn_robot_auto_reply($triggerMsgId)
+{
+	$triggerMsgId = (int)$triggerMsgId;
+	if ($triggerMsgId <= 0) {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	// 防護 1：檢查全站自動應答總開關（fsl_sysconfig 若設定為 '0' 則暫停自動應答）
+	$sysRobotCfg = DB->getConfigVal('mess_robot');
+	if (is_array($sysRobotCfg) && isset($sysRobotCfg['config_value']) && (string)$sysRobotCfg['config_value'] === '0') {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	// 查詢觸發的會員訊息（必須放在防護 2 之前）
+	$msgRow = DB->row("SELECT * FROM fsl_messages WHERE msg_id = ? AND msg_status = 1", array($triggerMsgId));
+	if (!$msgRow || (int)$msgRow['sender_type'] !== 1) {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	$threadId = ((int)$msgRow['parent_id'] > 0) ? (int)$msgRow['parent_id'] : $triggerMsgId;
+
+	// 防護 2：若該對話串已經有「後台真人管理員 (sender_type=2)」回覆過，機器人自動退場不插嘴
+	if ((int)$msgRow['parent_id'] > 0) {
+		$hasHumanAdminReplied = (int)DB->single(
+			"SELECT COUNT(*) FROM fsl_messages WHERE parent_id = ? AND sender_type = 2 AND msg_status = 1",
+			array($threadId)
+		);
+		if ($hasHumanAdminReplied > 0) {
+			return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+		}
+	}
+
+	$mbId    = (int)$msgRow['sender_id'];
+	$msgCat  = (int)$msgRow['msg_category'];
+	$rawText = mb_strtolower(trim($msgRow['msg_title'] . ' ' . strip_tags((string)$msgRow['msg_content'])), 'UTF-8');
+
+	if ($rawText === '') {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	// 撈取啟用中的自動應答規則（限定全分類通用 0 或符合當前訊息分類）
+	$rules = DB->query("
+    SELECT *
+    FROM fsl_robot
+    WHERE rob_status = 1 AND (rob_category = 0 OR rob_category = ?)
+    ORDER BY rob_priority ASC, rob_id ASC
+  ", array($msgCat));
+
+	if (!is_array($rules) || empty($rules)) {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	$bestRule  = null;
+	$bestScore = 0;
+
+	foreach ($rules as $rule) {
+		$kwStr = trim((string)($rule['rob_keywords'] ?? ''));
+		if ($kwStr === '') continue;
+
+		$kwList = array_filter(array_map('trim', preg_split('/[,，、\n]+/u', mb_strtolower($kwStr, 'UTF-8'))));
+		if (empty($kwList)) continue;
+
+		$matchMode = (int)($rule['rob_match_mode'] ?? 1);
+		$hitCount  = 0;
+		foreach ($kwList as $kw) {
+			if ($kw !== '' && mb_strpos($rawText, $kw, 0, 'UTF-8') !== false) {
+				$hitCount++;
+			}
+		}
+
+		$score = 0;
+		if ($matchMode === 1) {
+			if ($hitCount > 0) {
+				$score = ($hitCount * 20) + max(1, (200 - (int)$rule['rob_priority']) / 10);
+			}
+		} elseif ($matchMode === 2) {
+			if ($hitCount === count($kwList)) {
+				$score = ($hitCount * 35) + max(1, (200 - (int)$rule['rob_priority']) / 10);
+			}
+		} elseif ($matchMode === 3) {
+			$topicLow = mb_strtolower(trim((string)$rule['rob_topic']), 'UTF-8');
+			similar_text($rawText, $topicLow, $simPct);
+			if ($hitCount > 0 || $simPct >= 45) {
+				$score = ($hitCount * 15) + $simPct + max(1, (200 - (int)$rule['rob_priority']) / 10);
+			}
+		}
+
+		if ($score > $bestScore) {
+			$bestScore = $score;
+			$bestRule  = $rule;
+		}
+	}
+
+	if (!$bestRule) {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	$replies = json_decode((string)$bestRule['rob_replies'], true);
+	if (!is_array($replies) || empty($replies)) {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	// 依權重進行隨機抽樣 (Weighted Random)
+	$totalWeight = 0;
+	foreach ($replies as $rep) {
+		$totalWeight += max(1, (int)($rep['weight'] ?? 10));
+	}
+	$randPoint = mt_rand(1, $totalWeight);
+	$cursor    = 0;
+	$chosen    = $replies;
+
+	foreach ($replies as $rep) {
+		$cursor += max(1, (int)($rep['weight'] ?? 10));
+		if ($randPoint <= $cursor) {
+			$chosen = $rep;
+			break;
+		}
+	}
+
+	$replyText = trim((string)($chosen['content'] ?? ''));
+	$toneTag   = trim((string)($chosen['tone'] ?? '標準應答'));
+	if ($replyText === '') {
+		return array('matched' => false, 'robot_id' => 0, 'reply_msg_id' => 0, 'tone' => '');
+	}
+
+	// 替換個人化動態變數（{會員姓名}、{日期}、{語氣標籤}、{會員等級}、{可用點數}、{最近訂單編號}）
+	$mbName   = '學員';
+	$mbLvlTxt = '一般會員';
+	$availPts = '0';
+	$lastOrd  = '無近期訂單';
+
+	if ($mbId > 0) {
+		$mbRow = DB->row("SELECT mb_name, mb_level FROM fsl_members WHERE mb_id = ?", array($mbId));
+		if ($mbRow) {
+			if (!empty($mbRow['mb_name'])) {
+				$dec = _fn_safe_dec_name($mbRow['mb_name']);
+				if (!empty($dec)) $mbName = $dec;
+			}
+			$lvlMap   = array(1 => '一般會員', 2 => '進階學員', 3 => '黃金高階 VIP', 4 => '黑鑽尊享 VIP');
+			$mbLvlTxt = $lvlMap[(int)($mbRow['mb_level'] ?? 1)] ?? '一般會員';
+		}
+		if (function_exists('_fn_get_pointinfo')) {
+			$ptInfo   = _fn_get_pointinfo($mbId);
+			$availPts = number_format((int)($ptInfo['available'] ?? 0));
+		}
+		$ordNo = DB->single("SELECT ord_no FROM fsl_orders WHERE mb_id = ? ORDER BY ord_id DESC LIMIT 1", array($mbId));
+		if (!empty($ordNo)) $lastOrd = $ordNo;
+	}
+
+	$replyText = str_replace(
+		array('{會員姓名}', '{日期}', '{語氣標籤}', '{會員等級}', '{可用點數}', '{最近訂單編號}'),
+		array($mbName, date('Y-m-d'), $toneTag, $mbLvlTxt, $availPts, $lastOrd),
+		$replyText
+	);
+
+	$nowStr = date('Y-m-d H:i:s');
+	$robId  = (int)$bestRule['rob_id'];
+
+	DB->insert('fsl_messages', array(
+		'parent_id'         => $threadId,
+		'msg_created'       => $nowStr,
+		'msg_category'      => $msgCat,
+		'sender_type'       => 3, // 3 = 自動應答機器人
+		'sender_id'         => $robId,
+		'target_mode'       => 2,
+		'target_mb_ids'     => json_encode(array($mbId)),
+		'msg_title'         => 'Re: ' . $msgRow['msg_title'],
+		'msg_content'       => $replyText,
+		'msg_attachment'    => 'robot_tone:' . $toneTag,
+		'msg_reply_status'  => 2,
+		'msg_last_reply_at' => $nowStr,
+		'msg_status'        => 1
+	));
+	$replyMsgId = (int)DB->lastInsertId();
+
+	// 更新主對話串狀態（若規則設定 need_human=1 則維持 0-待後台回覆，否則標記 2-機器人已自動回覆）
+	$newThreadStatus = ((int)($bestRule['rob_need_human'] ?? 0) === 1) ? 0 : 2;
+	DB->update('fsl_messages', array(
+		'msg_reply_status'  => $newThreadStatus,
+		'msg_last_reply_at' => $nowStr
+	), array('msg_id' => $threadId));
+
+	// 累加規則命中次數
+	DB->query("UPDATE fsl_robot SET rob_hit_count = rob_hit_count + 1 WHERE rob_id = ?", array($robId));
+
+	return array(
+		'matched'      => true,
+		'robot_id'     => $robId,
+		'reply_msg_id' => $replyMsgId,
+		'tone'         => $toneTag
+	);
+}
+
+
+
+/**
+ * 透過系統內建雙層快取 (_fn_getCachedJsonData) 讀取操作紀錄樣板字典
+ * (註：若 common.lib.php 位於 5sladmin/includeFiles/ 而 jsonFiles/ 位於 5sladmin/jsonFiles/，dirname(__DIR__) . '/jsonFiles/op_log_templates.json' 會精準指向 5sladmin/jsonFiles/op_log_templates.json；若 jsonFiles/ 位於網站根目錄，則改為 dirname(__DIR__, 2) . '/jsonFiles/op_log_templates.json' 即可。)
+ */
+function _fn_get_op_log_dict(): array
+{
+	$jsonPath = dirname(__DIR__) . '/jsonFiles/op_log_templates.json';
+	return function_exists('_fn_getCachedJsonData') ? _fn_getCachedJsonData($jsonPath) : [];
+}
+/**
+ * 寫入極簡純數字操作紀錄（自動偵測前台會員 $_SESSION['mbID'] / 後台管理員 $_SESSION['SESS_AD_ID']）
+ */
+function _fn_write_op_log(int $type, int $code, array $params = [], ?int $forceRole = null, ?int $forceOpId = null): bool
+{
+	try {
+		if ($forceRole !== null) {
+			$role = $forceRole;
+			$opId = (int)($forceOpId ?? 0);
+		} elseif (!empty($_SESSION['SESS_AD_ID'])) {
+			$role = 2; // 後台管理員
+			$opId = (int)$_SESSION['SESS_AD_ID'];
+		} elseif (!empty($_SESSION['mbID']) || !empty($_SESSION['SESS_MB_ID']) || !empty($_SESSION['mb_id'])) {
+			$role = 1; // 前台會員
+			$opId = (int)($_SESSION['mbID'] ?? $_SESSION['SESS_MB_ID'] ?? $_SESSION['mb_id']);
+		} else {
+			$role = 0; // 系統排程 / 未登入訪客
+			$opId = 0;
+		}
+
+		$paramJson = !empty($params) ? json_encode(array_values($params), JSON_UNESCAPED_UNICODE) : null;
+		if ($paramJson !== null && mb_strlen($paramJson) > 250) {
+			$paramJson = mb_substr($paramJson, 0, 250);
+		}
+
+		DB->insert('fsl_op_logs', [
+			'log_at'     => date('Y-m-d H:i:s'),
+			'op_role'    => $role,
+			'op_id'      => $opId,
+			'log_type'   => $type,
+			'log_code'   => $code,
+			'log_params' => $paramJson,
+			'log_ip'     => $_SERVER['REMOTE_ADDR'] ?? null
+		]);
+		return true;
+	} catch (Throwable $e) {
+		return false;
+	}
+}
+
+/**
+ * 依據快取字典還原單筆操作紀錄的完整敘述、模組名稱與重要等級
+ */
+function _fn_format_op_log_row(int $type, int $code, string $operatorLabel, ?string $paramJson): array
+{
+	$dict     = _fn_get_op_log_dict();
+	$typeNode = $dict[(string)$type] ?? null;
+	$codeNode = $typeNode['codes'][(string)$code] ?? null;
+
+	$typeName   = $typeNode['name'] ?? "分類 #{$type}";
+	$moduleName = $codeNode['module'] ?? "代碼 #{$code}";
+	$level      = (int)($codeNode['level'] ?? 1);
+	$template   = $codeNode['tpl'] ?? "操作者 {{operator}} 執行了動作 ({$type}-{$code})。";
+
+	$text = str_replace('{{operator}}', $operatorLabel, $template);
+	$arr  = $paramJson ? (json_decode($paramJson, true) ?: []) : [];
+	foreach ($arr as $idx => $val) {
+		$text = str_replace('{{array' . ($idx + 1) . '}}', (string)$val, $text);
+	}
+	$text = preg_replace('/\{\{array\d+\}\}/', '—', $text);
+
+	return [
+		'type_name'   => $typeName,
+		'module_name' => $moduleName,
+		'level'       => $level,
+		'text'        => $text
+	];
+}
+
+
+/**
+ * 為已報名學員向 Zoom 專業版註冊會議參加者，取得個人專屬加密加入連結並推播通知
+ */
+function _fn_enroll_register_zoom(int $enrId, bool $sendNoti = true): array
+{
+	require_once(__DIR__ . '/zoom_api.inc.php');
+
+	$row = DB->row("
+    SELECT e.*, s.sess_batch, s.sess_startdate, s.sess_starttime,
+           s.sess_meetingid, s.sess_passcode, s.sess_join_url, s.sess_approval,
+           c.course_title,
+           m.mb_name, m.mb_email
+    FROM fsl_course_enrolls e
+    INNER JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
+    LEFT JOIN fsl_courses c ON e.course_id = c.course_id
+    LEFT JOIN fsl_members m ON e.mb_id = m.mb_id
+    WHERE e.enr_id = ?
+  ", [$enrId]);
+
+	if (!$row) {
+		return ['ok' => false, 'zoom_url' => '', 'msg' => '找不到指定的報名紀錄！'];
+	}
+
+	$meetId   = preg_replace('/\s+/', '', (string)($row['sess_meetingid'] ?? ''));
+	$baseJoin = trim((string)($row['sess_join_url'] ?? ''));
+	if ($meetId === '' && $baseJoin === '') {
+		return ['ok' => false, 'zoom_url' => '', 'msg' => '此梯次尚未建立 Zoom 會議室！'];
+	}
+
+	$decName  = _fn_safe_dec_name($row['mb_name'] ?? '') ?: ('學員 #' . $row['mb_id']);
+	$decEmail = _fn_safe_dec_name($row['mb_email'] ?? '');
+	$finalUrl = '';
+
+	if ($meetId !== '' && $decEmail !== '' && function_exists('_fn_zoom_add_registrant')) {
+		$regRes = _fn_zoom_add_registrant($meetId, $decEmail, $decName, 'FSL學員');
+		if ($regRes['ok'] && !empty($regRes['join_url'])) {
+			$finalUrl = $regRes['join_url'];
+		}
+	}
+
+	if ($finalUrl === '' && $baseJoin !== '') {
+		$sep     = (strpos($baseJoin, '?') !== false) ? '&' : '?';
+		$authSig = substr(hash_hmac('sha256', $row['sess_id'] . '_' . $enrId . '_' . $row['mb_id'], 'FSL_ZOOM_AUTH'), 0, 16);
+		$finalUrl = $baseJoin . $sep . "fsl_enr={$enrId}&auth={$authSig}";
+	}
+
+	$nowStr  = date('Y-m-d H:i:s');
+	$sentCnt = (int)($row['enr_link_sent_cnt'] ?? 0) + 1;
+
+	DB->update('fsl_course_enrolls', [
+		'enr_zoom_url'      => $finalUrl,
+		'enr_link_sent_at'  => $nowStr,
+		'enr_link_sent_cnt' => $sentCnt
+	], ['enr_id' => $enrId]);
+
+	if ($sendNoti) {
+		$cTitle    = $row['course_title'] ?? '課程直播';
+		$batchNo   = (int)$row['sess_batch'];
+		$meetPwd   = $row['sess_passcode'] ?? '';
+		$startTime = ($row['sess_startdate'] ?? '') . ' ' . substr((string)($row['sess_starttime'] ?? ''), 0, 5);
+
+		$notiTitle = "【上課通知】《{$cTitle}》第 {$batchNo} 梯 Zoom 專屬教室連結";
+		$notiBody  = "親愛的 {$decName} 您好，您報名的《{$cTitle}》（第 {$batchNo} 梯，開課時間：{$startTime}）已完成 Zoom 會議室註冊。\n"
+			. "會議室 ID：{$meetId}｜密碼：{$meetPwd}\n"
+			. "您的個人專屬進入連結（請勿轉傳）：{$finalUrl}";
+
+		try {
+			DB->insert('fsl_notifications', [
+				'mb_id'       => (int)$row['mb_id'],
+				'no_category' => 2,
+				'no_title'    => $notiTitle,
+				'no_content'  => $notiBody
+			]);
+			//派發 Zoom 專屬教室連結時同步 LINE 推播
+			if (function_exists('_fn_send_line_push')) {
+				//_fn_send_line_push((int)$row['mb_id'], $notiTitle . "\n\n" . $notiBody);
+			}
+		} catch (Throwable $e) {
+		}
+	}
+
+	return ['ok' => true, 'zoom_url' => $finalUrl, 'sent_cnt' => $sentCnt, 'sent_at' => $nowStr, 'msg' => '已完成 Zoom 會議註冊並派發專屬連結'];
+}
+
+
+/**
+ * 透過 LINE Messaging API Push 發送一對一即時通知給已綁定 LINE 的會員
+ * @param int|string $mbIdOrSub 傳入會員整數 mb_id 或直接傳入 U 開頭的 mb_linesub
+ * @param string     $text      要發送的純文字訊息內容
+ * @return array ['ok' => bool, 'msg' => string]
+ */
+function _fn_send_line_push($mbIdOrSub, string $text): array
+{
+	require_once(__DIR__ . '/oauth_config.inc.php');
+
+	if (!defined('LINE_MSG_ACCESS_TOKEN') || LINE_MSG_ACCESS_TOKEN === '') {
+		return ['ok' => false, 'msg' => '尚未設定 LINE_MSG_ACCESS_TOKEN'];
+	}
+
+	$lineSub = '';
+	if (is_int($mbIdOrSub) || ctype_digit((string)$mbIdOrSub)) {
+		$mbId = (int)$mbIdOrSub;
+		if ($mbId > 0) {
+			$lineSub = trim((string)DB->single("SELECT mb_linesub FROM fsl_members WHERE mb_id = ?", [$mbId]));
+		}
+	} else {
+		$lineSub = trim((string)$mbIdOrSub);
+	}
+
+	if ($lineSub === '') {
+		return ['ok' => false, 'msg' => '該會員尚未綁定 LINE 帳號，略過 LINE 推播'];
+	}
+
+	$pushUrl = 'https://' . 'api.line.me' . '/v2/bot/message/push';
+	$payload = json_encode([
+		'to'       => $lineSub,
+		'messages' => [
+			[
+				'type' => 'text',
+				'text' => $text
+			]
+		]
+	], JSON_UNESCAPED_UNICODE);
+
+	$ch = curl_init($pushUrl);
+	curl_setopt_array($ch, [
+		CURLOPT_POST           => true,
+		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_TIMEOUT        => 12,
+		CURLOPT_HTTPHEADER     => [
+			'Content-Type: application/json',
+			'Authorization: Bearer ' . LINE_MSG_ACCESS_TOKEN
+		],
+		CURLOPT_POSTFIELDS     => $payload
+	]);
+	$resp     = curl_exec($ch);
+	$httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+	curl_close($ch);
+
+	if ($httpCode === 200) {
+		return ['ok' => true, 'msg' => 'LINE 推播發送成功'];
+	}
+
+	$errData = json_decode((string)$resp, true) ?: [];
+	$errMsg  = $errData['message'] ?? "HTTP {$httpCode}";
+	return ['ok' => false, 'msg' => "LINE 推播失敗（可能尚未加入官方帳號好友）：{$errMsg}"];
+}

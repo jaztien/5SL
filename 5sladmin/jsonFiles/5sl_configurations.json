@@ -256,7 +256,7 @@
         },
         "sys_stopdirto": {
             "config_crypt": "0",
-            "config_value": "https://fullhouse.com.tw",
+            "config_value": "https://www.5seasonlife.com/maintenance",
             "config_autoload": "1"
         },
         "sys_version": {
@@ -273,37 +273,37 @@
     "image": {
         "image_title": {
             "config_crypt": "0",
-            "config_value": "",
+            "config_value": "zh-TW",
             "config_autoload": "1"
         },
         "md_photoW": {
             "config_crypt": "0",
-            "config_value": "",
+            "config_value": "800",
             "config_autoload": "1"
         },
         "md_photoH": {
             "config_crypt": "0",
-            "config_value": "",
+            "config_value": "600",
             "config_autoload": "1"
         },
         "md_thumbMW": {
             "config_crypt": "0",
-            "config_value": "",
+            "config_value": "400",
             "config_autoload": "1"
         },
         "md_thumbMH": {
             "config_crypt": "0",
-            "config_value": "",
+            "config_value": "300",
             "config_autoload": "1"
         },
         "md_thumbSW": {
             "config_crypt": "0",
-            "config_value": "",
+            "config_value": "200",
             "config_autoload": "1"
         },
         "md_thumbSH": {
             "config_crypt": "0",
-            "config_value": "",
+            "config_value": "150",
             "config_autoload": "1"
         }
     },
@@ -311,6 +311,13 @@
         "line_oa_basic_id": {
             "config_crypt": "0",
             "config_value": "@129jtpwk",
+            "config_autoload": "1"
+        }
+    },
+    "slp": {
+        "slp_test": {
+            "config_crypt": "0",
+            "config_value": "1",
             "config_autoload": "1"
         }
     }

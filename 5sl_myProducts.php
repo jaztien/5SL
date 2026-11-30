@@ -193,7 +193,7 @@ foreach ($raw_resources as $rr) {
 
 <div class="container my-5 py-4">
     <div class="row g-4 mt-2">
-        
+
         <!-- 左側：會員中心共用子導航列 -->
         <div class="col-md-4 col-lg-3">
             <?php include_once '5sl_include_subnavi.php'; ?>
@@ -203,7 +203,7 @@ foreach ($raw_resources as $rr) {
         <div class="col-md-8 col-lg-9">
             <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 600px;">
                 <div class="card-body p-0">
-                    
+
                     <!-- 頁面主標題 -->
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
                         <div>
@@ -231,7 +231,7 @@ foreach ($raw_resources as $rr) {
                         <div class="col-sm-4">
                             <div class="p-3 rounded-3 bg-light border h-100">
                                 <div class="text-muted small mb-1">線上課程 / 服務</div>
-                                <div class="fw-bold fs-5 text-dark"><?php echo count($my_courses); ?> 門課程 <span class="fs-6 fw-normal text-muted">/ <?php echo count($my_consults); ?> 筆預約</span></div>
+                                <div class="fw-bold fs-5 text-dark"><?php echo count($my_courses); ?> 門課程 <span class="fs-6 fw-normal text-muted">/ <?php echo count($my_consult_bookings); ?> 筆預約</span></div>
                                 <div class="small text-success mt-1" style="font-size: 0.75rem;"><i class="bi bi-graph-up-arrow me-1"></i>平均完成度 <?php echo $avg_progress; ?>%</div>
                             </div>
                         </div>
@@ -276,7 +276,7 @@ foreach ($raw_resources as $rr) {
                              區塊 1：線上課程 / 服務進度 (學習進度、到期日、預約記錄)
                              ============================================================ -->
                         <div class="tab-pane fade show active" id="progress-pane" role="tabpanel" tabindex="0">
-                            
+
                             <h6 class="fw-bold text-dark mb-3"><i class="bi bi-play-btn-fill me-2 text-primary"></i>已購線上課程進度</h6>
                             <div class="row g-3 mb-4">
                                 <?php if (empty($my_courses)): ?>
@@ -323,12 +323,12 @@ foreach ($raw_resources as $rr) {
                                                         $personalZoomUrl = trim((string)($mc['enr_zoom_url'] ?: ($mc['sess_join_url'] ?? '')));
                                                     ?>
                                                         <button type="button"
-                                                                class="btn btn-dark btn-sm w-100 fw-bold btn-open-media"
-                                                                data-title="<?php echo htmlspecialchars($mc['course_title'] . " - 第 {$next_unit} 單元", ENT_QUOTES, 'UTF-8'); ?>"
-                                                                data-type="video"
-                                                                data-meeting-id="<?php echo htmlspecialchars($mc['sess_meetingid'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                                data-meeting-pwd="<?php echo htmlspecialchars($mc['sess_passcode'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                                data-meeting-url="<?php echo htmlspecialchars($personalZoomUrl, ENT_QUOTES, 'UTF-8'); ?>">
+                                                            class="btn btn-dark btn-sm w-100 fw-bold btn-open-media"
+                                                            data-title="<?php echo htmlspecialchars($mc['course_title'] . " - 第 {$next_unit} 單元", ENT_QUOTES, 'UTF-8'); ?>"
+                                                            data-type="video"
+                                                            data-meeting-id="<?php echo htmlspecialchars($mc['sess_meetingid'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                            data-meeting-pwd="<?php echo htmlspecialchars($mc['sess_passcode'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                            data-meeting-url="<?php echo htmlspecialchars($personalZoomUrl, ENT_QUOTES, 'UTF-8'); ?>">
                                                             <i class="bi bi-play-circle me-1 text-warning"></i>繼續上課
                                                         </button>
                                                     <?php endif; ?>
@@ -459,7 +459,7 @@ foreach ($raw_resources as $rr) {
                                         $type_badges = [
                                             1 => ['label' => '文字專文', 'cls' => 'bg-success',          'icon' => 'bi-file-earmark-text-fill'],
                                             2 => ['label' => '圖檔教材', 'cls' => 'bg-primary',          'icon' => 'bi-image-fill'],
-                                            3 => ['label' => '文書簡報', 'cls' => 'bg-warning text-dark','icon' => 'bi-file-earmark-pdf-fill'],
+                                            3 => ['label' => '文書簡報', 'cls' => 'bg-warning text-dark', 'icon' => 'bi-file-earmark-pdf-fill'],
                                             4 => ['label' => 'YouTube 視訊', 'cls' => 'bg-danger',       'icon' => 'bi-youtube'],
                                             5 => ['label' => '私房音檔', 'cls' => 'bg-info text-dark',   'icon' => 'bi-headphones'],
                                         ];
@@ -513,26 +513,26 @@ foreach ($raw_resources as $rr) {
                                                         <?php if ($can_unlock): ?>
                                                             <?php if ((int)$res['res_can_preview'] === 1): ?>
                                                                 <button type="button"
-                                                                        class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-use-resource"
-                                                                        data-res-id="<?php echo $rid; ?>"
-                                                                        data-mode="preview">
+                                                                    class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-use-resource"
+                                                                    data-res-id="<?php echo $rid; ?>"
+                                                                    data-mode="preview">
                                                                     <i class="bi bi-play-circle me-1"></i>線上觀看 / 閱讀
                                                                 </button>
                                                             <?php endif; ?>
                                                             <?php if ((int)$res['res_can_download'] === 1): ?>
                                                                 <button type="button"
-                                                                        class="btn btn-warning text-dark btn-sm <?php echo ((int)$res['res_can_preview'] === 1) ? '' : 'flex-grow-1'; ?> fw-bold btn-use-resource"
-                                                                        data-res-id="<?php echo $rid; ?>"
-                                                                        data-mode="download">
+                                                                    class="btn btn-warning text-dark btn-sm <?php echo ((int)$res['res_can_preview'] === 1) ? '' : 'flex-grow-1'; ?> fw-bold btn-use-resource"
+                                                                    data-res-id="<?php echo $rid; ?>"
+                                                                    data-mode="download">
                                                                     <i class="bi bi-download me-1"></i>下載檔案
                                                                 </button>
                                                             <?php endif; ?>
                                                         <?php elseif ($cost_pts > 0): ?>
                                                             <button type="button"
-                                                                    class="btn btn-warning text-dark btn-sm w-100 fw-bold btn-redeem-resource"
-                                                                    data-res-id="<?php echo $rid; ?>"
-                                                                    data-pts="<?php echo $cost_pts; ?>"
-                                                                    data-title="<?php echo htmlspecialchars($res['res_title'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                                class="btn btn-warning text-dark btn-sm w-100 fw-bold btn-redeem-resource"
+                                                                data-res-id="<?php echo $rid; ?>"
+                                                                data-pts="<?php echo $cost_pts; ?>"
+                                                                data-title="<?php echo htmlspecialchars($res['res_title'], ENT_QUOTES, 'UTF-8'); ?>">
                                                                 <i class="bi bi-coin me-1"></i>使用 <?php echo number_format($cost_pts); ?> PTS 兌換解鎖
                                                             </button>
                                                         <?php else: ?>
@@ -555,7 +555,7 @@ foreach ($raw_resources as $rr) {
                              ============================================================ -->
                         <div class="tab-pane fade" id="subscription-pane" role="tabpanel" tabindex="0">
                             <div class="row g-4">
-                                
+
                                 <!-- 左側：目前訂閱方案與操作按鈕 -->
                                 <div class="col-lg-7">
                                     <div class="p-4 border rounded-3 bg-light h-100">
@@ -565,7 +565,7 @@ foreach ($raw_resources as $rr) {
                                         </div>
                                         <h5 class="fw-bold text-dark mb-1">年度尊榮全通方案 (Annual VIP)</h5>
                                         <p class="text-muted small mb-3">包含全站限定影音、原始碼下載庫及每季一次一對一架構顧問諮詢。</p>
-                                        
+
                                         <div class="bg-white p-3 rounded border mb-4 small">
                                             <div class="d-flex justify-content-between py-1 border-bottom">
                                                 <span class="text-muted">計費週期與金額</span>
@@ -600,7 +600,7 @@ foreach ($raw_resources as $rr) {
                                     <div class="p-4 border rounded-3 bg-white h-100 d-flex flex-column justify-content-between">
                                         <div>
                                             <h6 class="fw-bold text-dark mb-3"><i class="bi bi-credit-card-fill me-2 text-warning"></i>預設自動扣款信用卡</h6>
-                                            
+
                                             <!-- 黑金虛擬信用卡視覺 -->
                                             <div class="p-3 rounded-3 text-white mb-3 shadow-sm" style="background: linear-gradient(135deg, #1e2125 0%, #343a40 100%); border: 1px solid #ffc107;">
                                                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -615,7 +615,7 @@ foreach ($raw_resources as $rr) {
                                             </div>
                                             <p class="text-muted small mb-3">您的卡片資訊均透過 SSL 256-bit 加密並由合規金流商代碼化（Tokenization）託管，本系統不儲存完整卡號。</p>
                                         </div>
-                                        
+
                                         <button type="button" class="btn btn-outline-dark fw-bold w-100 btn-sm py-2" data-bs-toggle="modal" data-bs-target="#updateCardModal">
                                             <i class="bi bi-pencil-square me-1"></i>更新信用卡資訊
                                         </button>
@@ -630,7 +630,7 @@ foreach ($raw_resources as $rr) {
                 </div>
             </div>
         </div>
-        
+
     </div>
 </div>
 
@@ -846,10 +846,12 @@ foreach ($raw_resources as $rr) {
         border: 1px solid #dee2e6;
         transition: all 0.2s ease;
     }
+
     #productsTab .nav-link:hover {
         background-color: #e9ecef;
         color: #212529;
     }
+
     #productsTab .nav-link.active {
         background-color: #212529 !important;
         color: #ffc107 !important;
@@ -861,117 +863,119 @@ foreach ($raw_resources as $rr) {
 <?php include_once '5sl_include_footer.php'; ?>
 
 <script>
-$(function() {
-    // 1. 通用提示框控制
-    function showProductsAlert(type, msg) {
-        const $box = $('#productsAlertBox');
-        const $icon = $('#productsAlertIcon');
-        $box.removeClass('d-none alert-success alert-danger alert-warning').addClass('d-flex');
-        $icon.removeClass('bi-check-circle-fill bi-exclamation-triangle-fill');
+    $(function() {
+        // 1. 通用提示框控制
+        function showProductsAlert(type, msg) {
+            const $box = $('#productsAlertBox');
+            const $icon = $('#productsAlertIcon');
+            $box.removeClass('d-none alert-success alert-danger alert-warning').addClass('d-flex');
+            $icon.removeClass('bi-check-circle-fill bi-exclamation-triangle-fill');
 
-        if (type === 'success') {
-            $box.addClass('alert-success');
-            $icon.addClass('bi-check-circle-fill');
-        } else if (type === 'warning') {
-            $box.addClass('alert-warning');
-            $icon.addClass('bi-exclamation-triangle-fill');
-        } else {
-            $box.addClass('alert-danger');
-            $icon.addClass('bi-exclamation-triangle-fill');
-        }
-        $('#productsAlertMsg').text(msg);
-        $('html, body').animate({ scrollTop: $box.offset().top - 120 }, 300);
-    }
-
-    // 2. 限定內容專區分類篩選器
-    $('#exclusiveFilterGroup button').on('click', function() {
-        $('#exclusiveFilterGroup button').removeClass('btn-dark active').addClass('btn-outline-secondary');
-        $(this).removeClass('btn-outline-secondary').addClass('btn-dark active');
-
-        const filter = $(this).attr('data-filter');
-        if (filter === 'all') {
-            $('.exclusive-item').fadeIn(200);
-        } else {
-            $('.exclusive-item').hide();
-            $(`.exclusive-item[data-category="${filter}"]`).fadeIn(200);
-        }
-    });
-
-    // 3. 課程素材線上預覽 / 檔案下載（串接 act_access_resource）
-    $(document).on('click', '.btn-use-resource', function() {
-        const resId   = $(this).attr('data-res-id');
-        const useMode = $(this).attr('data-mode') || 'preview';
-
-        if (window.fslLoader) window.fslLoader.show();
-
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_access_resource',
-            res_id: resId,
-            use_mode: useMode
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-
-            if (res.success !== 1) {
-                showProductsAlert('danger', res.message || '無法存取此素材資源');
-                return;
+            if (type === 'success') {
+                $box.addClass('alert-success');
+                $icon.addClass('bi-check-circle-fill');
+            } else if (type === 'warning') {
+                $box.addClass('alert-warning');
+                $icon.addClass('bi-exclamation-triangle-fill');
+            } else {
+                $box.addClass('alert-danger');
+                $icon.addClass('bi-exclamation-triangle-fill');
             }
+            $('#productsAlertMsg').text(msg);
+            $('html, body').animate({
+                scrollTop: $box.offset().top - 120
+            }, 300);
+        }
 
-            // 若為直接下載檔案模式
-            if (useMode === 'download' && res.res_media_url) {
-                showProductsAlert('success', `權限驗證通過！正在為您開啟/下載「${res.res_title}」（剩餘額度：${res.remain_str}）`);
-                window.open(res.res_media_url, '_blank');
-                return;
+        // 2. 限定內容專區分類篩選器
+        $('#exclusiveFilterGroup button').on('click', function() {
+            $('#exclusiveFilterGroup button').removeClass('btn-dark active').addClass('btn-outline-secondary');
+            $(this).removeClass('btn-outline-secondary').addClass('btn-dark active');
+
+            const filter = $(this).attr('data-filter');
+            if (filter === 'all') {
+                $('.exclusive-item').fadeIn(200);
+            } else {
+                $('.exclusive-item').hide();
+                $(`.exclusive-item[data-category="${filter}"]`).fadeIn(200);
             }
+        });
 
-            // 線上預覽模式：依 res_type 渲染對應播放器或閱讀器
-            $('#mediaModalTitle').text(res.res_title);
-            let contentHtml = '';
-            const rType = parseInt(res.res_type, 10);
-            const mUrl  = res.res_media_url || '';
+        // 3. 課程素材線上預覽 / 檔案下載（串接 act_access_resource）
+        $(document).on('click', '.btn-use-resource', function() {
+            const resId = $(this).attr('data-res-id');
+            const useMode = $(this).attr('data-mode') || 'preview';
 
-            if (rType === 4) {
-                // YouTube 視訊自動轉換為 embed 播放器
-                //let ytId = '';
-                let finalEmbedUrl = '';
-                const m = mUrl.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                if (m && m[1]) {
-                    //ytId = m[1];
-                    var embedPath = "em" + "bed";
-                    finalEmbedUrl = "https://youtube.com" + "/" + embedPath + "/" + m[1];
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_access_resource',
+                res_id: resId,
+                use_mode: useMode
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+
+                if (res.success !== 1) {
+                    showProductsAlert('danger', res.message || '無法存取此素材資源');
+                    return;
                 }
-                contentHtml = finalEmbedUrl
-                    ? `<div class="ratio ratio-16x9 bg-black rounded overflow-hidden">`
-                        + `<iframe src="`+ finalEmbedUrl +`" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share; compute-pressure" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>`
-                        + `</iframe></div>`
-                    : `<div class="p-4 text-warning">無法解析 YouTube 影片網址</div>`;
-            } else if (rType === 5) {
-                // 私房音檔播放器
-                contentHtml = `
+
+                // 若為直接下載檔案模式
+                if (useMode === 'download' && res.res_media_url) {
+                    showProductsAlert('success', `權限驗證通過！正在為您開啟/下載「${res.res_title}」（剩餘額度：${res.remain_str}）`);
+                    window.open(res.res_media_url, '_blank');
+                    return;
+                }
+
+                // 線上預覽模式：依 res_type 渲染對應播放器或閱讀器
+                $('#mediaModalTitle').text(res.res_title);
+                let contentHtml = '';
+                const rType = parseInt(res.res_type, 10);
+                const mUrl = res.res_media_url || '';
+
+                if (rType === 4) {
+                    // YouTube 視訊自動轉換為 embed 播放器
+                    //let ytId = '';
+                    let finalEmbedUrl = '';
+                    const m = mUrl.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                    if (m && m[1]) {
+                        //ytId = m[1];
+                        var embedPath = "em" + "bed";
+                        finalEmbedUrl = "https://youtube.com" + "/" + embedPath + "/" + m[1];
+                    }
+                    contentHtml = finalEmbedUrl ?
+                        `<div class="ratio ratio-16x9 bg-black rounded overflow-hidden">` +
+                        `<iframe src="` + finalEmbedUrl + `" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share; compute-pressure" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>` +
+                        `</iframe></div>` :
+                        `<div class="p-4 text-warning">無法解析 YouTube 影片網址</div>`;
+                } else if (rType === 5) {
+                    // 私房音檔播放器
+                    contentHtml = `
                     <div class="p-4 bg-black rounded border border-secondary text-center">
                         <i class="bi bi-soundwave display-3 text-info mb-3 d-block"></i>
                         <h6 class="text-white mb-3">${$('<div>').text(res.res_title).html()}</h6>
                         <audio controls autoplay class="w-100"><source src="${mUrl}"></audio>
                     </div>`;
-            } else if (rType === 2) {
-                // 高解析圖檔預覽
-                contentHtml = `<div class="text-center"><img src="${mUrl}" class="img-fluid rounded shadow" style="max-height: 480px;" alt="素材圖檔"></div>`;
-            } else if (rType === 3) {
-                // 文書簡報檔案 (PDF 可內嵌預覽，PPT/DOC 提供安全下載鈕)
-                const isPdf = (res.res_file_ext || '').toUpperCase() === 'PDF' || mUrl.toLowerCase().endsWith('.pdf');
-                contentHtml = isPdf
-                    ? `<div class="ratio ratio-16x9 bg-white rounded overflow-hidden"><iframe src="${mUrl}"></iframe></div>`
-                    : `<div class="p-4 bg-black rounded border border-secondary text-center">
+                } else if (rType === 2) {
+                    // 高解析圖檔預覽
+                    contentHtml = `<div class="text-center"><img src="${mUrl}" class="img-fluid rounded shadow" style="max-height: 480px;" alt="素材圖檔"></div>`;
+                } else if (rType === 3) {
+                    // 文書簡報檔案 (PDF 可內嵌預覽，PPT/DOC 提供安全下載鈕)
+                    const isPdf = (res.res_file_ext || '').toUpperCase() === 'PDF' || mUrl.toLowerCase().endsWith('.pdf');
+                    contentHtml = isPdf ?
+                        `<div class="ratio ratio-16x9 bg-white rounded overflow-hidden"><iframe src="${mUrl}"></iframe></div>` :
+                        `<div class="p-4 bg-black rounded border border-secondary text-center">
                            <i class="bi bi-file-earmark-slides display-3 text-warning mb-2 d-block"></i>
                            <p class="text-white mb-3">文書簡報檔案 (${res.res_file_ext}) 已準備就緒</p>
                            ${res.can_download === 1 ? `<a href="${mUrl}" target="_blank" class="btn btn-warning text-dark fw-bold px-4"><i class="bi bi-download me-1"></i>立即下載檔案</a>` : ''}
                        </div>`;
-            } else {
-                // 文字專文閱讀器
-                contentHtml = `<div class="text-start p-4 bg-white text-dark rounded lh-lg" style="max-height: 440px; overflow-y: auto;">${res.res_body}</div>`;
-            }
+                } else {
+                    // 文字專文閱讀器
+                    contentHtml = `<div class="text-start p-4 bg-white text-dark rounded lh-lg" style="max-height: 440px; overflow-y: auto;">${res.res_body}</div>`;
+                }
 
-            // 底部加入「好評按讚 / 負評」互動列
-            const rateBarHtml = `
+                // 底部加入「好評按讚 / 負評」互動列
+                const rateBarHtml = `
                 <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-secondary text-start small">
                     <span class="text-white-50">使用額度狀態：<strong class="text-warning">${res.remain_str}</strong></span>
                     <div class="d-flex align-items-center gap-2">
@@ -985,280 +989,280 @@ $(function() {
                     </div>
                 </div>`;
 
-            $('#mediaModalBody').html(contentHtml + rateBarHtml);
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('exclusiveMediaModal')).show();
-        }, 'json');
-    });
-    // 確保會員關閉預覽彈窗時影片聲音也會立刻停止
-    $('#consoleInstantModal, #exclusiveMediaModal').on('hidden.bs.modal', function() {
-        $(this).find('.modal-body').empty();
-    });
+                $('#mediaModalBody').html(contentHtml + rateBarHtml);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('exclusiveMediaModal')).show();
+            }, 'json');
+        });
+        // 確保會員關閉預覽彈窗時影片聲音也會立刻停止
+        $('#consoleInstantModal, #exclusiveMediaModal').on('hidden.bs.modal', function() {
+            $(this).find('.modal-body').empty();
+        });
 
-    // 4. PTS 點數兌換解鎖素材 (act_redeem_resource)
-    $(document).on('click', '.btn-redeem-resource', function() {
-        const resId = $(this).attr('data-res-id');
-        const pts   = $(this).attr('data-pts');
-        const title = $(this).attr('data-title');
+        // 4. PTS 點數兌換解鎖素材 (act_redeem_resource)
+        $(document).on('click', '.btn-redeem-resource', function() {
+            const resId = $(this).attr('data-res-id');
+            const pts = $(this).attr('data-pts');
+            const title = $(this).attr('data-title');
 
-        if (!confirm(`確定要使用 ${pts} PTS 紅利點數兌換解鎖「${title}」嗎？`)) return;
-        if (window.fslLoader) window.fslLoader.show();
+            if (!confirm(`確定要使用 ${pts} PTS 紅利點數兌換解鎖「${title}」嗎？`)) return;
+            if (window.fslLoader) window.fslLoader.show();
 
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_redeem_resource',
-            res_id: resId
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (res.success === 1) {
-                alert(res.message);
-                window.location.reload();
-            } else {
-                showProductsAlert('danger', res.message || '兌換失敗，請稍後再試。');
-            }
-        }, 'json');
-    });
-
-    // 5. 素材按讚/負評評價 (act_rate_resource)
-    $(document).on('click', '.btn-rate-res', function() {
-        const resId = $(this).attr('data-res-id');
-        const vote  = $(this).attr('data-vote');
-
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_rate_resource',
-            res_id: resId,
-            vote: vote
-        }, function(res) {
-            if (res.success === 1) {
-                $('#modalTopCount').text(res.res_ratetop);
-                $(`#resTopCount_${resId}`).text(res.res_ratetop);
-            } else {
-                alert(res.message);
-            }
-        }, 'json');
-    });
-
-
-    // 5. 顧問服務自助改期互動（支援現有空檔直接換時段 + 無合適時段自動轉客服協調工單）
-    const openSlotsByCourse = <?php echo json_encode((object)$open_slots_by_course, JSON_UNESCAPED_UNICODE); ?>;
-
-    $(document).on('click', '.btn-open-reschedule', function() {
-        const enrId    = $(this).attr('data-enr-id');
-        const courseId = $(this).attr('data-course-id');
-        const title    = $(this).attr('data-service');
-        const currTime = $(this).attr('data-curr-time');
-
-        $('#rescheduleEnrId').val(enrId);
-        $('#rescheduleServiceTitle').text(title);
-        $('#rescheduleCurrentTime').text(currTime);
-
-        // 重置自訂時段輸入區
-        $('#customTimeRequestBox').addClass('d-none');
-        $('#inputCustomTimeNote').prop('required', false).val('');
-        $('#btnConfirmReschedule').prop('disabled', false).text('確認變更時段');
-
-        const $select = $('#selectNewSessionSlot');
-        $select.empty();
-
-        const slots = openSlotsByCourse[courseId] || [];
-        if (slots.length === 0) {
-            $select.append('<option value="">-- 目前無既定空檔，請選擇下方另訂時段 --</option>');
-        } else {
-            $select.append('<option value="">-- 請選擇新的顧問開放時段 --</option>');
-            slots.forEach(function(s) {
-                $select.append(`<option value="${s.sess_id}">${s.label}</option>`);
-            });
-        }
-
-        // 固定在最尾端加入「無合適時段，請聯絡另訂時段」選項
-        $select.append('<option value="custom_request">無合適時段，請聯絡另訂時段</option>');
-
-        const rModal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
-        rModal.show();
-    });
-
-    // 監聽下拉選單切換：若選中「無合適時段」，展開期望時段輸入框
-    $('#selectNewSessionSlot').on('change', function() {
-        const val = $(this).val();
-        if (val === 'custom_request') {
-            $('#customTimeRequestBox').removeClass('d-none');
-            $('#inputCustomTimeNote').prop('required', true).focus();
-            $('#btnConfirmReschedule').text('送出另訂時段協調申請');
-        } else {
-            $('#customTimeRequestBox').addClass('d-none');
-            $('#inputCustomTimeNote').prop('required', false);
-            $('#btnConfirmReschedule').text('確認變更時段');
-        }
-    });
-
-    // 送出改期表單（自動分流「直接換時段」或「另訂時段客服工單」）
-    $('#formSubmitReschedule').on('submit', function(e) {
-        e.preventDefault();
-        const enrId      = $('#rescheduleEnrId').val();
-        const newSessId  = $('#selectNewSessionSlot').val();
-        const customNote = $('#inputCustomTimeNote').val().trim();
-
-        if (!newSessId) {
-            alert('請先從下拉選單選擇一個選項！');
-            return;
-        }
-        if (newSessId === 'custom_request' && !customNote) {
-            alert('請填寫您方便的期望時段與需求說明！');
-            $('#inputCustomTimeNote').focus();
-            return;
-        }
-
-        bootstrap.Modal.getInstance(document.getElementById('rescheduleModal')).hide();
-        if (window.fslLoader) window.fslLoader.show();
-
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_reschedule_session',
-            enr_id: enrId,
-            new_sess_id: newSessId,
-            custom_note: customNote
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (res.success === 1) {
-                const $row = $(`#consultRow_${enrId}`);
-                if (res.mode === 'custom_request') {
-                    // 狀態徽章改為「申請改期協調中」，並停用重複點擊
-                    $row.find('td:eq(3)').html('<span class="badge bg-warning text-dark">改期時段協調中</span>');
-                    $row.find('.btn-open-reschedule').prop('disabled', true).text('已送出協調');
-                    showProductsAlert('warning', res.message);
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_redeem_resource',
+                res_id: resId
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) {
+                    alert(res.message);
+                    window.location.reload();
                 } else {
-                    // 直接更新表格內的預約時段
-                    $row.find('.consult-time-cell').text(res.new_time_str);
-                    $row.find('.btn-open-reschedule').attr('data-curr-time', res.new_time_str);
-                    showProductsAlert('success', res.message);
+                    showProductsAlert('danger', res.message || '兌換失敗，請稍後再試。');
                 }
-            } else {
-                showProductsAlert('danger', res.message || '時段變更失敗，請稍後再試。');
-            }
-        }, 'json').fail(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            showProductsAlert('danger', '網路連線異常，請稍後再試。');
+            }, 'json');
         });
-    });
 
+        // 5. 素材按讚/負評評價 (act_rate_resource)
+        $(document).on('click', '.btn-rate-res', function() {
+            const resId = $(this).attr('data-res-id');
+            const vote = $(this).attr('data-vote');
 
-    // 6. 送出一對一顧問諮詢預約申請（執行前先確認詢問 -> 呼叫 act_consult_apply）
-    $('#formBookConsult').on('submit', function(e) {
-        e.preventDefault();
-        const schId = $('#bookSchSelect').val();
-        const topic = $('#bookTopicInput').val().trim();
-        const note  = $('#bookTopicNote').val().trim();
-
-        if (!schId || !topic) {
-            alert('請選擇開放時段並填寫欲諮詢的主題！');
-            return;
-        }
-        if (!confirm('確定要送出此時段的一對一顧問諮詢預約申請嗎？')) return;
-
-        bootstrap.Modal.getInstance(document.getElementById('bookConsultModal')).hide();
-        if (window.fslLoader) window.fslLoader.show();
-
-        $.post('./funcFiles/5sl_act_member.php', {
-            action: 'act_consult_apply',
-            sch_id: schId,
-            bkg_topic: topic,
-            bkg_note: note
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (res.success === 1) {
-                alert(res.message);
-                window.location.reload();
-            } else {
-                showProductsAlert('danger', res.message || '預約申請送出失敗，請稍後再試。');
-            }
-        }, 'json').fail(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            showProductsAlert('danger', '網路連線異常，請稍後再試。');
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_rate_resource',
+                res_id: resId,
+                vote: vote
+            }, function(res) {
+                if (res.success === 1) {
+                    $('#modalTopCount').text(res.res_ratetop);
+                    $(`#resTopCount_${resId}`).text(res.res_ratetop);
+                } else {
+                    alert(res.message);
+                }
+            }, 'json');
         });
-    });
 
 
-    // 7. 訂閱管理：立即手動續費
-    $('#btnManualRenew').on('click', function() {
-        if (window.fslLoader) window.fslLoader.show();
-        setTimeout(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            $('#nextBillingDateText').text('2028/05/15');
-            showProductsAlert('success', '手動續費成功！您的年度尊榮全通方案已延長一年至 2028/05/14。');
-        }, 700);
-    });
+        // 5. 顧問服務自助改期互動（支援現有空檔直接換時段 + 無合適時段自動轉客服協調工單）
+        const openSlotsByCourse = <?php echo json_encode((object)($open_slots_by_course ?? []), JSON_UNESCAPED_UNICODE); ?>;
 
-    // 8. 訂閱管理：取消 / 恢復自動續訂切換
-    let isAutoRenewActive = true;
-    $('#btnToggleCancelSub').on('click', function() {
-        const $btn = $(this);
-        if (window.fslLoader) window.fslLoader.show();
+        $(document).on('click', '.btn-open-reschedule', function() {
+            const enrId = $(this).attr('data-enr-id');
+            const courseId = $(this).attr('data-course-id');
+            const title = $(this).attr('data-service');
+            const currTime = $(this).attr('data-curr-time');
 
-        setTimeout(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            if (isAutoRenewActive) {
-                isAutoRenewActive = false;
-                $('#subStatusBadge').removeClass('bg-success').addClass('bg-secondary').html('<i class="bi bi-pause-circle-fill me-1"></i>自動續訂已取消');
-                $btn.removeClass('btn-outline-danger').addClass('btn-success').text('重新啟用自動續訂');
-                showProductsAlert('warning', '您已取消下期自動續訂。您仍可完整享有目前訂閱權益直到 2027/05/14 到期為止。');
+            $('#rescheduleEnrId').val(enrId);
+            $('#rescheduleServiceTitle').text(title);
+            $('#rescheduleCurrentTime').text(currTime);
+
+            // 重置自訂時段輸入區
+            $('#customTimeRequestBox').addClass('d-none');
+            $('#inputCustomTimeNote').prop('required', false).val('');
+            $('#btnConfirmReschedule').prop('disabled', false).text('確認變更時段');
+
+            const $select = $('#selectNewSessionSlot');
+            $select.empty();
+
+            const slots = openSlotsByCourse[courseId] || [];
+            if (slots.length === 0) {
+                $select.append('<option value="">-- 目前無既定空檔，請選擇下方另訂時段 --</option>');
             } else {
-                isAutoRenewActive = true;
-                $('#subStatusBadge').removeClass('bg-secondary').addClass('bg-success').html('<i class="bi bi-check-circle-fill me-1"></i>自動續訂啟用中');
-                $btn.removeClass('btn-success').addClass('btn-outline-danger').text('取消自動續訂');
-                showProductsAlert('success', '已重新啟用自動續訂服務！您的會員權益將無縫延續。');
+                $select.append('<option value="">-- 請選擇新的顧問開放時段 --</option>');
+                slots.forEach(function(s) {
+                    $select.append(`<option value="${s.sess_id}">${s.label}</option>`);
+                });
             }
-        }, 600);
-    });
 
-    // 9. 訂閱管理：更新信用卡資訊
-    $('#inputCardNumber').on('input', function() {
-        let val = $(this).val().replace(/\D/g, '').substring(0, 16);
-        $(this).val(val.replace(/(.{4})/g, '$1 ').trim());
-    });
+            // 固定在最尾端加入「無合適時段，請聯絡另訂時段」選項
+            $select.append('<option value="custom_request">無合適時段，請聯絡另訂時段</option>');
 
-    $('#inputCardExpiry').on('input', function() {
-        let val = $(this).val().replace(/\D/g, '').substring(0, 4);
-        if (val.length >= 3) {
-            $(this).val(val.substring(0, 2) + '/' + val.substring(2));
-        } else {
-            $(this).val(val);
-        }
-    });
+            const rModal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+            rModal.show();
+        });
 
-    $('#formUpdateCreditCard').on('submit', function(e) {
-        e.preventDefault();
-        const rawCard = $('#inputCardNumber').val().replace(/\s+/g, '');
-        const expiry = $('#inputCardExpiry').val();
+        // 監聽下拉選單切換：若選中「無合適時段」，展開期望時段輸入框
+        $('#selectNewSessionSlot').on('change', function() {
+            const val = $(this).val();
+            if (val === 'custom_request') {
+                $('#customTimeRequestBox').removeClass('d-none');
+                $('#inputCustomTimeNote').prop('required', true).focus();
+                $('#btnConfirmReschedule').text('送出另訂時段協調申請');
+            } else {
+                $('#customTimeRequestBox').addClass('d-none');
+                $('#inputCustomTimeNote').prop('required', false);
+                $('#btnConfirmReschedule').text('確認變更時段');
+            }
+        });
 
-        if (rawCard.length < 16) {
-            alert('請輸入完整的 16 碼信用卡號！');
-            return;
-        }
+        // 送出改期表單（自動分流「直接換時段」或「另訂時段客服工單」）
+        $('#formSubmitReschedule').on('submit', function(e) {
+            e.preventDefault();
+            const enrId = $('#rescheduleEnrId').val();
+            const newSessId = $('#selectNewSessionSlot').val();
+            const customNote = $('#inputCustomTimeNote').val().trim();
 
-        const last4 = rawCard.slice(-4);
-        bootstrap.Modal.getInstance(document.getElementById('updateCardModal')).hide();
-        if (window.fslLoader) window.fslLoader.show();
+            if (!newSessId) {
+                alert('請先從下拉選單選擇一個選項！');
+                return;
+            }
+            if (newSessId === 'custom_request' && !customNote) {
+                alert('請填寫您方便的期望時段與需求說明！');
+                $('#inputCustomTimeNote').focus();
+                return;
+            }
 
-        setTimeout(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            $('#cardMaskDisplay').text(`•••• •••• •••• ${last4}`);
-            $('#cardExpiryDisplay').text(`EXP: ${expiry}`);
-            $('#formUpdateCreditCard').reset();
-            showProductsAlert('success', `扣款信用卡已成功更新為末四碼 ${last4} 之卡片！`);
-        }, 700);
-    });
+            bootstrap.Modal.getInstance(document.getElementById('rescheduleModal')).hide();
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_reschedule_session',
+                enr_id: enrId,
+                new_sess_id: newSessId,
+                custom_note: customNote
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) {
+                    const $row = $(`#consultRow_${enrId}`);
+                    if (res.mode === 'custom_request') {
+                        // 狀態徽章改為「申請改期協調中」，並停用重複點擊
+                        $row.find('td:eq(3)').html('<span class="badge bg-warning text-dark">改期時段協調中</span>');
+                        $row.find('.btn-open-reschedule').prop('disabled', true).text('已送出協調');
+                        showProductsAlert('warning', res.message);
+                    } else {
+                        // 直接更新表格內的預約時段
+                        $row.find('.consult-time-cell').text(res.new_time_str);
+                        $row.find('.btn-open-reschedule').attr('data-curr-time', res.new_time_str);
+                        showProductsAlert('success', res.message);
+                    }
+                } else {
+                    showProductsAlert('danger', res.message || '時段變更失敗，請稍後再試。');
+                }
+            }, 'json').fail(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                showProductsAlert('danger', '網路連線異常，請稍後再試。');
+            });
+        });
 
 
-    // 補回「已購線上課程進度 -> 繼續上課」與「歷史顧問預約 -> 查看紀要」按鈕事件 (.btn-open-media)
-    $(document).on('click', '.btn-open-media', function() {
-        const title      = $(this).attr('data-title') || '課程單元學習視窗';
-        const meetingId  = ($(this).attr('data-meeting-id') || '').trim();
-        const meetingPwd = ($(this).attr('data-meeting-pwd') || '').trim();
-        const meetingUrl = ($(this).attr('data-meeting-url') || '').trim();
-        const safeTitle  = $('<div>').text(title).html();
+        // 6. 送出一對一顧問諮詢預約申請（執行前先確認詢問 -> 呼叫 act_consult_apply）
+        $('#formBookConsult').on('submit', function(e) {
+            e.preventDefault();
+            const schId = $('#bookSchSelect').val();
+            const topic = $('#bookTopicInput').val().trim();
+            const note = $('#bookTopicNote').val().trim();
 
-        $('#mediaModalTitle').text(title);
+            if (!schId || !topic) {
+                alert('請選擇開放時段並填寫欲諮詢的主題！');
+                return;
+            }
+            if (!confirm('確定要送出此時段的一對一顧問諮詢預約申請嗎？')) return;
 
-        let bodyHtml = '';
-        if (meetingId !== '' || meetingUrl !== '') {
-            bodyHtml = `
+            bootstrap.Modal.getInstance(document.getElementById('bookConsultModal')).hide();
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post('./funcFiles/5sl_act_member.php', {
+                action: 'act_consult_apply',
+                sch_id: schId,
+                bkg_topic: topic,
+                bkg_note: note
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (res.success === 1) {
+                    alert(res.message);
+                    window.location.reload();
+                } else {
+                    showProductsAlert('danger', res.message || '預約申請送出失敗，請稍後再試。');
+                }
+            }, 'json').fail(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                showProductsAlert('danger', '網路連線異常，請稍後再試。');
+            });
+        });
+
+
+        // 7. 訂閱管理：立即手動續費
+        $('#btnManualRenew').on('click', function() {
+            if (window.fslLoader) window.fslLoader.show();
+            setTimeout(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                $('#nextBillingDateText').text('2028/05/15');
+                showProductsAlert('success', '手動續費成功！您的年度尊榮全通方案已延長一年至 2028/05/14。');
+            }, 700);
+        });
+
+        // 8. 訂閱管理：取消 / 恢復自動續訂切換
+        let isAutoRenewActive = true;
+        $('#btnToggleCancelSub').on('click', function() {
+            const $btn = $(this);
+            if (window.fslLoader) window.fslLoader.show();
+
+            setTimeout(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                if (isAutoRenewActive) {
+                    isAutoRenewActive = false;
+                    $('#subStatusBadge').removeClass('bg-success').addClass('bg-secondary').html('<i class="bi bi-pause-circle-fill me-1"></i>自動續訂已取消');
+                    $btn.removeClass('btn-outline-danger').addClass('btn-success').text('重新啟用自動續訂');
+                    showProductsAlert('warning', '您已取消下期自動續訂。您仍可完整享有目前訂閱權益直到 2027/05/14 到期為止。');
+                } else {
+                    isAutoRenewActive = true;
+                    $('#subStatusBadge').removeClass('bg-secondary').addClass('bg-success').html('<i class="bi bi-check-circle-fill me-1"></i>自動續訂啟用中');
+                    $btn.removeClass('btn-success').addClass('btn-outline-danger').text('取消自動續訂');
+                    showProductsAlert('success', '已重新啟用自動續訂服務！您的會員權益將無縫延續。');
+                }
+            }, 600);
+        });
+
+        // 9. 訂閱管理：更新信用卡資訊
+        $('#inputCardNumber').on('input', function() {
+            let val = $(this).val().replace(/\D/g, '').substring(0, 16);
+            $(this).val(val.replace(/(.{4})/g, '$1 ').trim());
+        });
+
+        $('#inputCardExpiry').on('input', function() {
+            let val = $(this).val().replace(/\D/g, '').substring(0, 4);
+            if (val.length >= 3) {
+                $(this).val(val.substring(0, 2) + '/' + val.substring(2));
+            } else {
+                $(this).val(val);
+            }
+        });
+
+        $('#formUpdateCreditCard').on('submit', function(e) {
+            e.preventDefault();
+            const rawCard = $('#inputCardNumber').val().replace(/\s+/g, '');
+            const expiry = $('#inputCardExpiry').val();
+
+            if (rawCard.length < 16) {
+                alert('請輸入完整的 16 碼信用卡號！');
+                return;
+            }
+
+            const last4 = rawCard.slice(-4);
+            bootstrap.Modal.getInstance(document.getElementById('updateCardModal')).hide();
+            if (window.fslLoader) window.fslLoader.show();
+
+            setTimeout(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                $('#cardMaskDisplay').text(`•••• •••• •••• ${last4}`);
+                $('#cardExpiryDisplay').text(`EXP: ${expiry}`);
+                $('#formUpdateCreditCard').reset();
+                showProductsAlert('success', `扣款信用卡已成功更新為末四碼 ${last4} 之卡片！`);
+            }, 700);
+        });
+
+
+        // 補回「已購線上課程進度 -> 繼續上課」與「歷史顧問預約 -> 查看紀要」按鈕事件 (.btn-open-media)
+        $(document).on('click', '.btn-open-media', function() {
+            const title = $(this).attr('data-title') || '課程單元學習視窗';
+            const meetingId = ($(this).attr('data-meeting-id') || '').trim();
+            const meetingPwd = ($(this).attr('data-meeting-pwd') || '').trim();
+            const meetingUrl = ($(this).attr('data-meeting-url') || '').trim();
+            const safeTitle = $('<div>').text(title).html();
+
+            $('#mediaModalTitle').text(title);
+
+            let bodyHtml = '';
+            if (meetingId !== '' || meetingUrl !== '') {
+                bodyHtml = `
                 <div class="p-4 bg-black rounded border border-warning text-center">
                     <i class="bi bi-camera-video-fill display-3 text-warning mb-3 d-block"></i>
                     <h5 class="fw-bold text-white mb-2">${safeTitle}</h5>
@@ -1269,8 +1273,8 @@ $(function() {
                     </div>
                     ${meetingUrl ? `<a href="${meetingUrl}" target="_blank" class="btn btn-warning text-dark fw-bold px-4 py-2"><i class="bi bi-box-arrow-up-right me-1"></i>立即進入個人專屬 Zoom 教室</a>` : ''}
                 </div>`;
-        } else {
-            bodyHtml = `
+            } else {
+                bodyHtml = `
                 <div class="ratio ratio-16x9 bg-black rounded overflow-hidden border border-secondary mb-3">
                     <div class="d-flex flex-column align-items-center justify-content-center text-white-50 p-3">
                         <i class="bi bi-play-btn-fill display-1 text-warning mb-2"></i>
@@ -1284,25 +1288,25 @@ $(function() {
                         <i class="bi bi-folder2-open me-1"></i>前往課程素材庫
                     </button>
                 </div>`;
-        }
+            }
 
-        $('#mediaModalBody').html(bodyHtml);
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('exclusiveMediaModal')).show();
+            $('#mediaModalBody').html(bodyHtml);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('exclusiveMediaModal')).show();
+        });
+
+
+        // 點擊彈窗內的「前往課程素材庫」自動關閉彈窗並切換至「限定內容專區」分頁
+        $(document).on('click', '#btnJumpToCourseResources', function() {
+            bootstrap.Modal.getInstance(document.getElementById('exclusiveMediaModal')).hide();
+            const tabTrigger = document.getElementById('exclusive-tab');
+            if (tabTrigger) {
+                bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+            }
+        });
+
+
+
+
+
     });
-
-
-    // 點擊彈窗內的「前往課程素材庫」自動關閉彈窗並切換至「限定內容專區」分頁
-    $(document).on('click', '#btnJumpToCourseResources', function() {
-        bootstrap.Modal.getInstance(document.getElementById('exclusiveMediaModal')).hide();
-        const tabTrigger = document.getElementById('exclusive-tab');
-        if (tabTrigger) {
-            bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
-        }
-    });
-
-
-
-
-
-});
 </script>
