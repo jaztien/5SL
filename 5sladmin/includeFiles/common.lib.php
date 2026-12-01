@@ -3127,6 +3127,358 @@ function _fn_dispatch_eligible_lotteries(int $mbId, string $uniqueEventTag = '')
 }
 
 
+/**
+ * 【立即開獎觸發函式】依指定 lot_keycode 驗證項目C資格並產生開獎前端資料包
+ * 可放於登入成功、結帳完成等任何即時互動位置
+ */
+function _fn_lottery_trigger_now(string $keycode, int $mbId = 0): ?array
+{
+	$keycode = trim($keycode);
+	if ($mbId <= 0) {
+		$mbId = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
+	}
+	if ($keycode === '' || $mbId <= 0) return null;
+
+	$member = DB->row("SELECT * FROM fsl_members WHERE mb_id = ? AND mb_status IN (1, 2)", [$mbId]);
+	if (!$member) return null;
+	$mbLvl = (int)($member['mb_level'] ?? 1);
+
+	// 1. 找出有效的項目A（必須至少有 1 筆項目B，且至少有 1 筆啟用中的項目C規則）
+	$lot = DB->row("
+		SELECT l.*
+		FROM fsl_lotteries l
+		WHERE l.lot_keycode = ?
+		  AND l.lot_status = 1
+		  AND l.lot_min_lvl <= ?
+		  AND (l.lot_start_at IS NULL OR l.lot_start_at <= NOW())
+		  AND (l.lot_end_at IS NULL OR l.lot_end_at >= NOW())
+		  AND EXISTS (SELECT 1 FROM fsl_lottery_items li WHERE li.lot_id = l.lot_id)
+		  AND EXISTS (SELECT 1 FROM fsl_eligibility_rules er WHERE er.erule_target_type = 5 AND er.erule_target_id = l.lot_id AND er.erule_status = 1)
+		LIMIT 1
+	", [$keycode, $mbLvl]);
+
+	if (!$lot) return null;
+	$lotId = (int)$lot['lot_id'];
+
+	// 2. 檢查項目D重複紀錄次數是否超過 lot_limit_per_user（含週期重置）
+	if (!_fn_lottery_check_quota_ok($lot, $mbId)) {
+		return null;
+	}
+
+	// 3. 組合項目C（AND / OR 邏輯）驗證當前會員資格
+	if (!_fn_lottery_eval_rules($lotId, $member)) {
+		return null;
+	}
+
+	// 4. 撈取有效項目B（lot_mode 2/3 權重擇一；1/4 全數綑綁）
+	$items = DB->query("
+		SELECT li.*, g.gift_title, g.gift_subtitle, g.gift_type, g.gift_pts, g.gift_discount_usd, g.gift_cover
+		FROM fsl_lottery_items li
+		LEFT JOIN fsl_gifts g ON li.gift_id = g.gift_id
+		WHERE li.lot_id = ? AND (li.loti_quota = -1 OR li.loti_quota > li.loti_won_count)
+		ORDER BY li.loti_slot_order ASC
+	", [$lotId]) ?: [];
+
+	if (empty($items)) return null;
+
+	$mode = (int)$lot['lot_mode'];
+	if (in_array($mode, [2, 3], true)) {
+		// 輪盤與刮刮樂：依權重擇一（並回傳完整格位供輪盤繪製）
+		$picked = _fn_lottery_weighted_pick($items);
+		return [
+			'lot_id'      => $lotId,
+			'lot_mode'    => $mode,
+			'lot_title'   => $lot['lot_title'],
+			'lot_subtitle'=> $lot['lot_subtitle'] ?? '',
+			'is_bundle'   => false,
+			'won_items'   => [$picked],
+			'all_slots'   => $items
+		];
+	}
+
+	// 優惠卡片 / 驚喜寶箱：全數綑綁
+	return [
+		'lot_id'      => $lotId,
+		'lot_mode'    => $mode,
+		'lot_title'   => $lot['lot_title'],
+		'lot_subtitle'=> $lot['lot_subtitle'] ?? '',
+		'is_bundle'   => true,
+		'won_items'   => $items,
+		'all_slots'   => $items
+	];
+}
+
+
+/**
+ * 【準備開獎寫入項目D函式】
+ * - 系統派發：_fn_lottery_prepare_draw() -> 全面掃描有設定項目C的有效項目A，寫入符合資格會員之項目D (grec_status=4)
+ * - 手動派發：_fn_lottery_prepare_draw($lotId, [mbId1, mbId2]) -> 管理者指定會員直接派發 (grec_status=4)
+ */
+function _fn_lottery_prepare_draw(?int $specificLotId = null, array $manualMbIds = []): int
+{
+	$isManual = !empty($manualMbIds);
+
+	if ($specificLotId !== null && $specificLotId > 0) {
+		$sql = "SELECT * FROM fsl_lotteries WHERE lot_id = ? AND lot_status = 1";
+		if (!$isManual) {
+			$sql .= " AND EXISTS (SELECT 1 FROM fsl_eligibility_rules er WHERE er.erule_target_type = 5 AND er.erule_target_id = fsl_lotteries.lot_id AND er.erule_status = 1)";
+		}
+		$lotteries = DB->query($sql, [$specificLotId]) ?: [];
+	} else {
+		// 系統派發全面掃描：沒有建立項目C的項目A不會被系統自動處理
+		$lotteries = DB->query("
+			SELECT l.*
+			FROM fsl_lotteries l
+			WHERE l.lot_status = 1
+			  AND (l.lot_start_at IS NULL OR l.lot_start_at <= NOW())
+			  AND (l.lot_end_at IS NULL OR l.lot_end_at >= NOW())
+			  AND EXISTS (SELECT 1 FROM fsl_lottery_items li WHERE li.lot_id = l.lot_id)
+			  AND EXISTS (SELECT 1 FROM fsl_eligibility_rules er WHERE er.erule_target_type = 5 AND er.erule_target_id = l.lot_id AND er.erule_status = 1)
+			ORDER BY l.lot_id ASC
+		") ?: [];
+	}
+
+	$modeToSource = [1 => 1, 2 => 2, 3 => 6, 4 => 7];
+	$createdTotal = 0;
+
+	foreach ($lotteries as $lot) {
+		$lotId   = (int)$lot['lot_id'];
+		$lotMode = (int)$lot['lot_mode'];
+		$srcType = $modeToSource[$lotMode] ?? 1;
+
+		$items = DB->query("SELECT * FROM fsl_lottery_items WHERE lot_id = ? ORDER BY loti_slot_order ASC", [$lotId]) ?: [];
+		if (empty($items)) continue;
+
+		// 決定候選會員清單
+		if ($isManual) {
+			$inIds   = implode(',', array_map('intval', $manualMbIds));
+			$members = ($inIds !== '') ? (DB->query("SELECT * FROM fsl_members WHERE mb_id IN ({$inIds}) AND mb_status IN (1, 2)") ?: []) : [];
+		} else {
+			$members = DB->query("SELECT * FROM fsl_members WHERE mb_status IN (1, 2) AND mb_level >= ?", [(int)$lot['lot_min_lvl']]) ?: [];
+		}
+
+		foreach ($members as $mb) {
+			$mbId = (int)$mb['mb_id'];
+			if (!_fn_lottery_check_quota_ok($lot, $mbId)) continue;
+			if (!$isManual && !_fn_lottery_eval_rules($lotId, $mb)) continue;
+
+			if (in_array($lotMode, [2, 3], true)) {
+				// 輪盤 / 刮刮樂：尚未開獎前 gift_id 為 NULL，grec_status = 4 (等待開獎)
+				DB->insert('fsl_gift_records', [
+					'gift_id'          => null,
+					'mb_id'            => $mbId,
+					'grec_source_type' => $srcType,
+					'grec_source_id'   => $lotId,
+					'grec_status'      => 4
+				]);
+				$createdTotal++;
+			} else {
+				// 優惠卡片 / 驚喜寶箱：依綁定項目B寫入 gift_id，grec_status = 4 (等待翻開領取)
+				foreach ($items as $it) {
+					$gId   = !empty($it['gift_id']) ? (int)$it['gift_id'] : null;
+					$vDays = $gId ? (int)DB->single("SELECT gift_valid_days FROM fsl_gifts WHERE gift_id = ?", [$gId]) : 30;
+					$expAt = ($vDays > 0) ? date('Y-m-d H:i:s', strtotime("+{$vDays} days")) : null;
+
+					DB->insert('fsl_gift_records', [
+						'gift_id'          => $gId,
+						'mb_id'            => $mbId,
+						'grec_source_type' => $srcType,
+						'grec_source_id'   => $lotId,
+						'grec_status'      => 4,
+						'grec_expired_at'  => $expAt
+					]);
+					$createdTotal++;
+				}
+			}
+		}
+	}
+
+	return $createdTotal;
+}
+
+function _fn_lottery_check_quota_ok(array $lot, int $mbId): bool
+{
+	$limitUser = (int)($lot['lot_limit_per_user'] ?? 0);
+	if ($limitUser <= 0) return true;
+
+	$limitPer  = (int)($lot['lot_limit_period'] ?? 0);
+	$periodSql = '';
+	if ($limitPer === 1) $periodSql = " AND DATE(grec_created) = CURDATE()";
+	elseif ($limitPer === 2) $periodSql = " AND YEARWEEK(grec_created, 1) = YEARWEEK(NOW(), 1)";
+	elseif ($limitPer === 3) $periodSql = " AND DATE_FORMAT(grec_created, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')";
+
+	// 計算有效紀錄（包含已領取、等待開獎、以及已放棄 8，排除已過期作廢 9）
+	$cnt = (int)DB->single(
+		"SELECT COUNT(*) FROM fsl_gift_records WHERE mb_id = ? AND grec_source_id = ? AND grec_status != 9{$periodSql}",
+		[$mbId, (int)$lot['lot_id']]
+	);
+	return ($cnt < $limitUser);
+}
+
+function _fn_lottery_eval_rules(int $lotId, array $member): bool
+{
+	$rules = DB->query(
+		"SELECT * FROM fsl_eligibility_rules WHERE erule_target_type = 5 AND erule_target_id = ? AND erule_status = 1 ORDER BY erule_sort ASC, erule_id ASC",
+		[$lotId]
+	) ?: [];
+	if (empty($rules)) return false;
+
+	$mbId   = (int)$member['mb_id'];
+	$result = null;
+
+	foreach ($rules as $idx => $r) {
+		$logic = strtoupper(trim((string)($r['erule_logical'] ?? 'AND')));
+		$type  = trim((string)$r['erule_type']);
+		$op    = strtoupper(trim((string)$r['erule_operator']));
+		$val   = trim((string)$r['erule_val']);
+		$pass  = false;
+
+		if ($type === 'mb_id') {
+			$list = array_map('intval', explode(',', $val));
+			if ($op === 'IN') $pass = in_array($mbId, $list, true);
+			elseif ($op === 'NOT_IN' || $op === '!=') $pass = !in_array($mbId, $list, true);
+			else $pass = ($mbId === (int)$val);
+		} elseif ($type === 'mb_level') {
+			$lvl = (int)($member['mb_level'] ?? 1);
+			if ($op === '>=') $pass = ($lvl >= (int)$val);
+			elseif ($op === '<=') $pass = ($lvl <= (int)$val);
+			elseif ($op === 'IN') $pass = in_array((string)$lvl, array_map('trim', explode(',', $val)), true);
+			else $pass = ($lvl === (int)$val);
+		} elseif ($type === 'total_spent') {
+			$spent = (float)DB->single("SELECT COALESCE(SUM(ord_total), 0) FROM fsl_orders WHERE mb_id = ? AND ord_status IN (2,3,4)", [$mbId]);
+			$pass  = ($op === '<=') ? ($spent <= (float)$val) : ($spent >= (float)$val);
+		} elseif ($type === 'birthday_month') {
+			$pass = !empty($member['mb_birth']) && ((int)date('m', strtotime($member['mb_birth'])) === (int)date('m'));
+		} elseif ($type === 'gender') {
+			$pass = (strtoupper((string)($member['mb_gender'] ?? '')) === strtoupper($val));
+		} elseif ($type === 'city') {
+			$pass = in_array(trim((string)($member['mb_city'] ?? '')), array_map('trim', explode(',', $val)), true);
+		} elseif ($type === 'time_range') {
+			$pts = array_map('trim', explode(',', $val));
+			$now = time();
+			$pass = (count($pts) === 2 && $now >= strtotime($pts[0]) && $now <= strtotime($pts[1]));
+		} elseif ($type === 'custom_sql_check') {
+			$preset = strtoupper($val);
+			if ($preset === 'COURSE_ORDER_COMPLETED') {
+				$c = (int)DB->single("SELECT COUNT(*) FROM fsl_orders o INNER JOIN fsl_order_items oi ON o.ord_id = oi.ord_id AND oi.ordi_type = 1 WHERE o.mb_id = ? AND o.ord_status = 4", [$mbId]);
+				$pass = ($c > 0);
+			} elseif ($preset === 'HAS_LINE_BOUND') {
+				$pass = !empty($member['mb_linesub']);
+			}
+		}
+
+		if ($idx === 0) {
+			$result = $pass;
+		} else {
+			$result = ($logic === 'OR') ? ($result || $pass) : ($result && $pass);
+		}
+	}
+
+	return (bool)$result;
+}
+
+function _fn_lottery_weighted_pick(array $items): array
+{
+	$totW = array_sum(array_map(fn($it) => max(1, (int)($it['loti_weight'] ?? 10)), $items));
+	$rnd  = mt_rand(1, max(1, $totW));
+	$acc  = 0;
+	foreach ($items as $it) {
+		$acc += max(1, (int)($it['loti_weight'] ?? 10));
+		if ($rnd <= $acc) return $it;
+	}
+	return $items;
+}
+
+/**
+ * 【取得獎項統一執行器】
+ * - 虛擬獎品（點數/折價券/數位商品）：立即加點或解鎖，grec_status 設為 1（已領取）
+ * - 實體獎品（含實體商品）：自動建立 $0 出貨訂單進入物流流程，grec_status 設為 0（待領取，待物流簽收後轉 1）
+ */
+function _fn_lottery_fulfill_gift(int $mbId, int $giftId, int $grecId = 0): array
+{
+	$gift = DB->row("SELECT * FROM fsl_gifts WHERE gift_id = ?", [$giftId]);
+	if (!$gift) return ['ok' => false, 'msg' => '找不到對應獎項資料'];
+
+	$nowStr     = date('Y-m-d H:i:s');
+	$pts        = (int)($gift['gift_pts'] ?? 0);
+	$merchIds   = array_filter(array_map('intval', explode(',', (string)($gift['gift_merch_ids'] ?? ''))));
+	$hasPhysical = false;
+	$physItems   = [];
+
+	if (!empty($merchIds)) {
+		$inM   = implode(',', $merchIds);
+		$mRows = DB->query("SELECT * FROM fsl_merchandise WHERE merch_id IN ({$inM})") ?: [];
+		foreach ($mRows as $mr) {
+			if ((int)($mr['merch_type'] ?? 1) === 1) {
+				$hasPhysical = true;
+				$physItems[] = $mr;
+			}
+		}
+	}
+
+	// 1. 虛擬點數入帳（直接在現有 mb_points 累加，絕不覆蓋會員原有初始點數）
+	if ($pts > 0) {
+		DB->query("UPDATE fsl_members SET mb_points = mb_points + ? WHERE mb_id = ?", [$pts, $mbId]);
+		$newBal = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mbId]);
+
+		DB->query(
+			"INSERT INTO fsl_points (pt_date, mb_id, pt_income, pt_type, pt_for, pt_forid, pt_trade, pt_redeem, pt_freepoints, pt_available, pt_memo, pt_status)
+			 VALUES (?, ?, 1, 3, 1, ?, ?, 0, ?, ?, ?, 1)",
+			[$nowStr, $mbId, ($grecId ?: $giftId), $pts, $pts, $newBal, "抽獎/禮遇取得獎項：{$gift['gift_title']}"]
+		);
+	}
+
+
+	// 2. 若包含實體商品 -> 自動建立 $0 出貨訂單進入物流流程（ord_status = 2 已付款待出貨）
+	if ($hasPhysical && !empty($physItems)) {
+		$ordNo = 'GFT-' . date('YmdHis') . '-' . str_pad((string)mt_rand(1, 999), 3, '0', STR_PAD_LEFT);
+		DB->insert('fsl_orders', [
+			'ord_no'       => $ordNo,
+			'mb_id'        => $mbId,
+			'ord_subtotal' => 0,
+			'ord_discount' => 0,
+			'ord_pts_used' => 0,
+			'ord_total'    => 0,
+			'ord_currency' => 'TWD',
+			'ord_status'   => 2,
+			'ord_paid_at'  => $nowStr,
+			'ord_note'     => "抽獎實體贈品自動建單（禮品：{$gift['gift_title']}，紀錄 #{$grecId}）"
+		]);
+		$newOrdId = (int)DB->lastInsertId();
+		foreach ($physItems as $pi) {
+			DB->insert('fsl_order_items', [
+				'ord_id'          => $newOrdId,
+				'ordi_type'       => 2,
+				'merch_id'        => (int)$pi['merch_id'],
+				'ordi_title'      => $pi['merch_title'],
+				'ordi_unit_price' => 0,
+				'ordi_qty'        => 1,
+				'ordi_subtotal'   => 0
+			]);
+		}
+	}
+
+	// 3. 更新項目D狀態：實體獎品設為 0（待領取，待物流到貨簽收）；純虛擬獎品設為 1（已領取）
+	$finalStatus = $hasPhysical ? 0 : 1;
+	if ($grecId > 0) {
+		DB->update('fsl_gift_records', [
+			'gift_id'         => $giftId,
+			'grec_status'     => $finalStatus,
+			'grec_claimed_at' => $nowStr
+		], ['grec_id' => $grecId]);
+	}
+
+	DB->query("UPDATE fsl_gifts SET gift_issued_count = gift_issued_count + 1 WHERE gift_id = ?", [$giftId]);
+
+	return [
+		'ok'          => true,
+		'grec_status' => $finalStatus,
+		'is_physical' => $hasPhysical,
+		'msg'         => $hasPhysical
+			? "恭喜獲得實體獎品《{$gift['gift_title']}》！系統已自動建立出貨訂單（狀態：待領取，預計配送到府後轉為已領取）。"
+			: "恭喜獲得《{$gift['gift_title']}》！虛擬獎勵已即時完成入帳（狀態：已領取）。"
+	];
+}
 
 
 

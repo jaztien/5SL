@@ -44,7 +44,7 @@ if (isset($current_page) && in_array($current_page, $protected_member_pages, tru
         }
 
         // 一般網頁瀏覽請求：立即在伺服器端阻斷並導向登入頁
-        header('Location: login');
+        header('Location: ../../login');
         exit;
     }
 }

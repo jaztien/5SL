@@ -183,6 +183,32 @@ switch ($formAcce) {
     exit();
   break;
 
+
+  // =========================================================================
+  case 'func_lot_item_update':
+    $lotiID = (int)($_POST['lotiID'] ?? 0);
+    $label  = trim((string)($_POST['loti_label'] ?? ''));
+    if ($lotiID <= 0 || $label === '') {
+      echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '缺少格位 ID 或顯示短標！']);
+      exit();
+    }
+    $giftRaw = trim((string)($_POST['gift_id'] ?? ''));
+    DB->update('fsl_lottery_items', [
+      'loti_slot_order' => max(1, (int)($_POST['loti_slot_order'] ?? 1)),
+      'loti_label'      => $label,
+      'gift_id'         => ($giftRaw !== '' && (int)$giftRaw > 0) ? (int)$giftRaw : null,
+      'loti_color'      => trim((string)($_POST['loti_color'] ?? '#ffc107')),
+      'loti_weight'     => max(1, (int)($_POST['loti_weight'] ?? 100)),
+      'loti_quota'      => (int)($_POST['loti_quota'] ?? -1)
+    ], ['loti_id' => $lotiID]);
+
+    echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '獎項池格位設定已更新！']);
+    exit();
+    break;
+
+
+
+
   default:
     echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '未知的操作指令！']);
     exit();

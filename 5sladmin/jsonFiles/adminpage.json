@@ -136,7 +136,7 @@
       ]
     },
     {
-      "title": "課程商品資料管理",
+      "title": "課程資料管理",
       "pagecode": "ITEM_COURSE",
       "url": "#",
       "badgeClass": "",
@@ -178,17 +178,9 @@
       "icon": "bi-bag-check",
       "subgroup": [
         {
-          "title": "商品&贈品管理",
+          "title": "商品資料紀錄",
           "pagecode": "PG_MERCH",
           "url": "merch_list.php",
-          "badgeClass": "",
-          "badgeNum": "",
-          "default": "1000"
-        },
-        {
-          "title": "優惠與派發管理",
-          "pagecode": "PG_GIFT",
-          "url": "gift_list.php",
           "badgeClass": "",
           "badgeNum": "",
           "default": "1000"
@@ -212,7 +204,15 @@
       "icon": "bi-trophy",
       "subgroup": [
         {
-          "title": "輪盤與抽獎管理",
+          "title": "虛擬與實體禮品",
+          "pagecode": "PG_GIFT",
+          "url": "gift_list.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
+        },
+        {
+          "title": "抽獎項目管理",
           "pagecode": "PG_LOTTERY",
           "url": "lot_list.php",
           "badgeClass": "",

@@ -25,7 +25,7 @@ $maxResult = (!empty($searchURI)) ? 300 : 120;
 
 // 定義本頁面代碼（對應左側樹狀導航列與頂部操作面板）
 define('PAGE_MARK', 'PG_GIFT');
-define('PAGE_ITEM', 'ITEM_MERCH');
+define('PAGE_ITEM', 'ITEM_ACT');
 define('PAGE_OPANEL', 1); // 1-新增
 define('DRAWER_OPANEL', !empty($searchURI) ? 2 : 1);
 define('EXPORT_OPANEL', 3); // 3-Excel+Print
@@ -55,7 +55,7 @@ if ($searchStatus !== '') {
 $totalNum = (int)DB->single("SELECT COUNT(g.gift_id) FROM fsl_gifts g" . $whereSql, $params);
 $giftList = DB->query("
   SELECT g.*,
-         (SELECT COUNT(*) FROM fsl_gift_records r WHERE r.gift_id = g.gift_id AND r.grec_status = 1) AS claimed_cnt
+         (SELECT COUNT(*) FROM fsl_gift_records r WHERE r.gift_id = g.gift_id AND r.grec_status IN (1, 2, 3)) AS claimed_cnt
   FROM fsl_gifts g
   {$whereSql}
   ORDER BY g.gift_id DESC

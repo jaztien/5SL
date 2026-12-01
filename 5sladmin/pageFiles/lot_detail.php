@@ -57,10 +57,11 @@ if ($lotID > 0) {
     FROM fsl_gift_records r
     LEFT JOIN fsl_gifts g ON r.gift_id = g.gift_id
     LEFT JOIN fsl_members m ON r.mb_id = m.mb_id
-    WHERE r.grec_source_type = 2 AND r.grec_source_id = ?
+    WHERE r.grec_source_type IN (1, 2, 6, 7) AND r.grec_source_id = ?
     ORDER BY r.grec_id DESC
     LIMIT 200
   ", array($lotID));
+
   if (!is_array($winLogRows)) $winLogRows = array();
 }
 
@@ -350,7 +351,18 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                   $prob   = ($totalWeight > 0 && $qVal !== 0) ? round(($wVal / $totalWeight) * 100, 2) : 0;
                                   $bgHex  = !empty($ir['loti_color']) ? $ir['loti_color'] : '#6c757d';
                                 ?>
-                                  <tr id="lotiRow_<?php echo $iid; ?>">
+                                <tr id="lotiRow_<?php echo $iid; ?>"
+                                      class="loti-edit-row"
+                                      style="cursor: pointer;"
+                                      title="點擊編輯此格位獎項"
+                                      data-iid="<?php echo $iid; ?>"
+                                      data-order="<?php echo (int)$ir['loti_slot_order']; ?>"
+                                      data-label="<?php echo htmlspecialchars($ir['loti_label'], ENT_QUOTES, 'UTF-8'); ?>"
+                                      data-gift="<?php echo (int)($ir['gift_id'] ?? 0); ?>"
+                                      data-color="<?php echo htmlspecialchars($bgHex, ENT_QUOTES, 'UTF-8'); ?>"
+                                      data-weight="<?php echo $wVal; ?>"
+                                      data-quota="<?php echo $qVal; ?>">
+
                                     <td class="text-center fw-bold">#<?php echo (int)$ir['loti_slot_order']; ?></td>
                                     <td>
                                       <span class="d-inline-block rounded-circle border me-1 align-middle" style="width: 14px; height: 14px; background-color: <?php echo htmlspecialchars($bgHex); ?>;"></span>
@@ -358,7 +370,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                     </td>
                                     <td>
                                       <?php if (!empty($ir['gift_id'])): ?>
-                                        <a href="gift_detail.php?currID=<?php echo (int)$ir['gift_id']; ?>" class="badge bg-danger-subtle text-danger-emphasis border text-decoration-none">
+                                        <a href="gift_detail.php?currID=<?php echo (int)$ir['gift_id']; ?>" class="badge bg-danger-subtle text-danger-emphasis border text-decoration-none" onclick="event.stopPropagation();">
                                           <i class="bi bi-gift me-1"></i>#<?php echo (int)$ir['gift_id']; ?> <?php echo htmlspecialchars($ir['gift_title'] ?? ''); ?>
                                         </a>
                                       <?php else: ?>
@@ -378,9 +390,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                       / <?php echo ($qVal < 0) ? '無上限' : number_format($qVal); ?>
                                     </td>
                                     <td class="text-center">
-                                      <button type="button" class="btn btn-outline-danger btn-xs py-0 px-2 btn-del-loti" data-iid="<?php echo $iid; ?>">
-                                        <i class="bi bi-trash3"></i>
-                                      </button>
+                                      <button type="button" class="btn btn-outline-danger btn-xs py-0 px-2 btn-del-loti" data-iid="<?php echo $iid; ?>" onclick="event.stopPropagation();"><i class="bi bi-trash3"></i></button>
                                     </td>
                                   </tr>
                               <?php endforeach;
@@ -394,23 +404,33 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                     <?php if ($lotID > 0): ?>
                       <div class="tab-pane fade" id="tabMenu3" role="tabpanel">
                         <form id="form_add_lot_rule" class="row g-2 align-items-end p-3 bg-light border rounded-3 mb-4">
-                          <div class="col-md-3">
+                          <div class="col-md-1">
+                            <label class="form-label small fw-bold">邏輯</label>
+                            <select class="form-select form-select-sm" id="lRuleLogical">
+                              <option value="AND">AND</option>
+                              <option value="OR">OR</option>
+                            </select>
+                          </div>
+                          <div class="col-md-2">
                             <label class="form-label small fw-bold">條件判斷類型</label>
                             <select class="form-select form-select-sm" id="lRuleType">
-                              <option value="gender">會員性別 (F / M)</option>
-                              <option value="time_range">參加時間區間 (起,迄)</option>
-                              <option value="birthday_month">當月壽星限定 (1)</option>
-                              <option value="city">居住城市代碼 (如 01,02)</option>
-                              <option value="mb_level">會員等級門檻 (1/2/3)</option>
-                              <option value="total_spent">累計消費金額門檻</option>
-                              <option value="id_last_digit">身分證尾數 (如 1,3,5,7,9)</option>
+                              <option value="custom_sql_check">預設事件/SQL</option>
+                              <option value="mb_id">指定會員ID</option>
+                              <option value="mb_level">會員等級門檻</option>
+                              <option value="total_spent">累計消費金額</option>
+                              <option value="birthday_month">當月壽星限定</option>
+                              <option value="gender">會員性別 (F/M)</option>
+                              <option value="city">居住城市代碼</option>
+                              <option value="time_range">參加時間區間</option>
+                              <option value="id_last_digit">身分證尾數</option>
                             </select>
                           </div>
                           <div class="col-md-2">
                             <label class="form-label small fw-bold">比對運算子</label>
                             <select class="form-select form-select-sm" id="lRuleOp">
                               <option value="=">= (等於)</option>
-                              <option value="IN">IN (包含於清單)</option>
+                              <option value="IN">IN (包含清單)</option>
+                              <option value="NOT_IN">NOT_IN (排除)</option>
                               <option value="BETWEEN">BETWEEN (區間)</option>
                               <option value=">=">&gt;= (大於等於)</option>
                               <option value="<=">&lt;= (小於等於)</option>
@@ -419,7 +439,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">條件值 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control form-control-sm" id="lRuleVal" placeholder="如：1 或 2026-11-01 00:00:00,2026-12-31 23:59:59" required>
+                            <input type="text" class="form-control form-control-sm" id="lRuleVal" placeholder="如：COURSE_ORDER_COMPLETED 或 1,3" required>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">不符資格提示警語 <span class="text-danger">*</span></label>
@@ -429,6 +449,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                             <button type="submit" class="btn btn-danger btn-sm fw-bold" title="新增資格規則"><i class="bi bi-plus-lg"></i></button>
                           </div>
                         </form>
+
 
                         <div class="table-responsive">
                           <table class="table table-sm table-bordered align-middle w-100 small">
@@ -469,8 +490,26 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                         </div>
                       </div>
 
-                      <!-- Tab 4: 會員中獎領收明細紀錄 (fsl_gift_records, grec_source_type=2) -->
+                      <!-- Tab 4: 會員中獎領收明細紀錄 (fsl_gift_records, grec_source_type IN 1,2,6,7) -->
                       <div class="tab-pane fade" id="tabMenu4" role="tabpanel">
+                        <!-- 手動派發抽獎機會列（寫入 grec_status = 4 等待開獎） -->
+                        <div class="row g-2 align-items-end p-3 bg-light border rounded-3 mb-3">
+                          <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">手動指定會員派發抽獎機會（多筆請用逗號分隔會員 ID，寫入狀態：4 - 等待開獎）</label>
+                            <input type="text" class="form-control form-control-sm font-monospace" id="manualDispatchMbIds" placeholder="例如：1, 3, 15">
+                          </div>
+                          <div class="col-md-3 d-grid">
+                            <button type="button" class="btn btn-warning text-dark btn-sm fw-bold" id="btnManualDispatch">
+                              <i class="bi bi-send-check-fill me-1"></i>立即派發給指定會員
+                            </button>
+                          </div>
+                          <div class="col-md-3 d-grid">
+                            <button type="button" class="btn btn-outline-primary btn-sm fw-bold" id="btnSystemScanDispatch">
+                              <i class="bi bi-radar me-1"></i>依條件規則自動掃描派發
+                            </button>
+                          </div>
+                        </div>
+
                         <div class="table-responsive">
                           <table id="dataTable_lotwins" class="table table-striped table-sm table-bordered table-hover align-middle w-100 small" data-search="1">
                             <thead class="table-light text-nowrap">
@@ -479,17 +518,19 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                 <th>中獎會員</th>
                                 <th>獲得禮品 / 獎項</th>
                                 <th class="text-center">領取狀態</th>
-                                <th>中獎時間</th>
+                                <th>派發 / 中獎時間</th>
                               </tr>
                             </thead>
                             <tbody>
                               <?php
                               $gStaMap = array(
-                                0 => '<span class="badge text-bg-warning">未拆封領取</span>',
-                                1 => '<span class="badge text-bg-success">已領取入帳</span>',
-                                2 => '<span class="badge text-bg-primary">實體寄送中</span>',
-                                3 => '<span class="badge text-bg-secondary">已使用完畢</span>',
-                                9 => '<span class="badge text-bg-dark">已逾期失效</span>'
+                                0 => '<span class="badge text-bg-warning">0 - 待領取(實體物流中)</span>',
+                                1 => '<span class="badge text-bg-success">1 - 已領取入帳</span>',
+                                2 => '<span class="badge text-bg-primary">2 - 實體寄送中</span>',
+                                3 => '<span class="badge text-bg-secondary">3 - 已使用完畢</span>',
+                                4 => '<span class="badge text-bg-info text-dark">4 - 等待開獎</span>',
+                                8 => '<span class="badge text-bg-dark">8 - 會員放棄領取</span>',
+                                9 => '<span class="badge text-bg-secondary">9 - 已逾期失效</span>'
                               );
                               foreach ($winLogRows as $wl):
                                 $decWName = !empty($wl['mb_name']) ? _fn_safe_dec_name($wl['mb_name']) : '會員 #' . $wl['mb_id'];
@@ -502,7 +543,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                     <a href="mb_detail.php?currID=<?php echo (int)$wl['mb_id']; ?>" class="fw-bold text-decoration-none"><?php echo htmlspecialchars($decWName); ?></a>
                                     <div class="text-muted" style="font-size: 0.72rem;"><?php echo htmlspecialchars($decWMail); ?></div>
                                   </td>
-                                  <td class="fw-bold text-danger"><?php echo htmlspecialchars($wl['gift_title'] ?? '禮品 #' . $wl['gift_id']); ?></td>
+                                  <td class="fw-bold text-danger"><?php echo !empty($wl['gift_id']) ? htmlspecialchars($wl['gift_title'] ?? '禮品 #' . $wl['gift_id']) : '<span class="text-muted">尚未開獎揭曉</span>'; ?></td>
                                   <td class="text-center"><?php echo $gStaMap[$wSta] ?? ''; ?></td>
                                   <td class="text-muted"><?php echo $wl['grec_created']; ?></td>
                                 </tr>
@@ -511,6 +552,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                           </table>
                         </div>
                       </div>
+
                     <?php endif; ?>
                   </div>
                 </div>
@@ -520,6 +562,59 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
         </div>
       </div>
     </main>
+  </div>
+  <!-- 編輯輪盤/抽獎格位獎項彈窗 -->
+  <div class="modal fade" id="editLotItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-dark text-white">
+          <h6 class="modal-title fw-bold"><i class="bi bi-pencil-square text-warning me-2"></i>編輯獎項池格位設定</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="form_edit_lotitem">
+          <div class="modal-body small">
+            <input type="hidden" id="editLotiId">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label fw-bold">格位排序 (1~12)</label>
+                <input type="number" class="form-control form-control-sm" id="editSlotOrder" min="1" max="12" required>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label fw-bold">輪盤 / 卡片顯示短標 <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" id="editSlotLabel" required>
+              </div>
+              <div class="col-md-12">
+                <label class="form-label fw-bold">關聯禮品 (`fsl_gifts`，留空代表銘謝惠顧)</label>
+                <select class="form-select form-select-sm" id="editSlotGift">
+                  <option value="">-- 銘謝惠顧 / 再接再厲 --</option>
+                  <?php foreach ($giftOptions as $go): ?>
+                    <option value="<?php echo (int)$go['gift_id']; ?>">
+                      #<?php echo (int)$go['gift_id']; ?> - <?php echo htmlspecialchars($go['gift_title']); ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold">扇形底色</label>
+                <input type="color" class="form-control form-control-color form-control-sm w-100" id="editSlotColor">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold">中獎權重值</label>
+                <input type="number" class="form-control form-control-sm" id="editSlotWeight" min="1" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold">名額上限 (-1不限)</label>
+                <input type="number" class="form-control form-control-sm" id="editSlotQuota" min="-1" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer py-2 bg-light">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold px-3">儲存格位變更</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
@@ -692,17 +787,92 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'lot_list.php'));
       });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
+      // 手動派發給指定會員 (寫入 grec_status = 4 等待開獎)
+      $('#btnManualDispatch').on('click', function() {
+        const mbIds = $('#manualDispatchMbIds').val().trim();
+        if (!mbIds) {
+          window.parent.toastr['warning']('請輸入要派發的會員 ID（多筆請用逗號分隔）！');
+          return;
+        }
+        $.post('../funcFiles/lot_act_func.php', {
+          'formAcce': 'func_lot_manual_dispatch',
+          'token': getTokenVal(),
+          'lotID': '<?php echo $lotID; ?>',
+          'mb_ids': mbIds
+        }, function(data) {
+          window.parent.toastr[data['msgType']](data['msgStr']);
+          if (data['RTN'] == 1) location.reload(true);
+        }, 'json');
+      });
+
+      // 依資格規則自動掃描全站會員派發
+      $('#btnSystemScanDispatch').on('click', function() {
+        if (!confirm('確定要依本活動設定的條件規則，自動掃描並派發給所有符合資格的會員嗎？')) return;
+        $.post('../funcFiles/lot_act_func.php', {
+          'formAcce': 'func_lot_system_dispatch',
+          'token': getTokenVal(),
+          'lotID': '<?php echo $lotID; ?>'
+        }, function(data) {
+          window.parent.toastr[data['msgType']](data['msgStr']);
+          if (data['RTN'] == 1) location.reload(true);
+        }, 'json');
+      });
+
+      // 點擊 Tab 2 格位列開啟編輯彈窗
+      $(document).on('click', '.loti-edit-row', function() {
+        const $tr = $(this);
+        $('#editLotiId').val($tr.attr('data-iid'));
+        $('#editSlotOrder').val($tr.attr('data-order'));
+        $('#editSlotLabel').val($tr.attr('data-label'));
+        const gVal = parseInt($tr.attr('data-gift'), 10);
+        $('#editSlotGift').val(gVal > 0 ? String(gVal) : '');
+        $('#editSlotColor').val($tr.attr('data-color') || '#ffc107');
+        $('#editSlotWeight').val($tr.attr('data-weight'));
+        $('#editSlotQuota').val($tr.attr('data-quota'));
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('editLotItemModal')).show();
+      });
+
+      // 送出格位編輯儲存
+      $('#form_edit_lotitem').on('submit', function(e) {
+        e.preventDefault();
+        $.post('../funcFiles/lot_act_func.php', {
+          'formAcce':        'func_lot_item_update',
+          'token':           getTokenVal(),
+          'lotID':           '<?php echo $lotID; ?>',
+          'lotiID':          $('#editLotiId').val(),
+          'loti_slot_order': $('#editSlotOrder').val(),
+          'loti_label':      $('#editSlotLabel').val().trim(),
+          'gift_id':         $('#editSlotGift').val(),
+          'loti_color':      $('#editSlotColor').val(),
+          'loti_weight':     $('#editSlotWeight').val(),
+          'loti_quota':      $('#editSlotQuota').val()
+        }, function(data) {
+          window.parent.toastr[data['msgType']](data['msgStr']);
+          if (data['RTN'] == 1) location.reload(true);
+        }, 'json');
+      });
+
+
+
+
+
+
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }
+
+
+
+
+
     });
   </script>
 </body>

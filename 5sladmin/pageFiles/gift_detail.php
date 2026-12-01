@@ -4,7 +4,7 @@ require_once('../includeFiles/db.inc.php');
 
 // 定義本頁面代碼（對應左側樹狀導航列與頂部操作面板）
 define('PAGE_MARK', 'PG_GIFT');
-define('PAGE_ITEM', 'ITEM_MERCH');
+define('PAGE_ITEM', 'ITEM_ACT');
 define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
@@ -373,8 +373,11 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                             <select class="form-select form-select-sm" id="issueSourceType">
                               <option value="4">4 - 系統後台主動派發</option>
                               <option value="1">1 - 優惠卡片兌換</option>
+                              <option value="2">2 - 幸運輪盤</option>
                               <option value="3">3 - 完課小禮物</option>
                               <option value="5">5 - 任務獎勵補發</option>
+                              <option value="6">6 - 尊榮刮刮樂</option>
+                              <option value="7">7 - 驚喜寶箱</option>
                             </select>
                           </div>
                           <div class="col-md-2">
@@ -400,13 +403,23 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                             </thead>
                             <tbody>
                               <?php
-                              $srcMap = array(1 => '優惠卡片', 2 => '幸運輪盤', 3 => '完課小禮', 4 => '系統派發', 5 => '任務獎勵');
+                              $srcMap = array(
+                                1 => '優惠卡片',
+                                2 => '幸運輪盤',
+                                3 => '完課小禮',
+                                4 => '系統派發',
+                                5 => '任務獎勵',
+                                6 => '尊榮刮刮樂',
+                                7 => '驚喜寶箱'
+                              );
                               $recStaMap = array(
-                                0 => '<span class="badge text-bg-warning">0 - 待領取(未拆封)</span>',
+                                0 => '<span class="badge text-bg-warning">0 - 待領取(實體物流中)</span>',
                                 1 => '<span class="badge text-bg-success">1 - 已領取/入帳</span>',
                                 2 => '<span class="badge text-bg-primary">2 - 實體寄送中</span>',
                                 3 => '<span class="badge text-bg-secondary">3 - 已使用完畢</span>',
-                                9 => '<span class="badge text-bg-dark">9 - 已逾期失效</span>'
+                                4 => '<span class="badge text-bg-info text-dark">4 - 等待開獎</span>',
+                                8 => '<span class="badge text-bg-dark">8 - 會員放棄領取</span>',
+                                9 => '<span class="badge text-bg-secondary">9 - 已逾期失效</span>'
                               );
                               foreach ($recordRows as $rr):
                                 $rid      = (int)$rr['grec_id'];
@@ -445,7 +458,14 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                       <!-- Tab 3: 禮品領收與發送資格條件規則 (共用 fsl_eligibility_rules, target_type=2) -->
                       <div class="tab-pane fade" id="tabMenu3" role="tabpanel">
                         <form id="form_add_gift_rule" class="row g-2 align-items-end p-3 bg-light border rounded-3 mb-4">
-                          <div class="col-md-3">
+                          <div class="col-md-1">
+                            <label class="form-label small fw-bold">邏輯</label>
+                            <select class="form-select form-select-sm" id="gRuleLogical">
+                              <option value="AND">AND</option>
+                              <option value="OR">OR</option>
+                            </select>
+                          </div>
+                          <div class="col-md-2">
                             <label class="form-label small fw-bold">條件判斷類型</label>
                             <select class="form-select form-select-sm" id="gRuleType">
                               <option value="gender">會員性別 (F / M)</option>
@@ -455,6 +475,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                               <option value="mb_level">會員等級門檻 (1/2/3)</option>
                               <option value="total_spent">累計消費金額門檻</option>
                               <option value="id_last_digit">身分證尾數 (如 1,3,5,7,9)</option>
+                              <option value="mb_id">指定會員 ID</option>
                             </select>
                           </div>
                           <div class="col-md-2">

@@ -88,6 +88,11 @@
             "config_crypt": "0",
             "config_value": "https://uxifs.com",
             "config_autoload": "1"
+        },
+        "inv_enable": {
+            "config_crypt": "0",
+            "config_value": "1",
+            "config_autoload": "1"
         }
     },
     "mailserver": {
@@ -174,6 +179,11 @@
         "smtp_tlsport": {
             "config_crypt": "0",
             "config_value": "587",
+            "config_autoload": "1"
+        },
+        "mail_noti_enable": {
+            "config_crypt": "0",
+            "config_value": "1",
             "config_autoload": "1"
         }
     },

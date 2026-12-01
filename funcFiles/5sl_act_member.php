@@ -3000,6 +3000,106 @@ try {
 
 
 
+            
+        // =========================================================================
+        // 動作 act_lottery_draw_pending ：取得等待開獎紀錄 (grec_status = 4) 之獎項與轉盤格位
+        // =========================================================================
+        case "act_lottery_draw_pending":
+            $grecId = (int)($_POST['grec_id'] ?? 0);
+            $rec    = DB->row("
+                SELECT gr.*, l.lot_mode, l.lot_title, l.lot_subtitle
+                FROM fsl_gift_records gr
+                INNER JOIN fsl_lotteries l ON gr.grec_source_id = l.lot_id
+                WHERE gr.grec_id = ? AND gr.mb_id = ? AND gr.grec_status = 4
+            ", [$grecId, $mb_id]);
+
+            if (!$rec) {
+                echo json_encode(['success' => 0, 'message' => '找不到待開獎紀錄或已開獎完畢！']);
+                exit();
+            }
+
+            $lotId   = (int)$rec['grec_source_id'];
+            $lotMode = (int)$rec['lot_mode'];
+            $items   = DB->query("
+                SELECT li.*, g.gift_title, g.gift_pts, g.gift_discount_usd
+                FROM fsl_lottery_items li
+                LEFT JOIN fsl_gifts g ON li.gift_id = g.gift_id
+                WHERE li.lot_id = ? AND (li.loti_quota = -1 OR li.loti_quota > li.loti_won_count)
+                ORDER BY li.loti_slot_order ASC
+            ", [$lotId]) ?: [];
+
+            $won = null;
+            if (!empty($rec['gift_id'])) {
+                foreach ($items as $it) {
+                    if ((int)$it['gift_id'] === (int)$rec['gift_id']) {
+                        $won = $it;
+                        break;
+                    }
+                }
+            }
+            if (!$won && !empty($items)) {
+                $won = _fn_lottery_weighted_pick($items);
+            }
+
+            $won['disp_val']  = ((int)($won['gift_pts'] ?? 0) > 0) ? (int)$won['gift_pts'] : (int)round((float)($won['gift_discount_usd'] ?? 0) * 32);
+            $won['disp_unit'] = ((int)($won['gift_pts'] ?? 0) > 0) ? 'PTS' : 'TWD折抵';
+
+            echo json_encode([
+                'success'   => 1,
+                'lot_mode'  => $lotMode,
+                'lot_title' => $rec['lot_title'],
+                'won_item'  => $won,
+                'all_slots' => $items
+            ], JSON_UNESCAPED_UNICODE);
+            exit();
+            break;
+
+        // =========================================================================
+        // 動作 act_lottery_confirm_claim ：確認領取開獎結果 -> 寫入 gift_id 並完成虛擬入帳/實體建單
+        // =========================================================================
+        case "act_lottery_confirm_claim":
+            $grecId = (int)($_POST['grec_id'] ?? 0);
+            $giftId = (int)($_POST['gift_id'] ?? 0);
+            $rec    = DB->row("SELECT * FROM fsl_gift_records WHERE grec_id = ? AND mb_id = ? AND grec_status = 4", [$grecId, $mb_id]);
+
+            if (!$rec) {
+                echo json_encode(['success' => 0, 'message' => '開獎紀錄無效或已領取！']);
+                exit();
+            }
+
+            $res = _fn_lottery_fulfill_gift($mb_id, $giftId, $grecId);
+
+            // 同步更新 Session 點數與累計獎項抽出次數
+            $latestPts = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
+            $_SESSION['mbPoints'] = $latestPts;
+
+            if ($giftId > 0) {
+                DB->query(
+                    "UPDATE fsl_lottery_items SET loti_won_count = loti_won_count + 1 WHERE lot_id = ? AND gift_id = ? LIMIT 1",
+                    [(int)$rec['grec_source_id'], $giftId]
+                );
+            }
+
+            echo json_encode([
+                'success'  => !empty($res['ok']) ? 1 : 0,
+                'message'  => $res['msg'] ?? '領獎完成',
+                'user_pts' => $latestPts
+            ], JSON_UNESCAPED_UNICODE);
+            exit();
+            break;
+
+        // =========================================================================
+        // 動作 act_lottery_abandon ：會員點擊放棄獎項 -> 標記 grec_status = 8
+        // =========================================================================
+        case "act_lottery_abandon":
+            $grecId = (int)($_POST['grec_id'] ?? 0);
+            DB->query("UPDATE fsl_gift_records SET grec_status = 8 WHERE grec_id = ? AND mb_id = ? AND grec_status = 4", [$grecId, $mb_id]);
+            echo json_encode(['success' => 1, 'message' => '已放棄本次獎項']);
+            exit();
+            break;
+
+
+
 
 
 

@@ -18,18 +18,21 @@ $next_target = 50000;
 $spent_pct   = min(100, (int)round(($total_spent / $next_target) * 100));
 $remain_amt  = max(0, $next_target - $total_spent);
 
-// 2. 查詢該會員的所有禮品領收紀錄 (關聯 fsl_gifts 主表)
+// 2. 查詢該會員的所有禮品與待開獎紀錄 (LEFT JOIN 相容輪盤/刮刮樂在 grec_status=4 時 gift_id 為 NULL)
 $sql_gifts = "
     SELECT 
-        r.grec_id, r.grec_created, r.grec_source_type, r.grec_status, r.grec_claimed_at, r.grec_expired_at, r.grec_shipping_note,
-        g.gift_id, g.gift_code, g.gift_type, g.gift_title, g.gift_subtitle, g.gift_pts, g.gift_discount_usd, g.gift_merch_ids
+        r.grec_id, r.grec_created, r.grec_source_type, r.grec_source_id, r.grec_status, r.grec_claimed_at, r.grec_expired_at, r.grec_shipping_note,
+        g.gift_id, g.gift_code, g.gift_type, g.gift_title, g.gift_subtitle, g.gift_pts, g.gift_discount_usd, g.gift_merch_ids,
+        l.lot_mode, l.lot_title, l.lot_subtitle
     FROM fsl_gift_records r
-    INNER JOIN fsl_gifts g ON r.gift_id = g.gift_id
-    WHERE r.mb_id = ?
-    ORDER BY (r.grec_status = 0) DESC, r.grec_created DESC
+    LEFT JOIN fsl_gifts g ON r.gift_id = g.gift_id
+    LEFT JOIN fsl_lotteries l ON r.grec_source_id = l.lot_id
+    WHERE r.mb_id = ? AND r.grec_status NOT IN (8, 9)
+    ORDER BY (r.grec_status = 4) DESC, (r.grec_status = 0) DESC, r.grec_created DESC
 ";
 $gift_records = ($mb_id > 0) ? DB->query($sql_gifts, [$mb_id]) : [];
 if (!is_array($gift_records)) $gift_records = [];
+
 
 // 3. 預先批次撈出這些禮品關聯的數位下載檔案 (fsl_merchandise)，避免迴圈內重複查詢
 $merch_map = [];
@@ -55,10 +58,10 @@ if (!empty($all_merch_ids)) {
     }
 }
 
-// 計算待領取禮品數量（用於分頁徽章顯示）
+// 計算待開獎與待領取禮品數量（用於分頁徽章顯示）
 $unclaimed_count = 0;
 foreach ($gift_records as $gr) {
-    if ((int)$gr['grec_status'] === 0) $unclaimed_count++;
+    if (in_array((int)$gr['grec_status'], [0, 4], true)) $unclaimed_count++;
 }
 
 // 取得來源文字對照
@@ -68,6 +71,8 @@ $source_labels = [
     3 => '完課小禮物',
     4 => '系統派發',
     5 => '任務獎勵',
+    6 => '尊榮刮刮樂',
+    7 => '驚喜寶箱',
 ];
 
 // 4. 查詢會員 PTS 紅利點數異動明細 (mb_points)
@@ -106,7 +111,7 @@ $lvl_names = [
 
 <div class="container my-5 py-4">
     <div class="row g-4 mt-2">
-        
+
         <!-- 左側：會員中心共用子導航列 -->
         <div class="col-md-4 col-lg-3">
             <?php include_once '5sl_include_subnavi.php'; ?>
@@ -116,7 +121,7 @@ $lvl_names = [
         <div class="col-md-8 col-lg-9">
             <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 788px;">
                 <div class="card-body p-0">
-                    
+
                     <!-- 頁面主標題 -->
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
                         <div>
@@ -208,7 +213,7 @@ $lvl_names = [
                              區塊 2：點數/紅利與票券 (可用折價券、優惠代碼、使用期限)
                              ============================================================ -->
                         <div class="tab-pane fade show active" id="vouchers-pane" role="tabpanel" tabindex="0">
-                            
+
                             <!-- 【補足模組 A】：優惠代碼即時兌換歸戶列 -->
                             <form id="formRedeemPromoCode" class="p-3 bg-light border rounded-3 mb-4">
                                 <div class="row g-2 align-items-center">
@@ -247,14 +252,25 @@ $lvl_names = [
                                         目前尚無禮品紀錄，點擊右上角「開啟幸運大轉盤」試試手氣吧！
                                     </div>
                                 <?php else: ?>
+
+
+
                                     <div class="row g-3" id="myGiftRecordsList">
                                         <?php foreach ($gift_records as $gr):
                                             $grec_id   = (int)$gr['grec_id'];
-                                            $status    = (int)$gr['grec_status']; // 0待領取, 1已領取, 2實體寄送中, 3已使用, 9已逾期
+                                            $status    = (int)$gr['grec_status']; // 0待領取, 1已領取, 2實體寄送中, 3已使用, 4等待開獎
+                                            $lot_mode  = (int)($gr['lot_mode'] ?? 1);
                                             $src_label = $source_labels[(int)$gr['grec_source_type']] ?? '專屬禮遇';
-                                            $pts_val   = (int)$gr['gift_pts'];
+                                            $pts_val   = (int)($gr['gift_pts'] ?? 0);
 
-                                            // 整理該禮品關聯的數位下載檔
+                                            $mode_btn_map = [
+                                                1 => ['icon' => 'bi-envelope-open-heart-fill', 'text' => '翻開專屬優惠獎卡'],
+                                                2 => ['icon' => 'bi-vinyl-fill',               'text' => '轉動幸運輪盤開獎'],
+                                                3 => ['icon' => 'bi-stars',                    'text' => '刮開尊榮刮刮卡'],
+                                                4 => ['icon' => 'bi-box2-heart-fill',          'text' => '開啟驚喜寶箱']
+                                            ];
+                                            $m_btn = $mode_btn_map[$lot_mode] ?? $mode_btn_map;
+
                                             $digital_items = [];
                                             if (!empty($gr['gift_merch_ids'])) {
                                                 foreach (explode(',', $gr['gift_merch_ids']) as $mid) {
@@ -266,12 +282,14 @@ $lvl_names = [
                                             }
                                         ?>
                                             <div class="col-md-6">
-                                                <div class="border <?php echo ($status === 0) ? 'border-warning border-2' : ''; ?> rounded-3 p-3 bg-white shadow-sm h-100 d-flex flex-column justify-content-between" id="giftCard_<?php echo $grec_id; ?>">
+                                                <div class="border <?php echo in_array($status, [0, 4], true) ? 'border-warning border-2' : ''; ?> rounded-3 p-3 bg-white shadow-sm h-100 d-flex flex-column justify-content-between" id="giftCard_<?php echo $grec_id; ?>">
                                                     <div>
                                                         <div class="d-flex justify-content-between align-items-center mb-2">
                                                             <span class="badge bg-dark text-warning"><?php echo htmlspecialchars($src_label); ?></span>
                                                             <span class="gift-status-badge">
-                                                                <?php if ($status === 0): ?>
+                                                                <?php if ($status === 4): ?>
+                                                                    <span class="badge bg-warning text-dark"><i class="bi bi-stars me-1"></i>等待開獎</span>
+                                                                <?php elseif ($status === 0): ?>
                                                                     <span class="badge bg-danger">待領取</span>
                                                                 <?php elseif ($status === 1): ?>
                                                                     <span class="badge bg-success">已領取入帳</span>
@@ -285,29 +303,33 @@ $lvl_names = [
                                                             </span>
                                                         </div>
 
-                                                        <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($gr['gift_title']); ?></h6>
-                                                        <?php if (!empty($gr['gift_subtitle'])): ?>
-                                                            <p class="text-muted small mb-2"><?php echo htmlspecialchars($gr['gift_subtitle']); ?></p>
-                                                        <?php endif; ?>
+                                                        <?php if ($status === 4): ?>
+                                                            <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($gr['lot_title'] ?: '專屬互動抽獎機會'); ?></h6>
+                                                            <p class="text-muted small mb-3"><?php echo htmlspecialchars($gr['lot_subtitle'] ?: '點擊下方按鈕立即進行開獎，揭曉您的專屬禮遇！'); ?></p>
+                                                        <?php else: ?>
+                                                            <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($gr['gift_title'] ?? '專屬禮遇'); ?></h6>
+                                                            <?php if (!empty($gr['gift_subtitle'])): ?>
+                                                                <p class="text-muted small mb-2"><?php echo htmlspecialchars($gr['gift_subtitle']); ?></p>
+                                                            <?php endif; ?>
 
-                                                        <!-- 內含獎勵明細標籤 -->
-                                                        <div class="d-flex flex-wrap gap-1 mb-3">
-                                                            <?php if ($pts_val > 0): ?>
-                                                                <span class="badge bg-warning-subtle text-dark border border-warning">
-                                                                    <i class="bi bi-coin me-1"></i>+<?php echo number_format($pts_val); ?> PTS
-                                                                </span>
-                                                            <?php endif; ?>
-                                                            <?php if ((float)$gr['gift_discount_usd'] > 0): ?>
-                                                                <span class="badge bg-primary-subtle text-primary">
-                                                                    折抵 USD$ <?php echo number_format((float)$gr['gift_discount_usd'], 0); ?>
-                                                                </span>
-                                                            <?php endif; ?>
-                                                            <?php foreach ($digital_items as $di): ?>
-                                                                <span class="badge bg-success-subtle text-success">
-                                                                    <i class="bi bi-file-earmark-arrow-down me-1"></i><?php echo htmlspecialchars($di['merch_file_format'] ?: '數位檔'); ?>
-                                                                </span>
-                                                            <?php endforeach; ?>
-                                                        </div>
+                                                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                                                <?php if ($pts_val > 0): ?>
+                                                                    <span class="badge bg-warning-subtle text-dark border border-warning">
+                                                                        <i class="bi bi-coin me-1"></i>+<?php echo number_format($pts_val); ?> PTS
+                                                                    </span>
+                                                                <?php endif; ?>
+                                                                <?php if ((float)($gr['gift_discount_usd'] ?? 0) > 0): ?>
+                                                                    <span class="badge bg-primary-subtle text-primary">
+                                                                        折抵 USD$ <?php echo number_format((float)$gr['gift_discount_usd'], 0); ?>
+                                                                    </span>
+                                                                <?php endif; ?>
+                                                                <?php foreach ($digital_items as $di): ?>
+                                                                    <span class="badge bg-success-subtle text-success">
+                                                                        <i class="bi bi-file-earmark-arrow-down me-1"></i><?php echo htmlspecialchars($di['merch_file_format'] ?: '數位檔'); ?>
+                                                                    </span>
+                                                                <?php endforeach; ?>
+                                                            </div>
+                                                        <?php endif; ?>
                                                     </div>
 
                                                     <!-- 底部操作按鈕區 -->
@@ -316,11 +338,18 @@ $lvl_names = [
                                                             <?php echo !empty($gr['grec_expired_at']) ? '期限：' . date('Y-m-d', strtotime($gr['grec_expired_at'])) : '永久有效'; ?>
                                                         </small>
 
-                                                        <?php if ($status === 0): ?>
+                                                        <?php if ($status === 4): ?>
+                                                            <button type="button"
+                                                                    class="btn btn-dark text-warning btn-sm fw-bold px-3 btn-open-pending-draw"
+                                                                    data-grec-id="<?php echo $grec_id; ?>"
+                                                                    data-lot-mode="<?php echo $lot_mode; ?>">
+                                                                <i class="bi <?php echo $m_btn['icon']; ?> me-1"></i><?php echo $m_btn['text']; ?>
+                                                            </button>
+                                                        <?php elseif ($status === 0): ?>
                                                             <button type="button"
                                                                     class="btn btn-warning text-dark btn-sm fw-bold px-3 btn-claim-db-gift"
                                                                     data-grec-id="<?php echo $grec_id; ?>"
-                                                                    data-title="<?php echo htmlspecialchars($gr['gift_title'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                                    data-title="<?php echo htmlspecialchars($gr['gift_title'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                                                                     data-pts="<?php echo $pts_val; ?>">
                                                                 <i class="bi bi-gift-fill me-1"></i>立即領取
                                                             </button>
@@ -342,9 +371,11 @@ $lvl_names = [
                                             </div>
                                         <?php endforeach; ?>
                                     </div>
+
+
+
                                 <?php endif; ?>
                             </div>
-
 
                             <!-- 票券卡片列表 -->
                             <div class="row g-3" id="voucherCardList"></div>
@@ -402,10 +433,10 @@ $lvl_names = [
                                                         </button>
                                                     <?php else: ?>
                                                         <button type="button"
-                                                                class="btn btn-warning text-dark fw-bold w-100 btn-claim-vip-gift"
-                                                                data-gift-id="<?php echo $vg_id; ?>"
-                                                                data-points="<?php echo $pts_reward; ?>"
-                                                                data-title="<?php echo htmlspecialchars($vg['gift_title'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                            class="btn btn-warning text-dark fw-bold w-100 btn-claim-vip-gift"
+                                                            data-gift-id="<?php echo $vg_id; ?>"
+                                                            data-points="<?php echo $pts_reward; ?>"
+                                                            data-title="<?php echo htmlspecialchars($vg['gift_title'], ENT_QUOTES, 'UTF-8'); ?>">
                                                             <i class="bi bi-gift me-1"></i>立即領取<?php echo ($pts_reward > 0) ? " {$pts_reward} PTS" : '專屬禮遇'; ?>
                                                         </button>
                                                     <?php endif; ?>
@@ -422,7 +453,7 @@ $lvl_names = [
                 </div>
             </div>
         </div>
-        
+
     </div>
 </div>
 
@@ -485,21 +516,28 @@ $lvl_names = [
 <style>
     body {
         background-image: url("imageFiles/mainBG-3.jpg");
-        background-attachment: fixed;   /* 核心語句：固定背景圖不隨頁面滾動 */
-        background-size: cover;         /* 等比例縮放填滿整個視窗 */
-        background-position: center;    /* 背景圖置中對齊 */
-        background-repeat: no-repeat;   /* 防止圖片重複平鋪 */
+        background-attachment: fixed;
+        /* 核心語句：固定背景圖不隨頁面滾動 */
+        background-size: cover;
+        /* 等比例縮放填滿整個視窗 */
+        background-position: center;
+        /* 背景圖置中對齊 */
+        background-repeat: no-repeat;
+        /* 防止圖片重複平鋪 */
     }
+
     #giftsTab .nav-link {
         color: #495057;
         background-color: #f8f9fa;
         border: 1px solid #dee2e6;
         transition: all 0.2s ease;
     }
+
     #giftsTab .nav-link:hover {
         background-color: #e9ecef;
         color: #212529;
     }
+
     #giftsTab .nav-link.active {
         background-color: #212529 !important;
         color: #ffc107 !important;
@@ -511,67 +549,69 @@ $lvl_names = [
 <?php include_once '5sl_include_footer.php'; ?>
 
 <script>
-$(function() {
-    let currentPts = <?php echo (int)$member_pts; ?>;
-    let currentVoucherCount = <?php echo count($gift_records); ?>;
+    $(function() {
+        let currentPts = <?php echo (int)$member_pts; ?>;
+        let currentVoucherCount = <?php echo count($gift_records); ?>;
 
-    // 1. 通用提示框控制
-    function showGiftsAlert(type, msg) {
-        const $box = $('#giftsAlertBox');
-        const $icon = $('#giftsAlertIcon');
-        $box.removeClass('d-none alert-success alert-danger alert-warning').addClass('d-flex');
-        $icon.removeClass('bi-check-circle-fill bi-exclamation-triangle-fill');
+        // 1. 通用提示框控制
+        function showGiftsAlert(type, msg) {
+            const $box = $('#giftsAlertBox');
+            const $icon = $('#giftsAlertIcon');
+            $box.removeClass('d-none alert-success alert-danger alert-warning').addClass('d-flex');
+            $icon.removeClass('bi-check-circle-fill bi-exclamation-triangle-fill');
 
-        if (type === 'success') {
-            $box.addClass('alert-success');
-            $icon.addClass('bi-check-circle-fill');
-        } else {
-            $box.addClass('alert-danger');
-            $icon.addClass('bi-exclamation-triangle-fill');
+            if (type === 'success') {
+                $box.addClass('alert-success');
+                $icon.addClass('bi-check-circle-fill');
+            } else {
+                $box.addClass('alert-danger');
+                $icon.addClass('bi-exclamation-triangle-fill');
+            }
+            $('#giftsAlertMsg').text(msg);
+            $('html, body').animate({
+                scrollTop: $box.offset().top - 120
+            }, 300);
         }
-        $('#giftsAlertMsg').text(msg);
-        $('html, body').animate({ scrollTop: $box.offset().top - 120 }, 300);
-    }
 
-    // 2. 一鍵複製優惠代碼至剪貼簿
-    $(document).on('click', '.btn-copy-code', function() {
-        const $btn = $(this);
-        const code = $btn.attr('data-code');
-        navigator.clipboard.writeText(code).then(function() {
-            const originalHtml = $btn.html();
-            $btn.removeClass('btn-outline-dark').addClass('btn-success').html('<i class="bi bi-check2 me-1"></i>已複製');
-            setTimeout(function() {
-                $btn.removeClass('btn-success').addClass('btn-outline-dark').html(originalHtml);
-            }, 1800);
+        // 2. 一鍵複製優惠代碼至剪貼簿
+        $(document).on('click', '.btn-copy-code', function() {
+            const $btn = $(this);
+            const code = $btn.attr('data-code');
+            navigator.clipboard.writeText(code).then(function() {
+                const originalHtml = $btn.html();
+                $btn.removeClass('btn-outline-dark').addClass('btn-success').html('<i class="bi bi-check2 me-1"></i>已複製');
+                setTimeout(function() {
+                    $btn.removeClass('btn-success').addClass('btn-outline-dark').html(originalHtml);
+                }, 1800);
+            });
         });
-    });
 
-    // 3. 優惠代碼即時兌換歸戶（串接 5sl_act_member.php -> act_redeem_code）
-    $('#formRedeemPromoCode').on('submit', function(e) {
-        e.preventDefault();
-        const code = $('#inputPromoCode').val().trim().toUpperCase();
-        if (!code) return;
+        // 3. 優惠代碼即時兌換歸戶（串接 5sl_act_member.php -> act_redeem_code）
+        $('#formRedeemPromoCode').on('submit', function(e) {
+            e.preventDefault();
+            const code = $('#inputPromoCode').val().trim().toUpperCase();
+            if (!code) return;
 
-        if (window.fslLoader) window.fslLoader.show();
+            if (window.fslLoader) window.fslLoader.show();
 
-        $.post('funcFiles/5sl_act_member.php', {
-            action: 'act_redeem_code',
-            code: code
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
+            $.post('funcFiles/5sl_act_member.php', {
+                action: 'act_redeem_code',
+                code: code
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
 
-            if (res.success === 1) {
-                currentVoucherCount++;
-                $('#voucherCountBadge').text(currentVoucherCount);
+                if (res.success === 1) {
+                    currentVoucherCount++;
+                    $('#voucherCountBadge').text(currentVoucherCount);
 
-                const safeTitle = $('<div>').text(res.gift_title).html();
-                const safeSub   = $('<div>').text(res.gift_sub).html();
-                const safeCode  = $('<div>').text(res.gift_code).html();
-                const badgeTag  = (res.added_pts > 0)
-                    ? `<span class="badge bg-warning text-dark fw-bold">+${res.added_pts} PTS 禮遇</span>`
-                    : `<span class="badge bg-warning text-dark fw-bold">專屬活動禮券</span>`;
+                    const safeTitle = $('<div>').text(res.gift_title).html();
+                    const safeSub = $('<div>').text(res.gift_sub).html();
+                    const safeCode = $('<div>').text(res.gift_code).html();
+                    const badgeTag = (res.added_pts > 0) ?
+                        `<span class="badge bg-warning text-dark fw-bold">+${res.added_pts} PTS 禮遇</span>` :
+                        `<span class="badge bg-warning text-dark fw-bold">專屬活動禮券</span>`;
 
-                const newCardHtml = `
+                    const newCardHtml = `
                     <div class="col-md-6">
                         <div class="border border-warning rounded-3 p-3 bg-white shadow-sm h-100 d-flex flex-column justify-content-between">
                             <div>
@@ -589,15 +629,17 @@ $(function() {
                         </div>
                     </div>`;
 
-                $('#voucherCardList').prepend(newCardHtml);
-                $('#inputPromoCode').val('');
+                    $('#voucherCardList').prepend(newCardHtml);
+                    $('#inputPromoCode').val('');
 
-                // 若兌換代碼內含點數，同步更新頁面餘額與點數明細彈窗
-                if (res.added_pts > 0 && res.new_pts !== null) {
-                    currentPts = parseInt(res.new_pts, 10);
-                    $('#memberPtsDisplay').html(`${currentPts.toLocaleString()} <span class="fs-6 fw-normal text-white-50">PTS</span>`);
-                    const nowStr = new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, 16);
-                    $('#ptsHistoryTbody').prepend(`
+                    // 若兌換代碼內含點數，同步更新頁面餘額與點數明細彈窗
+                    if (res.added_pts > 0 && res.new_pts !== null) {
+                        currentPts = parseInt(res.new_pts, 10);
+                        $('#memberPtsDisplay').html(`${currentPts.toLocaleString()} <span class="fs-6 fw-normal text-white-50">PTS</span>`);
+                        const nowStr = new Date().toLocaleString('zh-TW', {
+                            hour12: false
+                        }).slice(0, 16);
+                        $('#ptsHistoryTbody').prepend(`
                         <tr>
                             <td class="ps-4 text-muted text-nowrap">${nowStr}</td>
                             <td class="fw-bold text-dark">兌換優惠代碼：${safeTitle} (${safeCode})</td>
@@ -605,45 +647,47 @@ $(function() {
                             <td class="pe-4 text-end fw-bold text-nowrap">${currentPts.toLocaleString()}</td>
                         </tr>
                     `);
+                    }
+
+                    showGiftsAlert('success', res.message);
+                } else {
+                    showGiftsAlert('danger', res.message || '優惠代碼兌換失敗，請確認後再試。');
                 }
-
-                showGiftsAlert('success', res.message);
-            } else {
-                showGiftsAlert('danger', res.message || '優惠代碼兌換失敗，請確認後再試。');
-            }
-        }, 'json').fail(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            showGiftsAlert('danger', '網路連線異常，請稍後再試。');
+            }, 'json').fail(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                showGiftsAlert('danger', '網路連線異常，請稍後再試。');
+            });
         });
-    });
 
-    // 4. 領取 VIP 等級專屬優惠（串接資料庫 act_claim_vip_gift + 3D 特效彈窗）
-    $(document).on('click', '.btn-claim-vip-gift', function() {
-        const $btn = $(this);
-        const giftId = $btn.attr('data-gift-id');
-        const title = $btn.attr('data-title');
+        // 4. 領取 VIP 等級專屬優惠（串接資料庫 act_claim_vip_gift + 3D 特效彈窗）
+        $(document).on('click', '.btn-claim-vip-gift', function() {
+            const $btn = $(this);
+            const giftId = $btn.attr('data-gift-id');
+            const title = $btn.attr('data-title');
 
-        if (window.fslLoader) window.fslLoader.show();
+            if (window.fslLoader) window.fslLoader.show();
 
-        $.post('funcFiles/5sl_act_member.php', {
-            action: 'act_claim_vip_gift',
-            gift_id: giftId
-        }, function(res) {
-            if (window.fslLoader) window.fslLoader.hide();
+            $.post('funcFiles/5sl_act_member.php', {
+                action: 'act_claim_vip_gift',
+                gift_id: giftId
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
 
-            if (res.success === 1) {
-                $btn.prop('disabled', true)
-                    .removeClass('btn-warning text-dark')
-                    .addClass('btn-secondary text-white')
-                    .html('<i class="bi bi-check-circle-fill me-1"></i>本月禮包已領取完畢');
+                if (res.success === 1) {
+                    $btn.prop('disabled', true)
+                        .removeClass('btn-warning text-dark')
+                        .addClass('btn-secondary text-white')
+                        .html('<i class="bi bi-check-circle-fill me-1"></i>本月禮包已領取完畢');
 
-                // 更新頂部點數餘額與點數明細彈窗
-                if (res.added_pts > 0 && res.new_pts !== null) {
-                    currentPts = parseInt(res.new_pts, 10);
-                    $('#memberPtsDisplay').html(`${currentPts.toLocaleString()} <span class="fs-6 fw-normal text-white-50">PTS</span>`);
-                    const nowStr = new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, 16);
-                    const safeTitle = $('<div>').text(title).html();
-                    $('#ptsHistoryTbody').prepend(`
+                    // 更新頂部點數餘額與點數明細彈窗
+                    if (res.added_pts > 0 && res.new_pts !== null) {
+                        currentPts = parseInt(res.new_pts, 10);
+                        $('#memberPtsDisplay').html(`${currentPts.toLocaleString()} <span class="fs-6 fw-normal text-white-50">PTS</span>`);
+                        const nowStr = new Date().toLocaleString('zh-TW', {
+                            hour12: false
+                        }).slice(0, 16);
+                        const safeTitle = $('<div>').text(title).html();
+                        $('#ptsHistoryTbody').prepend(`
                         <tr>
                             <td class="ps-4 text-muted text-nowrap">${nowStr}</td>
                             <td class="fw-bold text-dark">VIP 專屬禮遇領取：${safeTitle}</td>
@@ -651,107 +695,192 @@ $(function() {
                             <td class="pe-4 text-end fw-bold text-nowrap">${currentPts.toLocaleString()}</td>
                         </tr>
                     `);
-                }
+                    }
 
-                // 觸發全站 3D 慶祝特效彈窗
-                if (window.fslEpicEngine) {
-                    window.fslEpicEngine.trigger({
-                        contentType: 'html',
-                        contentSource: window.fslEpicEngine.createCouponTemplate({
-                            bgUrl: 'imageFiles/test/<?php echo rand(1,18); ?>.jpg',
-                            points: (res.added_pts > 0) ? res.added_pts.toString() : 'VIP GIFT',
-                            unit: (res.added_pts > 0) ? 'PTS' : 'UNLOCKED',
-                            title: 'VIP REWARD CLAIMED!',
-                            subTitle: title,
-                            label: '★ 專屬禮遇已匯入您的帳戶與禮品櫃 ★'
-                        }),
-                        theme: 'celebration',
-                        onConfirm: function(close) { close(); }
-                    });
+                    // 觸發全站 3D 慶祝特效彈窗
+                    if (window.fslEpicEngine) {
+                        window.fslEpicEngine.trigger({
+                            contentType: 'html',
+                            contentSource: window.fslEpicEngine.createCouponTemplate({
+                                bgUrl: 'imageFiles/test/<?php echo rand(1, 18); ?>.jpg',
+                                points: (res.added_pts > 0) ? res.added_pts.toString() : 'VIP GIFT',
+                                unit: (res.added_pts > 0) ? 'PTS' : 'UNLOCKED',
+                                title: 'VIP REWARD CLAIMED!',
+                                subTitle: title,
+                                label: '★ 專屬禮遇已匯入您的帳戶與禮品櫃 ★'
+                            }),
+                            theme: 'celebration',
+                            onConfirm: function(close) {
+                                close();
+                            }
+                        });
+                    } else {
+                        showGiftsAlert('success', res.message);
+                    }
                 } else {
-                    showGiftsAlert('success', res.message);
+                    showGiftsAlert('danger', res.message || '領取失敗，請稍後再試。');
                 }
-            } else {
-                showGiftsAlert('danger', res.message || '領取失敗，請稍後再試。');
-            }
-        }, 'json').fail(function() {
-            if (window.fslLoader) window.fslLoader.hide();
-            showGiftsAlert('danger', '網路連線異常，請稍後再試。');
+            }, 'json').fail(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                showGiftsAlert('danger', '網路連線異常，請稍後再試。');
+            });
         });
-    });
 
-    // 5. 串接資料庫：一鍵領取待領禮品 (呼叫 5sl_act_member.php -> act_claim_gift)
-    $(document).on('click', '.btn-claim-db-gift', function() {
-        const $btn = $(this);
-        const grecId = $btn.attr('data-grec-id');
-        const giftTitle = $btn.attr('data-title');
+        // 5. 串接資料庫：一鍵領取待領禮品 (呼叫 5sl_act_member.php -> act_claim_gift)
+        $(document).on('click', '.btn-claim-db-gift', function() {
+            const $btn = $(this);
+            const grecId = $btn.attr('data-grec-id');
+            const giftTitle = $btn.attr('data-title');
 
+            if (window.fslLoader) window.fslLoader.show();
+
+            $.post('funcFiles/5sl_act_member.php', {
+                action: 'act_claim_gift',
+                grec_id: grecId
+            }, function(res) {
+                if (window.fslLoader) window.fslLoader.hide();
+
+                if (res.success === 1) {
+                    const $card = $(`#giftCard_${grecId}`);
+                    $card.removeClass('border-warning border-2');
+
+                    // 更新右上角狀態徽章
+                    if (res.grec_status === 2) {
+                        $card.find('.gift-status-badge').html('<span class="badge bg-info text-dark">實體寄送中</span>');
+                    } else {
+                        $card.find('.gift-status-badge').html('<span class="badge bg-success">已領取入帳</span>');
+                    }
+
+                    // 若內含數位檔案，動態產生下載按鈕；否則顯示已完成歸戶
+                    if (res.digital_files && res.digital_files.length > 0) {
+                        let dlHtml = '<div class="d-flex flex-wrap gap-1">';
+                        res.digital_files.forEach(function(f) {
+                            const fmt = f.format || '檔案';
+                            dlHtml += `<a href="${f.url}" target="_blank" class="btn btn-dark text-warning btn-sm py-0 px-2 fw-bold"><i class="bi bi-download me-1"></i>下載 ${fmt}</a>`;
+                        });
+                        dlHtml += '</div>';
+                        $btn.replaceWith(dlHtml);
+                    } else {
+                        $btn.replaceWith('<span class="small text-muted">已完成歸戶</span>');
+                    }
+
+                    // 同步更新點數顯示
+                    if (res.added_pts > 0) {
+                        currentPts += parseInt(res.added_pts, 10);
+                        $('#memberPtsDisplay').html(`${currentPts.toLocaleString()} <span class="fs-6 fw-normal text-white-50">PTS</span>`);
+                    }
+
+                    // 更新待領取數量紅標
+                    const remainUnclaimed = $('.btn-claim-db-gift').length;
+                    if (remainUnclaimed > 0) {
+                        $('#unclaimedGiftBadge').text(`${remainUnclaimed} 待領取`);
+                    } else {
+                        $('#unclaimedGiftBadge').remove();
+                    }
+
+                    // 連動全站 3D 慶祝特效彈窗
+                    if (window.fslEpicEngine) {
+                        window.fslEpicEngine.trigger({
+                            contentType: 'html',
+                            contentSource: window.fslEpicEngine.createCouponTemplate({
+                                bgUrl: 'imageFiles/test/<?php echo rand(1, 18); ?>.jpg',
+                                points: (res.added_pts > 0) ? res.added_pts.toString() : 'GIFT',
+                                unit: (res.added_pts > 0) ? 'PTS' : 'UNLOCKED',
+                                title: 'GIFT CLAIMED!',
+                                subTitle: giftTitle,
+                                label: res.message
+                            }),
+                            theme: 'celebration',
+                            onConfirm: function(close) {
+                                close();
+                            }
+                        });
+                    } else {
+                        showGiftsAlert('success', res.message);
+                    }
+                } else {
+                    showGiftsAlert('danger', res.message || '領取失敗，請稍後再試。');
+                }
+            }, 'json').fail(function() {
+                if (window.fslLoader) window.fslLoader.hide();
+                showGiftsAlert('danger', '網路連線異常，請稍後再試。');
+            });
+        });
+
+
+    // 6. 開啟「等待開獎 (grec_status = 4)」之刮刮樂 / 幸運輪盤 / 優惠獎卡
+    $(document).on('click', '.btn-open-pending-draw', function() {
+        const grecId = $(this).attr('data-grec-id');
         if (window.fslLoader) window.fslLoader.show();
 
+        // 向後端查詢此待開獎紀錄的活動模式 (lot_mode)、抽中獎項與轉盤格位
         $.post('funcFiles/5sl_act_member.php', {
-            action: 'act_claim_gift',
+            action:  'act_lottery_draw_pending',
             grec_id: grecId
         }, function(res) {
             if (window.fslLoader) window.fslLoader.hide();
+            if (res.success !== 1) {
+                showGiftsAlert('danger', res.message || '無法開啟抽獎活動');
+                return;
+            }
 
-            if (res.success === 1) {
-                const $card = $(`#giftCard_${grecId}`);
-                $card.removeClass('border-warning border-2');
+            const won   = res.won_item;
+            const lMode = parseInt(res.lot_mode, 10);
 
-                // 更新右上角狀態徽章
-                if (res.grec_status === 2) {
-                    $card.find('.gift-status-badge').html('<span class="badge bg-info text-dark">實體寄送中</span>');
-                } else {
-                    $card.find('.gift-status-badge').html('<span class="badge bg-success">已領取入帳</span>');
-                }
-
-                // 若內含數位檔案，動態產生下載按鈕；否則顯示已完成歸戶
-                if (res.digital_files && res.digital_files.length > 0) {
-                    let dlHtml = '<div class="d-flex flex-wrap gap-1">';
-                    res.digital_files.forEach(function(f) {
-                        const fmt = f.format || '檔案';
-                        dlHtml += `<a href="${f.url}" target="_blank" class="btn btn-dark text-warning btn-sm py-0 px-2 fw-bold"><i class="bi bi-download me-1"></i>下載 ${fmt}</a>`;
+            // 共用領獎確認回呼：會員點擊獲獎卡片後，寫入 gift_id 並完成 PTS 點數入帳或實體建單
+            const finishClaim = function(closeStage) {
+                $.post('funcFiles/5sl_act_member.php', {
+                    action:  'act_lottery_confirm_claim',
+                    grec_id: grecId,
+                    gift_id: won.gift_id || 0
+                }, function(cRes) {
+                    fslAlert('🎉 恭喜獲得獎項！', cRes.message, 'success', '開心收下');
+                    $(document).one('click', '#fslConfirmYes', function() {
+                        closeStage();
+                        window.location.reload();
                     });
-                    dlHtml += '</div>';
-                    $btn.replaceWith(dlHtml);
-                } else {
-                    $btn.replaceWith('<span class="small text-muted">已完成歸戶</span>');
-                }
+                }, 'json');
+            };
 
-                // 同步更新點數顯示
-                if (res.added_pts > 0) {
-                    currentPts += parseInt(res.added_pts, 10);
-                    $('#memberPtsDisplay').html(`${currentPts.toLocaleString()} <span class="fs-6 fw-normal text-white-50">PTS</span>`);
-                }
-
-                // 更新待領取數量紅標
-                const remainUnclaimed = $('.btn-claim-db-gift').length;
-                if (remainUnclaimed > 0) {
-                    $('#unclaimedGiftBadge').text(`${remainUnclaimed} 待領取`);
-                } else {
-                    $('#unclaimedGiftBadge').remove();
-                }
-
-                // 連動全站 3D 慶祝特效彈窗
-                if (window.fslEpicEngine) {
-                    window.fslEpicEngine.trigger({
-                        contentType: 'html',
-                        contentSource: window.fslEpicEngine.createCouponTemplate({
-                            bgUrl: 'imageFiles/test/<?php echo rand(1,18); ?>.jpg',
-                            points: (res.added_pts > 0) ? res.added_pts.toString() : 'GIFT',
-                            unit: (res.added_pts > 0) ? 'PTS' : 'UNLOCKED',
-                            title: 'GIFT CLAIMED!',
-                            subTitle: giftTitle,
-                            label: res.message
-                        }),
-                        theme: 'celebration',
-                        onConfirm: function(close) { close(); }
-                    });
-                } else {
-                    showGiftsAlert('success', res.message);
-                }
-            } else {
-                showGiftsAlert('danger', res.message || '領取失敗，請稍後再試。');
+            // 依活動模式分流啟動對應互動舞台：
+            if (lMode === 3 && window.fslScratchEngine) {
+                // 模式 3：開啟尊榮刮刮卡舞台
+                const html = window.fslScratchEngine.createScratchTemplate({
+                    points:     String(won.disp_val),
+                    unit:       won.disp_unit,
+                    title:      'LUCKY SCRATCH!',
+                    subTitle:   res.lot_title,
+                    prizeLabel: won.gift_title || won.loti_label
+                });
+                window.fslScratchEngine.trigger({
+                    contentSource: html,
+                    theme:         'celebration',
+                    threshold:     48,
+                    onConfirm:     finishClaim
+                });
+            } else if (lMode === 2 && window.fslLotteryWheel) {
+                // 模式 2：開啟黑金幸運大轉盤，轉停後自動彈出獲獎卡片並執行 finishClaim
+                window.fslLotteryWheel.openPendingDraw(
+                    grecId,
+                    res.lot_title,
+                    won,
+                    res.all_slots,
+                    finishClaim
+                );
+            } else if (window.fslEpicEngine) {
+                // 模式 1（優惠獎卡）與 模式 4（驚喜寶箱）：直接開啟 3D 獲獎卡片
+                const cardHtml = window.fslEpicEngine.createCouponTemplate({
+                    points:   String(won.disp_val),
+                    unit:     won.disp_unit,
+                    title:    'CONGRATULATIONS!',
+                    subTitle: res.lot_title,
+                    label:    won.gift_title || won.loti_label
+                });
+                window.fslEpicEngine.trigger({
+                    contentSource: cardHtml,
+                    theme:         'celebration',
+                    onConfirm:     finishClaim
+                });
             }
         }, 'json').fail(function() {
             if (window.fslLoader) window.fslLoader.hide();
@@ -761,5 +890,5 @@ $(function() {
 
 
 
-});
+    });
 </script>

@@ -6,7 +6,7 @@ error_reporting(E_ALL); //E_ALL&~E_NOTICE
 @session_start();
 if(!isset($_SESSION['SESS_AD_ID']) || empty($_SESSION['SESS_AD_ID'])){
 	//header("location: ../5sladmin.php?e=9");//遺失 SESSION，可能閒置超時，系統自動登出！
-	echo "<script>top.window.location = '../5sladmin.php?e=9'</script>";
+	echo "<script>top.window.location = '../?e=9'</script>";
 	die;
 	exit();
 }
