@@ -178,7 +178,17 @@ switch ($formAcce) {
         $linePushPayload = '';
         $extraToast      = '（已發送站內通知與同步電子郵件！）';
       }
-
+      //-------------- 進行抽獎名額配發 -----------------------------//
+      if (function_exists('_fn_dispatch_eligible_lotteries')) {
+        $grantedLots = _fn_dispatch_eligible_lotteries($mbId, "ORD_ID:{$ordID}");
+        foreach ($grantedLots as $gl) {
+          $noticeContent .= "\n\n🎁 【專屬禮遇驚喜】您已獲得 1 次「{$gl['lot_title']}」抽獎／刮刮卡機會，登入官網會員中心即可立即開啟！";
+          if ($linePushPayload !== '') {
+            $linePushPayload .= "\n\n🎁 【專屬禮遇驚喜】您已獲得 1 次「{$gl['lot_title']}」抽獎／刮刮卡機會，登入官網會員中心即可立即開啟！";
+          }
+        }
+      }
+      //-------------- //進行抽獎名額配發 -----------------------------//
       if (function_exists('_fn_send_member_notice')) {
         _fn_send_member_notice($mbId, 2, $noticeTitle, $noticeContent, $linePushPayload);
       }

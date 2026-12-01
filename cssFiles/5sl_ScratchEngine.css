@@ -1,0 +1,138 @@
+/* ==========================================================================
+   🏆【5SL 尊榮黑金 3D 刮刮樂物理動畫旗艦引擎樣式 - 獨立外連定型體】
+   🎯 檔案名稱：cssFiles/5sl_ScratchEngine.css
+   ========================================================================== */
+
+/* 1. 刮開前：三軌舞台投射燈保持靜態定格不擺動 */
+#couponGiftModal.is-scratch-standby .fsl-stage-light-l,
+#couponGiftModal.is-scratch-standby .fsl-stage-light-l::after,
+#couponGiftModal.is-scratch-standby .fsl-stage-light-r {
+    animation: none !important;
+    opacity: 0.75 !important;
+}
+
+/* 2. 刮刮樂 3:4 黃金比例卡片外殼（精簡上下邊距，讓中央刮刮區佔 2/3 以上） */
+.fsl-scratch-card-epic {
+    position: relative !important;
+    width: 360px !important;
+    height: 480px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 18px 18px 16px 18px !important;
+    border-radius: 16px !important;
+    text-align: center !important;
+    border: 3px solid #ffc107 !important;
+    box-shadow: 0 0 60px rgba(255, 193, 7, 0.4) !important;
+    background: linear-gradient(160deg, #262116 0%, #141619 55%, #211b10 100%) !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    overflow: hidden !important;
+    user-select: none !important;
+    z-index: 2000010 !important;
+    pointer-events: auto !important;
+    will-change: transform !important;
+}
+
+@media (max-width: 991.98px) {
+    .fsl-scratch-card-epic {
+        width: 76vw !important;
+        height: 102vw !important;
+        max-width: 330px !important;
+        max-height: 440px !important;
+        padding: 14px 14px 12px 14px !important;
+        border-width: 2px !important;
+    }
+}
+
+.fsl-scratch-card-epic.is-celebrating {
+    cursor: pointer !important;
+    animation: fslWaterFloatCore 4.8s ease-in-out infinite !important;
+}
+
+.fsl-scratch-card-epic.is-celebrating::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: -120% !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(255, 215, 0, 0.14) 41%,
+        rgba(255, 255, 255, 0.38) 50%,
+        rgba(255, 215, 0, 0.14) 59%,
+        rgba(255, 255, 255, 0) 72%
+    ) !important;
+    z-index: 8 !important;
+    pointer-events: none !important;
+    will-change: transform !important;
+    animation: fslCardSheenSweep 3.4s ease-in-out infinite 0.3s !important;
+}
+
+/* 3. 加大型中央刮刮區容器（佔整張卡片 2/3 以上面積） */
+.fsl-scratch-foil-box {
+    position: relative !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 315px !important;
+    margin: 10px 0 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    border: 2px solid rgba(255, 193, 7, 0.7) !important;
+    background: radial-gradient(circle at center, #2e2615 0%, #141619 100%) !important;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.8) !important;
+}
+
+@media (max-width: 991.98px) {
+    .fsl-scratch-foil-box {
+        min-height: 280px !important;
+        margin: 8px 0 !important;
+    }
+}
+
+.fsl-scratch-prize-underlay {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    z-index: 1 !important;
+}
+
+/* 若底層獎項區有自訂背景圖，自動疊加一層柔暗保護紗確保文字高對比清晰 */
+.fsl-scratch-prize-underlay.has-prize-bg::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgba(15, 17, 20, 0.58) !important;
+    z-index: 1 !important;
+}
+
+.fsl-scratch-prize-underlay > * {
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+.fsl-scratch-foil-canvas {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 3 !important;
+    cursor: crosshair !important;
+    touch-action: none !important;
+    transition: opacity 0.55s ease !important;
+}
+
+.fsl-scratch-foil-canvas.is-revealed {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}

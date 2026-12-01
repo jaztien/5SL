@@ -2448,6 +2448,22 @@ function _fn_checkEligibility($pdoDB, $mb_id, $target_type, $target_id)
 					$ok = (bool)$val($pdoDB, $member, $target_id);
 				}
 				break;
+			// 9. 安全預設 SQL 條件檢查 (custom_sql_check)
+			case 'custom_sql_check':
+				$preset = strtoupper(trim($val));
+				if ($preset === 'COURSE_ORDER_COMPLETED') {
+					// 檢查會員是否至少有一筆「已完成 (ord_status=4)」且內含課程的訂單
+					$cnt = (int)DB->single("
+						SELECT COUNT(*)
+						FROM fsl_orders o
+						INNER JOIN fsl_order_items oi ON o.ord_id = oi.ord_id AND oi.ordi_type = 1
+						WHERE o.mb_id = ? AND o.ord_status = 4
+					", array((int)$mb_id));
+					$ok = ($cnt > 0);
+				} elseif ($preset === 'HAS_LINE_BOUND') {
+					$ok = !empty($member['mb_linesub']);
+				}
+				break;
 		}
 
 		// 只要有任何一條規則未通過，立即中斷並回傳該條規則的專屬提示警語
@@ -3003,3 +3019,119 @@ function _fn_send_member_notice(int $mbId, int $category, string $title, string 
 
 	return ['noti' => $notiOk, 'email' => $emailOk, 'line' => $lineOk];
 }
+
+/**
+ * 通用數據驅動抽獎／刮刮樂自動派發引擎
+ * 自動掃描所有進行中的 fsl_lotteries，逐一驗證 lot_min_lvl、次數上限週期與 fsl_eligibility_rules (target_type=5)
+ */
+function _fn_dispatch_eligible_lotteries(int $mbId, string $uniqueEventTag = ''): array
+{
+	if ($mbId <= 0) return [];
+
+	$member = DB->row("SELECT mb_id, mb_level FROM fsl_members WHERE mb_id = ? AND mb_status IN (1, 2)", [$mbId]);
+	if (!$member) return [];
+	$mbLvl = (int)($member['mb_level'] ?? 1);
+
+	// 1. 撈取所有進行中且符合等級與時間區間的活動（不寫死任何 lot_keycode 或 lot_mode）
+	$lotteries = DB->query("
+		SELECT * FROM fsl_lotteries
+		WHERE lot_status = 1
+		  AND lot_min_lvl <= ?
+		  AND (lot_start_at IS NULL OR lot_start_at <= NOW())
+		  AND (lot_end_at IS NULL OR lot_end_at >= NOW())
+		ORDER BY lot_id ASC
+	", [$mbLvl]) ?: [];
+
+	// lot_mode 對應 fsl_gift_records.grec_source_type：1=優惠卡片, 2=幸運輪盤, 3->6(刮刮樂), 4->7(驚喜寶箱)
+	$modeToSourceType = [1 => 1, 2 => 2, 3 => 6, 4 => 7];
+	$dispatched = [];
+
+	foreach ($lotteries as $lot) {
+		$lotId      = (int)$lot['lot_id'];
+		$lotMode    = (int)$lot['lot_mode'];
+		$srcType    = $modeToSourceType[$lotMode] ?? 6;
+		$limitUser  = (int)($lot['lot_limit_per_user'] ?? 0);
+		$limitPer   = (int)($lot['lot_limit_period'] ?? 0); // 0=活動總計, 1=每日, 2=每週, 3=每月
+
+		// 2. 防止同一觸發事件（如同一筆訂單完成）重複派發
+		if ($uniqueEventTag !== '') {
+			$dup = (int)DB->single(
+				"SELECT COUNT(*) FROM fsl_gift_records WHERE mb_id = ? AND grec_source_id = ? AND grec_shipping_note = ?",
+				[$mbId, $lotId, $uniqueEventTag]
+			);
+			if ($dup > 0) continue;
+		}
+
+		// 3. 檢查資料表設定的參加次數上限與重置週期
+		if ($limitUser > 0) {
+			$periodSql = '';
+			if ($limitPer === 1) $periodSql = " AND DATE(grec_created) = CURDATE()";
+			elseif ($limitPer === 2) $periodSql = " AND YEARWEEK(grec_created, 1) = YEARWEEK(NOW(), 1)";
+			elseif ($limitPer === 3) $periodSql = " AND DATE_FORMAT(grec_created, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')";
+
+			$usedCnt = (int)DB->single(
+				"SELECT COUNT(*) FROM fsl_gift_records WHERE mb_id = ? AND grec_source_id = ? AND grec_status != 9{$periodSql}",
+				[$mbId, $lotId]
+			);
+			if ($usedCnt >= $limitUser) continue;
+		}
+
+		// 4. 動態比對 fsl_eligibility_rules (erule_target_type = 5) 所有啟用條件
+		if (function_exists('_fn_checkEligibility')) {
+			$eli = _fn_checkEligibility(DB, $mbId, 5, $lotId);
+			if (empty($eli['pass'])) continue;
+		}
+
+		// 5. 從 fsl_lottery_items 依權重與剩餘名額抽出獎項並寫入 fsl_gift_records
+		$items = DB->query("
+			SELECT li.*, g.gift_valid_days
+			FROM fsl_lottery_items li
+			INNER JOIN fsl_gifts g ON li.gift_id = g.gift_id AND g.gift_status = 1
+			WHERE li.lot_id = ? AND (li.loti_quota = -1 OR li.loti_quota > li.loti_won_count)
+			ORDER BY li.loti_slot_order ASC
+		", [$lotId]) ?: [];
+
+		if (empty($items)) continue;
+
+		$totW   = array_sum(array_map(fn($it) => max(1, (int)$it['loti_weight']), $items));
+		$rnd    = mt_rand(1, $totW);
+		$acc    = 0;
+		$picked = $items;
+		foreach ($items as $it) {
+			$acc += max(1, (int)$it['loti_weight']);
+			if ($rnd <= $acc) {
+				$picked = $it;
+				break;
+			}
+		}
+
+		$vDays = (int)($picked['gift_valid_days'] ?? 30);
+		$expAt = ($vDays > 0) ? date('Y-m-d H:i:s', strtotime("+{$vDays} days")) : null;
+
+		DB->insert('fsl_gift_records', [
+			'gift_id'            => (int)$picked['gift_id'],
+			'mb_id'              => $mbId,
+			'grec_source_type'   => $srcType,
+			'grec_source_id'     => $lotId,
+			'grec_status'        => 0,
+			'grec_expired_at'    => $expAt,
+			'grec_shipping_note' => ($uniqueEventTag !== '' ? $uniqueEventTag : null)
+		]);
+		DB->query("UPDATE fsl_lottery_items SET loti_won_count = loti_won_count + 1 WHERE loti_id = ?", [(int)$picked['loti_id']]);
+		DB->query("UPDATE fsl_gifts SET gift_issued_count = gift_issued_count + 1 WHERE gift_id = ?", [(int)$picked['gift_id']]);
+
+		$dispatched[] = $lot;
+	}
+
+	return $dispatched;
+}
+
+
+
+
+
+
+
+
+
+

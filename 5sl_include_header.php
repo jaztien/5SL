@@ -142,6 +142,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
     <link rel="stylesheet" href="cssFiles/5seasonlife.css">
     <link rel="stylesheet" href="cssFiles/5sl_EpicEngine.css">
     <link rel="stylesheet" href="cssFiles/5sl_LotteryWheel.css">
+    <link rel="stylesheet" href="cssFiles/5sl_ScratchEngine.css">
     
 </head>
 <body>

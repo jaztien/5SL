@@ -9,9 +9,9 @@
       "icon": "bi-speedometer2",
       "subgroup": [
         {
-          "title": "重要訊息通知",
-          "pagecode": "PG_ADHOME",
-          "url": "#",
+          "title": "訊息儀表板",
+          "pagecode": "PG_DASHBOARD",
+          "url": "5sl_dashboard.php",
           "badgeClass": "",
           "badgeNum": "",
           "default": "1000"

@@ -352,11 +352,11 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                 </div>
                 <div class="mt-3 text-center">
                     <a href="detail?t=fsl_courses&id=<?php echo $cid; ?>&body=course_body"
-                       class="btn btn-dark text-warning border border-warning border-opacity-50 fw-bold px-4 py-2 rounded-pill shadow-sm text-nowrap" style="min-width: 190px;">
+                        class="btn btn-dark text-warning border border-warning border-opacity-50 fw-bold px-4 py-2 rounded-pill shadow-sm text-nowrap" style="min-width: 190px;">
                         <i class="bi bi-file-earmark-richtext me-2"></i>查看詳細內容介紹
                     </a>
                 </div>
-                
+
             </div>
             <div class="col-lg-6 ps-lg-5 reveal-from-right">
                 <div class="fsl-course-content-box">
@@ -459,7 +459,7 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                 </div>
                 <div class="mt-3 text-center">
                     <a href="detail?t=fsl_courses&id=<?php echo $cid; ?>&body=course_body"
-                       class="btn btn-dark text-warning border border-warning border-opacity-50 fw-bold px-4 py-2 rounded-pill shadow-sm text-nowrap" style="min-width: 190px;">
+                        class="btn btn-dark text-warning border border-warning border-opacity-50 fw-bold px-4 py-2 rounded-pill shadow-sm text-nowrap" style="min-width: 190px;">
                         <i class="bi bi-file-earmark-richtext me-2"></i>查看詳細內容介紹
                     </a>
                 </div>
@@ -558,11 +558,11 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                     ?>
                     <div class="d-flex align-items-center gap-2 mt-3">
                         <!-- 立即預約 / 報名課程（自動寫入 fsl_cart_items 並跳轉 5sl_myCart.php） -->
-                         <button type="button"
-                             class="btn btn-dark text-warning fw-bold flex-grow-1 btn-home-book-course"
-                             data-course-id="<?php echo $cid; ?>">
-                             <i class="bi bi-calendar-check me-1"></i>立即預約報名
-                         </button>
+                        <button type="button"
+                            class="btn btn-dark text-warning fw-bold flex-grow-1 btn-home-book-course"
+                            data-course-id="<?php echo $cid; ?>">
+                            <i class="bi bi-calendar-check me-1"></i>立即預約報名
+                        </button>
 
                         <!-- 一鍵愛心收藏 / 取消收藏（自動寫入 fsl_wishlists） -->
                         <button type="button"
@@ -1020,9 +1020,23 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
 </section>
 
 <!-- Footer 之前留白區 -->
-<section class="py-5">
+<section class="py-5 text-center">
+    <div class="container py-4" style="max-width: 680px;">
+        <div class="text-center fsl-header-gap">
+            <h2 class="fsl-section-title-box bg-white bg-opacity-75 mb-3">獎項以及優惠機制測試區域</h2>
+            <hr class="fsl-section-divider">
+        </div>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <button type="button" class="btn btn-lg btn-outline-light" id="testBUT1">優惠卡片</button>
+            <button type="button" class="btn btn-lg btn-outline-light" id="testBUT2">幸運輪盤</button>
+            <button type="button" class="btn btn-lg btn-outline-light" id="testBUT3">刮刮樂</button>
+        </div>
+    </div>
+</section>
+<section class="py-5 text-center">
     <p>&nbsp;</p>
 </section>
+
 
 <!-- 首頁聲音檔播放 Lightbox -->
 <div class="modal fade" id="homeAudioLightboxModal" tabindex="-1" aria-hidden="true">
@@ -1050,7 +1064,7 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
         <div class="modal-content border-0 shadow-lg overflow-hidden">
             <div class="position-relative">
                 <img id="hcModalCover" src="" class="w-100" style="height: 200px; object-fit: cover;" alt="課程主圖">
-                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 bg-dark p-2 rounded-circle" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-fsl-modal-close" data-bs-dismiss="modal" aria-label="Close">✕</button>
                 <span class="badge bg-warning text-dark fw-bold position-absolute bottom-0 start-0 m-3 px-3 py-1 shadow-sm" id="hcModalTypeBadge">課程方案</span>
             </div>
             <div class="modal-body p-4 text-dark">
@@ -1088,6 +1102,7 @@ include_once '5sl_include_footer.php';
 
 <script>
     $(function() {
+
         // 1. 滾動智慧緩入監聽 (IntersectionObserver)
         if ("IntersectionObserver" in window) {
             const scrollObserver = new IntersectionObserver(function(entries, observer) {
@@ -1590,6 +1605,56 @@ include_once '5sl_include_footer.php';
                 });
             }, "確認送出", "再修改一下");
         });
+
+
+        //////////////////////////////////////////////////////////////////
+        $("#testBUT1").on("click", function() {
+            window.fslEpicEngine.trigger({
+                contentType: 'html',
+                contentSource: window.fslEpicEngine.createCouponTemplate({
+                    bgUrl: '',
+                    points: '100',
+                    unit: 'PTS',
+                    title: 'VIP REWARD CLAIMED!',
+                    subTitle: 'title',
+                    label: '★ 專屬禮遇已匯入您的帳戶與禮品櫃 ★'
+                }),
+                theme: 'celebration',
+                onConfirm: function(close) {
+                    close();
+                }
+            });
+        });
+        $("#testBUT2").on("click", function() {
+            $('#fslGlobalWheelPanel').fadeIn(300);
+        });
+        $("#testBUT3").on("click", function() {
+            const scratchHTML = window.fslScratchEngine.createScratchTemplate({
+                foilBgUrl: '', // 刮刮區表面可隨時替換的圖片（留空則用香檳金箔）
+                prizeBgUrl: 'imageFiles/test/fox.jpg', // 刮開後獎項區底圖（選填）
+                points: '500',
+                unit: 'PTS',
+                title: 'LUCKY SCRATCH!',
+                subTitle: '人生第五季・每日幸運刮刮樂',
+                prizeLabel: '恭喜獲得 500 PTS 紅利點數！'
+            });
+
+            window.fslScratchEngine.trigger({
+                contentSource: scratchHTML,
+                theme: 'celebration',
+                threshold: 70,
+                onConfirm: function(closeStage) {
+                    fslAlert('🎉 恭喜獲得 500 PTS！', '專屬紅利點數已成功發放到您的會員帳戶！', 'success', '開心收下');
+                    $(document).one('click', '#fslConfirmYes', function() {
+                        closeStage();
+                    });
+                }
+            });
+        });
+
+
+
+
 
 
     });

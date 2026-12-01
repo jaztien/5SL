@@ -90,6 +90,13 @@
                     self.animId = window.requestAnimationFrame(renderLoop);
                 };
                 renderLoop();
+                // 🔊【音效觸發點 1】：優惠卡片 3D 螺旋進場到位（1.15秒）開始水面漂浮瞬間播放音效
+                if (this.soundTimer) clearTimeout(this.soundTimer);
+                this.soundTimer = setTimeout(() => {
+                    if (window.fslPrizeAudio) {
+                        window.fslPrizeAudio.play(settings.soundUrl || '');
+                    }
+                }, 1150);
 
                 $(document).off('click.fslEngine').on('click.fslEngine', '#fslEpicClickCard', function(e) {
                     e.preventDefault();
@@ -232,6 +239,8 @@
                 
                 // 🚀【具名精準卸載】：撤銷 window resize 監聽器
                 $(window).off('resize.fslEngine', this.resizeBound);
+
+                if (this.soundTimer) clearTimeout(this.soundTimer); if (window.fslPrizeAudio) window.fslPrizeAudio.stop();
                 
                 setTimeout(() => { 
                     $('#fslDynamicContentSlot').empty(); 

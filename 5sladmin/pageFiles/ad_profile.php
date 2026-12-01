@@ -634,9 +634,9 @@ $admJS = _fn_getCachedJsonData("../jsonFiles/adminpage.json");
         $conf[0].setCustomValidity($pass.val() !== $conf.val() ? '密碼不一致' : '');
       }
     });
-    //************************************************************//
+    //*************************** *********************************//
     //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
-    //************************************************************//
+    //*************************** *********************************//
     function doReDirect() {
       window.history.back();
     }
@@ -802,13 +802,6 @@ $admJS = _fn_getCachedJsonData("../jsonFiles/adminpage.json");
     //***************** jQuery FUNCTIONs 區域調用 ******************//
     //************************************************************//
     $(document).ready(function() {
-      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-      $('body').on('keypress click', function() {
-        let timerElm = window.parent.$('#timer_on_exhausted');
-        if (timerElm.length) {
-          timerElm.backward_timer('reset');
-        }
-      });
 
       var logListTB = datatableCreate('dataTable_logList');
       logListTB.button().add(logListTB.buttons().count(), {
@@ -833,6 +826,13 @@ $admJS = _fn_getCachedJsonData("../jsonFiles/adminpage.json");
         window.location.replace(getCurrentURI('', 'ad_list.php'));
       });
 
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
+        let timerElm = window.parent.$('#timer_on_exhausted');
+        if (timerElm.length) {
+          timerElm.backward_timer('reset');
+        }
+      });
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

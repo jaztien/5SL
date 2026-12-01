@@ -161,43 +161,43 @@
         <!-- 🚀 核心插槽：內部的卡片與按鈕結構已被完全釋放，由 JS 自動注入 -->
         <div id="fslDynamicContentSlot" style="z-index: 2000005 !important; position: relative;"></div>
     </div>
-<?php
-// =========================================================================
-// 讀取全站幸運大轉盤設定與獎項格位 (fsl_lotteries + fsl_lottery_items)
-// =========================================================================
-$wheel_keycode = 'LUCKY_WHEEL_2026';
-$wheel_awards_js = [];
+    <?php
+    // =========================================================================
+    // 讀取全站幸運大轉盤設定與獎項格位 (fsl_lotteries + fsl_lottery_items)
+    // =========================================================================
+    $wheel_keycode = 'LUCKY_WHEEL_2026';
+    $wheel_awards_js = [];
 
-if (defined('DB')) {
-    $lot_row = DB->row("SELECT lot_id, lot_title FROM fsl_lotteries WHERE lot_keycode = ? AND lot_status = 1", [$wheel_keycode]);
-    if ($lot_row) {
-        $slot_rows = DB->query(
-            "SELECT loti_slot_order, loti_label, loti_color FROM fsl_lottery_items WHERE lot_id = ? ORDER BY loti_slot_order ASC",
-            [(int)$lot_row['lot_id']]
-        );
-        if (is_array($slot_rows)) {
-            foreach ($slot_rows as $idx => $sr) {
-                $bg_color = !empty($sr['loti_color']) ? $sr['loti_color'] : (($idx % 2 === 0) ? '#1e2125' : '#2b3035');
-                // 若底色是亮金色 (#ffc107)，文字自動用深黑，否則用暖金或純白
-                $txt_color = (strtolower(trim($bg_color)) === '#ffc107') ? '#121316' : (($idx % 2 === 0) ? '#ffc107' : '#ffffff');
-                $wheel_awards_js[] = [
-                    'slot'  => (int)$sr['loti_slot_order'],
-                    'name'  => $sr['loti_label'],
-                    'color' => $bg_color,
-                    'text'  => $txt_color
-                ];
+    if (defined('DB')) {
+        $lot_row = DB->row("SELECT lot_id, lot_title FROM fsl_lotteries WHERE lot_keycode = ? AND lot_status = 1", [$wheel_keycode]);
+        if ($lot_row) {
+            $slot_rows = DB->query(
+                "SELECT loti_slot_order, loti_label, loti_color FROM fsl_lottery_items WHERE lot_id = ? ORDER BY loti_slot_order ASC",
+                [(int)$lot_row['lot_id']]
+            );
+            if (is_array($slot_rows)) {
+                foreach ($slot_rows as $idx => $sr) {
+                    $bg_color = !empty($sr['loti_color']) ? $sr['loti_color'] : (($idx % 2 === 0) ? '#1e2125' : '#2b3035');
+                    // 若底色是亮金色 (#ffc107)，文字自動用深黑，否則用暖金或純白
+                    $txt_color = (strtolower(trim($bg_color)) === '#ffc107') ? '#121316' : (($idx % 2 === 0) ? '#ffc107' : '#ffffff');
+                    $wheel_awards_js[] = [
+                        'slot'  => (int)$sr['loti_slot_order'],
+                        'name'  => $sr['loti_label'],
+                        'color' => $bg_color,
+                        'text'  => $txt_color
+                    ];
+                }
             }
         }
     }
-}
-?>
-<script>
-window.fslWheelConfig = {
-    keycode: <?php echo json_encode($wheel_keycode); ?>,
-    isLoggedIn: <?php echo isset($_SESSION['mbID']) ? 'true' : 'false'; ?>,
-    awards: <?php echo json_encode($wheel_awards_js, JSON_UNESCAPED_UNICODE); ?>
-};
-</script>
+    ?>
+    <script>
+        window.fslWheelConfig = {
+            keycode: <?php echo json_encode($wheel_keycode); ?>,
+            isLoggedIn: <?php echo isset($_SESSION['mbID']) ? 'true' : 'false'; ?>,
+            awards: <?php echo json_encode($wheel_awards_js, JSON_UNESCAPED_UNICODE); ?>
+        };
+    </script>
 
     <!-- 本地端外掛載入 -->
     <script src="pluginFiles/jquery/jquery-4.0.0.min.js"></script>
@@ -207,11 +207,78 @@ window.fslWheelConfig = {
     <script src="scriptFiles/5seasonlife.js"></script>
     <script src="scriptFiles/5sl_EpicEngine.js"></script>
     <script src="scriptFiles/5sl_LotteryWheel.js"></script>
+    <script src="scriptFiles/5sl_ScratchEngine.js"></script>
     <!-- ==========================================================================
         💾 VERSION LOG: 2026-11-08 09:56 CST 
         💡 狀態：電腦雙階無縫對接 (防先潛後浮) + 首頁透明導航列 JS 監聽穩固版
        ========================================================================== */ -->
     <script>
+        /**
+         * 人生第五季獲獎音效預載與播放引擎（支援 120KB MP3 預載與手機瀏覽器自動解鎖）
+         */
+        window.fslPrizeAudio = (function() {
+            let audioEl = null;
+            let defaultMp3 = 'imageFiles/cheer.mp3'; // ← 請替換為您的實際 MP3 路徑
+
+            function preload(mp3Url) {
+                const src = mp3Url || defaultMp3;
+                if (!audioEl) {
+                    audioEl = new Audio();
+                    audioEl.preload = 'auto';
+                }
+                if (audioEl.src.indexOf(src) === -1) {
+                    audioEl.src = src;
+                    audioEl.load();
+                }
+            }
+
+            function play(customMp3Url, volume = 0.85) {
+                try {
+                    if (customMp3Url) preload(customMp3Url);
+                    if (!audioEl) preload(defaultMp3);
+                    audioEl.pause();
+                    audioEl.currentTime = 0;
+                    audioEl.volume = Math.min(1, Math.max(0, volume));
+                    const p = audioEl.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => {}); // 防止未互動前瀏覽器靜音策略報錯
+                    }
+                } catch (e) {}
+            }
+
+            function stop() {
+                if (audioEl) {
+                    audioEl.pause();
+                    audioEl.currentTime = 0;
+                }
+            }
+
+            // 頁面載入後立即預載 120KB MP3，並於首次點擊/觸控時靜默解鎖音軌
+            $(function() {
+                preload(defaultMp3);
+                $(document).one('pointerdown.fslAudioUnlock touchstart.fslAudioUnlock', function() {
+                    if (audioEl && audioEl.paused) {
+                        audioEl.muted = true;
+                        audioEl.play().then(() => {
+                            audioEl.pause();
+                            audioEl.currentTime = 0;
+                            audioEl.muted = false;
+                        }).catch(() => {
+                            audioEl.muted = false;
+                        });
+                    }
+                });
+            });
+
+            return {
+                preload: preload,
+                play: play,
+                stop: stop
+            };
+        })();
+
+
+
         $(function() {
             // ==========================================================================
             // 等待遮罩系統連動操作
@@ -268,10 +335,22 @@ window.fslWheelConfig = {
             window.fslAlert = function(title, message, type = 'info', okText = '我知道了') {
                 pendingConfirmCallback = null;
                 const iconMap = {
-                    success: { cls: 'text-success fs-1 mb-2', icon: 'bi-check-circle-fill' },
-                    danger:  { cls: 'text-danger fs-1 mb-2',  icon: 'bi-x-circle-fill' },
-                    warning: { cls: 'text-warning fs-1 mb-2', icon: 'bi-exclamation-triangle-fill' },
-                    info:    { cls: 'text-info fs-1 mb-2',    icon: 'bi-info-circle-fill' }
+                    success: {
+                        cls: 'text-success fs-1 mb-2',
+                        icon: 'bi-check-circle-fill'
+                    },
+                    danger: {
+                        cls: 'text-danger fs-1 mb-2',
+                        icon: 'bi-x-circle-fill'
+                    },
+                    warning: {
+                        cls: 'text-warning fs-1 mb-2',
+                        icon: 'bi-exclamation-triangle-fill'
+                    },
+                    info: {
+                        cls: 'text-info fs-1 mb-2',
+                        icon: 'bi-info-circle-fill'
+                    }
                 };
                 const cfg = iconMap[type] || iconMap.info;
                 $('#fslConfirmIcon').attr('class', cfg.cls).html(`<i class="bi ${cfg.icon}"></i>`);
@@ -456,7 +535,7 @@ window.fslWheelConfig = {
                     },
                     dataType: 'json',
                     beforeSend: function() {
-                        if(!confirm('確定要登出嗎？')) {
+                        if (!confirm('確定要登出嗎？')) {
                             return false;
                         }
                     },
@@ -493,6 +572,6 @@ window.fslWheelConfig = {
         </div>
     </div>
 
-</body>
+    </body>
 
-</html>
+    </html>

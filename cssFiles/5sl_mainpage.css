@@ -1587,3 +1587,38 @@
             margin-bottom: 8px;
         }
     }
+
+    
+    /* J. 彈窗右上角半透明薄紗圓形關閉按鈕 */
+    .btn-fsl-modal-close {
+        position: absolute !important;
+        top: 12px !important;
+        right: 12px !important;
+        left: auto !important;
+        z-index: 15 !important;
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.16) !important;
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.32) !important;
+        color: rgba(255, 255, 255, 0.9) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease !important;
+    }
+
+    .btn-fsl-modal-close:hover {
+        background: rgba(255, 255, 255, 0.36) !important;
+        border-color: rgba(255, 255, 255, 0.72) !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 14px rgba(255, 255, 255, 0.3) !important;
+        transform: scale(1.06) !important;
+    }

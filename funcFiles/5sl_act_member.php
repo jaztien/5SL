@@ -42,7 +42,7 @@ try {
 
 
     if ($mb_id <= 0 && !in_array($action, $guest_allowed, true)) {
-        echo json_encode(['success' => 0, 'need_login' => 1, 'code' => '[@-errorcode-@]', 'message' => '登入已逾時，請重新登入會員帳號']);
+        echo json_encode(['success' => 0, 'need_login' => 1, 'code' => '[@-errorcode-@]', 'message' => '']);
         exit();
     }
     switch ($action) {
