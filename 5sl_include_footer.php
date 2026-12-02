@@ -281,27 +281,41 @@
 
         $(function() {
             // ==========================================================================
-            // 等待遮罩系統連動操作
+            // 手機版導航抽屜開啟時：立即凍結背景頁面滾動與點擊操作
             // ==========================================================================
-            const $navbarCollapse = $('.navbar-collapse');
+            const $navbarCollapse = $('#mainNavbar');
             const $body = $('body');
+            const $html = $('html');
 
-            // 當手機選單抽屜「完全展開完成」的那一微秒，強制鎖死 body
-            $navbarCollapse.on('shown.bs.collapse', function() {
+            function lockPageForNav() {
                 $body.addClass('nav-menu-open');
-            });
+                $html.css('overflow', 'hidden');
+            }
 
-            // 當手機選單抽屜「開始收合」或隱藏的那一微秒，立刻解除 body 鎖定並還原滾動
-            $navbarCollapse.on('hidden.bs.collapse', function() {
+            function unlockPageForNav() {
                 $body.removeClass('nav-menu-open');
-            });
+                $html.css('overflow', '');
+            }
 
-            // 防錯輔助防線：點擊導航抽屜以外的任何網頁空白處，自動溫和收回選單並解除鎖定
+            // 開始展開與展開完成時立即鎖死背景頁面
+            $navbarCollapse.on('show.bs.collapse shown.bs.collapse', lockPageForNav);
+
+            // 收合時立即解除背景頁面鎖定
+            $navbarCollapse.on('hide.bs.collapse hidden.bs.collapse', unlockPageForNav);
+
+            // 阻擋手機觸控滑動穿透到背景頁面（僅允許抽屜內部捲動）
+            document.addEventListener('touchmove', function(e) {
+                if ($body.hasClass('nav-menu-open') && !e.target.closest('#mainNavbar')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            // 點擊導航抽屜以外的任何網頁空白處，自動溫和收回選單並解除鎖定
             $(document).on('click', function(e) {
                 if ($body.hasClass('nav-menu-open')) {
                     if (!$(e.target).closest('.navbar').length) {
                         $navbarCollapse.collapse('hide');
-                        $body.removeClass('nav-menu-open');
+                        unlockPageForNav();
                     }
                 }
             });

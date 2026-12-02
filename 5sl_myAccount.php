@@ -119,7 +119,7 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
                                             <a href="<?php echo htmlspecialchars($lineAddUrl); ?>" <?php echo (strpos($lineAddUrl, 'http') === 0) ? 'target="_blank"' : ''; ?> class="btn btn-success btn-sm fw-bold flex-grow-1" style="background-color:#06C755; border-color:#06C755;">加入官方好友</a>
                                             <a href="authFiles/5sl_oauth_line.php" class="btn btn-outline-success btn-sm fw-bold">同步</a>
                                         <?php endif; ?>
-                                        <button type="button" class="btn btn-outline-danger btn-sm btn-unbind-oauth" data-provider="line">解除綁定</button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm w-100 fw-bold btn-unbind-oauth" data-provider="line">解除綁定</button>
                                     <?php endif; ?>
                                 </div>
                             </div>

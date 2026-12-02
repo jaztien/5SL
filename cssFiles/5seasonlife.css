@@ -79,9 +79,11 @@ section h2>p {
         position: fixed !important;
         top: 0 !important;
         left: -260px !important;
-        padding: 70px 20px 20px 20px !important;
+        padding: 70px 20px 40px 20px !important;
         width: 260px !important;
         height: 100vh !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain !important;
         background-color: rgba(33, 37, 41, 0.96) !important;
         transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
         box-shadow: 4px 0 15px rgba(0, 0, 0, 0.5) !important;
@@ -1306,4 +1308,45 @@ footer.footer-overflow-master h6 {
     max-width: calc(100vw - 24px) !important;
 }
 
+/* ==========================================================================
+   21. 會員中心全頁面（含購物車）手機版內容寬度極大化與微邊距優化
+   ========================================================================== */
+@media (max-width: 767.98px) {
+    /* 1. 最外層容器貼近螢幕兩側，僅保留 8px 安全呼吸邊距 */
+    main > .container:has(.fsl-member-sidebar-panel),
+    .container:has(.fsl-member-sidebar-panel) {
+        max-width: 100% !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    /* 2. 右側主工作區外層半透明大底卡：左右內距由 24px 縮減為 10px */
+    .container:has(.fsl-member-sidebar-panel) > .row > [class*="col-"] > .card.p-4 {
+        padding: 14px 10px !important;
+    }
+
+    /* 3. 內層獨立區塊卡片的 Header 與 Body：左右內距統一縮減為 10px */
+    .container:has(.fsl-member-sidebar-panel) .card-header {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    .container:has(.fsl-member-sidebar-panel) .card-body.p-3,
+    .container:has(.fsl-member-sidebar-panel) .card-body.p-4 {
+        padding: 12px 10px !important;
+    }
+
+    /* 4. 區塊內的獨立單元卡、表單框與摘要卡：保留 10px 左右內距，拉寬內容又不貼緊邊框 */
+    .container:has(.fsl-member-sidebar-panel) .p-3,
+    .container:has(.fsl-member-sidebar-panel) .p-4 {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    /* 5. 縮減柵格左右負邊界與欄位間距，避免小螢幕橫向溢出 */
+    .container:has(.fsl-member-sidebar-panel) .row.g-3,
+    .container:has(.fsl-member-sidebar-panel) .row.g-4 {
+        --bs-gutter-x: 0.65rem;
+    }
+}
 
