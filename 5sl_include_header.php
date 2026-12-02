@@ -139,7 +139,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
     <!-- flatpickr -->
     <link rel="stylesheet" href="pluginFiles/flatpickr/flatpickr.min.css">
     <!-- 客製化 CSS -->
-    <link rel="stylesheet" href="cssFiles/5seasonlife.css">
+    <link rel="stylesheet" href="cssFiles/5seasonlife.css?t=<?php echo time(); ?>">
     <link rel="stylesheet" href="cssFiles/5sl_EpicEngine.css">
     <link rel="stylesheet" href="cssFiles/5sl_LotteryWheel.css">
     <link rel="stylesheet" href="cssFiles/5sl_ScratchEngine.css">

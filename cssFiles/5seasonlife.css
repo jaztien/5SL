@@ -100,10 +100,16 @@ section h2>p {
         z-index: 1050 !important;
     }
 
-    .row.align-items-center img {
+    .row.align-items-center img:not(.rounded-circle) {
         width: 100% !important;
         max-height: 350px;
         object-fit: cover;
+    }
+
+    img.rounded-circle {
+        aspect-ratio: 1 / 1 !important;
+        flex-shrink: 0 !important;
+        object-fit: cover !important;
     }
 }
 
@@ -1114,5 +1120,59 @@ footer.footer-overflow-master h6 {
 
     .fsl-policy-heading {
         font-size: 1.12rem;
+    }
+}
+
+/* ==========================================================================
+   17. 手機與平板版表格純單欄滿版卡片化（無左側標題欄、100% 整列寬度自然換行）
+   ========================================================================== */
+@media (max-width: 991.98px) {
+    .table-responsive {
+        overflow-x: visible !important;
+        border: none !important;
+    }
+
+    table:not(.no-rwd-card) thead {
+        display: none !important;
+    }
+
+    table:not(.no-rwd-card),
+    table:not(.no-rwd-card) tbody,
+    table:not(.no-rwd-card) tr,
+    table:not(.no-rwd-card) td {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    table:not(.no-rwd-card) tbody tr {
+        background-color: #ffffff !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 12px !important;
+        padding: 12px 14px !important;
+        margin-bottom: 12px !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    table:not(.no-rwd-card) tbody td {
+        display: block !important;
+        width: 100% !important;
+        padding: 5px 0 !important;
+        border: none !important;
+        border-bottom: 1px dashed #f1f3f5 !important;
+        text-align: left !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+    table:not(.no-rwd-card) tbody td:last-child,
+    table:not(.no-rwd-card) tbody td.text-end,
+    table:not(.no-rwd-card) tbody td:first-child:has(button, a.btn) {
+        text-align: right !important;
+    }
+
+    table:not(.no-rwd-card) tbody td:last-child {
+        border-bottom: none !important;
+        padding-top: 8px !important;
+        padding-bottom: 2px !important;
     }
 }

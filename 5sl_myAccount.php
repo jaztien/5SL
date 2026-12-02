@@ -33,385 +33,291 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
             <?php include_once '5sl_include_subnavi.php'; ?>
         </div>
 
-        <!-- 右側：帳號身份核心工作視窗 -->
+        <!-- 右側：獨立分塊、極簡高對比帳號工作區 -->
         <div class="col-md-8 col-lg-9">
-            <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 788px;">
-                <div class="card-body p-0">
-                    
-                    <!-- 頁面主標題 -->
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
-                        <div>
-                            <h3 class="fw-bold text-dark mb-1">
-                                <i class="bi bi-person-badge me-2 text-warning"></i>帳號身份 (Identity & Profile)
-                            </h3>
-                            <p class="text-muted small mb-0">管理您在 Fifth Season Life 的個人基本資訊與帳戶安全設定。</p>
-                        </div>
-                        <div class="mt-3 mt-md-0">
-                            <span class="badge bg-dark text-warning border border-warning px-3 py-2">
-                                <i class="bi bi-shield-check me-1"></i>已認證會員
-                            </span>
-                        </div>
+
+            <!-- ============================================================
+                 區塊 1：帳號身份頂部狀態卡（獨立黑金卡片）
+                 ============================================================ -->
+            <div class="p-3 p-md-4 rounded-4 text-white mb-4 shadow" style="background: linear-gradient(135deg, #16181b 0%, #262a30 100%); border: 2px solid #ffc107;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-person-badge fs-4 text-warning"></i>
+                        <h5 class="fw-bold text-white mb-0">帳號身份與安全設定</h5>
                     </div>
-                    <?php if ($need_profile_guide): ?>
-                        <div id="profileIncompleteBanner" class="p-4 rounded-3 mb-4 shadow-sm text-white" style="background: linear-gradient(135deg, #16181b 0%, #2b3035 100%); border-left: 5px solid #ffc107;">
-                            <div class="d-flex align-items-start gap-3">
-                                <div class="d-flex align-items-center justify-content-center rounded-circle bg-warning text-dark flex-shrink-0" style="width: 44px; height: 44px;">
-                                    <i class="bi bi-pencil-square fs-5"></i>
+                    <span class="badge bg-warning text-dark fw-bold px-3 py-2">
+                        <i class="bi bi-shield-check me-1"></i><?php echo ((int)($res['mb_status'] ?? 1) === 1) ? '已認證會員' : '資料待完善'; ?>
+                    </span>
+                </div>
+
+                <?php if ($need_profile_guide): ?>
+                    <div id="profileIncompleteBanner" class="mt-3 pt-3 border-top border-secondary d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-warning text-dark"><i class="bi bi-gift-fill me-1"></i>補齊全欄位贈 100 PTS</span>
+                        <?php foreach ($missing_fields as $mf): ?>
+                            <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"><?php echo htmlspecialchars($mf); ?></span>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <?php
+            require_once('5sladmin/includeFiles/oauth_config.inc.php');
+            $hasGoogle    = !empty($res['mb_googlesub']);
+            $hasLine      = !empty($res['mb_linesub']);
+            $isLineFriend = ((int)($res['mb_line_friend'] ?? 0) === 1);
+            $lineAddUrl   = (defined('LINE_OA_BASIC_ID') && LINE_OA_BASIC_ID !== '' && LINE_OA_BASIC_ID !== '@您的官方帳號ID')
+                ? ('https://' . 'line.me' . '/R/ti/p/' . rawurlencode(LINE_OA_BASIC_ID))
+                : '5sl_oauth_line.php';
+            ?>
+
+            <?php if (!empty($_GET['oauth_ok'])): ?>
+                <div class="alert alert-success small fw-bold py-2 px-3 mb-4 rounded-3">
+                    <i class="bi bi-check-circle-fill me-1"></i>社群帳號狀態已同步
+                </div>
+            <?php elseif (!empty($_GET['oauth_msg'])): ?>
+                <div class="alert alert-danger small fw-bold py-2 px-3 mb-4 rounded-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i><?php echo htmlspecialchars($_GET['oauth_msg']); ?>
+                </div>
+            <?php endif; ?>
+
+            <!-- ============================================================
+                 區塊 2：社群登入與 LINE 官方通知連動（獨立白底深框卡片）
+                 ============================================================ -->
+            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white mb-4 overflow-hidden">
+                <div class="card-header bg-dark text-warning py-2 px-4 fw-bold small">
+                    <i class="bi bi-link-45deg me-1"></i>社群帳號與 LINE 通知連動
+                </div>
+                <div class="card-body p-3 p-md-4">
+                    <div class="row g-3">
+                        <!-- Google -->
+                        <div class="col-md-5">
+                            <div class="p-3 bg-light rounded-3 border h-100 d-flex flex-column justify-content-between gap-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-dark small"><i class="bi bi-google text-danger me-1"></i>Google 登入</span>
+                                    <span class="badge <?php echo $hasGoogle ? 'bg-success' : 'bg-secondary'; ?>"><?php echo $hasGoogle ? '已綁定' : '未綁定'; ?></span>
                                 </div>
-                                <div>
-                                    <h6 class="fw-bold text-warning mb-1">
-                                        <i class="bi bi-stars me-1"></i>歡迎加入人生第五季！請完成以下基本資料設定
-                                    </h6>
-                                    <p class="small text-white-50 mb-2">
-                                        為了確保課程通知、實體教材寄送與一對一顧問諮詢順利進行，請補齊下方欄位；全部完成後系統將自動為您開通完整會員資格並贈送 <strong class="text-warning">100 PTS</strong> 迎新點數！
-                                    </p>
-                                    <?php if (!empty($missing_fields)): ?>
-                                        <div class="d-flex flex-wrap gap-1">
-                                            <span class="small text-white-50 me-1">尚待補齊：</span>
-                                            <?php foreach ($missing_fields as $mf): ?>
-                                                <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"><?php echo htmlspecialchars($mf); ?></span>
-                                            <?php endforeach; ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
+                                <?php if ($hasGoogle): ?>
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 fw-bold btn-unbind-oauth" data-provider="google">解除綁定</button>
+                                <?php else: ?>
+                                    <a href="5sl_oauth_google.php" class="btn btn-dark text-warning btn-sm w-100 fw-bold">綁定 Google</a>
+                                <?php endif; ?>
                             </div>
                         </div>
-                    <?php endif; ?>
-                    <?php
-                    require_once('5sladmin/includeFiles/oauth_config.inc.php');
-                    $hasGoogle    = !empty($res['mb_googlesub']);
-                    $hasLine      = !empty($res['mb_linesub']);
-                    $isLineFriend = ((int)($res['mb_line_friend'] ?? 0) === 1);
-                    $lineAddUrl   = (defined('LINE_OA_BASIC_ID') && LINE_OA_BASIC_ID !== '' && LINE_OA_BASIC_ID !== '@您的官方帳號ID')
-                        ? ('https://' . 'line.me' . '/R/ti/p/' . rawurlencode(LINE_OA_BASIC_ID))
-                        : '5sl_oauth_line.php';
-                    ?>
 
-                    <?php if (!empty($_GET['oauth_ok'])): ?>
-                        <div class="alert alert-success small fw-bold py-2 px-3 mb-3">
-                            <i class="bi bi-check-circle-fill me-1"></i>社群帳號綁定與狀態同步已完成！
-                        </div>
-                    <?php elseif (!empty($_GET['oauth_msg'])): ?>
-                        <div class="alert alert-danger small fw-bold py-2 px-3 mb-3">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i><?php echo htmlspecialchars($_GET['oauth_msg']); ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <!-- 社群快速登入綁定 & LINE 官方帳號好友狀態卡片 -->
-                    <div class="p-3 p-md-4 rounded-3 border bg-light mb-4">
-                        <div class="fw-bold text-dark small mb-3">
-                            <i class="bi bi-link-45deg me-1 text-primary fs-5 align-middle"></i>社群帳號連動與 LINE 官方即時通知設定
-                        </div>
-                        <div class="row g-3">
-                            <!-- Google 綁定狀態 -->
-                            <div class="col-md-5">
-                                <div class="p-3 bg-white rounded-3 border h-100 d-flex flex-column justify-content-between">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="fw-bold text-dark small"><i class="bi bi-google text-danger me-1"></i>Google 帳戶</span>
-                                        <?php if ($hasGoogle): ?>
-                                            <span class="badge bg-success">已綁定</span>
-                                        <?php else: ?>
-                                            <span class="badge bg-secondary">未綁定</span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="text-muted mb-3" style="font-size: 0.75rem;">
-                                        <?php echo $hasGoogle ? '可使用 Google 帳戶一鍵快速登入。' : '綁定後即可使用 Google 帳戶快速登入。'; ?>
-                                    </div>
-                                    <?php if ($hasGoogle): ?>
-                                        <button type="button" class="btn btn-outline-danger btn-sm w-100 btn-unbind-oauth" data-provider="google">
-                                            解除 Google 綁定
-                                        </button>
+                        <!-- LINE -->
+                        <div class="col-md-7">
+                            <div class="p-3 bg-light rounded-3 border <?php echo ($hasLine && !$isLineFriend) ? 'border-warning border-2' : ''; ?> h-100 d-flex flex-column justify-content-between gap-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
+                                    <span class="fw-bold text-dark small"><i class="bi bi-chat-fill text-success me-1"></i>LINE 官方通知</span>
+                                    <?php if (!$hasLine): ?>
+                                        <span class="badge bg-secondary">未綁定</span>
+                                    <?php elseif ($isLineFriend): ?>
+                                        <span class="badge bg-success">已加好友・推播開啟</span>
                                     <?php else: ?>
-                                        <a href="5sl_oauth_google.php" class="btn btn-outline-dark btn-sm w-100 fw-bold">
-                                            <i class="bi bi-google text-danger me-1"></i>立即綁定 Google
-                                        </a>
+                                        <span class="badge bg-warning text-dark">尚未加入官方好友</span>
                                     <?php endif; ?>
                                 </div>
-                            </div>
 
-                            <!-- LINE 綁定與官方帳號好友狀態 -->
-                            <div class="col-md-7">
-                                <div class="p-3 bg-white rounded-3 border <?php echo ($hasLine && !$isLineFriend) ? 'border-warning' : ''; ?> h-100 d-flex flex-column justify-content-between">
-                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
-                                        <span class="fw-bold text-dark small"><i class="bi bi-chat-fill text-success me-1"></i>LINE 帳戶與官方通知</span>
-                                        <div>
-                                            <?php if (!$hasLine): ?>
-                                                <span class="badge bg-secondary">未綁定 LINE</span>
-                                            <?php elseif ($isLineFriend): ?>
-                                                <span class="badge bg-success"><i class="bi bi-bell-fill me-1"></i>已加入官方帳號好友</span>
-                                            <?php else: ?>
-                                                <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle-fill me-1"></i>尚未加入官方好友</span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </div>
-
-                                    <div class="text-muted mb-3" style="font-size: 0.75rem;">
-                                        <?php if (!$hasLine): ?>
-                                            綁定 LINE 並加入「人生第五季」官方帳號好友，即可透過 LINE 接收上課提醒與 Zoom 教室連結。
-                                        <?php elseif ($isLineFriend): ?>
-                                            您已成功加入官方帳號好友，系統將自動透過 LINE 推播重要課程與預約通知！
-                                        <?php else: ?>
-                                            您已綁定 LINE 登入，但尚未將官方帳號加為好友（將無法收到 LINE 推播提醒），請點擊下方按鈕加入：
+                                <div class="d-flex flex-wrap gap-2">
+                                    <?php if (!$hasLine): ?>
+                                        <a href="5sl_oauth_line.php" class="btn btn-success btn-sm flex-grow-1 fw-bold" style="background-color:#06C755; border-color:#06C755;">綁定 LINE 並加好友</a>
+                                    <?php else: ?>
+                                        <?php if (!$isLineFriend): ?>
+                                            <a href="<?php echo htmlspecialchars($lineAddUrl); ?>" <?php echo (strpos($lineAddUrl, 'http') === 0) ? 'target="_blank"' : ''; ?> class="btn btn-success btn-sm fw-bold flex-grow-1" style="background-color:#06C755; border-color:#06C755;">加入官方好友</a>
+                                            <a href="authFiles/5sl_oauth_line.php" class="btn btn-outline-success btn-sm fw-bold">同步</a>
                                         <?php endif; ?>
-                                    </div>
-
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <?php if (!$hasLine): ?>
-                                            <a href="5sl_oauth_line.php" class="btn btn-success btn-sm flex-grow-1 fw-bold" style="background-color:#06C755; border-color:#06C755;">
-                                                <i class="bi bi-chat-fill me-1"></i>綁定 LINE 並加入官方好友
-                                            </a>
-                                        <?php else: ?>
-                                            <?php if (!$isLineFriend): ?>
-                                                <a href="<?php echo htmlspecialchars($lineAddUrl); ?>" <?php echo (strpos($lineAddUrl, 'http') === 0) ? 'target="_blank"' : ''; ?> class="btn btn-success btn-sm fw-bold flex-grow-1" style="background-color:#06C755; border-color:#06C755;">
-                                                    <i class="bi bi-person-plus-fill me-1"></i>加入官方帳號好友
-                                                </a>
-                                                <a href="authFiles/5sl_oauth_line.php" class="btn btn-outline-success btn-sm fw-bold" title="若剛加入好友，點此同步最新狀態">
-                                                    <i class="bi bi-arrow-repeat me-1"></i>同步狀態
-                                                </a>
-                                            <?php endif; ?>
-                                            <button type="button" class="btn btn-outline-danger btn-sm btn-unbind-oauth" data-provider="line">
-                                                解除綁定
-                                            </button>
-                                        <?php endif; ?>
-                                    </div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm btn-unbind-oauth" data-provider="line">解除綁定</button>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <!-- 功能分頁切換按鈕 (Pills) -->
-                    <ul class="nav nav-pills mb-4 gap-2" id="accountTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-bold px-4" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile-pane" type="button" role="tab" aria-controls="profile-pane" aria-selected="true">
-                                <i class="bi bi-person-lines-fill me-2"></i>個人資料維護
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-4" id="security-tab" data-bs-toggle="pill" data-bs-target="#security-pane" type="button" role="tab" aria-controls="security-pane" aria-selected="false">
-                                <i class="bi bi-key-fill me-2"></i>變更與找回密碼
-                            </button>
-                        </li>
-                    </ul>
-
-                    <!-- AJAX 操作結果即時提示區 (預設隱藏) -->
-                    <div id="accountAlertBox" class="alert d-none align-items-center mb-4" role="alert">
-                        <i id="accountAlertIcon" class="bi me-2 fs-5"></i>
+            <!-- ============================================================
+                 區塊 3：個人資料與密碼安全工作區（獨立白底深框卡片）
+                 ============================================================ -->
+            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white overflow-hidden">
+                <div class="card-header bg-light border-bottom py-3 px-4">
+                    <div id="accountAlertBox" class="alert d-none align-items-center mb-3 py-2" role="alert">
+                        <i id="accountAlertIcon" class="bi me-2"></i>
                         <div id="accountAlertMsg" class="small fw-bold"></div>
                     </div>
 
-                    <!-- 分頁內容容器 -->
+                    <ul class="nav nav-pills gap-2" id="accountTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-bold px-3 px-md-4" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile-pane" type="button" role="tab">
+                                <i class="bi bi-person-lines-fill me-1"></i>個人資料
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold px-3 px-md-4" id="security-tab" data-bs-toggle="pill" data-bs-target="#security-pane" type="button" role="tab">
+                                <i class="bi bi-key-fill me-1"></i>密碼安全
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-3 p-md-4">
                     <div class="tab-content" id="accountTabContent">
-                        
-                        <!-- ============================================================
-                             區塊 1：個人資料維護
-                             ============================================================ -->
-                        <div class="tab-pane fade show active" id="profile-pane" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+
+                        <!-- 分頁 1：個人資料維護 -->
+                        <div class="tab-pane fade show active" id="profile-pane" role="tabpanel">
                             <form id="formUpdateProfile">
-                                <!-- 頭像預覽與更換區 -->
-                                <div class="d-flex flex-column flex-sm-row align-items-center gap-4 p-4 bg-light rounded-3 mb-4 border">
-                                    <div class="position-relative">
-                                        <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" id="profileAvatarPreview" class="rounded-circle border border-3 border-warning shadow-sm" style="width: 96px; height: 96px; object-fit: cover;" alt="會員大頭貼">
-                                        <label for="avatarUploadInput" class="btn btn-sm btn-dark text-warning rounded-circle position-absolute bottom-0 end-0 shadow" style="width: 32px; height: 32px; padding: 4px; cursor: pointer;" title="更換大頭貼">
-                                            <i class="bi bi-camera-fill"></i>
+                                <!-- 頭像更換列 -->
+                                <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-4 border">
+                                    <div class="position-relative flex-shrink-0">
+                                        <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" id="profileAvatarPreview" class="rounded-circle border border-2 border-warning" style="width: 76px; height: 76px; object-fit: cover;" alt="頭像">
+                                        <label for="avatarUploadInput" class="btn btn-xs btn-dark text-warning rounded-circle position-absolute bottom-0 end-0" style="width: 26px; height: 26px; padding: 2px; cursor: pointer;">
+                                            <i class="bi bi-camera-fill small"></i>
                                         </label>
                                         <input type="file" id="avatarUploadInput" name="avatar" class="d-none" accept="image/png, image/jpeg, image/webp">
                                     </div>
-                                    <div class="text-center text-sm-start">
-                                        <h6 class="fw-bold text-dark mb-1">個人專屬頭像</h6>
-                                        <p class="text-muted small mb-2">支援 JPG、PNG 或 WebP 格式，檔案大小請勿超過 2MB。</p>
-                                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="$('#avatarUploadInput').click();">
-                                            <i class="bi bi-upload me-1"></i>選擇圖片檔案
-                                        </button>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold text-dark small mb-1">個人專屬頭像</div>
+                                        <div class="text-muted mb-2" style="font-size: 0.75rem;">JPG / PNG / WebP（2MB 內）</div>
+                                        <button type="button" class="btn btn-outline-dark btn-sm py-0 px-3" onclick="$('#avatarUploadInput').click();">更換圖片</button>
                                     </div>
                                 </div>
 
-                                <!-- 基本資料表單欄位 -->
                                 <div class="row g-3">
-
                                     <div class="col-md-6">
                                         <label for="mb_name" class="form-label small fw-bold text-dark">真實姓名 <span class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
-                                            <input type="text" class="form-control" id="mb_name" name="mb_name" placeholder="請輸入您的真實姓名" value="<?php echo isset($res['mb_name']) ? _fn_secure_crypto($res['mb_name'], 'de') : ''; ?>" required>
+                                        <input type="text" class="form-control form-control-sm" id="mb_name" name="mb_name" value="<?php echo isset($res['mb_name']) ? _fn_secure_crypto($res['mb_name'], 'de') : ''; ?>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-dark d-block">性別 <span class="text-danger">*</span></label>
+                                        <div class="btn-group btn-group-sm w-100" role="group">
+                                            <input type="radio" class="btn-check" name="mb_gender" id="mb_gender1" value="M" <?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'M') ? ' checked' : ''; ?>>
+                                            <label class="btn btn-outline-dark" for="mb_gender1">男性</label>
+
+                                            <input type="radio" class="btn-check" name="mb_gender" id="mb_gender2" value="N" <?php echo (!isset($res['mb_gender']) || $res['mb_gender'] == 'N') ? ' checked' : ''; ?>>
+                                            <label class="btn btn-outline-secondary" for="mb_gender2">保密</label>
+
+                                            <input type="radio" class="btn-check" name="mb_gender" id="mb_gender3" value="F" <?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'F') ? ' checked' : ''; ?>>
+                                            <label class="btn btn-outline-dark" for="mb_gender3">女性</label>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <label for="mb_gender" class="form-label small fw-bold text-muted">性別 <span class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                                                <input type="radio" class="btn-check" name="mb_gender" id="mb_gender1" value="M" autocomplete="off"<?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'M') ? ' checked' : ''; ?>>
-                                                <label class="btn btn-outline-info" for="mb_gender1">男性</label>
-
-                                                <input type="radio" class="btn-check" name="mb_gender" id="mb_gender2" value="N" autocomplete="off"<?php echo (!isset($res['mb_gender']) || $res['mb_gender'] == 'N') ? ' checked' : ''; ?>>
-                                                <label class="btn btn-outline-secondary" for="mb_gender2">保密</label>
-
-                                                <input type="radio" class="btn-check" name="mb_gender" id="mb_gender3" value="F" autocomplete="off"<?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'F') ? ' checked' : ''; ?>>
-                                                <label class="btn btn-outline-danger" for="mb_gender3">女性</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold text-muted">電子信箱/帳號 <span class="badge bg-secondary ms-1">不可變更</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
-                                            <input type="email" class="form-control bg-light text-muted" value="<?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>" readonly disabled>
-                                        </div>
+                                        <label class="form-label small fw-bold text-muted">登入信箱（不可變更）</label>
+                                        <input type="email" class="form-control form-control-sm bg-light text-muted" value="<?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>" readonly disabled>
                                     </div>
                                     <div class="col-md-6">
                                         <label for="mb_title" class="form-label small fw-bold text-dark">顯示暱稱 <span class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
-                                            <input type="text" class="form-control" id="mb_title" name="mb_title" placeholder="請輸入您的稱呼" value="<?php echo $res['mb_title'] ?? ''; ?>" required>
-                                        </div>
+                                        <input type="text" class="form-control form-control-sm" id="mb_title" name="mb_title" value="<?php echo htmlspecialchars($res['mb_title'] ?? ''); ?>" required>
                                     </div>
                                     <div class="col-md-6">
                                         <label for="mb_cellphone" class="form-label small fw-bold text-dark">行動電話</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white"><i class="bi bi-phone"></i></span>
-                                            <input type="tel" class="form-control" id="mb_cellphone" name="mb_cellphone" placeholder="例如：0912-345-678" value="<?php echo isset($res['mb_cellphone']) ? _fn_secure_crypto($res['mb_cellphone'], 'de') : ''; ?>">
-                                        </div>
+                                        <input type="tel" class="form-control form-control-sm" id="mb_cellphone" name="mb_cellphone" value="<?php echo isset($res['mb_cellphone']) ? _fn_secure_crypto($res['mb_cellphone'], 'de') : ''; ?>">
                                     </div>
                                     <div class="col-md-6">
                                         <label for="mb_birth" class="form-label small fw-bold text-dark">出生年月日</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white"><i class="bi bi-calendar-event"></i></span>
-                                            <input type="date" class="form-control" id="mb_birth" name="mb_birth" value="<?php echo $res['mb_birth'] ?? ''; ?>" placeholder="yyyy-mm-dd">
-                                        </div>
+                                        <input type="date" class="form-control form-control-sm" id="mb_birth" name="mb_birth" value="<?php echo $res['mb_birth'] ?? ''; ?>">
                                     </div>
                                     <div class="col-md-6">
-
                                         <label for="mb_city" class="form-label small fw-bold text-dark">居住城市</label>
-                                        <select class="form-control" id="mb_city" name="mb_city" placeholder="通訊地址" data-placeholder="-請選擇居住城市-" data-select="city">
-                                        <option value="">-請選擇居住城市-</option>
-                                        <?php
-                                        foreach($locJS as $key => $value) {
-                                            echo "<option value='".$value['value']."'";
-                                            if(!empty($res['mb_city']) && $res['mb_city']==$value['value']) { echo " selected"; }
-                                            echo ">".$value['text']."</option>";
-                                        }
-                                        ?>
+                                        <select class="form-select form-select-sm" id="mb_city" name="mb_city" data-select="city">
+                                            <option value="">-請選擇居住城市-</option>
+                                            <?php
+                                            foreach ($locJS as $key => $value) {
+                                                echo "<option value='" . $value['value'] . "'";
+                                                if (!empty($res['mb_city']) && $res['mb_city'] == $value['value']) echo " selected";
+                                                echo ">" . $value['text'] . "</option>";
+                                            }
+                                            ?>
                                         </select>
                                     </div>
-
-
                                     <div class="col-md-6">
                                         <label for="mb_district" class="form-label small fw-bold text-dark">行政區劃</label>
-                                        <select class="form-control" id="mb_district" name="mb_district" placeholder="行政區劃" data-placeholder="-請選擇行政區劃-" dist-fromcity="mb_city" style="width: 100%;">
-                                        <?php
-                                        if(!empty($res['mb_city'])) {
-                                            echo "<option value='0'>-請選擇行政劃區-</option>";
-                                            foreach($locJS[$res['mb_city']]['district'] as $key => $value){
-                                            echo "<option value='".$key."'";
-                                            if(!empty($res['mb_district']) && $res['mb_district']==$key) { echo " selected"; }
-                                            echo ">".$value."</option>";
+                                        <select class="form-select form-select-sm" id="mb_district" name="mb_district" dist-fromcity="mb_city">
+                                            <?php
+                                            if (!empty($res['mb_city'])) {
+                                                echo "<option value='0'>-請選擇行政區劃-</option>";
+                                                foreach ($locJS[$res['mb_city']]['district'] as $key => $value) {
+                                                    echo "<option value='" . $key . "'";
+                                                    if (!empty($res['mb_district']) && $res['mb_district'] == $key) echo " selected";
+                                                    echo ">" . $value . "</option>";
+                                                }
                                             }
-                                            //CHARINDEX
-                                        }
-                                        ?>
+                                            ?>
                                         </select>
                                     </div>
-
-                                    <div class="col-6">
-                                        <label for="mb_add" class="form-label small fw-bold text-dark">聯絡通訊地址</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white"><i class="bi bi-geo-alt"></i></span>
-                                            <input type="text" class="form-control" id="mb_add" name="mb_add" placeholder="請輸入聯絡地址" value="<?php echo isset($res['mb_add']) ? _fn_secure_crypto($res['mb_add'], 'de') : ''; ?>">
-                                        </div>
+                                    <div class="col-md-6">
+                                        <label for="mb_add" class="form-label small fw-bold text-dark">通訊地址</label>
+                                        <input type="text" class="form-control form-control-sm" id="mb_add" name="mb_add" value="<?php echo isset($res['mb_add']) ? _fn_secure_crypto($res['mb_add'], 'de') : ''; ?>">
                                     </div>
                                     <div class="col-md-6">
-                                        <label for="mb_line" class="form-label small fw-bold text-dark">聯絡用 LINE ID <span class="text-muted fw-normal">(選填，供顧問人工聯繫)</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white"><i class="bi bi-chat-dots text-success"></i></span>
-                                            <input type="text" class="form-control" id="mb_line" name="mb_line" placeholder="請輸入您的 LINE 搜尋 ID" value="<?php echo htmlspecialchars($res['mb_line'] ?? ''); ?>">
-                                        </div>
+                                        <label for="mb_line" class="form-label small fw-bold text-dark">聯絡 LINE ID</label>
+                                        <input type="text" class="form-control form-control-sm" id="mb_line" name="mb_line" value="<?php echo htmlspecialchars($res['mb_line'] ?? ''); ?>">
                                     </div>
-
-                                    
                                 </div>
 
                                 <div class="mt-4 pt-3 border-top text-end">
-                                    <button type="submit" class="btn btn-dark text-warning fw-bold px-4 py-2 shadow-sm">
-                                        <i class="bi bi-check2-circle me-1"></i>儲存個人資料變更
+                                    <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm px-4 py-2">
+                                        <i class="bi bi-check2-circle me-1"></i>儲存變更
                                     </button>
                                 </div>
                             </form>
                         </div>
 
-                        <!-- ============================================================
-                             區塊 2：變更密碼、忘記密碼找回
-                             ============================================================ -->
-                        <div class="tab-pane fade" id="security-pane" role="tabpanel" aria-labelledby="security-tab" tabindex="0">
+                        <div class="tab-pane fade" id="security-pane" role="tabpanel">
                             <div class="row g-4">
-                                
-                                <!-- 左半部：主動變更密碼 -->
                                 <div class="col-lg-7">
-                                    <div class="p-4 border rounded-3 h-100 bg-white">
-                                        <h5 class="fw-bold text-dark mb-1"><i class="bi bi-shield-lock me-2 text-primary"></i>主動變更登入密碼</h5>
-                                        <p class="text-muted small mb-4">建議定期更新密碼，並混合英文大小寫與數字以提升安全性。</p>
-                                        
+                                    <div class="p-3 p-md-4 border rounded-3 bg-light h-100">
+                                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-shield-lock me-1 text-primary"></i>變更登入密碼</h6>
                                         <form id="formChangePassword">
-                                            <div class="mb-3">
-                                                <label for="currentPwd" class="form-label small fw-bold text-dark">目前使用的密碼 <span class="text-danger">*</span></label>
-                                                <div class="input-group">
-                                                    <input type="password" class="form-control" id="currentPwd" name="current_password" placeholder="請輸入舊密碼" required>
+                                            <div class="mb-2">
+                                                <label for="currentPwd" class="form-label small fw-bold">目前密碼 <span class="text-danger">*</span></label>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="password" class="form-control" id="currentPwd" name="current_password" required>
                                                     <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#currentPwd"><i class="bi bi-eye"></i></button>
                                                 </div>
                                             </div>
-                                            <div class="mb-3">
-                                                <label for="newPwd" class="form-label small fw-bold text-dark">設定新密碼 <span class="text-danger">*</span></label>
-                                                <div class="input-group">
-                                                    <input type="password" class="form-control" id="newPwd" name="new_password" placeholder="至少 8 碼英數字組合" minlength="8" required>
+                                            <div class="mb-2">
+                                                <label for="newPwd" class="form-label small fw-bold">新密碼（至少 8 碼） <span class="text-danger">*</span></label>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="password" class="form-control" id="newPwd" name="new_password" minlength="8" required>
                                                     <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#newPwd"><i class="bi bi-eye"></i></button>
                                                 </div>
                                             </div>
-                                            <div class="mb-4">
-                                                <label for="confirmNewPwd" class="form-label small fw-bold text-dark">再次確認新密碼 <span class="text-danger">*</span></label>
-                                                <div class="input-group">
-                                                    <input type="password" class="form-control" id="confirmNewPwd" name="confirm_password" placeholder="請再次輸入新密碼" minlength="8" required>
+                                            <div class="mb-3">
+                                                <label for="confirmNewPwd" class="form-label small fw-bold">確認新密碼 <span class="text-danger">*</span></label>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="password" class="form-control" id="confirmNewPwd" name="confirm_password" minlength="8" required>
                                                     <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#confirmNewPwd"><i class="bi bi-eye"></i></button>
                                                 </div>
                                             </div>
-                                            <button type="submit" class="btn btn-primary fw-bold w-100 py-2">
-                                                <i class="bi bi-arrow-repeat me-1"></i>確認更新密碼
-                                            </button>
+                                            <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm w-100 py-2">確認更新密碼</button>
                                         </form>
                                     </div>
                                 </div>
 
-                                <!-- 右半部：忘記密碼快速找回 -->
                                 <div class="col-lg-5">
-                                    <div class="p-4 border border-warning rounded-3 h-100 bg-light d-flex flex-column justify-content-between">
+                                    <div class="p-3 p-md-4 border border-warning rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
                                         <div>
-                                            <div class="d-inline-flex align-items-center justify-content-center bg-warning text-dark rounded-circle mb-3" style="width: 48px; height: 48px;">
-                                                <i class="bi bi-envelope-exclamation-fill fs-4"></i>
-                                            </div>
-                                            <h5 class="fw-bold text-dark mb-2">忘記目前密碼？</h5>
-                                            <p class="text-muted small lh-lg mb-3">
-                                                若您已遺忘目前的登入密碼，無法完成左側的舊密碼驗證，可透過系統寄送「一次性密碼重設連結」至您的註冊信箱。
-                                            </p>
-                                            <div class="p-3 bg-white rounded border small text-muted mb-4">
-                                                <div class="fw-bold text-dark mb-1">目標接收信箱：</div>
-                                                <div class="text-truncate text-primary fw-bold">
-                                                    <?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : '系統無法取得信箱'; ?>
-                                                </div>
+                                            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-envelope-exclamation-fill text-warning me-1"></i>忘記密碼</h6>
+                                            <div class="p-2 px-3 bg-white rounded border small text-primary fw-bold text-truncate mb-3">
+                                                <?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>
                                             </div>
                                         </div>
-                                        <div>
-                                            <button type="button" id="btnSendResetPwdMail" class="btn btn-outline-dark fw-bold w-100 py-2">
-                                                <i class="bi bi-send me-1"></i>寄送密碼重設信件
-                                            </button>
-                                        </div>
+                                        <button type="button" id="btnSendResetPwdMail" class="btn btn-outline-dark fw-bold btn-sm w-100 py-2">
+                                            <i class="bi bi-send me-1"></i>寄送重設連結
+                                        </button>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
 
-                    </div> <!-- 結束 tab-content -->
-
+                    </div>
                 </div>
             </div>
+
         </div>
+
+
+
+
         
     </div>
 </div>

@@ -215,7 +215,7 @@ include_once '5sl_include_header.php';
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
             <div class="modal-header bg-dark text-white">
-                <h6 class="modal-title fw-bold text-warning"><i class="bi bi-key-fill me-2"></i>忘記密碼 / 申請重設連結</h6>
+                <h6 class="modal-title fw-bold text-warning"><i class="bi bi-key-fill me-2"></i>忘記密碼/申請重設連結</h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="formForgotPwd">

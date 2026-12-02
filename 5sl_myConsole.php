@@ -27,6 +27,10 @@ foreach ($noti_list as $row) {
         $unread_count++;
     }
 }
+//真實可用禮品／待開獎票券數量
+$available_gifts_cnt = ($mb_id > 0)
+    ? (int)DB->single("SELECT COUNT(*) FROM fsl_gift_records WHERE mb_id = ? AND grec_status IN (0, 1, 4)", [$mb_id])
+    : 0;
 
 // 分類對照表（對齊資料庫 no_category 數字與前端篩選 data-cat）
 $cat_map = [
@@ -334,382 +338,283 @@ if (is_array($all_merch_rows)) {
         </div>
 
         <!-- 右側：訊息中心核心工作視窗 -->
+        <!-- 右側：獨立分塊、極簡高對比主控台 -->
         <div class="col-md-8 col-lg-9">
-            <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 788px;">
-                <div class="card-body p-0">
 
-                    <!-- ============================================================
-                         區塊 0：登入者基本資訊與即時狀態總覽橫幅
-                         ============================================================ -->
-                    <div class="p-4 rounded-3 text-white mb-4 shadow-sm" style="background: linear-gradient(135deg, #16181b 0%, #2b3035 100%); border-left: 5px solid #ffc107;">
-                        <div class="row align-items-center g-3">
-                            <div class="col-md-7 d-flex align-items-center gap-3">
-                                <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" class="rounded-circle border border-2 border-warning shadow flex-shrink-0" style="width: 68px !important; height: 68px !important; min-width: 68px; object-fit: cover;" alt="會員頭像">
-                                <div>
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <h5 class="fw-bold text-white mb-0">
-                                            歡迎回來，<?php echo $_SESSION['mbTitle'] ?? '會員'; ?>
-                                        </h5>
-                                        <span class="badge<?php echo MEMBER_GRADE['color'] ?? ''; ?> fw-bold" style="font-size: 0.7rem;"><?php echo MEMBER_GRADE['title'] ?? '&nbsp;'; ?></span>
-                                    </div>
-                                    <div class="text-white-50 small mb-1">
-                                        <i class="bi bi-envelope me-1"></i><?php echo $_SESSION['mbEmail'] ?? ''; ?>
-                                    </div>
-                                    <div class="text-white-50" style="font-size: 0.75rem;">
-                                        <i class="bi bi-shield-check text-success me-1"></i>帳號狀態正常 • 上次登入：今日 09:45 (新北新店)
-                                    </div>
+            <!-- ============================================================
+                 區塊 1：會員資產與即時狀態卡（獨立黑金卡片）
+                 ============================================================ -->
+            <div class="p-3 p-md-4 rounded-4 text-white mb-4 shadow" style="background: linear-gradient(135deg, #16181b 0%, #262a30 100%); border: 2px solid #ffc107;">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-6 d-flex align-items-center gap-3">
+                        <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" class="rounded-circle border border-2 border-warning flex-shrink-0" style="width: 60px; height: 60px; object-fit: cover;" alt="頭像">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h5 class="fw-bold text-white mb-0 text-truncate"><?php echo htmlspecialchars($_SESSION['mbTitle'] ?? '會員'); ?></h5>
+                                <span class="badge <?php echo MEMBER_GRADE['color'] ?? 'bg-warning text-dark'; ?>"><?php echo MEMBER_GRADE['title'] ?? 'VIP'; ?></span>
+                            </div>
+                            <div class="text-white-50 small text-truncate"><?php echo htmlspecialchars($_SESSION['mbEmail'] ?? ''); ?></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row g-2 text-center">
+                            <div class="col-4">
+                                <div class="py-2 px-1 rounded-3 bg-black bg-opacity-50 border border-secondary">
+                                    <div class="fw-bold text-warning fs-4 lh-1" id="hubUnreadCount"><?php echo $unread_count; ?></div>
+                                    <div class="text-white-50 mt-1" style="font-size: 0.72rem;">未讀通知</div>
                                 </div>
                             </div>
-                            <div class="col-md-5">
-                                <div class="row g-2 text-center">
-                                    <div class="col-4">
-                                        <div class="p-2 rounded bg-dark border border-secondary">
-                                            <div class="fw-bold text-warning fs-5" id="hubUnreadCount"><?php echo $unread_count; ?></div>
-                                            <div class="text-white-50" style="font-size: 0.7rem;">未讀通知</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="p-2 rounded bg-dark border border-secondary">
-                                            <div class="fw-bold text-info fs-5"><?php echo number_format($member_pts ?? 0); ?></div>
-                                            <div class="text-white-50" style="font-size: 0.7rem;">紅利 PTS</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="p-2 rounded bg-dark border border-secondary">
-                                            <div class="fw-bold text-success fs-5">3</div>
-                                            <div class="text-white-50" style="font-size: 0.7rem;">可用票券</div>
-                                        </div>
-                                    </div>
+                            <div class="col-4">
+                                <div class="py-2 px-1 rounded-3 bg-black bg-opacity-50 border border-secondary">
+                                    <div class="fw-bold text-info fs-4 lh-1"><?php echo number_format($member_pts ?? 0); ?></div>
+                                    <div class="text-white-50 mt-1" style="font-size: 0.72rem;">紅利 PTS</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="py-2 px-1 rounded-3 bg-black bg-opacity-50 border border-secondary">
+                                    <div class="fw-bold text-success fs-4 lh-1"><?php echo $available_gifts_cnt; ?></div>
+                                    <div class="text-white-50 mt-1" style="font-size: 0.72rem;">可用票券</div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <!-- ============================================================
-                         區塊 1：主要商品（課程）排程顯示以及提醒通知（資料庫動態讀取）
-                         ============================================================ -->
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="fw-bold text-dark mb-0">
-                                <i class="bi bi-calendar2-week-fill me-2 text-warning"></i>近期課程與服務排程提醒
-                            </h5>
-                            <a href="member/products" class="small text-decoration-none fw-bold text-primary">
-                                管理全部課程與預約 <i class="bi bi-chevron-right"></i>
-                            </a>
-                        </div>
-
-                        <div class="row g-3">
-                            <?php if (empty($upcoming_schedules)): ?>
-                                <div class="col-12">
-                                    <div class="p-4 rounded-3 border bg-light text-center">
-                                        <p class="text-muted small mb-2">目前尚無已排定的近期課程或一對一顧問預約行程。</p>
-                                        <a href="member/products" class="btn btn-dark text-warning btn-sm fw-bold px-3">
-                                            <i class="bi bi-calendar-plus me-1"></i>立即預約一對一顧問輔導
-                                        </a>
-                                    </div>
-                                </div>
-                            <?php else: ?>
-                                <?php foreach ($upcoming_schedules as $idx => $up):
-                                    $item_id      = (int)$up['item_id'];
-                                    $is_consult   = ((int)$up['course_type'] === 2);
-                                    $is_confirmed = ((int)($up['is_confirmed'] ?? 1) === 1);
-                                    $start_ts     = strtotime($up['start_full']);
-                                    $is_future    = ($start_ts > time());
-                                    $diff_days    = (int)ceil(($start_ts - time()) / 86400);
-                                    $dt_label     = date('Y-m-d', $start_ts) . ' (' . $week_chars[(int)date('w', $start_ts)] . ') ' . date('H:i', $start_ts);
-
-                                    $tot_les = max(1, (int)$up['sess_lesson']);
-                                    $don_les = min($tot_les, (int)$up['enr_done_lessons']);
-                                    $pct     = (int)round(($don_les / $tot_les) * 100);
-
-                                    $is_urgent = ($is_future && $diff_days <= 7);
-                                    $box_cls   = $is_urgent ? 'border-warning bg-light' : 'bg-white';
-                                ?>
-                                    <div class="col-md-6">
-                                        <div class="p-3 rounded-3 border <?php echo $box_cls; ?> h-100 d-flex flex-column justify-content-between">
-                                            <div>
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <?php if ($is_consult && !$is_confirmed): ?>
-                                                        <span class="badge bg-warning text-dark">
-                                                            <i class="bi bi-hourglass-split me-1"></i>顧問審核確認中
-                                                        </span>
-                                                    <?php elseif ($is_future): ?>
-                                                        <span class="badge <?php echo ($diff_days <= 7) ? 'bg-danger badge-alarm-pulse' : 'bg-warning text-dark'; ?>">
-                                                            <i class="bi bi-bell-fill me-1"></i>即將到來 • 倒數 <?php echo max(1, $diff_days); ?> 天
-                                                        </span>
-                                                    <?php else: ?>
-                                                        <span class="badge bg-primary-subtle text-primary">
-                                                            <i class="bi bi-play-circle-fill me-1"></i><?php echo $is_consult ? '顧問服務進行中' : "學習進度 {$pct}%"; ?>
-                                                        </span>
-                                                    <?php endif; ?>
-                                                    <small class="fw-bold <?php echo $is_urgent ? 'text-dark' : 'text-muted'; ?>"><?php echo $dt_label; ?></small>
-                                                </div>
-
-                                                <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($up['item_title']); ?></h6>
-                                                <p class="text-muted small mb-2">
-                                                    <?php if ($is_consult): ?>
-                                                        <?php echo !empty($up['topic_text']) ? ('諮詢主題：' . htmlspecialchars($up['topic_text'])) : '一對一專屬顧問線上諮詢'; ?>
-                                                        <?php if ($is_confirmed && !empty($up['zoom_id'])): ?>
-                                                            <br><span class="text-success fw-bold"><i class="bi bi-camera-video-fill me-1"></i>Zoom 會議室已就緒 (ID: <?php echo htmlspecialchars($up['zoom_id']); ?>)</span>
-                                                        <?php endif; ?>
-                                                    <?php else: ?>
-                                                        第 <?php echo (int)$up['sess_batch']; ?> 梯次 • 目前已完成 <?php echo $don_les; ?> / <?php echo $tot_les; ?> 單元（<?php echo $pct; ?>%），點擊右側按鈕繼續學習。
-                                                    <?php endif; ?>
-                                                </p>
+            <!-- ============================================================
+                 區塊 2：近期課程與預約排程（獨立白底深框卡片）
+                 ============================================================ -->
+            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white mb-4 overflow-hidden">
+                <div class="card-header bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-warning"><i class="bi bi-calendar2-week-fill me-2"></i>近期排程提醒</span>
+                    <a href="member/products" class="text-white-50 text-decoration-none small">全部課程 &raquo;</a>
+                </div>
+                <div class="card-body p-3 p-md-4">
+                    <div class="row g-3">
+                        <?php if (empty($upcoming_schedules)): ?>
+                            <div class="col-12 d-flex justify-content-between align-items-center p-3 rounded-3 bg-light border">
+                                <span class="text-muted small">尚無近期排程</span>
+                                <a href="member/products" class="btn btn-dark text-warning btn-sm fw-bold px-3">立即預約</a>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($upcoming_schedules as $up):
+                                $is_consult   = ((int)$up['course_type'] === 2);
+                                $is_confirmed = ((int)($up['is_confirmed'] ?? 1) === 1);
+                                $start_ts     = strtotime($up['start_full']);
+                                $is_future    = ($start_ts > time());
+                                $diff_days    = (int)ceil(($start_ts - time()) / 86400);
+                                $dt_label     = date('Y-m-d', $start_ts) . ' (' . $week_chars[(int)date('w', $start_ts)] . ') ' . date('H:i', $start_ts);
+                                $tot_les      = max(1, (int)$up['sess_lesson']);
+                                $don_les      = min($tot_les, (int)$up['enr_done_lessons']);
+                                $pct          = (int)round(($don_les / $tot_les) * 100);
+                            ?>
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 border-2 border bg-light h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <?php if ($is_consult && !$is_confirmed): ?>
+                                                    <span class="badge bg-warning text-dark">審核中</span>
+                                                <?php elseif ($is_future): ?>
+                                                    <span class="badge <?php echo ($diff_days <= 7) ? 'bg-danger' : 'bg-dark text-warning'; ?>">倒數 <?php echo max(1, $diff_days); ?> 天</span>
+                                                <?php else: ?>
+                                                    <span class="badge bg-primary">進度 <?php echo $pct; ?>%</span>
+                                                <?php endif; ?>
+                                                <small class="fw-bold text-dark font-monospace"><?php echo $dt_label; ?></small>
                                             </div>
-
-                                            <div class="pt-2 border-top d-flex justify-content-between align-items-center">
-                                                <span class="small text-muted">
-                                                    <?php echo ($is_consult && !$is_confirmed) ? '確認後將自動派發 Zoom 連結' : ($is_consult ? '已登載正式排程與提醒' : '專屬教室已開通'); ?>
-                                                </span>
-                                                <button type="button"
-                                                    class="btn <?php echo $is_urgent ? 'btn-dark text-warning fw-bold' : 'btn-outline-dark'; ?> btn-sm py-0 px-2 btn-console-schedule-detail"
-                                                    data-title="<?php echo htmlspecialchars($up['item_title'], ENT_QUOTES, 'UTF-8'); ?>"
-                                                    data-is-consult="<?php echo $is_consult ? '1' : '0'; ?>"
-                                                    data-confirmed="<?php echo $is_confirmed ? '1' : '0'; ?>"
-                                                    data-time="<?php echo htmlspecialchars($dt_label, ENT_QUOTES, 'UTF-8'); ?>"
-                                                    data-batch="<?php echo (int)$up['sess_batch']; ?>"
-                                                    data-progress="<?php echo "{$don_les} / {$tot_les} 單元 ({$pct}%)"; ?>"
-                                                    data-zoom-id="<?php echo htmlspecialchars($up['zoom_id'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                    data-zoom-pwd="<?php echo htmlspecialchars($up['zoom_pwd'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                    data-zoom-url="<?php echo htmlspecialchars($up['zoom_url'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                    data-topic="<?php echo htmlspecialchars($up['topic_text'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-                                                    <?php echo $is_consult ? '查看詳情' : '進入教室'; ?>
-                                                </button>
+                                            <h6 class="fw-bold text-dark mb-1 text-truncate"><?php echo htmlspecialchars($up['item_title']); ?></h6>
+                                            <div class="text-muted small mb-2 text-truncate">
+                                                <?php echo $is_consult ? htmlspecialchars($up['topic_text'] ?: '一對一顧問諮詢') : "第 {$up['sess_batch']} 梯 • {$don_les}/{$tot_les} 單元"; ?>
                                             </div>
                                         </div>
+                                        <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                                            <span class="small fw-bold <?php echo ($is_confirmed && !empty($up['zoom_id'])) ? 'text-success' : 'text-muted'; ?>">
+                                                <?php echo ($is_confirmed && !empty($up['zoom_id'])) ? 'Zoom 已就緒' : ($is_consult ? '待確認' : '教室已開通'); ?>
+                                            </span>
+                                            <button type="button"
+                                                class="btn btn-dark text-warning fw-bold btn-sm py-1 px-3 btn-console-schedule-detail"
+                                                data-title="<?php echo htmlspecialchars($up['item_title'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                data-is-consult="<?php echo $is_consult ? '1' : '0'; ?>"
+                                                data-confirmed="<?php echo $is_confirmed ? '1' : '0'; ?>"
+                                                data-time="<?php echo htmlspecialchars($dt_label, ENT_QUOTES, 'UTF-8'); ?>"
+                                                data-batch="<?php echo (int)$up['sess_batch']; ?>"
+                                                data-progress="<?php echo "{$don_les} / {$tot_les} 單元 ({$pct}%)"; ?>"
+                                                data-zoom-id="<?php echo htmlspecialchars($up['zoom_id'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                data-zoom-pwd="<?php echo htmlspecialchars($up['zoom_pwd'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                data-zoom-url="<?php echo htmlspecialchars($up['zoom_url'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                data-topic="<?php echo htmlspecialchars($up['topic_text'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                                <?php echo $is_consult ? '詳情' : '進教室'; ?>
+                                            </button>
+                                        </div>
                                     </div>
-                                <?php endforeach; ?>
-
-                            <?php endif; ?>
-                        </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
+                </div>
+            </div>
 
-
-                    <!-- 區塊分隔線：區隔上方排程提醒與下方互動分頁中心 -->
-                    <hr class="border-secondary my-5">
-
-                    <!-- 操作結果即時提示區 -->
-                    <div id="consoleAlertBox" class="alert d-none align-items-center mb-4" role="alert">
-                        <i id="consoleAlertIcon" class="bi me-2 fs-5"></i>
+            <!-- ============================================================
+                 區塊 3：訊息、收藏與客服工作區（獨立白底深框卡片）
+                 ============================================================ -->
+            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white overflow-hidden">
+                <div class="card-header bg-light border-bottom py-3 px-4">
+                    <div id="consoleAlertBox" class="alert d-none align-items-center mb-3 py-2" role="alert">
+                        <i id="consoleAlertIcon" class="bi me-2"></i>
                         <div id="consoleAlertMsg" class="small fw-bold"></div>
                     </div>
 
-                    <!-- 三大互動中心切換分頁 (Nav Pills) -->
-                    <ul class="nav nav-pills mb-4 gap-2" id="consoleTab" role="tablist">
+                    <ul class="nav nav-pills gap-2" id="consoleTab" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-bold px-3 px-md-4" id="messages-tab" data-bs-toggle="pill" data-bs-target="#messages-pane" type="button" role="tab">
-                                <i class="bi bi-bell-fill me-1"></i>訊息與通知 <span class="badge rounded-pill bg-danger ms-1" id="tabUnreadBadge">3</span>
+                            <button class="nav-link active fw-bold px-3" id="messages-tab" data-bs-toggle="pill" data-bs-target="#messages-pane" type="button" role="tab">
+                                <i class="bi bi-bell-fill me-1"></i>通知 <span class="badge rounded-pill bg-danger ms-1" id="tabUnreadBadge" <?php echo ($unread_count === 0) ? 'style="display:none;"' : ''; ?>><?php echo $unread_count; ?></span>
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-3 px-md-4" id="wishlist-tab" data-bs-toggle="pill" data-bs-target="#wishlist-pane" type="button" role="tab">
-                                <i class="bi bi-bookmark-heart-fill me-1"></i>收藏與追蹤 (<span id="wishlistCountBadge"><?php echo $wishlist_count; ?></span>)
+                            <button class="nav-link fw-bold px-3" id="wishlist-tab" data-bs-toggle="pill" data-bs-target="#wishlist-pane" type="button" role="tab">
+                                <i class="bi bi-bookmark-heart-fill me-1"></i>收藏 (<span id="wishlistCountBadge"><?php echo $wishlist_count; ?></span>)
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-3 px-md-4" id="support-tab" data-bs-toggle="pill" data-bs-target="#support-pane" type="button" role="tab">
-                                <i class="bi bi-headset me-1"></i>客服與歷史問答
+                            <button class="nav-link fw-bold px-3" id="support-tab" data-bs-toggle="pill" data-bs-target="#support-pane" type="button" role="tab">
+                                <i class="bi bi-headset me-1"></i>客服
                             </button>
                         </li>
                     </ul>
+                </div>
 
-                    <!-- 分頁內容主體 -->
+                <div class="card-body p-3 p-md-4">
                     <div class="tab-content" id="consoleTabContent">
 
-                        <!-- ============================================================
-                             區塊 2：訊息與通知 (系統公告、訂單通知、促銷、客服回覆)
-                             ============================================================ -->
-                        <div class="tab-pane fade show active" id="messages-pane" role="tabpanel" tabindex="0">
-
-                            <!-- 分類過濾與全部已讀控制列 -->
+                        <div class="tab-pane fade show active" id="messages-pane" role="tabpanel">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                 <div class="btn-group btn-group-sm" role="group" id="msgCategoryFilter">
-                                    <button type="button" class="btn btn-dark active" data-cat="all">全部訊息</button>
-                                    <button type="button" class="btn btn-outline-secondary" data-cat="order">訂單通知</button>
-                                    <button type="button" class="btn btn-outline-secondary" data-cat="support">客服回覆</button>
-                                    <button type="button" class="btn btn-outline-secondary" data-cat="promo">專屬促銷</button>
-                                    <button type="button" class="btn btn-outline-secondary" data-cat="system">系統公告</button>
+                                    <button type="button" class="btn btn-dark active" data-cat="all">全部</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-cat="order">訂單</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-cat="support">客服</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-cat="promo">優惠</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-cat="system">公告</button>
                                 </div>
-                                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" id="btnMarkAllRead">
-                                    <i class="bi bi-check2-all me-1"></i>全部標示為已讀
+                                <button type="button" class="btn btn-outline-dark btn-sm fw-bold" id="btnMarkAllRead">
+                                    <i class="bi bi-check2-all me-1"></i>全部已讀
                                 </button>
                             </div>
 
-                            <!-- 訊息列表容器 -->
-                            <div class="list-group shadow-none border rounded-3 overflow-hidden" id="messageListGroup">
+                            <div class="list-group border rounded-3 overflow-hidden" id="messageListGroup">
                                 <?php if (empty($noti_list)): ?>
-                                    <div class="p-4 text-center text-muted small bg-white">目前尚無任何系統通知或訊息。</div>
+                                    <div class="p-4 text-center text-muted small">暫無通知訊息</div>
                                 <?php else: ?>
                                     <?php foreach ($noti_list as $noti):
                                         $is_unread = empty($noti['nor_id']);
                                         $cat_info  = $cat_map[(int)$noti['no_category']] ?? $cat_map[1];
                                         $time_fmt  = date('Y-m-d H:i', strtotime($noti['no_created']));
-                                        $item_cls  = $is_unread ? 'border-start border-4 border-warning bg-light unread' : '';
                                     ?>
                                         <a href="javascript:void(0);"
-                                            class="list-group-item list-group-item-action p-3 msg-item <?php echo $item_cls; ?>"
+                                            class="list-group-item list-group-item-action py-2 px-3 msg-item <?php echo $is_unread ? 'border-start border-4 border-warning bg-light unread' : ''; ?>"
                                             data-no-id="<?php echo (int)$noti['no_id']; ?>"
                                             data-cat="<?php echo $cat_info['code']; ?>"
                                             data-title="<?php echo htmlspecialchars($noti['no_title'], ENT_QUOTES, 'UTF-8'); ?>"
                                             data-time="<?php echo $time_fmt; ?>"
                                             data-content="<?php echo htmlspecialchars($noti['no_content'], ENT_QUOTES, 'UTF-8'); ?>">
-                                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                                <div>
-                                                    <?php if ($is_unread): ?>
-                                                        <span class="badge bg-danger me-1 unread-dot">未讀</span>
-                                                    <?php endif; ?>
-                                                    <span class="badge <?php echo $cat_info['badge']; ?> me-2"><?php echo $cat_info['label']; ?></span>
-                                                    <strong class="<?php echo $is_unread ? 'text-dark' : 'text-secondary'; ?>">
-                                                        <?php echo htmlspecialchars($noti['no_title'], ENT_QUOTES, 'UTF-8'); ?>
-                                                    </strong>
+                                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                                <div class="text-truncate">
+                                                    <?php if ($is_unread): ?><span class="badge bg-danger me-1 unread-dot">未讀</span><?php endif; ?>
+                                                    <span class="badge <?php echo $cat_info['badge']; ?> me-1"><?php echo $cat_info['label']; ?></span>
+                                                    <strong class="small <?php echo $is_unread ? 'text-dark' : 'text-secondary'; ?>"><?php echo htmlspecialchars($noti['no_title']); ?></strong>
                                                 </div>
-                                                <small class="text-muted"><?php echo date('m/d H:i', strtotime($noti['no_created'])); ?></small>
+                                                <small class="text-muted text-nowrap"><?php echo date('m/d H:i', strtotime($noti['no_created'])); ?></small>
                                             </div>
-                                            <p class="text-muted small mb-0 text-truncate">
-                                                <?php echo htmlspecialchars($noti['no_content'], ENT_QUOTES, 'UTF-8'); ?>
-                                            </p>
                                         </a>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
                             </div>
-                            <!-- 訊息分頁導覽列 -->
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" id="msgPaginationBar">
+                            <div class="d-flex justify-content-between align-items-center mt-3" id="msgPaginationBar">
                                 <small class="text-muted" id="msgPageInfo"></small>
-                                <nav aria-label="訊息分頁">
-                                    <ul class="pagination pagination-sm mb-0" id="msgPagination"></ul>
-                                </nav>
+                                <ul class="pagination pagination-sm mb-0" id="msgPagination"></ul>
                             </div>
-
-                        </div> <!-- 結束區塊 2：messages-pane -->
-
-                        <!-- ============================================================
-                             區塊 3：收藏與追蹤清單 (商品、文章、課程管理)
-                             ============================================================ -->
-                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                            <div class="d-flex flex-wrap gap-1" id="wishlistFilterGroup">
-                                <button type="button" class="btn btn-sm btn-dark active" data-filter="all">全部收藏</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="course">課程與服務</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="merch">精選商品</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="article">專欄文章</button>
-                            </div>
-                            <small class="text-muted">顯示 <span id="wishShownCount">0</span> / <span id="wishFilteredTotal">0</span> 筆</small>
                         </div>
-                        <div class="tab-pane fade" id="wishlist-pane" role="tabpanel" tabindex="0">
+
+                        <div class="tab-pane fade" id="wishlist-pane" role="tabpanel">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                                <div class="btn-group btn-group-sm" id="wishlistFilterGroup">
+                                    <button type="button" class="btn btn-dark active" data-filter="all">全部</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-filter="course">課程</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-filter="merch">商品</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-filter="article">素材</button>
+                                </div>
+                                <small class="text-muted"><span id="wishShownCount">0</span> / <span id="wishFilteredTotal">0</span> 筆</small>
+                            </div>
+
                             <div class="row g-3" id="wishlistGrid">
                                 <?php foreach ($wishlist_items as $wi):
-                                    $w_type    = (int)$wi['wish_type']; // 1=課程, 2=商品, 3=文章
+                                    $w_type    = (int)$wi['wish_type'];
                                     $target_id = (int)$wi['target_id'];
                                     $img_no    = (($target_id * 7 + $w_type) % 18) + 1;
                                 ?>
-                                    <div class="col-md-4 wishlist-card"
-                                        data-wish-id="<?php echo (int)$wi['wish_id']; ?>"
-                                        data-category="<?php echo htmlspecialchars($wi['wish_category']); ?>">
+                                    <div class="col-md-4 wishlist-card" data-wish-id="<?php echo (int)$wi['wish_id']; ?>" data-category="<?php echo htmlspecialchars($wi['wish_category']); ?>">
                                         <div class="card border h-100 shadow-none">
-                                            <img src="imageFiles/test/<?php echo $img_no; ?>.jpg" class="card-img-top" style="height: 140px; object-fit: cover;" alt="<?php echo htmlspecialchars($wi['title']); ?>">
+                                            <img src="imageFiles/test/<?php echo $img_no; ?>.jpg" class="card-img-top" style="height: 120px; object-fit: cover;" alt="">
                                             <div class="card-body d-flex flex-column justify-content-between p-3">
                                                 <div>
-                                                    <span class="badge <?php echo $wi['badge_cls']; ?> mb-2"><?php echo htmlspecialchars($wi['badge_label']); ?></span>
-                                                    <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($wi['title']); ?></h6>
-                                                    <div class="<?php echo ($w_type === 3) ? 'text-muted' : 'text-warning fw-bold'; ?> small mb-2">
-                                                        <?php echo ($w_type === 3) ? ('收藏於 ' . $wi['created_date']) : htmlspecialchars($wi['price_txt']); ?>
-                                                    </div>
-                                                    <?php if (!empty($wi['note'])): ?>
-                                                        <p class="text-muted mb-3" style="font-size: 0.75rem;"><i class="bi bi-sticky me-1"></i><?php echo htmlspecialchars($wi['note']); ?></p>
-                                                    <?php endif; ?>
+                                                    <span class="badge <?php echo $wi['badge_cls']; ?> mb-1"><?php echo htmlspecialchars($wi['badge_label']); ?></span>
+                                                    <h6 class="fw-bold text-dark mb-1 text-truncate"><?php echo htmlspecialchars($wi['title']); ?></h6>
+                                                    <div class="text-danger fw-bold small mb-2"><?php echo ($w_type === 3) ? $wi['created_date'] : htmlspecialchars($wi['price_txt']); ?></div>
                                                 </div>
-
                                                 <div class="d-flex gap-2 mt-auto">
                                                     <?php if ($w_type === 1):
                                                         $is_c_consult = (isset($courses_detail_map[$target_id]) && (int)$courses_detail_map[$target_id]['course_type'] === 2);
                                                     ?>
-                                                        <button type="button"
-                                                            class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-course-confirm"
-                                                            data-course-id="<?php echo $target_id; ?>">
-                                                            <?php echo $is_c_consult ? '我要預約' : '前往報名'; ?>
+                                                        <button type="button" class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-course-confirm" data-course-id="<?php echo $target_id; ?>">
+                                                            <?php echo $is_c_consult ? '預約' : '報名'; ?>
                                                         </button>
                                                     <?php elseif ($w_type === 2): ?>
-                                                        <button type="button"
-                                                            class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-merch-confirm"
-                                                            data-merch-id="<?php echo $target_id; ?>">
-                                                            立即購買
-                                                        </button>
+                                                        <button type="button" class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-open-merch-confirm" data-merch-id="<?php echo $target_id; ?>">購買</button>
                                                     <?php else: ?>
-                                                        <button type="button"
-                                                            class="btn btn-outline-dark btn-sm flex-grow-1 fw-bold btn-console-view-res"
-                                                            data-res-id="<?php echo $target_id; ?>">
-                                                            <i class="bi bi-eye me-1"></i>檢視素材
-                                                        </button>
+                                                        <button type="button" class="btn btn-outline-dark btn-sm flex-grow-1 fw-bold btn-console-view-res" data-res-id="<?php echo $target_id; ?>">預覽</button>
                                                     <?php endif; ?>
-
-                                                    <button type="button"
-                                                        class="btn btn-outline-danger btn-sm btn-remove-wish"
-                                                        data-type="<?php echo $w_type; ?>"
-                                                        data-id="<?php echo $target_id; ?>"
-                                                        title="取消收藏">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
+                                                    <button type="button" class="btn btn-outline-danger btn-sm btn-remove-wish" data-type="<?php echo $w_type; ?>" data-id="<?php echo $target_id; ?>"><i class="bi bi-trash"></i></button>
                                                 </div>
-
                                             </div>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
-                            </div> <!-- 結束 wishlistGrid -->
-                            <div class="text-center mt-4 d-none" id="btnLoadMoreWishWrap">
-                                <button type="button" class="btn btn-outline-dark btn-sm px-4 fw-bold" id="btnLoadMoreWish">
-                                    <i class="bi bi-chevron-down me-1"></i>顯示更多收藏項目
-                                </button>
                             </div>
-                            <!-- 收藏清空提示（當無任何收藏時自動顯示） -->
-                            <div id="emptyWishlistBox" class="text-center py-5 bg-light rounded-3 border <?php echo empty($wishlist_items) ? '' : 'd-none'; ?>">
-                                <i class="bi bi-heartbreak display-4 text-muted mb-2 d-block"></i>
-                                <h6 class="fw-bold text-muted">目前尚無任何收藏項目</h6>
-                                <p class="text-muted small mb-0">瀏覽全站作品、課程或專欄時，點擊愛心即可加入追蹤清單。</p>
+                            <div class="text-center mt-3 d-none" id="btnLoadMoreWishWrap">
+                                <button type="button" class="btn btn-outline-dark btn-sm px-4 fw-bold" id="btnLoadMoreWish">載入更多</button>
+                            </div>
+                            <div id="emptyWishlistBox" class="text-center py-4 bg-light rounded-3 border text-muted small <?php echo empty($wishlist_items) ? '' : 'd-none'; ?>">
+                                尚無收藏項目
                             </div>
                         </div>
-                        <!-- 結束區塊 3：wishlist-pane -->
 
-                        <!-- ============================================================
-                             區塊 4：客服與表單 (提交問題、聯繫客服、查看歷史問答紀錄)
-                             ============================================================ -->
-                        <div class="tab-pane fade" id="support-pane" role="tabpanel" tabindex="0">
-
-                            <!-- 即時雙向線上客服 & 智能自動應答視窗 (fsl_messages) -->
-                            <div class="card border-warning mb-4 shadow-none overflow-hidden">
-                                <div class="card-header bg-dark text-white py-2 px-3 d-flex justify-content-between align-items-center">
-                                    <span class="fw-bold small text-warning">
-                                        <i class="bi bi-robot me-1"></i>24H 智能客服助理 &amp; 專屬顧問即時對話
-                                    </span>
-                                    <span class="badge bg-success" style="font-size: 0.68rem;">連線中 • 關鍵字秒回</span>
+                        <div class="tab-pane fade" id="support-pane" role="tabpanel">
+                            <div class="card border-2 border-dark-subtle mb-4 shadow-none overflow-hidden">
+                                <div class="card-header bg-dark text-warning py-2 px-3 fw-bold small d-flex justify-content-between">
+                                    <span><i class="bi bi-robot me-1"></i>即時智能客服</span>
+                                    <span class="badge bg-success">在線</span>
                                 </div>
-                                <div class="card-body bg-light p-3" id="liveChatBox" style="max-height: 260px; overflow-y: auto;">
+                                <div class="card-body bg-light p-3" id="liveChatBox" style="max-height: 220px; overflow-y: auto;">
                                     <div class="d-flex mb-2">
-                                        <div class="bg-white border rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
-                                            <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>5SL 智能助理</div>
-                                            <div>您好！請問有什麼我可以協助您的嗎？（例如輸入「退費」、「Zoom 連結」、「點數折抵」等關鍵字可立即獲得解答，或直接留言將轉由專員回覆）</div>
+                                        <div class="bg-white border rounded-3 py-2 px-3 small" style="max-width: 82%;">
+                                            您好！輸入關鍵字即時解答，或直接留言由專員回覆。
                                         </div>
                                     </div>
                                     <?php foreach ($chat_messages as $cm):
-                                        $sender = (int)$cm['sender_type'];//（1=會員, 2=後台管理者, 3=自動應答機器人）。
+                                        $sender = (int)$cm['sender_type'];
                                         $cTime  = date('m/d H:i', strtotime($cm['msg_created']));
                                     ?>
                                         <?php if ($sender === 1): ?>
                                             <div class="d-flex justify-content-end mb-2">
-                                                <div class="bg-dark text-white rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
+                                                <div class="bg-dark text-white rounded-3 py-2 px-3 small" style="max-width: 82%;">
                                                     <div><?php echo nl2br(htmlspecialchars($cm['msg_content'])); ?></div>
-                                                    <div class="text-white-50 text-end mt-1" style="font-size: 0.68rem;"><?php echo $cTime; ?></div>
+                                                    <div class="text-white-50 text-end" style="font-size: 0.68rem;"><?php echo $cTime; ?></div>
                                                 </div>
                                             </div>
                                         <?php else: ?>
                                             <div class="d-flex mb-2">
-                                                <div class="bg-white border <?php echo $sender === 2 ? 'border-success' : 'border-info'; ?> rounded-3 p-2 px-3 small shadow-sm" style="max-width: 82%;">
-                                                    <div class="fw-bold <?php echo $sender === 2 ? 'text-success' : 'text-primary'; ?> mb-1">
-                                                        <i class="bi <?php echo $sender === 2 ? 'bi-person-badge-fill' : 'bi-robot'; ?> me-1"></i>
-                                                        <?php echo $sender === 2 ? '5SL 專屬客服專員' : '5SL 智能助理'; ?>
-                                                    </div>
+                                                <div class="bg-white border <?php echo $sender === 2 ? 'border-success' : 'border-info'; ?> rounded-3 py-2 px-3 small" style="max-width: 82%;">
+                                                    <div class="fw-bold <?php echo $sender === 2 ? 'text-success' : 'text-primary'; ?>"><?php echo $sender === 2 ? '客服專員' : '智能助理'; ?></div>
                                                     <div><?php echo nl2br(htmlspecialchars($cm['msg_content'])); ?></div>
-                                                    <div class="text-muted mt-1" style="font-size: 0.68rem;"><?php echo $cTime; ?></div>
+                                                    <div class="text-muted" style="font-size: 0.68rem;"><?php echo $cTime; ?></div>
                                                 </div>
                                             </div>
                                         <?php endif; ?>
@@ -718,25 +623,18 @@ if (is_array($all_merch_rows)) {
                                 <div class="card-footer bg-white p-2">
                                     <form id="formSendLiveChat" class="input-group input-group-sm">
                                         <input type="hidden" id="liveChatParentId" value="<?php echo (int)$chat_parent_id; ?>">
-                                        <input type="text" class="form-control" id="liveChatInput" placeholder="輸入您的問題，按 Enter 或點擊發送..." required>
-                                        <button type="submit" class="btn btn-dark text-warning fw-bold px-3">
-                                            <i class="bi bi-send-fill me-1"></i>發送
-                                        </button>
+                                        <input type="text" class="form-control" id="liveChatInput" placeholder="輸入訊息..." required>
+                                        <button type="submit" class="btn btn-dark text-warning fw-bold px-3">發送</button>
                                     </form>
                                 </div>
                             </div>
 
-
-                            <div class="row g-4">
-                                <!-- 左側：線上客服工單提交表單 -->
+                            <div class="row g-3">
                                 <div class="col-lg-5">
-                                    <div class="p-4 border rounded-3 bg-light h-100">
-                                        <h6 class="fw-bold text-dark mb-1"><i class="bi bi-chat-square-text-fill me-2 text-primary"></i>提交客服諮詢表單</h6>
-                                        <p class="text-muted small mb-3">專屬客服團隊將於服務時間內（週一至週五 09:00-18:00）優先回覆 VIP 會員提問。</p>
-
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <h6 class="fw-bold text-dark mb-3">建立客服工單</h6>
                                         <form id="formSubmitTicket">
-                                            <div class="mb-3">
-                                                <label class="form-label small fw-bold">問題分類 <span class="text-danger">*</span></label>
+                                            <div class="mb-2">
                                                 <select class="form-select form-select-sm" id="ticketCategory" required>
                                                     <option value="課程與觀看權限">課程與觀看權限</option>
                                                     <option value="訂單、發票與帳務">訂單、發票與帳務</option>
@@ -744,68 +642,46 @@ if (is_array($all_merch_rows)) {
                                                     <option value="帳號安全與其他建議">帳號安全與其他建議</option>
                                                 </select>
                                             </div>
-                                            <div class="mb-3">
-                                                <label class="form-label small fw-bold">問題主旨 <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control form-control-sm" id="ticketSubject" placeholder="請簡述您的問題主旨" required>
+                                            <div class="mb-2">
+                                                <input type="text" class="form-control form-control-sm" id="ticketSubject" placeholder="問題主旨" required>
                                             </div>
                                             <div class="mb-3">
-                                                <label class="form-label small fw-bold">詳細內容說明 <span class="text-danger">*</span></label>
-                                                <textarea class="form-control form-control-sm" id="ticketMessage" rows="4" placeholder="請詳細描述您遇到的狀況或需求..." required></textarea>
+                                                <textarea class="form-control form-control-sm" id="ticketMessage" rows="3" placeholder="問題說明..." required></textarea>
                                             </div>
-                                            <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm w-100 py-2">
-                                                <i class="bi bi-send-fill me-1"></i>送出客服工單
-                                            </button>
+                                            <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm w-100">送出工單</button>
                                         </form>
                                     </div>
                                 </div>
 
-                                <!-- 右側：歷史問答與客服回覆紀錄 -->
                                 <div class="col-lg-7">
-                                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-chat-left-dots-fill me-2 text-success"></i>歷史問答與客服回覆紀錄</h6>
+                                    <h6 class="fw-bold text-dark mb-2">歷史工單紀錄</h6>
                                     <div class="accordion" id="ticketHistoryAccordion">
                                         <?php if (empty($ticket_list)): ?>
-                                            <div class="p-4 text-center text-muted small bg-light rounded-3 border" id="emptyTicketHint">
-                                                目前尚無歷史提問紀錄，歡迎使用左側表單與專屬客服聯繫。
-                                            </div>
+                                            <div class="p-3 text-center text-muted small bg-light rounded-3 border" id="emptyTicketHint">尚無歷史提問</div>
                                         <?php else: ?>
                                             <?php foreach ($ticket_list as $idx => $tkt):
                                                 $spt_id      = (int)$tkt['spt_id'];
                                                 $collapse_id = 'ticketItem_' . $spt_id;
-                                                $is_first    = ($idx === 0);
                                                 $status      = (int)$tkt['spt_status'];
-
-                                                if ($status === 1) {
-                                                    $status_badge = '<span class="badge bg-success me-2">已回覆</span>';
-                                                } elseif ($status === 9) {
-                                                    $status_badge = '<span class="badge bg-secondary me-2">已結案</span>';
-                                                } else {
-                                                    $status_badge = '<span class="badge bg-primary me-2">處理中</span>';
-                                                }
+                                                $status_badge = ($status === 1) ? '<span class="badge bg-success me-2">已回覆</span>' : (($status === 9) ? '<span class="badge bg-secondary me-2">結案</span>' : '<span class="badge bg-primary me-2">處理中</span>');
                                             ?>
-                                                <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-none">
+                                                <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
                                                     <h2 class="accordion-header">
-                                                        <button class="accordion-button <?php echo $is_first ? '' : 'collapsed'; ?> fw-bold small bg-white text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $collapse_id; ?>">
+                                                        <button class="accordion-button <?php echo ($idx === 0) ? '' : 'collapsed'; ?> py-2 fw-bold small bg-white text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $collapse_id; ?>">
                                                             <?php echo $status_badge; ?>
-                                                            <span class="text-truncate">[<?php echo htmlspecialchars($tkt['spt_category']); ?>] <?php echo htmlspecialchars($tkt['spt_subject']); ?></span>
+                                                            <span class="text-truncate"><?php echo htmlspecialchars($tkt['spt_subject']); ?></span>
                                                         </button>
                                                     </h2>
-                                                    <div id="<?php echo $collapse_id; ?>" class="accordion-collapse collapse <?php echo $is_first ? 'show' : ''; ?>" data-bs-parent="#ticketHistoryAccordion">
-                                                        <div class="accordion-body bg-light small">
-                                                            <?php
-                                                            $replies = $replies_by_ticket[$spt_id] ?? [];
-                                                            foreach ($replies as $rep):
-                                                                $rep_time = date('Y-m-d H:i', strtotime($rep['spr_created']));
-                                                                if ((int)$rep['spr_sender'] === 1): // 會員提問
+                                                    <div id="<?php echo $collapse_id; ?>" class="accordion-collapse collapse <?php echo ($idx === 0) ? 'show' : ''; ?>" data-bs-parent="#ticketHistoryAccordion">
+                                                        <div class="accordion-body bg-light small py-2 px-3">
+                                                            <?php foreach (($replies_by_ticket[$spt_id] ?? []) as $rep):
+                                                                $rep_time = date('m/d H:i', strtotime($rep['spr_created']));
                                                             ?>
-                                                                    <div class="mb-2 pb-2 border-bottom">
-                                                                        <div class="fw-bold text-dark mb-1">我的提問 (<?php echo $rep_time; ?>)：</div>
-                                                                        <p class="text-muted mb-0"><?php echo nl2br(htmlspecialchars($rep['spr_message'])); ?></p>
-                                                                    </div>
-                                                                <?php else: // 專屬客服回覆 
-                                                                ?>
-                                                                    <div class="p-3 mb-2 bg-white rounded border-start border-4 border-success">
-                                                                        <div class="fw-bold text-success mb-1"><i class="bi bi-person-badge me-1"></i>5SL 專屬客服回覆 (<?php echo $rep_time; ?>)：</div>
-                                                                        <p class="text-dark mb-0"><?php echo nl2br(htmlspecialchars($rep['spr_message'])); ?></p>
+                                                                <?php if ((int)$rep['spr_sender'] === 1): ?>
+                                                                    <div class="mb-2"><strong>我 (<?php echo $rep_time; ?>)：</strong><?php echo nl2br(htmlspecialchars($rep['spr_message'])); ?></div>
+                                                                <?php else: ?>
+                                                                    <div class="p-2 bg-white rounded border-start border-3 border-success">
+                                                                        <strong class="text-success">客服 (<?php echo $rep_time; ?>)：</strong><?php echo nl2br(htmlspecialchars($rep['spr_message'])); ?>
                                                                     </div>
                                                                 <?php endif; ?>
                                                             <?php endforeach; ?>
@@ -815,24 +691,23 @@ if (is_array($all_merch_rows)) {
                                             <?php endforeach; ?>
                                         <?php endif; ?>
                                     </div>
-                                    <!-- 歷史問答分頁導覽列 -->
-                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" id="ticketPaginationBar">
+                                    <div class="d-flex justify-content-between align-items-center mt-2" id="ticketPaginationBar">
                                         <small class="text-muted" id="ticketPageInfo"></small>
-                                        <nav aria-label="歷史問答分頁">
-                                            <ul class="pagination pagination-sm mb-0" id="ticketPagination"></ul>
-                                        </nav>
+                                        <ul class="pagination pagination-sm mb-0" id="ticketPagination"></ul>
                                     </div>
-
                                 </div>
-
                             </div>
-                        </div> <!-- 結束區塊 4：support-pane -->
+                        </div>
 
-                    </div> <!-- 結束 tab-content -->
-
+                    </div>
                 </div>
             </div>
+
         </div>
+
+
+
+
 
     </div>
 </div>
@@ -874,14 +749,14 @@ if (is_array($all_merch_rows)) {
                 <p class="text-muted small lh-lg mb-3" id="ccModalBrief">-</p>
 
                 <div class="p-3 bg-light rounded-3 border mb-3 d-flex justify-content-between align-items-center">
-                    <span class="small fw-bold text-muted">課程／服務費用</span>
+                    <span class="small fw-bold text-muted">課程/服務費用</span>
                     <span class="fs-4 fw-bold text-danger" id="ccModalPrice">NT$ 0</span>
                 </div>
 
                 <!-- 梯次 / 預約時段選擇區（若有開放梯次則顯示下拉選單） -->
                 <div class="mb-2" id="ccModalSessionWrap">
                     <label for="ccModalSessionSelect" class="form-label small fw-bold text-dark">
-                        選擇報名梯次 / 預約時段 <span class="text-danger">*</span>
+                        選擇報名梯次/預約時段 <span class="text-danger">*</span>
                     </label>
                     <select class="form-select form-select-sm" id="ccModalSessionSelect"></select>
                 </div>
@@ -1368,7 +1243,7 @@ if (is_array($all_merch_rows)) {
                 </div>` : ''}
                 ${zoomId ? `
                 <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                    <span class="text-white-50">Zoom 會議室 ID / 密碼</span>
+                    <span class="text-white-50">Zoom 會議室 ID/密碼</span>
                     <strong class="text-warning font-monospace">${$('<div>').text(zoomId).html()} ${zoomPwd ? `｜ 密碼：${$('<div>').text(zoomPwd).html()}` : ''}</strong>
                 </div>` : ''}
                 <div class="pt-3 text-center">
@@ -1597,7 +1472,7 @@ if (is_array($all_merch_rows)) {
             $('#mcModalTypeBadge')
                 .removeClass('bg-primary bg-success')
                 .addClass(isDigital ? 'bg-success' : 'bg-primary')
-                .text(isDigital ? '數位影音 / 音檔物件' : '實體美學商品');
+                .text(isDigital ? '數位影音/音檔物件' : '實體美學商品');
             $('#mcModalTitle').text(info.merch_title);
             $('#mcModalBrief').text(info.merch_brief);
             $('#mcModalUnitPrice').text('NT$ ' + info.unit_price.toLocaleString());

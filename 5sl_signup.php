@@ -144,7 +144,7 @@ include_once '5sl_include_header.php';
 
                     <!-- 顯示名稱 -->
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">顯示名稱 / 暱稱 <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-muted">顯示名稱/暱稱 <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-card-heading"></i></span>
                             <input type="text" class="form-control py-2.5" id="regDisplayName" placeholder="網站上公開顯示的別名" required>

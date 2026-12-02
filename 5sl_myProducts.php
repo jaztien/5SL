@@ -233,7 +233,7 @@ foreach ($raw_resources as $rr) {
                         </div>
                         <div class="col-sm-4">
                             <div class="p-3 rounded-3 bg-light border h-100">
-                                <div class="text-muted small mb-1">線上課程 / 服務</div>
+                                <div class="text-muted small mb-1">線上課程 /服務</div>
                                 <div class="fw-bold fs-5 text-dark"><?php echo count($my_courses); ?> 門課程 <span class="fs-6 fw-normal text-muted">/ <?php echo count($my_consult_bookings); ?> 筆預約</span></div>
                                 <div class="small text-success mt-1" style="font-size: 0.75rem;"><i class="bi bi-graph-up-arrow me-1"></i>平均完成度 <?php echo $avg_progress; ?>%</div>
                             </div>
@@ -242,7 +242,7 @@ foreach ($raw_resources as $rr) {
                             <div class="p-3 rounded-3 bg-light border h-100">
                                 <div class="text-muted small mb-1">限定內容庫權限</div>
                                 <div class="fw-bold fs-5 text-dark">已解鎖全站資源</div>
-                                <div class="small text-primary mt-1" style="font-size: 0.75rem;"><i class="bi bi-unlock-fill me-1"></i>影音 / 音訊 / 原始碼</div>
+                                <div class="small text-primary mt-1" style="font-size: 0.75rem;"><i class="bi bi-unlock-fill me-1"></i>影音/音訊/原始碼</div>
                             </div>
                         </div>
                     </div>
@@ -314,7 +314,7 @@ foreach ($raw_resources as $rr) {
                                                         </div>
                                                         <h6 class="fw-bold text-dark mb-2"><?php echo htmlspecialchars($mc['course_title']); ?></h6>
                                                         <div class="d-flex justify-content-between small text-muted mb-1">
-                                                            <span>學習進度 (<?php echo (int)$mc['enr_done_lessons']; ?> / <?php echo (int)$mc['sess_lesson']; ?> 單元)</span>
+                                                            <span>學習進度 (<?php echo (int)$mc['enr_done_lessons']; ?>/<?php echo (int)$mc['sess_lesson']; ?> 單元)</span>
                                                             <span class="fw-bold text-dark"><?php echo $pct; ?>%</span>
                                                         </div>
                                                         <div class="progress mb-3" style="height: 8px;">
@@ -373,8 +373,8 @@ foreach ($raw_resources as $rr) {
                                 <table class="table table-hover align-middle mb-0 small">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>申請單號 / 諮詢時段</th>
-                                            <th>顧問 / 諮詢主題</th>
+                                            <th>申請單號/諮詢時段</th>
+                                            <th>顧問/諮詢主題</th>
                                             <th>審核與歸屬狀態</th>
                                             <th class="text-end">Zoom 會議室連結</th>
                                         </tr>
@@ -419,7 +419,7 @@ foreach ($raw_resources as $rr) {
                                                     <td class="text-end">
                                                         <?php if ($bSta === 1 && !empty($bk['zoom_join_url'])): ?>
                                                             <a href="<?php echo htmlspecialchars($bk['zoom_join_url']); ?>" target="_blank" class="btn btn-dark text-warning btn-sm fw-bold px-3">
-                                                                <i class="bi bi-camera-video-fill me-1"></i>進入 Zoom 教室
+                                                                <i class="bi bi-camera-video-fill me-1"></i>進入教室
                                                             </a>
                                                         <?php else: ?>
                                                             <span class="text-muted small">—</span>
@@ -523,7 +523,7 @@ foreach ($raw_resources as $rr) {
                                                                     class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-use-resource"
                                                                     data-res-id="<?php echo $rid; ?>"
                                                                     data-mode="preview">
-                                                                    <i class="bi bi-play-circle me-1"></i>線上觀看 / 閱讀
+                                                                    <i class="bi bi-play-circle me-1"></i>線上觀看/閱讀
                                                                 </button>
                                                             <?php endif; ?>
                                                             <?php if ((int)$res['res_can_download'] === 1): ?>

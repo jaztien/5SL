@@ -192,7 +192,7 @@ $ord_status_map = [
                                                 $inv_text .= ' (統編 ' . htmlspecialchars($ord['inv_tax_id']) . ')';
                                             }
                                         } else {
-                                            $inv_text = ($st_num === 1) ? '待付款後自動開立' : '免開立 / 系統處理中';
+                                            $inv_text = ($st_num === 1) ? '待付款後自動開立' : '免開立/系統處理中';
                                         }
 
                                         // 組合完整明細 JSON 供彈窗顯示
@@ -435,7 +435,7 @@ $ord_status_map = [
                     <div class="mb-3">
                         <label class="form-label small fw-bold">申請類型 <span class="text-danger">*</span></label>
                         <select class="form-select" id="selectRmaType" required>
-                            <option value="1">全額退費申請 (實體商品 7 日鑑賞期 / 課程未啟用)</option>
+                            <option value="1">全額退費申請 (實體商品 7 日鑑賞期/課程未啟用)</option>
                             <option value="3">實體商品瑕疵或運送壓損換貨</option>
                             <option value="2">部分比例退費 (依陪跑課程進行比例計算)</option>
                         </select>
