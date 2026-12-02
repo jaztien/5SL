@@ -327,10 +327,20 @@ foreach ($secretConstKeys as $sk) {
                 </div>
 
                 <!-- 3-2. Google & LINE 第三方登入與推播憑證卡片 -->
+
+
+
+
+
+
+
+
+
+
                 <div class="card shadow-sm mb-3">
-                  <div class="card-header text-bg-dark bg-gradient d-flex align-items-center justify-content-between">
-                    <h5 class="card-title mb-0"><i class="bi bi-shield-lock me-2 text-warning"></i>Google &amp; LINE OAuth 憑證</h5>
-                    <button type="button" id="btnOAuthPing" class="btn btn-sm btn-warning text-dark fw-semibold" title="驗證 Google 與 LINE 憑證及官方帳號連線">
+                  <div class="card-header text-bg-danger bg-gradient d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0"><i class="bi bi-google fs-4 me-2"></i> Google OAuth 憑證</h5>
+                    <button type="button" id="btnGooglePing" class="btn btn-sm btn-light text-danger fw-semibold" title="驗證 Google 憑證及官方帳號連線" data-bs-toggle="tooltip" data-bs-placement="top">
                       <i class="bi bi-plug-fill me-1"></i>測試連線
                     </button>
                   </div>
@@ -344,7 +354,18 @@ foreach ($secretConstKeys as $sk) {
                       <label for="google_client_secret" class="form-label">Google Client Secret</label>
                       <input type="text" class="form-control" id="google_client_secret" name="google_client_secret" value="<?php echo htmlspecialchars($cr['google_client_secret'] ?? ''); ?>" placeholder="GOCSPX-xxxx" <?php echo NreadOnly; ?>>
                     </div>
+                  </div>
+                </div>
 
+
+                <div class="card shadow-sm mb-3">
+                  <div class="card-header text-bg-success bg-gradient d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0"><i class="bi bi-line fs-4 me-2"></i> LINE OAuth 憑證</h5>
+                    <button type="button" id="btnLinePing" class="btn btn-sm btn-light text-success fw-semibold" title="驗證 LINE 憑證及官方帳號連線" data-bs-toggle="tooltip" data-bs-placement="top">
+                      <i class="bi bi-plug-fill me-1"></i>測試連線
+                    </button>
+                  </div>
+                  <div class="card-body">
                     <hr class="grouphr">
                     <div class="fw-bold small text-success mb-2"><i class="bi bi-chat-fill me-1"></i>LINE Login v2.1 &amp; Messaging API 推播</div>
                     <div class="row g-2 mb-3">
@@ -856,7 +877,7 @@ foreach ($secretConstKeys as $sk) {
         });
       });
       //---------------- Google & LINE API Check ----------------
-      $("#btnOAuthPing").on('click', function() {
+      $("#btnOAuthPing").on('click', function() {//func_google_ping
         const $btn = $(this);
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
         $.post('../funcFiles/sys_act_func.php', {
@@ -876,6 +897,51 @@ foreach ($secretConstKeys as $sk) {
           sendNotify('error', '無法連線至伺服器執行 Google / LINE 測試！');
         });
       });
+
+      $("#btnLinePing").on('click', function() {//func_google_ping
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
+        $.post('../funcFiles/sys_act_func.php', {
+          formAcce: 'func_line_ping',
+          arrDatA: [0],
+          token: getTokenVal(),
+          line_channel_id: $('#line_channel_id').val(),
+          line_channel_secret: $('#line_channel_secret').val(),
+          line_msg_access_token: $('#line_msg_access_token').val()
+        }, function(res) {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify(res.msgType || 'info', res.msgStr);
+        }, 'json').fail(function() {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify('error', '無法連線至伺服器執行 LINE 測試！');
+        });
+      });
+
+
+      $("#btnGooglePing").on('click', function() {//func_google_ping
+        const $btn = $(this);
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
+        $.post('../funcFiles/sys_act_func.php', {
+          formAcce: 'func_google_ping',
+          arrDatA: [0],
+          token: getTokenVal(),
+          google_client_id: $('#google_client_id').val(),
+          google_client_secret: $('#google_client_secret').val(),
+        }, function(res) {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify(res.msgType || 'info', res.msgStr);
+        }, 'json').fail(function() {
+          $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
+          sendNotify('error', '無法連線至伺服器執行 Google 測試！');
+        });
+      });
+
+
+
+
+
+
+
 
 
       //自動把 smtp_pass、zoom_clientsecret、inv_auth、qpay_hash* 等機密欄位轉成密碼遮罩並附上「👁️ 顯示/隱藏」按鈕

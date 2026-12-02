@@ -54,12 +54,12 @@ switch ($formAcce) {
             'zoom_clientid'           => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
             'zoom_clientsecret'       => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
             'zoom_secrettoken'        => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
-            'google_client_id'        => ['oauth',      'Google & LINE 第三方登入與推播憑證'],
-            'google_client_secret'    => ['oauth',      'Google & LINE 第三方登入與推播憑證'],
-            'line_channel_id'         => ['oauth',      'Google & LINE 第三方登入與推播憑證'],
-            'line_channel_secret'     => ['oauth',      'Google & LINE 第三方登入與推播憑證'],
-            'line_msg_access_token'   => ['oauth',      'Google & LINE 第三方登入與推播憑證'],
-            'line_msg_channel_secret' => ['oauth',      'Google & LINE 第三方登入與推播憑證'],
+            'google_client_id'        => ['google',      'Google 第三方登入與推播憑證'],
+            'google_client_secret'    => ['google',      'Google 第三方登入與推播憑證'],
+            'line_channel_id'         => ['line',      'LINE 第三方登入與推播憑證'],
+            'line_channel_secret'     => ['line',      'LINE 第三方登入與推播憑證'],
+            'line_msg_access_token'   => ['line',      'LINE 第三方登入與推播憑證'],
+            'line_msg_channel_secret' => ['line',      'LINE 第三方登入與推播憑證'],
             'smtp_pass'               => ['mailserver', 'SMTP 寄信密碼'],
             'inv_akey'                => ['invoice',    '電子發票金鑰'],
             'inv_auth'                => ['invoice',    '電子發票金鑰'],
@@ -214,6 +214,9 @@ switch ($formAcce) {
         ], JSON_UNESCAPED_UNICODE);
         exit();
     break;
+
+
+
     case 'func_oauth_ping':
         $gId     = trim((string)($_POST['google_client_id'] ?? ''));
         $gSec    = trim((string)($_POST['google_client_secret'] ?? ''));
@@ -271,6 +274,86 @@ switch ($formAcce) {
             }
         } else {
             $msgs[] = '⚪ LINE Messaging API：尚未填寫 Access Token';
+        }
+
+        echo json_encode([
+            'RTN'     => $hasOk ? 1 : 0,
+            'msgType' => $hasOk ? 'success' : 'warning',
+            'msgStr'  => implode("\n", $msgs)
+        ], JSON_UNESCAPED_UNICODE);
+        exit();
+        break;
+
+
+    case 'func_line_ping':
+        $lId     = trim((string)($_POST['line_channel_id'] ?? ''));
+        $lSec    = trim((string)($_POST['line_channel_secret'] ?? ''));
+        $lMsgTok = trim((string)($_POST['line_msg_access_token'] ?? ''));
+
+        $msgs  = [];
+        $hasOk = false;
+
+        if ($lId !== '' && $lSec !== '') {
+            $validL = (ctype_digit($lId) && strlen($lSec) >= 20);
+            $msgs[] = $validL
+                ? '✅ LINE Login：Channel ID 與 Secret 格式驗證通過'
+                : '⚠️ LINE Login：Channel ID 應為純數字，請確認是否誤填為 Official Account ID';
+            if ($validL) $hasOk = true;
+        } else {
+            $msgs[] = '⚪ LINE Login：尚未填寫完整憑證';
+        }
+        
+        // 3. 真實連線驗證 LINE Messaging API Access Token（呼叫 GET /v2/bot/info 取得官方帳號名稱）
+        if ($lMsgTok !== '') {
+            $botUrl = 'https://' . 'api.line.me' . '/v2/bot/info';
+            $ch = curl_init($botUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 12,
+                CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $lMsgTok]
+            ]);
+            $resp     = curl_exec($ch);
+            $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            $botData = json_decode((string)$resp, true) ?: [];
+            if ($httpCode === 200 && !empty($botData['userId'])) {
+                $botName = $botData['displayName'] ?? '未命名官方帳號';
+                $basicId = $botData['basicId'] ?? '';
+                $msgs[]  = "✅ LINE 官方帳號推播連線成功：【{$botName}】({$basicId})";
+                $hasOk   = true;
+            } else {
+                $err = $botData['message'] ?? "HTTP {$httpCode}";
+                $msgs[] = "❌ LINE Messaging API Token 驗證失敗：{$err}";
+            }
+        } else {
+            $msgs[] = '⚪ LINE Messaging API：尚未填寫 Access Token';
+        }
+
+        echo json_encode([
+            'RTN'     => $hasOk ? 1 : 0,
+            'msgType' => $hasOk ? 'success' : 'warning',
+            'msgStr'  => implode("\n", $msgs)
+        ], JSON_UNESCAPED_UNICODE);
+        exit();
+        break;
+
+    case 'func_google_ping':
+        $gId     = trim((string)($_POST['google_client_id'] ?? ''));
+        $gSec    = trim((string)($_POST['google_client_secret'] ?? ''));
+
+        $msgs  = [];
+        $hasOk = false;
+
+        // 1. 檢核 Google OAuth 2.0 憑證格式與伺服器對外連線
+        if ($gId !== '' && $gSec !== '') {
+            $validG = (strpos($gId, '.apps.googleusercontent.com') !== false && strlen($gSec) >= 12);
+            $msgs[] = $validG
+                ? '✅ Google OAuth：Client ID 與 Secret 格式驗證通過'
+                : '⚠️ Google OAuth：Client ID 應以 .apps.googleusercontent.com 結尾，請檢查是否貼錯';
+            if ($validG) $hasOk = true;
+        } else {
+            $msgs[] = '⚪ Google OAuth：尚未填寫完整憑證';
         }
 
         echo json_encode([

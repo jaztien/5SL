@@ -37,7 +37,7 @@
         },
         "comp_fullname": {
             "config_crypt": "0",
-            "config_value": "人生第五季生命藝術工作室",
+            "config_value": "人生第五季生命藝術工作室 ",
             "config_autoload": "1"
         },
         "comp_shortname": {
@@ -320,7 +320,7 @@
     "oauth": {
         "line_oa_basic_id": {
             "config_crypt": "0",
-            "config_value": "@129jtpwk",
+            "config_value": "",
             "config_autoload": "1"
         }
     },
