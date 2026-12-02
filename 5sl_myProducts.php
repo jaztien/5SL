@@ -202,12 +202,12 @@ foreach ($raw_resources as $rr) {
             <?php include_once '5sl_include_subnavi.php'; ?>
         </div>
 
-        <!-- 右側：課程與服務核心工作視窗 -->
+        <!-- 右側：課程與服務核心工作視窗（柔和灰框分區＋極簡文案） -->
         <div class="col-md-8 col-lg-9">
             <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 600px;">
                 <div class="card-body p-0">
 
-                    <!-- 頁面主標題 -->
+                    <!-- 頁面主標題與說明（完整保留） -->
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
                         <div>
                             <h3 class="fw-bold text-dark mb-1">
@@ -222,49 +222,51 @@ foreach ($raw_resources as $rr) {
                         </div>
                     </div>
 
-                    <!-- 【補足模組 A】：有效權益總覽儀表板 -->
+                    <!-- 內層區塊 1：權益總覽三格柔和白底卡片 -->
                     <div class="row g-3 mb-4">
                         <div class="col-sm-4">
-                            <div class="p-3 rounded-3 bg-dark text-white border-start border-4 border-warning h-100">
+                            <div class="p-3 rounded-4 bg-dark text-white border-start border-4 border-warning shadow-sm h-100">
                                 <div class="text-white-50 small mb-1">目前訂閱方案</div>
-                                <div class="fw-bold fs-5 text-warning">年度尊榮全通方案</div>
-                                <div class="small text-white-50 mt-1" style="font-size: 0.75rem;">下次扣款：2027/05/15</div>
+                                <div class="fw-bold fs-6 text-warning">年度尊榮全通方案</div>
+                                <div class="text-white-50 mt-1" style="font-size: 0.75rem;">2027/05/15 續約</div>
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <div class="p-3 rounded-3 bg-light border h-100">
-                                <div class="text-muted small mb-1">線上課程 /服務</div>
-                                <div class="fw-bold fs-5 text-dark"><?php echo count($my_courses); ?> 門課程 <span class="fs-6 fw-normal text-muted">/ <?php echo count($my_consult_bookings); ?> 筆預約</span></div>
-                                <div class="small text-success mt-1" style="font-size: 0.75rem;"><i class="bi bi-graph-up-arrow me-1"></i>平均完成度 <?php echo $avg_progress; ?>%</div>
+                            <div class="p-3 rounded-4 bg-white border-2 border-dark-subtle border shadow-sm h-100">
+                                <div class="text-muted small mb-1">線上課程 / 預約</div>
+                                <div class="fw-bold fs-6 text-dark"><?php echo count($my_courses); ?> 門課程 <span class="fw-normal text-muted">/ <?php echo count($my_consult_bookings); ?> 筆預約</span></div>
+                                <div class="text-success mt-1" style="font-size: 0.75rem;"><i class="bi bi-graph-up-arrow me-1"></i>平均進度 <?php echo $avg_progress; ?>%</div>
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <div class="p-3 rounded-3 bg-light border h-100">
+                            <div class="p-3 rounded-4 bg-white border-2 border-dark-subtle border shadow-sm h-100">
                                 <div class="text-muted small mb-1">限定內容庫權限</div>
-                                <div class="fw-bold fs-5 text-dark">已解鎖全站資源</div>
-                                <div class="small text-primary mt-1" style="font-size: 0.75rem;"><i class="bi bi-unlock-fill me-1"></i>影音/音訊/原始碼</div>
+                                <div class="fw-bold fs-6 text-dark">已解鎖全站資源</div>
+                                <div class="text-primary mt-1" style="font-size: 0.75rem;"><i class="bi bi-unlock-fill me-1"></i>影音 / 音檔 / 講義</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 三大核心功能分頁導航 (Nav Pills) -->
-                    <ul class="nav nav-pills mb-4 gap-2" id="productsTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-bold px-3 px-md-4" id="progress-tab" data-bs-toggle="pill" data-bs-target="#progress-pane" type="button" role="tab">
-                                <i class="bi bi-bar-chart-steps me-1"></i>課程與服務進度
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-3 px-md-4" id="exclusive-tab" data-bs-toggle="pill" data-bs-target="#exclusive-pane" type="button" role="tab">
-                                <i class="bi bi-stars me-1"></i>限定內容專區
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-3 px-md-4" id="subscription-tab" data-bs-toggle="pill" data-bs-target="#subscription-pane" type="button" role="tab">
-                                <i class="bi bi-credit-card-2-front me-1"></i>訂閱與帳務管理
-                            </button>
-                        </li>
-                    </ul>
+                    <!-- 內層區塊 2：分頁切換控制卡片 -->
+                    <div class="p-3 rounded-4 bg-white border-2 border-dark-subtle border shadow-sm mb-4">
+                        <ul class="nav nav-pills gap-2" id="productsTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active fw-bold px-3 px-md-4" id="progress-tab" data-bs-toggle="pill" data-bs-target="#progress-pane" type="button" role="tab">
+                                    <i class="bi bi-bar-chart-steps me-1"></i>課程與服務進度
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link fw-bold px-3 px-md-4" id="exclusive-tab" data-bs-toggle="pill" data-bs-target="#exclusive-pane" type="button" role="tab">
+                                    <i class="bi bi-stars me-1"></i>限定內容專區
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link fw-bold px-3 px-md-4" id="subscription-tab" data-bs-toggle="pill" data-bs-target="#subscription-pane" type="button" role="tab">
+                                    <i class="bi bi-credit-card-2-front me-1"></i>訂閱與帳務管理
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
 
                     <!-- 操作結果提示框 -->
                     <div id="productsAlertBox" class="alert d-none align-items-center mb-4" role="alert">
@@ -276,114 +278,115 @@ foreach ($raw_resources as $rr) {
                     <div class="tab-content" id="productsTabContent">
 
                         <!-- ============================================================
-                             區塊 1：線上課程 / 服務進度 (學習進度、到期日、預約記錄)
+                             分頁 1：課程進度與一對一顧問預約（柔和灰框獨立分區）
                              ============================================================ -->
                         <div class="tab-pane fade show active" id="progress-pane" role="tabpanel" tabindex="0">
 
-                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-play-btn-fill me-2 text-primary"></i>已購線上課程進度</h6>
-                            <div class="row g-3 mb-4">
-                                <?php if (empty($my_courses)): ?>
-                                    <div class="col-12">
-                                        <div class="p-4 text-center bg-light rounded-3 border text-muted small">
-                                            目前尚無已報名的課程紀錄，歡迎前往課程總覽探索適合您的陪跑系統！
-                                        </div>
-                                    </div>
-                                <?php else: ?>
-                                    <?php foreach ($my_courses as $mc):
-                                        $pct      = $mc['progress_pct'];
-                                        $is_paid  = in_array((int)$mc['enr_pay_status'], [1, 2], true);
-                                        $exp_text = !empty($mc['enr_expire_at']) ? '到期日：' . date('Y-m-d', strtotime($mc['enr_expire_at'])) : '永久觀看權限';
-                                        $last_txt = !empty($mc['enr_last_watched']) ? '上次觀看：' . date('m/d H:i', strtotime($mc['enr_last_watched'])) : '尚未開始觀看';
-                                        $next_unit = min((int)$mc['sess_lesson'], (int)$mc['enr_done_lessons'] + 1);
-                                    ?>
-                                        <div class="col-md-6">
-                                            <div class="card border shadow-none h-100 hover-card">
-                                                <div class="card-body d-flex flex-column justify-content-between">
-                                                    <div>
-                                                        <div class="d-flex justify-content-between align-items-start mb-2">
-                                                            <?php if (!$is_paid):
-                                                                $payLink = !empty($mc['ord_no']) ? ('5sl_pay_checkout.php?ord_no=' . rawurlencode($mc['ord_no'])) : 'member/orders';
-                                                            ?>
-                                                                <a href="<?php echo htmlspecialchars($payLink); ?>" class="btn btn-danger btn-sm w-100 fw-bold">
-                                                                    <i class="bi bi-credit-card me-1"></i>立即前往線上付款
-                                                                </a>
-
-                                                                <span class="badge bg-primary-subtle text-primary"><?php echo $exp_text; ?></span>
-                                                            <?php endif; ?>
-                                                            <small class="text-muted">第 <?php echo (int)$mc['sess_batch']; ?> 梯 • <?php echo $last_txt; ?></small>
-                                                        </div>
-                                                        <h6 class="fw-bold text-dark mb-2"><?php echo htmlspecialchars($mc['course_title']); ?></h6>
-                                                        <div class="d-flex justify-content-between small text-muted mb-1">
-                                                            <span>學習進度 (<?php echo (int)$mc['enr_done_lessons']; ?>/<?php echo (int)$mc['sess_lesson']; ?> 單元)</span>
-                                                            <span class="fw-bold text-dark"><?php echo $pct; ?>%</span>
-                                                        </div>
-                                                        <div class="progress mb-3" style="height: 8px;">
-                                                            <div class="progress-bar <?php echo ($pct >= 100) ? 'bg-success' : 'bg-warning'; ?>" role="progressbar" style="width: <?php echo $pct; ?>%;"></div>
-                                                        </div>
-                                                    </div>
-
-                                                    <?php if (!$is_paid): ?>
-                                                        <a href="member/orders" class="btn btn-outline-danger btn-sm w-100 fw-bold">
-                                                            <i class="bi bi-credit-card me-1"></i>前往訂單完成付款
-                                                        </a>
-                                                    <?php else:
-                                                        $personalZoomUrl = trim((string)($mc['enr_zoom_url'] ?: ($mc['sess_join_url'] ?? '')));
-                                                    ?>
-                                                        <button type="button"
-                                                            class="btn btn-dark btn-sm w-100 fw-bold btn-open-media"
-                                                            data-title="<?php echo htmlspecialchars($mc['course_title'] . " - 第 {$next_unit} 單元", ENT_QUOTES, 'UTF-8'); ?>"
-                                                            data-type="video"
-                                                            data-meeting-id="<?php echo htmlspecialchars($mc['sess_meetingid'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                            data-meeting-pwd="<?php echo htmlspecialchars($mc['sess_passcode'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                                            data-meeting-url="<?php echo htmlspecialchars($personalZoomUrl, ENT_QUOTES, 'UTF-8'); ?>">
-                                                            <i class="bi bi-play-circle me-1 text-warning"></i>繼續上課
-                                                        </button>
-                                                    <?php endif; ?>
+                            <!-- ============================================================
+                                 已購線上課程進度（黑金標題列 ＋ 半透明炭黑 Body ＋ 銀白獨立單元卡）
+                                 ============================================================ -->
+                            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-transparent mb-4 overflow-hidden">
+                                <div class="card-header bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold small text-warning"><i class="bi bi-play-btn-fill me-2"></i>已購線上課程進度</span>
+                                    <span class="text-white-50 small">共 <?php echo count($my_courses); ?> 門課程</span>
+                                </div>
+                                <div class="card-body p-3 p-md-4" style="background-color: rgba(22, 24, 27, 0.55);">
+                                    <div class="row g-3">
+                                        <?php if (empty($my_courses)): ?>
+                                            <div class="col-12">
+                                                <div class="p-4 text-center bg-light rounded-3 border text-muted small">
+                                                    目前尚無已報名的課程紀錄，歡迎前往課程總覽探索適合您的陪跑系統！
                                                 </div>
                                             </div>
-                                        </div>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </div>
+                                        <?php else: ?>
+                                            <?php foreach ($my_courses as $mc):
+                                                $pct       = $mc['progress_pct'];
+                                                $is_paid   = in_array((int)$mc['enr_pay_status'], [1, 2], true);
+                                                $exp_text  = !empty($mc['enr_expire_at']) ? '到期日：' . date('Y-m-d', strtotime($mc['enr_expire_at'])) : '永久觀看權限';
+                                                $last_txt  = !empty($mc['enr_last_watched']) ? '上次觀看：' . date('m/d H:i', strtotime($mc['enr_last_watched'])) : '尚未開始觀看';
+                                                $next_unit = min((int)$mc['sess_lesson'], (int)$mc['enr_done_lessons'] + 1);
+                                            ?>
+                                                <div class="col-md-6">
+                                                    <div class="p-3 rounded-3 border-2 border bg-light h-100 d-flex flex-column justify-content-between shadow-sm">
+                                                        <div>
+                                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                                <?php if (!$is_paid):
+                                                                    $payLink = !empty($mc['ord_no']) ? ('5sl_pay_checkout.php?ord_no=' . rawurlencode($mc['ord_no'])) : 'member/orders';
+                                                                ?>
+                                                                    <a href="<?php echo htmlspecialchars($payLink); ?>" class="btn btn-danger btn-sm w-100 fw-bold">
+                                                                        <i class="bi bi-credit-card me-1"></i>立即前往線上付款
+                                                                    </a>
+                                                                <?php else: ?>
+                                                                    <span class="badge bg-primary-subtle text-primary"><?php echo $exp_text; ?></span>
+                                                                <?php endif; ?>
+                                                                <small class="text-muted">第 <?php echo (int)$mc['sess_batch']; ?> 梯 • <?php echo $last_txt; ?></small>
+                                                            </div>
+                                                            <h6 class="fw-bold text-dark mb-2"><?php echo htmlspecialchars($mc['course_title']); ?></h6>
+                                                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                                                <span>學習進度 (<?php echo (int)$mc['enr_done_lessons']; ?>/<?php echo (int)$mc['sess_lesson']; ?> 單元)</span>
+                                                                <span class="fw-bold text-dark"><?php echo $pct; ?>%</span>
+                                                            </div>
+                                                            <div class="progress mb-3" style="height: 8px;">
+                                                                <div class="progress-bar <?php echo ($pct >= 100) ? 'bg-success' : 'bg-warning'; ?>" role="progressbar" style="width: <?php echo $pct; ?>%;"></div>
+                                                            </div>
+                                                        </div>
 
-                            <!-- 醒目一對一顧問輔導預約行動橫幅 -->
-                            <div class="p-4 rounded-3 text-white mb-4 shadow-sm" style="background: linear-gradient(135deg, #16181b 0%, #2b3035 100%); border-left: 5px solid #ffc107;">
-                                <div class="row align-items-center g-3">
-                                    <div class="col-md-8">
-                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                            <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-stars me-1"></i>1-ON-1 MENTORSHIP</span>
-                                            <span class="badge bg-success"><i class="bi bi-calendar-check me-1"></i>目前有 <?php echo count($eligible_consult_slots); ?> 個符合您資格的開放時段</span>
-                                        </div>
-                                        <h5 class="fw-bold text-white mb-1">預約一對一專屬顧問深度諮詢</h5>
-                                        <p class="text-white-50 small mb-0">
-                                            系統已依您的會員資格條件自動篩選出可申請時段；送出預約申請後，顧問確認歸屬即自動建立專屬 Zoom 會議室並推播通知給您。
-                                        </p>
-                                    </div>
-                                    <div class="col-md-4 text-md-end">
-                                        <button type="button" class="btn btn-warning text-dark fw-bold px-4 py-2 shadow-sm w-100 w-md-auto" data-bs-toggle="modal" data-bs-target="#bookConsultModal">
-                                            <i class="bi bi-calendar-plus-fill me-1"></i>選擇開放時段預約
-                                        </button>
+                                                        <?php if (!$is_paid): ?>
+                                                            <a href="member/orders" class="btn btn-outline-danger btn-sm w-100 fw-bold">
+                                                                <i class="bi bi-credit-card me-1"></i>前往訂單完成付款
+                                                            </a>
+                                                        <?php else:
+                                                            $personalZoomUrl = trim((string)($mc['enr_zoom_url'] ?: ($mc['sess_join_url'] ?? '')));
+                                                        ?>
+                                                            <button type="button"
+                                                                class="btn btn-dark btn-sm w-100 fw-bold btn-open-media"
+                                                                data-title="<?php echo htmlspecialchars($mc['course_title'] . " - 第 {$next_unit} 單元", ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-type="video"
+                                                                data-meeting-id="<?php echo htmlspecialchars($mc['sess_meetingid'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-meeting-pwd="<?php echo htmlspecialchars($mc['sess_passcode'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-meeting-url="<?php echo htmlspecialchars($personalZoomUrl, ENT_QUOTES, 'UTF-8'); ?>">
+                                                                <i class="bi bi-play-circle me-1 text-warning"></i>繼續上課
+                                                            </button>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- 專屬顧問 / 服務預約申請與 Zoom 會議室紀錄 -->
-                            <h6 class="fw-bold text-dark mb-3 pt-2 border-top"><i class="bi bi-camera-video-fill me-2 text-success"></i>一對一顧問諮詢申請與 Zoom 會議室紀錄</h6>
-                            <div class="table-responsive border rounded-3">
-                                <table class="table table-hover align-middle mb-0 small">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>申請單號/諮詢時段</th>
-                                            <th>顧問/諮詢主題</th>
-                                            <th>審核與歸屬狀態</th>
-                                            <th class="text-end">Zoom 會議室連結</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+
+                            <!-- 柔和灰框區 B：一對一顧問預約行動橫幅 -->
+                            <div class="p-3 p-md-4 rounded-4 bg-white border-2 border-warning border shadow-sm mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <span class="badge bg-warning text-dark fw-bold">1-ON-1 MENTORSHIP</span>
+                                        <span class="badge bg-success"><?php echo count($eligible_consult_slots); ?> 個可預約時段</span>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-0">預約一對一專屬顧問深度諮詢</h6>
+                                </div>
+                                <button type="button" class="btn btn-dark text-warning fw-bold btn-sm px-4 py-2" data-bs-toggle="modal" data-bs-target="#bookConsultModal">
+                                    <i class="bi bi-calendar-plus-fill me-1"></i>選擇開放時段預約
+                                </button>
+                            </div>
+
+                            <!-- ============================================================
+                                 一對一顧問諮詢申請與 Zoom 會議室紀錄（黑金標題列 ＋ 半透明炭黑 Body ＋ 銀白獨立單元卡）
+                                 ============================================================ -->
+                            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-transparent overflow-hidden">
+                                <div class="card-header bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold small text-warning"><i class="bi bi-camera-video-fill me-2"></i>一對一顧問諮詢申請與 Zoom 會議室紀錄</span>
+                                    <span class="text-white-50 small">共 <?php echo count($my_consult_bookings); ?> 筆預約</span>
+                                </div>
+                                <div class="card-body p-3 p-md-4" style="background-color: rgba(22, 24, 27, 0.55);">
+                                    <div class="row g-3">
                                         <?php if (empty($my_consult_bookings)): ?>
-                                            <tr>
-                                                <td colspan="4" class="text-center text-muted py-4">目前尚無一對一顧問諮詢預約申請紀錄，歡迎點擊上方按鈕選擇開放時段！</td>
-                                            </tr>
+                                            <div class="col-12">
+                                                <div class="p-4 text-center bg-light rounded-3 border text-muted small">
+                                                    目前尚無一對一顧問諮詢預約申請紀錄，歡迎點擊上方按鈕選擇開放時段！
+                                                </div>
+                                            </div>
                                         <?php else: ?>
                                             <?php foreach ($my_consult_bookings as $bk):
                                                 $bSta   = (int)$bk['bkg_status'];
@@ -391,69 +394,78 @@ foreach ($raw_resources as $rr) {
                                                 $ts2    = !empty($bk['sch_end_at']) ? strtotime($bk['sch_end_at']) : ($ts1 + 3600);
                                                 $tLabel = date('Y-m-d', $ts1) . ' (' . $week_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . ' - ' . date('H:i', $ts2);
                                             ?>
-                                                <tr>
-                                                    <td>
-                                                        <div class="fw-bold font-monospace text-dark"><?php echo htmlspecialchars($bk['bkg_no']); ?></div>
-                                                        <div class="text-primary fw-semibold"><?php echo $tLabel; ?></div>
-                                                    </td>
-                                                    <td>
-                                                        <div class="fw-bold text-dark"><?php echo htmlspecialchars($bk['bkg_topic']); ?></div>
-                                                        <div class="text-muted">顧問：<?php echo htmlspecialchars($bk['host_name'] ?: '專屬顧問'); ?></div>
-                                                    </td>
-                                                    <td>
-                                                        <?php if ($bSta === 0): ?>
-                                                            <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>待管理者審核確認</span>
-                                                            <div class="text-muted mt-1" style="font-size: 0.72rem;">確認歸屬後將自動建立 Zoom 房</div>
-                                                        <?php elseif ($bSta === 1): ?>
-                                                            <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>已核准確認</span>
-                                                            <div class="font-monospace text-dark mt-1" style="font-size: 0.75rem;">
-                                                                ID: <strong><?php echo htmlspecialchars($bk['zoom_meeting_id'] ?? ''); ?></strong>｜密碼: <strong><?php echo htmlspecialchars($bk['zoom_password'] ?? ''); ?></strong>
+                                                <div class="col-md-6">
+                                                    <div class="p-3 rounded-3 border-2 border bg-light h-100 d-flex flex-column justify-content-between shadow-sm">
+                                                        <div>
+                                                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                                                <?php if ($bSta === 0): ?>
+                                                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>待審核確認</span>
+                                                                <?php elseif ($bSta === 1): ?>
+                                                                    <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>已核准確認</span>
+                                                                <?php elseif ($bSta === 2): ?>
+                                                                    <span class="badge bg-secondary">未中選</span>
+                                                                <?php else: ?>
+                                                                    <span class="badge bg-danger">已取消</span>
+                                                                <?php endif; ?>
+                                                                <small class="text-muted font-monospace"><?php echo htmlspecialchars($bk['bkg_no']); ?></small>
                                                             </div>
-                                                        <?php elseif ($bSta === 2): ?>
-                                                            <span class="badge bg-secondary">未中選（已確認其他會員）</span>
-                                                            <div class="text-muted mt-1" style="font-size: 0.72rem;">歡迎改約其他開放時段</div>
-                                                        <?php else: ?>
-                                                            <span class="badge bg-danger">已取消</span>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                    <td class="text-end">
-                                                        <?php if ($bSta === 1 && !empty($bk['zoom_join_url'])): ?>
-                                                            <a href="<?php echo htmlspecialchars($bk['zoom_join_url']); ?>" target="_blank" class="btn btn-dark text-warning btn-sm fw-bold px-3">
-                                                                <i class="bi bi-camera-video-fill me-1"></i>進入教室
-                                                            </a>
-                                                        <?php else: ?>
-                                                            <span class="text-muted small">—</span>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                </tr>
+
+                                                            <h6 class="fw-bold text-dark mb-1 text-truncate"><?php echo htmlspecialchars($bk['bkg_topic']); ?></h6>
+                                                            <div class="text-primary fw-semibold small mb-1 font-monospace"><?php echo $tLabel; ?></div>
+                                                            <div class="text-muted small mb-2">顧問：<?php echo htmlspecialchars($bk['host_name'] ?: '專屬顧問'); ?></div>
+
+                                                            <?php if ($bSta === 1 && !empty($bk['zoom_meeting_id'])): ?>
+                                                                <div class="p-2 rounded bg-white border font-monospace text-dark mb-2" style="font-size: 0.75rem;">
+                                                                    Zoom ID：<strong><?php echo htmlspecialchars($bk['zoom_meeting_id']); ?></strong>
+                                                                    <?php if (!empty($bk['zoom_password'])): ?>
+                                                                        ｜密碼：<strong><?php echo htmlspecialchars($bk['zoom_password']); ?></strong>
+                                                                    <?php endif; ?>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                        </div>
+
+                                                        <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                                                            <span class="small fw-bold <?php echo ($bSta === 1 && !empty($bk['zoom_join_url'])) ? 'text-success' : 'text-muted'; ?>">
+                                                                <?php
+                                                                if ($bSta === 1 && !empty($bk['zoom_join_url'])) echo 'Zoom 會議室已就緒';
+                                                                elseif ($bSta === 0) echo '確認歸屬後自動建立教室';
+                                                                elseif ($bSta === 2) echo '歡迎改約其他開放時段';
+                                                                else echo '預約已取消';
+                                                                ?>
+                                                            </span>
+                                                            <?php if ($bSta === 1 && !empty($bk['zoom_join_url'])): ?>
+                                                                <a href="<?php echo htmlspecialchars($bk['zoom_join_url']); ?>" target="_blank" class="btn btn-dark text-warning btn-sm fw-bold py-1 px-3">
+                                                                    <i class="bi bi-camera-video-fill me-1"></i>進入教室
+                                                                </a>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
-                                    </tbody>
-                                </table>
+                                    </div>
+                                </div>
                             </div>
-                        </div> <!-- 結束區塊 1：progress-pane -->
 
-                        <!-- ============================================================
-                             區塊 2：限定內容專區 (文章、影片、音訊、檔案下載)
-                             ============================================================ -->
+
+                        </div> <!-- 結束分頁 1：progress-pane -->
+
                         <div class="tab-pane fade" id="exclusive-pane" role="tabpanel" tabindex="0">
-                            <!-- 資源類型快速篩選列 -->
-                            <div class="d-flex flex-wrap gap-2 mb-4" id="exclusiveFilterGroup">
-                                <button type="button" class="btn btn-sm btn-dark active" data-filter="all">全部素材 (<?php echo count($resource_list); ?>)</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="video"><i class="bi bi-camera-video me-1"></i>YouTube 視訊</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="audio"><i class="bi bi-headphones me-1"></i>私房音檔</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="file"><i class="bi bi-file-earmark-pdf me-1"></i>文書簡報檔案</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="article"><i class="bi bi-file-earmark-richtext me-1"></i>文字專文</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="image"><i class="bi bi-image me-1"></i>圖檔教材</button>
+                            <div class="p-3 bg-white border-2 border-dark-subtle border rounded-4 shadow-sm mb-4">
+                                <div class="d-flex flex-wrap gap-2" id="exclusiveFilterGroup">
+                                    <button type="button" class="btn btn-sm btn-dark active" data-filter="all">全部素材 (<?php echo count($resource_list); ?>)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="video">YouTube 視訊</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="audio">私房音檔</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="file">文書簡報</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="article">文字專文</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="image">圖檔教材</button>
+                                </div>
                             </div>
 
-                            <!-- 素材卡片網格 -->
                             <div class="row g-3" id="exclusiveResourceGrid">
                                 <?php if (empty($resource_list)): ?>
                                     <div class="col-12">
-                                        <div class="p-4 text-center bg-light rounded-3 border text-muted small">
-                                            目前尚無已上架的課程素材資源，敬請期待更新！
-                                        </div>
+                                        <div class="p-4 text-center bg-white rounded-4 border-2 border-dark-subtle border text-muted small">尚無上架素材資源</div>
                                     </div>
                                 <?php else: ?>
                                     <?php foreach ($resource_list as $res):
@@ -470,83 +482,58 @@ foreach ($raw_resources as $rr) {
                                             4 => ['label' => 'YouTube 視訊', 'cls' => 'bg-danger',       'icon' => 'bi-youtube'],
                                             5 => ['label' => '私房音檔', 'cls' => 'bg-info text-dark',   'icon' => 'bi-headphones'],
                                         ];
-                                        $tb = $type_badges[$rtype] ?? $type_badges;
+                                        $tb = $type_badges[$rtype] ?? $type_badges[1];
 
-                                        // 使用模式提示文字
                                         if ($res['has_acc'] && (int)$res['racc_max_count'] > 0) {
                                             $rem = max(0, (int)$res['racc_max_count'] - (int)$res['racc_used_count']);
-                                            $mode_txt = "剩餘 {$rem} / {$res['racc_max_count']} 次";
+                                            $mode_txt = "剩 {$rem} / {$res['racc_max_count']} 次";
                                         } elseif ($res['has_acc'] && !empty($res['racc_expire_at'])) {
-                                            $mode_txt = '效期至 ' . date('Y-m-d', strtotime($res['racc_expire_at']));
+                                            $mode_txt = date('Y-m-d', strtotime($res['racc_expire_at'])) . ' 止';
                                         } elseif ($usage_mode === 2) {
-                                            $mode_txt = "計次制 (限 {$res['res_usage_limit']} 次)";
+                                            $mode_txt = "限 {$res['res_usage_limit']} 次";
                                         } elseif ($usage_mode === 3) {
-                                            $mode_txt = "計日制 ({$res['res_valid_days']} 天)";
+                                            $mode_txt = "{$res['res_valid_days']} 天";
                                         } else {
                                             $mode_txt = '永久無限次';
                                         }
                                     ?>
                                         <div class="col-md-6 exclusive-item" data-category="<?php echo $res['cat_code']; ?>">
-                                            <div class="card border h-100 shadow-none overflow-hidden bg-light">
+                                            <div class="card border-2 border-dark-subtle rounded-4 h-100 shadow-sm overflow-hidden bg-white">
                                                 <div class="position-relative">
-                                                    <img src="<?php echo htmlspecialchars($res['cover_url']); ?>" class="card-img-top" style="height: 150px; object-fit: cover;" alt="<?php echo htmlspecialchars($res['res_title']); ?>">
-                                                    <span class="badge <?php echo $tb['cls']; ?> position-absolute top-0 start-0 m-2 shadow-sm">
+                                                    <img src="<?php echo htmlspecialchars($res['cover_url']); ?>" class="card-img-top" style="height: 145px; object-fit: cover;" alt="">
+                                                    <span class="badge <?php echo $tb['cls']; ?> position-absolute top-0 start-0 m-2">
                                                         <i class="bi <?php echo $tb['icon']; ?> me-1"></i><?php echo $tb['label']; ?>
                                                     </span>
-                                                    <span class="badge bg-dark text-warning position-absolute top-0 end-0 m-2">
-                                                        <?php echo $mode_txt; ?>
-                                                    </span>
+                                                    <span class="badge bg-dark text-warning position-absolute top-0 end-0 m-2"><?php echo $mode_txt; ?></span>
                                                 </div>
 
                                                 <div class="card-body d-flex flex-column justify-content-between p-3">
                                                     <div>
-                                                        <?php if (!empty($res['res_group_title'])): ?>
-                                                            <div class="text-primary fw-bold mb-1" style="font-size: 0.72rem;">
-                                                                <i class="bi bi-folder2-open me-1"></i><?php echo htmlspecialchars($res['res_group_title']); ?>
-                                                            </div>
-                                                        <?php endif; ?>
                                                         <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($res['res_title']); ?></h6>
-                                                        <p class="text-muted small mb-2"><?php echo htmlspecialchars($res['res_brief'] ?? ''); ?></p>
-
-                                                        <!-- 統計列：瀏覽次數 + 好評讚數 -->
                                                         <div class="d-flex align-items-center gap-3 text-muted mb-3" style="font-size: 0.75rem;">
-                                                            <span><i class="bi bi-eye me-1"></i><?php echo number_format((int)$res['res_count']); ?> 次使用</span>
+                                                            <span><i class="bi bi-eye me-1"></i><?php echo number_format((int)$res['res_count']); ?> 次</span>
                                                             <span class="text-success"><i class="bi bi-hand-thumbs-up-fill me-1"></i><span id="resTopCount_<?php echo $rid; ?>"><?php echo number_format((int)$res['res_ratetop']); ?></span></span>
                                                         </div>
                                                     </div>
 
-                                                    <!-- 操作按鈕區（依權限自動顯示預覽、下載或 PTS 點數兌換） -->
                                                     <div class="d-flex gap-2 mt-auto">
                                                         <?php if ($can_unlock): ?>
                                                             <?php if ((int)$res['res_can_preview'] === 1): ?>
-                                                                <button type="button"
-                                                                    class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-use-resource"
-                                                                    data-res-id="<?php echo $rid; ?>"
-                                                                    data-mode="preview">
-                                                                    <i class="bi bi-play-circle me-1"></i>線上觀看/閱讀
+                                                                <button type="button" class="btn btn-dark text-warning btn-sm flex-grow-1 fw-bold btn-use-resource" data-res-id="<?php echo $rid; ?>" data-mode="preview">
+                                                                    <i class="bi bi-play-circle me-1"></i>觀看 / 閱讀
                                                                 </button>
                                                             <?php endif; ?>
                                                             <?php if ((int)$res['res_can_download'] === 1): ?>
-                                                                <button type="button"
-                                                                    class="btn btn-warning text-dark btn-sm <?php echo ((int)$res['res_can_preview'] === 1) ? '' : 'flex-grow-1'; ?> fw-bold btn-use-resource"
-                                                                    data-res-id="<?php echo $rid; ?>"
-                                                                    data-mode="download">
-                                                                    <i class="bi bi-download me-1"></i>下載檔案
+                                                                <button type="button" class="btn btn-warning text-dark btn-sm <?php echo ((int)$res['res_can_preview'] === 1) ? '' : 'flex-grow-1'; ?> fw-bold btn-use-resource" data-res-id="<?php echo $rid; ?>" data-mode="download">
+                                                                    <i class="bi bi-download me-1"></i>下載
                                                                 </button>
                                                             <?php endif; ?>
                                                         <?php elseif ($cost_pts > 0): ?>
-                                                            <button type="button"
-                                                                class="btn btn-warning text-dark btn-sm w-100 fw-bold btn-redeem-resource"
-                                                                data-res-id="<?php echo $rid; ?>"
-                                                                data-pts="<?php echo $cost_pts; ?>"
-                                                                data-title="<?php echo htmlspecialchars($res['res_title'], ENT_QUOTES, 'UTF-8'); ?>">
-                                                                <i class="bi bi-coin me-1"></i>使用 <?php echo number_format($cost_pts); ?> PTS 兌換解鎖
+                                                            <button type="button" class="btn btn-warning text-dark btn-sm w-100 fw-bold btn-redeem-resource" data-res-id="<?php echo $rid; ?>" data-pts="<?php echo $cost_pts; ?>" data-title="<?php echo htmlspecialchars($res['res_title'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                                <i class="bi bi-coin me-1"></i><?php echo number_format($cost_pts); ?> PTS 兌換解鎖
                                                             </button>
                                                         <?php else: ?>
-                                                            <button type="button" class="btn btn-outline-secondary btn-sm w-100" disabled>
-                                                                <i class="bi bi-lock-fill me-1"></i>
-                                                                <?php echo ((int)$res['res_auth_rule'] === 2) ? '報名指定課程後自動解鎖' : '需升級更高 VIP 等級解鎖'; ?>
-                                                            </button>
+                                                            <button type="button" class="btn btn-outline-secondary btn-sm w-100" disabled>尚未解鎖</button>
                                                         <?php endif; ?>
                                                     </div>
                                                 </div>
@@ -557,83 +544,62 @@ foreach ($raw_resources as $rr) {
                             </div>
                         </div>
 
-                        <!-- ============================================================
-                             區塊 3：訂閱管理 (續費、變更方案、取消訂閱、更新信用卡)
-                             ============================================================ -->
                         <div class="tab-pane fade" id="subscription-pane" role="tabpanel" tabindex="0">
-                            <div class="row g-4">
-
-                                <!-- 左側：目前訂閱方案與操作按鈕 -->
+                            <div class="row g-3">
                                 <div class="col-lg-7">
-                                    <div class="p-4 border rounded-3 bg-light h-100">
-                                        <div class="d-flex justify-content-between align-items-center mb-3">
-                                            <span class="badge bg-success px-3 py-2" id="subStatusBadge"><i class="bi bi-check-circle-fill me-1"></i>自動續訂啟用中</span>
-                                            <span class="text-muted small">方案編號：#SUB-20260515</span>
+                                    <div class="p-4 border-2 border-dark-subtle border rounded-4 bg-white shadow-sm h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="badge bg-success px-3 py-1" id="subStatusBadge">自動續訂啟用中</span>
+                                                <span class="text-muted small font-monospace">#SUB-20260515</span>
+                                            </div>
+                                            <h6 class="fw-bold text-dark mb-3">年度尊榮全通方案 (Annual VIP)</h6>
+                                            <div class="bg-light p-3 rounded-3 border mb-3 small">
+                                                <div class="d-flex justify-content-between py-1 border-bottom">
+                                                    <span class="text-muted">方案金額</span>
+                                                    <span class="fw-bold text-dark">NT$ 29,900 / 年</span>
+                                                </div>
+                                                <div class="d-flex justify-content-between py-1 border-bottom">
+                                                    <span class="text-muted">有效期間</span>
+                                                    <span class="fw-bold text-dark">2026/05/15 - 2027/05/14</span>
+                                                </div>
+                                                <div class="d-flex justify-content-between pt-1">
+                                                    <span class="text-muted">下次扣款</span>
+                                                    <span class="fw-bold text-primary" id="nextBillingDateText">2027/05/15</span>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <h5 class="fw-bold text-dark mb-1">年度尊榮全通方案 (Annual VIP)</h5>
-                                        <p class="text-muted small mb-3">包含全站限定影音、原始碼下載庫及每季一次一對一架構顧問諮詢。</p>
-
-                                        <div class="bg-white p-3 rounded border mb-4 small">
-                                            <div class="d-flex justify-content-between py-1 border-bottom">
-                                                <span class="text-muted">計費週期與金額</span>
-                                                <span class="fw-bold text-dark">NT$ 29,900 / 年 (已省下 NT$ 5,980)</span>
-                                            </div>
-                                            <div class="d-flex justify-content-between py-1 border-bottom">
-                                                <span class="text-muted">本期有效期間</span>
-                                                <span class="fw-bold text-dark">2026/05/15 - 2027/05/14</span>
-                                            </div>
-                                            <div class="d-flex justify-content-between pt-1">
-                                                <span class="text-muted">下次自動扣款日</span>
-                                                <span class="fw-bold text-primary" id="nextBillingDateText">2027/05/15</span>
-                                            </div>
-                                        </div>
-
                                         <div class="d-flex flex-wrap gap-2">
-                                            <button type="button" class="btn btn-dark text-warning fw-bold btn-sm px-3" data-bs-toggle="modal" data-bs-target="#changePlanModal">
-                                                <i class="bi bi-arrow-left-right me-1"></i>變更訂閱方案
-                                            </button>
-                                            <button type="button" class="btn btn-outline-primary fw-bold btn-sm px-3" id="btnManualRenew">
-                                                <i class="bi bi-lightning-charge-fill me-1"></i>立即手動續費一年
-                                            </button>
-                                            <button type="button" class="btn btn-outline-danger btn-sm px-3 ms-auto" id="btnToggleCancelSub">
-                                                取消自動續訂
-                                            </button>
+                                            <button type="button" class="btn btn-dark text-warning fw-bold btn-sm px-3" data-bs-toggle="modal" data-bs-target="#changePlanModal">變更方案</button>
+                                            <button type="button" class="btn btn-outline-primary fw-bold btn-sm px-3" id="btnManualRenew">立即續費</button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm px-3 ms-auto" id="btnToggleCancelSub">取消續訂</button>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- 右側：自動扣款信用卡資訊 -->
                                 <div class="col-lg-5">
-                                    <div class="p-4 border rounded-3 bg-white h-100 d-flex flex-column justify-content-between">
+                                    <div class="p-4 border-2 border-dark-subtle border rounded-4 bg-white shadow-sm h-100 d-flex flex-column justify-content-between">
                                         <div>
                                             <h6 class="fw-bold text-dark mb-3"><i class="bi bi-credit-card-fill me-2 text-warning"></i>預設自動扣款信用卡</h6>
-
-                                            <!-- 黑金虛擬信用卡視覺 -->
                                             <div class="p-3 rounded-3 text-white mb-3 shadow-sm" style="background: linear-gradient(135deg, #1e2125 0%, #343a40 100%); border: 1px solid #ffc107;">
                                                 <div class="d-flex justify-content-between align-items-center mb-3">
-                                                    <span class="small text-warning fw-bold tracking-wide">VISA INFINITE</span>
+                                                    <span class="small text-warning fw-bold">VISA INFINITE</span>
                                                     <i class="bi bi-wifi fs-5 text-white-50" style="transform: rotate(90deg);"></i>
                                                 </div>
-                                                <div class="fs-5 fw-bold mb-3" style="letter-spacing: 2px;" id="cardMaskDisplay">•••• •••• •••• 8842</div>
+                                                <div class="fs-5 fw-bold mb-3 font-monospace" style="letter-spacing: 2px;" id="cardMaskDisplay">•••• •••• •••• 8842</div>
                                                 <div class="d-flex justify-content-between small text-white-50">
-                                                    <span>HOLDER: 5SL MEMBER</span>
+                                                    <span>5SL MEMBER</span>
                                                     <span id="cardExpiryDisplay">EXP: 09/29</span>
                                                 </div>
                                             </div>
-                                            <p class="text-muted small mb-3">您的卡片資訊均透過 SSL 256-bit 加密並由合規金流商代碼化（Tokenization）託管，本系統不儲存完整卡號。</p>
                                         </div>
-
-                                        <button type="button" class="btn btn-outline-dark fw-bold w-100 btn-sm py-2" data-bs-toggle="modal" data-bs-target="#updateCardModal">
-                                            <i class="bi bi-pencil-square me-1"></i>更新信用卡資訊
-                                        </button>
+                                        <button type="button" class="btn btn-outline-dark fw-bold w-100 btn-sm py-2" data-bs-toggle="modal" data-bs-target="#updateCardModal">更新信用卡資訊</button>
                                     </div>
                                 </div>
-
                             </div>
-                        </div> <!-- 結束區塊 3：subscription-pane -->
+                        </div>
 
-                    </div> <!-- 結束 tab-content -->
-
+                    </div>
                 </div>
             </div>
         </div>

@@ -73,12 +73,12 @@ $ord_status_map = [
             <?php include_once '5sl_include_subnavi.php'; ?>
         </div>
 
-        <!-- 右側：我的訂購核心工作視窗 -->
+        <!-- 右側：我的訂購核心工作視窗（保留外層半透明底卡與頂部標題說明） -->
         <div class="col-md-8 col-lg-9">
             <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100" style="min-height: 600px;">
                 <div class="card-body p-0">
 
-                    <!-- 頁面主標題 -->
+                    <!-- 頁面主標題與說明（完整保留） -->
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
                         <div>
                             <h3 class="fw-bold text-dark mb-1">
@@ -103,42 +103,46 @@ $ord_status_map = [
                             <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
                             <div class="small fw-bold">
                                 <?php if ($_GET['pay_msg'] === 'fail'): ?>
-                                    您的訂單（<?php echo htmlspecialchars($_GET['ord_no'] ?? ''); ?>）線上支付未成功，詳細失敗原因已發送至您的信箱與訊息中心，您可隨時點擊下方「立即前往線上付款」重新結帳。
+                                    訂單（<?php echo htmlspecialchars($_GET['ord_no'] ?? ''); ?>）線上支付未成功，可隨時點擊下方「立即前往線上付款」重新結帳。
                                 <?php else: ?>
-                                    您已取消本次線上付款，訂單（<?php echo htmlspecialchars($_GET['ord_no'] ?? ''); ?>）已為您保留為「待付款」狀態，待付款通知已同步發送至您的信箱與訊息中心。
+                                    已取消本次線上付款，訂單（<?php echo htmlspecialchars($_GET['ord_no'] ?? ''); ?>）保留為「待付款」狀態。
                                 <?php endif; ?>
                             </div>
                         </div>
                     <?php endif; ?>
 
-                    <!-- 主分頁切換 (Nav Pills) -->
-                    <ul class="nav nav-pills mb-4 gap-2" id="ordersTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-bold px-4" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-pane" type="button" role="tab">
-                                <i class="bi bi-list-ul me-2"></i>歷史訂購查詢
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-4" id="rma-tab" data-bs-toggle="pill" data-bs-target="#rma-pane" type="button" role="tab">
-                                <i class="bi bi-arrow-return-left me-2"></i>退換貨與售後進度 (<span id="rmaCountBadge"><?php echo count($refund_list); ?></span>)
-                            </button>
-                        </li>
-                    </ul>
+                    <!-- ============================================================
+                         內層區塊 1：主分頁切換獨立控制卡
+                         ============================================================ -->
+                    <div class="p-3 rounded-4 bg-white border-2 border-dark-subtle shadow-sm mb-4">
+                        <ul class="nav nav-pills gap-2" id="ordersTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active fw-bold px-4" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-pane" type="button" role="tab">
+                                    <i class="bi bi-list-ul me-1"></i>歷史訂購查詢
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link fw-bold px-4" id="rma-tab" data-bs-toggle="pill" data-bs-target="#rma-pane" type="button" role="tab">
+                                    <i class="bi bi-arrow-return-left me-1"></i>退換貨與售後 (<span id="rmaCountBadge"><?php echo count($refund_list); ?></span>)
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
 
                     <!-- 分頁內容主體 -->
                     <div class="tab-content" id="ordersTabContent">
 
                         <!-- ============================================================
-                             區塊 1：歷史訂購查詢 (多狀態檢視與搜尋)
+                             內層區塊 2：歷史訂購查詢
                              ============================================================ -->
                         <div class="tab-pane fade show active" id="history-pane" role="tabpanel" tabindex="0">
 
-                            <!-- 狀態快速篩選與關鍵字搜尋列 -->
-                            <div class="p-3 bg-light border rounded-3 mb-4">
+                            <!-- 狀態快速篩選與關鍵字搜尋獨立卡 -->
+                            <div class="p-3 bg-white border-2 border-dark-subtle rounded-4 shadow-sm mb-4">
                                 <div class="row g-2 align-items-center">
                                     <div class="col-lg-8">
                                         <div class="d-flex flex-wrap gap-1" id="orderStatusFilter">
-                                            <button type="button" class="btn btn-sm btn-dark active" data-status="all">全部狀態</button>
+                                            <button type="button" class="btn btn-sm btn-dark active" data-status="all">全部</button>
                                             <button type="button" class="btn btn-sm btn-outline-secondary" data-status="pending">待付款</button>
                                             <button type="button" class="btn btn-sm btn-outline-secondary" data-status="processing">處理中</button>
                                             <button type="button" class="btn btn-sm btn-outline-secondary" data-status="shipped">已出貨</button>
@@ -148,43 +152,40 @@ $ord_status_map = [
                                     </div>
                                     <div class="col-lg-4">
                                         <div class="input-group input-group-sm">
-                                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                                            <input type="text" class="form-control" id="inputOrderSearch" placeholder="搜尋訂單編號或商品名稱...">
+                                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                            <input type="text" class="form-control" id="inputOrderSearch" placeholder="搜尋單號或品項...">
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- 歷史訂單列表 -->
+                            <!-- 歷史訂單列表（每筆獨立強邊界白底卡片） -->
                             <div class="d-flex flex-column gap-3" id="orderCardsContainer">
                                 <?php if (empty($order_list)): ?>
-                                    <div class="text-center py-5 bg-light rounded-3 border">
-                                        <i class="bi bi-bag-x display-4 text-muted mb-2 d-block"></i>
-                                        <h6 class="fw-bold text-muted">目前尚無任何訂購紀錄</h6>
-                                        <p class="text-muted small mb-0">前往探索課程與生命美學商品，開啟您的第五季旅程！</p>
+                                    <div class="text-center py-5 bg-white rounded-4 border-2 border-dark-subtle">
+                                        <i class="bi bi-bag-x fs-1 text-muted mb-2 d-block"></i>
+                                        <div class="fw-bold text-muted small">尚無訂購紀錄</div>
                                     </div>
                                 <?php else: ?>
                                     <?php foreach ($order_list as $ord):
                                         $oid       = (int)$ord['ord_id'];
                                         $st_num    = (int)$ord['ord_status'];
-                                        $st_info   = $ord_status_map[$st_num] ?? $ord_status_map[1]; // 補上 [1] 預設為待付款
+                                        $st_info   = $ord_status_map[$st_num] ?? $ord_status_map[1];
                                         $items     = $items_by_order[$oid] ?? [];
                                         $currency  = htmlspecialchars($ord['ord_currency'] ?: 'TWD');
                                         $total_fmt = $currency . '$ ' . number_format((float)$ord['ord_total'], ($currency === 'USD' ? 2 : 0));
 
-                                        // 組合商品標題摘要與搜尋關鍵字
                                         $titles_arr = array_column($items, 'ordi_title');
-                                        $main_title = !empty($titles_arr) ? (string)$titles_arr[0] : '人生第五季訂購方案'; // 補上 [0] 取第一筆標題字串
+                                        $main_title = !empty($titles_arr) ? (string)$titles_arr[0] : '人生第五季訂購方案';
                                         if (count($titles_arr) > 1) {
                                             $main_title .= ' 等共 ' . count($titles_arr) . ' 項';
                                         }
 
                                         $search_str = $ord['ord_no'] . ' ' . implode(' ', $titles_arr);
 
-                                        // 組合付款與電子發票顯示字串
                                         $pay_text = !empty($ord['inv_pay_gateway']) ? $ord['inv_pay_gateway'] : '線上金流';
                                         if (!empty($ord['inv_card_last4'])) {
-                                            $pay_text .= ' (末四碼 ' . htmlspecialchars($ord['inv_card_last4']) . ')';
+                                            $pay_text .= ' (*' . htmlspecialchars($ord['inv_card_last4']) . ')';
                                         }
                                         if (!empty($ord['inv_no'])) {
                                             $inv_text = htmlspecialchars($ord['inv_no']);
@@ -192,28 +193,26 @@ $ord_status_map = [
                                                 $inv_text .= ' (統編 ' . htmlspecialchars($ord['inv_tax_id']) . ')';
                                             }
                                         } else {
-                                            $inv_text = ($st_num === 1) ? '待付款後自動開立' : '免開立/系統處理中';
+                                            $inv_text = ($st_num === 1) ? '待付款開立' : '處理中';
                                         }
 
-                                        // 組合完整明細 JSON 供彈窗顯示
                                         $items_summary = [];
                                         foreach ($items as $it) {
                                             $tag = ((int)$it['ordi_type'] === 1) ? '[課程]' : '[商品]';
                                             $items_summary[] = "{$tag} {$it['ordi_title']} × {$it['ordi_qty']}";
                                         }
-                                        $note_detail = !empty($ord['ord_note']) ? $ord['ord_note'] : '訂單系統正常處理中，若有疑問歡迎聯繫專屬客服。';
+                                        $note_detail = !empty($ord['ord_note']) ? $ord['ord_note'] : '正常處理中';
                                         if (!empty($ord['ord_shipping_no'])) {
                                             $note_detail .= ' ｜ 物流單號：' . $ord['ord_shipping_no'];
                                         }
                                     ?>
-                                        <div class="border rounded-3 p-3 p-md-4 bg-white shadow-sm order-card-item"
+                                        <div class="border-2 <?php echo ($st_num === 1) ? 'border-danger' : 'border-dark-subtle'; ?> border rounded-4 p-3 p-md-4 bg-white shadow-sm order-card-item"
                                             data-status="<?php echo $st_info['code']; ?>"
                                             data-search="<?php echo htmlspecialchars($search_str, ENT_QUOTES, 'UTF-8'); ?>">
                                             <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
                                                 <div class="small">
-                                                    <span class="text-muted">訂單編號：</span>
-                                                    <strong class="text-dark"><?php echo htmlspecialchars($ord['ord_no']); ?></strong>
-                                                    <span class="text-muted ms-3">訂購日期：<?php echo date('Y-m-d H:i', strtotime($ord['ord_created'])); ?></span>
+                                                    <strong class="text-dark font-monospace"><?php echo htmlspecialchars($ord['ord_no']); ?></strong>
+                                                    <span class="text-muted ms-2"><?php echo date('Y-m-d H:i', strtotime($ord['ord_created'])); ?></span>
                                                 </div>
                                                 <span class="badge <?php echo $st_info['badge']; ?> px-3 py-1">
                                                     <i class="bi <?php echo $st_info['icon']; ?> me-1"></i><?php echo $st_info['label']; ?>
@@ -225,32 +224,31 @@ $ord_status_map = [
                                                     <div class="d-flex flex-wrap gap-1 mb-1">
                                                         <?php foreach ($items as $it): ?>
                                                             <?php if ((int)$it['ordi_type'] === 1): ?>
-                                                                <span class="badge bg-warning-subtle text-dark border border-warning">課程方案</span>
+                                                                <span class="badge bg-warning-subtle text-dark border border-warning">課程</span>
                                                             <?php else: ?>
-                                                                <span class="badge bg-primary-subtle text-primary">實體/數位商品</span>
+                                                                <span class="badge bg-primary-subtle text-primary">商品</span>
                                                             <?php endif; ?>
                                                         <?php endforeach; ?>
                                                         <?php if ((int)$ord['ord_pts_used'] > 0): ?>
-                                                            <span class="badge bg-success-subtle text-success">折抵 <?php echo number_format((int)$ord['ord_pts_used']); ?> PTS</span>
+                                                            <span class="badge bg-success-subtle text-success">折 <?php echo number_format((int)$ord['ord_pts_used']); ?> PTS</span>
                                                         <?php endif; ?>
                                                     </div>
                                                     <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($main_title); ?></h6>
-                                                    <p class="text-muted small mb-0">
-                                                        付款管道：<?php echo $pay_text; ?> • 電子發票：<strong><?php echo $inv_text; ?></strong>
+                                                    <div class="text-muted small">
+                                                        <?php echo $pay_text; ?> ｜ 發票：<strong><?php echo $inv_text; ?></strong>
                                                         <?php if (!empty($ord['ord_shipping_no'])): ?>
-                                                            <br>物流追蹤單號：<code><?php echo htmlspecialchars($ord['ord_shipping_no']); ?></code>
+                                                            ｜ 物流：<code><?php echo htmlspecialchars($ord['ord_shipping_no']); ?></code>
                                                         <?php endif; ?>
-                                                    </p>
+                                                    </div>
                                                 </div>
 
                                                 <div class="col-md-5 text-md-end">
-                                                    <div class="text-muted small">實付金額</div>
                                                     <div class="fs-5 fw-bold text-dark mb-2"><?php echo $total_fmt; ?></div>
                                                     <div class="d-flex flex-wrap gap-2 justify-content-md-end">
                                                         <?php if ($st_num === 1): ?>
                                                             <a href="5sl_pay_checkout.php?ord_no=<?php echo rawurlencode($ord['ord_no']); ?>"
                                                                 class="btn btn-danger btn-sm fw-bold">
-                                                                <i class="bi bi-credit-card me-1"></i>立即前往線上付款
+                                                                <i class="bi bi-credit-card me-1"></i>立即付款
                                                             </a>
                                                         <?php endif; ?>
                                                         <button type="button"
@@ -261,18 +259,17 @@ $ord_status_map = [
                                                             data-status="<?php echo $st_info['label']; ?>"
                                                             data-invoice="<?php echo htmlspecialchars($inv_text, ENT_QUOTES, 'UTF-8'); ?>"
                                                             data-note="<?php echo htmlspecialchars($note_detail, ENT_QUOTES, 'UTF-8'); ?>">
-                                                            檢視明細
+                                                            明細
                                                         </button>
                                                         <?php if (in_array($st_num, [2, 3, 4], true)): ?>
                                                             <button type="button"
                                                                 class="btn btn-outline-danger btn-sm btn-open-rma"
                                                                 data-id="<?php echo htmlspecialchars($ord['ord_no']); ?>"
                                                                 data-title="<?php echo htmlspecialchars($main_title, ENT_QUOTES, 'UTF-8'); ?>">
-                                                                申請退換貨
+                                                                退換貨
                                                             </button>
                                                         <?php endif; ?>
                                                     </div>
-
                                                 </div>
                                             </div>
                                         </div>
@@ -280,89 +277,74 @@ $ord_status_map = [
                                 <?php endif; ?>
                             </div>
 
-                            <!-- 查無訂單提示 (預設隱藏) -->
-                            <div id="noOrderFoundAlert" class="text-center py-5 bg-light rounded-3 border d-none">
-                                <i class="bi bi-search display-4 text-muted mb-2 d-block"></i>
-                                <h6 class="fw-bold text-muted">找不到符合條件的訂單紀錄</h6>
-                                <p class="text-muted small mb-0">請嘗試切換其他訂單狀態或清除搜尋關鍵字。</p>
+                            <div id="noOrderFoundAlert" class="text-center py-4 bg-white rounded-4 border-2 border-dark-subtle d-none">
+                                <div class="fw-bold text-muted small">無符合條件的訂單紀錄</div>
                             </div>
 
-                        </div> <!-- 結束區塊 1：history-pane -->
+                        </div> <!-- 結束區塊 2：history-pane -->
 
                         <!-- ============================================================
-                             區塊 2：退換商品與售後申請 (發起申請與追蹤進度)
+                             內層區塊 3：退換商品與售後申請
                              ============================================================ -->
                         <div class="tab-pane fade" id="rma-pane" role="tabpanel" tabindex="0">
 
-                            <!-- 頂部快速發起售後申請引導列 -->
-                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center p-3 bg-light border rounded-3 mb-4 gap-3">
-                                <div>
-                                    <h6 class="fw-bold text-dark mb-1">需要辦理退貨、換貨或專案退款？</h6>
-                                    <p class="text-muted small mb-0">實體商品享有到貨 7 日鑑賞期；線上課程於開課 7 日內且觀看進度未達 10% 可申請全額退費。</p>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center p-3 bg-white border-2 border-warning rounded-4 shadow-sm mb-4 gap-2">
+                                <div class="fw-bold text-dark small">
+                                    <i class="bi bi-shield-check text-warning me-1"></i>7 日鑑賞期退換貨 / 課程退費申請
                                 </div>
-                                <button type="button" class="btn btn-dark text-warning fw-bold btn-sm px-3 text-nowrap btn-open-rma" data-id="" data-title="">
-                                    <i class="bi bi-plus-circle me-1"></i>填寫售後申請單
+                                <button type="button" class="btn btn-dark text-warning fw-bold btn-sm px-3 btn-open-rma" data-id="" data-title="">
+                                    <i class="bi bi-plus-circle me-1"></i>填寫申請單
                                 </button>
                             </div>
 
-                            <!-- 售後案件進度追蹤列表 -->
-                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>售後與退款案件處理進度</h6>
                             <div class="d-flex flex-column gap-3" id="rmaCasesContainer">
                                 <?php if (empty($refund_list)): ?>
-                                    <div class="text-center py-4 bg-light rounded-3 border text-muted small" id="emptyRmaHint">
-                                        目前尚無退換貨或退款申請紀錄。
+                                    <div class="text-center py-4 bg-white rounded-4 border-2 border-dark-subtle text-muted small" id="emptyRmaHint">
+                                        尚無退換貨或退款紀錄
                                     </div>
                                 <?php else: ?>
                                     <?php foreach ($refund_list as $rf):
-                                        $r_status = (int)$rf['ref_status']; // 1審核中, 2核准退款中, 3已完成退款, 9已駁回
-                                        $type_names = [1 => '全額退費申請', 2 => '部分比例退費', 3 => '實體商品瑕疵換貨'];
-                                        $r_type_label = $type_names[(int)$rf['ref_type']] ?? '售後服務申請';
+                                        $r_status = (int)$rf['ref_status'];
+                                        $type_names = [1 => '全額退費', 2 => '部分退費', 3 => '瑕疵換貨'];
+                                        $r_type_label = $type_names[(int)$rf['ref_type']] ?? '售後申請';
 
                                         if ($r_status === 1) {
-                                            $r_badge = '<span class="badge bg-warning text-dark px-3 py-1"><i class="bi bi-hourglass-split me-1"></i>專員審核中</span>';
+                                            $r_badge = '<span class="badge bg-warning text-dark px-3 py-1">審核中</span>';
                                         } elseif ($r_status === 2) {
-                                            $r_badge = '<span class="badge bg-primary px-3 py-1"><i class="bi bi-arrow-repeat me-1"></i>已核准，財務退款/作業中</span>';
+                                            $r_badge = '<span class="badge bg-primary px-3 py-1">核准作業中</span>';
                                         } elseif ($r_status === 3) {
-                                            $r_badge = '<span class="badge bg-success px-3 py-1"><i class="bi bi-check-circle-fill me-1"></i>已完成退款結案</span>';
+                                            $r_badge = '<span class="badge bg-success px-3 py-1">已退款結案</span>';
                                         } else {
-                                            $r_badge = '<span class="badge bg-secondary px-3 py-1"><i class="bi bi-x-circle me-1"></i>申請已駁回</span>';
+                                            $r_badge = '<span class="badge bg-secondary px-3 py-1">已駁回</span>';
                                         }
                                     ?>
-                                        <div class="border <?php echo in_array($r_status, [1, 2], true) ? 'border-warning' : ''; ?> rounded-3 p-4 bg-white shadow-sm">
-                                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
+                                        <div class="border-2 <?php echo in_array($r_status, [1, 2], true) ? 'border-warning' : 'border-dark-subtle'; ?> border rounded-4 p-3 p-md-4 bg-white shadow-sm">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-2 gap-2">
                                                 <div class="small">
-                                                    <span class="text-muted">售後單號：</span>
-                                                    <strong class="text-dark"><?php echo htmlspecialchars($rf['ref_no']); ?></strong>
-                                                    <span class="text-muted ms-3">原訂單：<?php echo htmlspecialchars($rf['ord_no']); ?></span>
-                                                    <?php if (!empty($rf['inv_no'])): ?>
-                                                        <span class="text-muted ms-2">(發票：<?php echo htmlspecialchars($rf['inv_no']); ?>)</span>
-                                                    <?php endif; ?>
+                                                    <strong class="text-dark font-monospace"><?php echo htmlspecialchars($rf['ref_no']); ?></strong>
+                                                    <span class="text-muted ms-2">原單：<?php echo htmlspecialchars($rf['ord_no']); ?></span>
                                                 </div>
                                                 <?php echo $r_badge; ?>
                                             </div>
                                             <h6 class="fw-bold text-dark mb-1">
                                                 <?php echo htmlspecialchars($r_type_label); ?> — <?php echo htmlspecialchars($rf['ref_reason']); ?>
                                                 <?php if ((float)$rf['ref_amount'] > 0): ?>
-                                                    <span class="text-danger ms-2">(申請退款金額：NT$ <?php echo number_format((float)$rf['ref_amount']); ?>)</span>
+                                                    <span class="text-danger ms-2">NT$ <?php echo number_format((float)$rf['ref_amount']); ?></span>
                                                 <?php endif; ?>
                                             </h6>
                                             <?php if (!empty($rf['ref_detail'])): ?>
-                                                <p class="text-muted small mb-3"><?php echo nl2br(htmlspecialchars($rf['ref_detail'])); ?></p>
+                                                <p class="text-muted small mb-2"><?php echo nl2br(htmlspecialchars($rf['ref_detail'])); ?></p>
                                             <?php endif; ?>
 
-                                            <div class="bg-light p-3 rounded border small">
-                                                <div class="fw-bold text-dark mb-1"><i class="bi bi-chat-left-text me-1 text-primary"></i>最新處理進度與客服備註：</div>
-                                                <div class="text-muted">
-                                                    <?php echo !empty($rf['ref_admin_note']) ? htmlspecialchars($rf['ref_admin_note']) : '系統已於 ' . date('Y-m-d H:i', strtotime($rf['ref_created'])) . ' 收到您的申請，專員將於 3 個工作日內完成審核。'; ?>
-                                                </div>
+                                            <div class="p-2 px-3 bg-light rounded-3 border small text-muted">
+                                                <?php echo !empty($rf['ref_admin_note']) ? htmlspecialchars($rf['ref_admin_note']) : '已受理申請（' . date('Y-m-d H:i', strtotime($rf['ref_created'])) . '），專員審核中。'; ?>
                                             </div>
                                         </div>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
                             </div>
-                            <!-- 結束 rmaCasesContainer -->
 
-                        </div> <!-- 結束區塊 2：rma-pane -->
+                        </div> <!-- 結束區塊 3：rma-pane -->
 
                     </div> <!-- 結束 tab-content -->
 
@@ -370,49 +352,7 @@ $ord_status_map = [
             </div>
         </div>
 
-    </div>
-</div>
 
-<!-- ==========================================================================
-     彈窗 1：訂單與電子發票詳情檢視
-     ========================================================================== -->
-<div class="modal fade" id="orderDetailModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-text me-2 text-warning"></i>訂單與電子發票明細</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-4 small">
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span class="text-muted">訂單編號</span>
-                    <strong class="text-dark" id="modalOrderId">-</strong>
-                </div>
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span class="text-muted">訂購內容</span>
-                    <strong class="text-dark text-end" id="modalOrderTitle" style="max-width: 65%;">-</strong>
-                </div>
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span class="text-muted">目前狀態</span>
-                    <span class="badge bg-dark text-warning" id="modalOrderStatus">-</span>
-                </div>
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span class="text-muted">實付金額</span>
-                    <strong class="text-primary fs-6" id="modalOrderAmount">-</strong>
-                </div>
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span class="text-muted">電子發票號碼</span>
-                    <strong class="text-dark" id="modalOrderInvoice">-</strong>
-                </div>
-                <div class="mt-3 p-3 bg-light rounded border">
-                    <div class="fw-bold text-dark mb-1">最新處理進度備註：</div>
-                    <div class="text-muted mb-0" id="modalOrderNote">-</div>
-                </div>
-            </div>
-            <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">關閉視窗</button>
-            </div>
-        </div>
     </div>
 </div>
 

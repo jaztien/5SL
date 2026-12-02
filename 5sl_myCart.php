@@ -170,7 +170,7 @@ $is_einvoice_enabled = function_exists('get_config_value')
 
                     <?php if (empty($cart_items)): ?>
                         <!-- 空購物車引導畫面 -->
-                        <div class="text-center py-5 bg-light rounded-3 border">
+                        <div class="text-center py-5 bg-white rounded-4 border-2 border-dark-subtle border shadow-sm">
                             <i class="bi bi-cart-x display-3 text-muted mb-3 d-block"></i>
                             <h5 class="fw-bold text-dark mb-2">您的購物車目前還是空的</h5>
                             <p class="text-muted small mb-4">探索《步步向光》陪跑課程、一對一深度陪談或生命整理美學商品，開啟您的第五季旅程！</p>
@@ -180,246 +180,266 @@ $is_einvoice_enabled = function_exists('get_config_value')
                             </div>
                         </div>
                     <?php else: ?>
-                        <!-- 購物車明細清單 -->
-                        <div class="mb-4">
-                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-bag-heart-fill me-2 text-primary"></i>已選購與預約項目 (<?php echo count($cart_items); ?> 項)</h6>
-                            <div class="d-flex flex-column gap-2" id="cartItemsWrapper">
-                                <?php foreach ($cart_items as $ci): ?>
-                                    <div class="border rounded-3 p-3 bg-white shadow-sm cart-row-item"
-                                        data-cart-id="<?php echo $ci['cart_id']; ?>"
-                                        data-unit-price="<?php echo $ci['unit_price']; ?>">
-                                        <div class="row align-items-center g-2">
 
-                                            <div class="col-md-6">
-                                                <span class="badge <?php echo $ci['tag_cls']; ?> mb-1"><?php echo $ci['tag']; ?></span>
-                                                <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($ci['title']); ?></h6>
-                                                <?php if (!empty($ci['course_id']) && !empty($sessions_by_course[$ci['course_id']])): ?>
-                                                    <div class="mt-1" style="max-width: 320px;">
-                                                        <select class="form-select form-select-sm select-cart-session" data-cart-id="<?php echo $ci['cart_id']; ?>">
-                                                            <?php foreach ($sessions_by_course[$ci['course_id']] as $opt): ?>
-                                                                <option value="<?php echo $opt['sess_id']; ?>" <?php echo ((int)$ci['sess_id'] === (int)$opt['sess_id']) ? 'selected' : ''; ?>>
-                                                                    <?php echo htmlspecialchars($opt['label']); ?>
+                        <!-- ============================================================
+                             區塊 1：已選購商品與課程列表（獨立黑金標題列 ＋ 半透明炭黑底 ＋ 銀白單元卡）
+                             ============================================================ -->
+                        <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-transparent mb-4 overflow-hidden">
+                            <div class="card-header bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center">
+                                <span class="fw-bold small text-warning"><i class="bi bi-bag-heart-fill me-2"></i>已選購與預約項目</span>
+                                <span class="text-white-50 small">共 <?php echo count($cart_items); ?> 項</span>
+                            </div>
+                            <div class="card-body p-3 p-md-4" style="background-color: rgba(22, 24, 27, 0.55);">
+                                <div class="d-flex flex-column gap-2" id="cartItemsWrapper">
+                                    <?php foreach ($cart_items as $ci): ?>
+                                        <div class="border-2 border rounded-3 p-3 bg-light shadow-sm cart-row-item"
+                                            data-cart-id="<?php echo $ci['cart_id']; ?>"
+                                            data-unit-price="<?php echo $ci['unit_price']; ?>">
+                                            <div class="row align-items-center g-2">
+                                                <div class="col-md-6">
+                                                    <span class="badge <?php echo $ci['tag_cls']; ?> mb-1"><?php echo $ci['tag']; ?></span>
+                                                    <h6 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($ci['title']); ?></h6>
+                                                    <?php if (!empty($ci['course_id']) && !empty($sessions_by_course[$ci['course_id']])): ?>
+                                                        <div class="mt-1" style="max-width: 320px;">
+                                                            <select class="form-select form-select-sm select-cart-session" data-cart-id="<?php echo $ci['cart_id']; ?>">
+                                                                <?php foreach ($sessions_by_course[$ci['course_id']] as $opt): ?>
+                                                                    <option value="<?php echo $opt['sess_id']; ?>" <?php echo ((int)$ci['sess_id'] === (int)$opt['sess_id']) ? 'selected' : ''; ?>>
+                                                                        <?php echo htmlspecialchars($opt['label']); ?>
+                                                                    </option>
+                                                                <?php endforeach; ?>
+                                                            </select>
+                                                        </div>
+                                                    <?php else: ?>
+                                                        <small class="text-muted"><?php echo htmlspecialchars($ci['sub_info']); ?></small>
+                                                    <?php endif; ?>
+                                                </div>
+
+                                                <div class="col-6 col-md-3">
+                                                    <?php if ($ci['can_qty']): ?>
+                                                        <div class="input-group input-group-sm" style="max-width: 115px;">
+                                                            <button class="btn btn-outline-secondary btn-qty-minus" type="button">-</button>
+                                                            <input type="text" class="form-control text-center fw-bold input-cart-qty bg-white" value="<?php echo $ci['qty']; ?>" readonly>
+                                                            <button class="btn btn-outline-secondary btn-qty-plus" type="button">+</button>
+                                                        </div>
+                                                    <?php else: ?>
+                                                        <span class="badge bg-white text-dark border">數量：1</span>
+                                                    <?php endif; ?>
+                                                </div>
+
+                                                <div class="col-6 col-md-3 text-end">
+                                                    <div class="fw-bold text-dark fs-6 mb-1">NT$ <span class="row-subtotal"><?php echo number_format($ci['subtotal']); ?></span></div>
+                                                    <button type="button" class="btn btn-link text-danger btn-sm p-0 text-decoration-none btn-remove-cart">
+                                                        <i class="bi bi-trash3 me-1"></i>移除
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ============================================================
+                             區塊 2：結算資訊與金額試算區（獨立白底深框卡片 ＋ 6:6 左右平衡分欄）
+                             ============================================================ -->
+                        <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white overflow-hidden">
+                            <div class="card-header bg-dark text-warning py-2 px-4 fw-bold small">
+                                <i class="bi bi-credit-card-2-front-fill me-2"></i>結帳資料與金額結算
+                            </div>
+                            <div class="card-body p-3 p-md-4">
+                                <form id="formExpressCheckout">
+                                    <div class="row g-4 align-items-stretch">
+
+                                        <!-- 左欄 (col-lg-6)：收件資訊、付款方式與電子發票 -->
+                                        <div class="col-lg-6 d-flex flex-column gap-3">
+                                            <?php if ($has_physical): ?>
+                                                <div class="p-3 bg-light border rounded-3">
+                                                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-truck me-2 text-primary"></i>實體商品收件資訊</h6>
+                                                    <div class="row g-2">
+                                                        <div class="col-6">
+                                                            <label class="form-label small fw-bold">收件人姓名 <span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control form-control-sm" name="receiver_name" value="<?php echo htmlspecialchars($def_name); ?>" required>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="form-label small fw-bold">聯絡電話 <span class="text-danger">*</span></label>
+                                                            <input type="tel" class="form-control form-control-sm" name="receiver_phone" value="<?php echo htmlspecialchars($def_phone); ?>" required>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <label class="form-label small fw-bold">配送地址 <span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control form-control-sm" name="receiver_address" value="<?php echo htmlspecialchars($def_addr); ?>" placeholder="請輸入完整宅配地址" required>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <div class="p-3 bg-light border rounded-3 flex-grow-1 d-flex flex-column justify-content-between">
+                                                <div>
+                                                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-receipt me-2 text-success"></i>付款方式與發票設定</h6>
+                                                    <div class="row g-2 mb-2">
+                                                        <div class="col-6">
+                                                            <label class="form-label small fw-bold text-muted">支付管道</label>
+                                                            <select class="form-select form-select-sm" name="pay_gateway">
+                                                                <option value="ShoplinePayments" selected>SHOPLINE Payments</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="form-label small fw-bold text-muted">付款方式</label>
+                                                            <select class="form-select form-select-sm" name="pay_method">
+                                                                <option value="Credit">信用卡一次付清</option>
+                                                                <option value="Installment">信用卡分期付款</option>
+                                                                <option value="LinePay">LINE Pay</option>
+                                                                <option value="ApplePay">Apple Pay</option>
+                                                                <option value="ATM">ATM 虛擬帳號</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <?php if ($is_einvoice_enabled): ?>
+                                                        <div class="row g-2 mb-2">
+                                                            <div class="col-5">
+                                                                <label class="form-label small fw-bold text-muted">發票類型</label>
+                                                                <select class="form-select form-select-sm" id="selectInvType" name="inv_type">
+                                                                    <option value="1" <?php echo ($def_inv_type === 1) ? 'selected' : ''; ?>>二聯式個人</option>
+                                                                    <option value="2" <?php echo ($def_inv_type === 2) ? 'selected' : ''; ?>>三聯式統編</option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="col-7 <?php echo ($def_inv_type === 2) ? 'd-none' : ''; ?>" id="carrierBox">
+                                                                <label class="form-label small fw-bold text-muted">載具方式</label>
+                                                                <select class="form-select form-select-sm" id="selectCarrierType" name="carrier_type">
+                                                                    <option value="0" <?php echo ($def_carrier_type === 0) ? 'selected' : ''; ?>>會員載具</option>
+                                                                    <option value="1" <?php echo ($def_carrier_type === 1) ? 'selected' : ''; ?>>手機條碼</option>
+                                                                    <option value="2" <?php echo ($def_carrier_type === 2) ? 'selected' : ''; ?>>自然人憑證</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mb-2 <?php echo ($def_inv_type === 2 || $def_carrier_type === 0) ? 'd-none' : ''; ?>" id="carrierCodeBox">
+                                                            <input type="text" class="form-control form-control-sm text-uppercase" id="inputCarrierCode" name="inv_carrier_code"
+                                                                value="<?php echo htmlspecialchars($def_carrier_code); ?>"
+                                                                placeholder="<?php echo ($def_carrier_type === 2) ? '自然人憑證（2碼英文+14碼數字）' : '手機條碼載具（例：/AB12345）'; ?>">
+                                                        </div>
+
+                                                        <div class="row g-2 mb-2 <?php echo ($def_inv_type === 1) ? 'd-none' : ''; ?>" id="companyTaxBox">
+                                                            <div class="col-5">
+                                                                <input type="text" class="form-control form-control-sm" name="inv_tax_id" maxlength="8"
+                                                                    value="<?php echo htmlspecialchars($def_tax_id); ?>" placeholder="8碼統一編號">
+                                                            </div>
+                                                            <div class="col-7">
+                                                                <input type="text" class="form-control form-control-sm" name="inv_company_title"
+                                                                    value="<?php echo htmlspecialchars($def_company_title); ?>" placeholder="公司發票抬頭">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="form-check mb-2">
+                                                            <input class="form-check-input" type="checkbox" id="chkSaveDefaultInv" name="save_default_inv" value="1" checked>
+                                                            <label class="form-check-label small text-muted" for="chkSaveDefaultInv">
+                                                                記憶為常用電子發票設定
+                                                            </label>
+                                                        </div>
+                                                    <?php else: ?>
+                                                        <input type="hidden" name="inv_type" value="0">
+                                                        <input type="hidden" name="carrier_type" value="0">
+                                                        <div class="p-2 mb-2 bg-white rounded border small text-muted">
+                                                            採紙本發票隨貨寄出或免開發票（如需統編請於下方選填）：
+                                                        </div>
+                                                        <div class="row g-2 mb-2">
+                                                            <div class="col-5">
+                                                                <input type="text" class="form-control form-control-sm" name="inv_tax_id" maxlength="8"
+                                                                    value="<?php echo htmlspecialchars($def_tax_id); ?>" placeholder="統一編號（選填）">
+                                                            </div>
+                                                            <div class="col-7">
+                                                                <input type="text" class="form-control form-control-sm" name="inv_company_title"
+                                                                    value="<?php echo htmlspecialchars($def_company_title); ?>" placeholder="公司抬頭（選填）">
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                </div>
+
+                                                <div class="mt-2">
+                                                    <input type="text" class="form-control form-control-sm" name="ord_note" placeholder="訂單備註或預約補充說明（選填）">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 右欄 (col-lg-6)：優惠券與 PTS 折抵 ＋ 結帳金額明細 -->
+                                        <div class="col-lg-6 d-flex flex-column gap-3">
+                                            <div class="p-3 bg-light border rounded-3">
+                                                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-ticket-perforated-fill me-2 text-warning"></i>優惠券與 PTS 折抵</h6>
+                                                <div class="row g-2">
+                                                    <div class="col-7">
+                                                        <label for="selectCheckoutCoupon" class="form-label small fw-bold text-muted mb-1">可用折價券</label>
+                                                        <select class="form-select form-select-sm" id="selectCheckoutCoupon" name="grec_id">
+                                                            <option value="0" data-discount="0">-- 不使用折價券 --</option>
+                                                            <?php foreach ($my_coupons as $cp):
+                                                                $disc_twd = (int)round((float)$cp['gift_discount_usd'] * 32);
+                                                            ?>
+                                                                <option value="<?php echo (int)$cp['grec_id']; ?>" data-discount="<?php echo $disc_twd; ?>">
+                                                                    <?php echo htmlspecialchars($cp['gift_title']); ?>（-NT$ <?php echo number_format($disc_twd); ?>）
                                                                 </option>
                                                             <?php endforeach; ?>
                                                         </select>
                                                     </div>
-                                                <?php else: ?>
-                                                    <small class="text-muted"><?php echo htmlspecialchars($ci['sub_info']); ?></small>
-                                                <?php endif; ?>
+                                                    <div class="col-5">
+                                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                                            <label for="inputUsePts" class="form-label small fw-bold text-muted mb-0">PTS 折抵</label>
+                                                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold" id="btnUseAllPts">全折</button>
+                                                        </div>
+                                                        <input type="number" class="form-control form-control-sm" id="inputUsePts" name="use_pts" min="0" max="<?php echo $member_pts; ?>" value="0" placeholder="0">
+                                                    </div>
+                                                </div>
                                             </div>
 
-                                            <div class="col-6 col-md-3">
-                                                <?php if ($ci['can_qty']): ?>
-                                                    <div class="input-group input-group-sm" style="max-width: 115px;">
-                                                        <button class="btn btn-outline-secondary btn-qty-minus" type="button">-</button>
-                                                        <input type="text" class="form-control text-center fw-bold input-cart-qty" value="<?php echo $ci['qty']; ?>" readonly>
-                                                        <button class="btn btn-outline-secondary btn-qty-plus" type="button">+</button>
+                                            <div class="p-4 rounded-3 bg-dark text-white shadow-sm flex-grow-1 d-flex flex-column justify-content-between" style="border: 1.5px solid #ffc107;">
+                                                <div>
+                                                    <h6 class="fw-bold text-warning border-bottom border-secondary pb-2 mb-3">
+                                                        <i class="bi bi-calculator me-1"></i>結帳金額明細
+                                                    </h6>
+                                                    <div class="d-flex justify-content-between small mb-2">
+                                                        <span class="text-white-50">課程與商品小計</span>
+                                                        <span class="fw-bold">NT$ <span id="summarySubtotal"><?php echo number_format($subtotal_twd); ?></span></span>
                                                     </div>
-                                                <?php else: ?>
-                                                    <span class="badge bg-light text-dark border">數量：1</span>
-                                                <?php endif; ?>
-                                            </div>
-                                            <div class="col-6 col-md-3 text-end">
-                                                <div class="fw-bold text-dark fs-6 mb-1">NT$ <span class="row-subtotal"><?php echo number_format($ci['subtotal']); ?></span></div>
-                                                <button type="button" class="btn btn-link text-danger btn-sm p-0 text-decoration-none btn-remove-cart">
-                                                    <i class="bi bi-trash3 me-1"></i>移除
-                                                </button>
+                                                    <div class="d-flex justify-content-between small mb-2">
+                                                        <span class="text-white-50">優惠券折抵</span>
+                                                        <span class="text-success fw-bold">- NT$ <span id="summaryCoupon">0</span></span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between small mb-3 pb-3 border-bottom border-secondary">
+                                                        <span class="text-white-50">PTS 紅利點數折抵</span>
+                                                        <span class="text-warning fw-bold">- NT$ <span id="summaryPts">0</span></span>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                                        <span class="fw-bold">應付實付總額</span>
+                                                        <span class="fs-3 fw-bold text-warning">NT$ <span id="summaryFinal"><?php echo number_format($subtotal_twd); ?></span></span>
+                                                    </div>
+                                                    <div class="form-check text-start mb-3">
+                                                        <input class="form-check-input" type="checkbox" id="chkAgreeCheckoutTerms" required>
+                                                        <label class="form-check-label small text-white-50" for="chkAgreeCheckoutTerms">
+                                                            我已閱讀並同意 <a href="terms" target="_blank" class="text-warning text-decoration-underline">服務條款</a> 與 <a href="refund" target="_blank" class="text-warning text-decoration-underline">退費政策</a>
+                                                        </label>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-warning text-dark fw-bold w-100 py-2 shadow-sm">
+                                                        <i class="bi bi-lock-fill me-1"></i>確認送出並建立訂單
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
+
                                     </div>
-                                <?php endforeach; ?>
+                                </form>
                             </div>
                         </div>
-                        <!-- 極簡一頁式結帳表單 -->
-                        <form id="formExpressCheckout">
-                            <div class="row g-4">
 
-                                <!-- 左欄：優惠折抵、收件資訊與電子發票 -->
-                                <div class="col-lg-7">
-
-                                    <!-- 1. 優惠券與 PTS 紅利點數折抵 -->
-                                    <div class="p-3 bg-light border rounded-3 mb-3">
-                                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-ticket-perforated-fill me-2 text-warning"></i>優惠券與 PTS 點數折抵</h6>
-                                        <div class="mb-3">
-                                            <label for="selectCheckoutCoupon" class="form-label small fw-bold text-muted">選擇可用折價券</label>
-                                            <select class="form-select form-select-sm" id="selectCheckoutCoupon" name="grec_id">
-                                                <option value="0" data-discount="0">-- 不使用折價券 --</option>
-                                                <?php foreach ($my_coupons as $cp):
-                                                    $disc_twd = (int)round((float)$cp['gift_discount_usd'] * 32);
-                                                ?>
-                                                    <option value="<?php echo (int)$cp['grec_id']; ?>" data-discount="<?php echo $disc_twd; ?>">
-                                                        <?php echo htmlspecialchars($cp['gift_title']); ?>（折抵 NT$ <?php echo number_format($disc_twd); ?>）
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                                <label for="inputUsePts" class="form-label small fw-bold text-muted mb-0">使用 PTS 紅利折抵 (1 PTS = NT$ 1)</label>
-                                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold" id="btnUseAllPts">全額折抵</button>
-                                            </div>
-                                            <input type="number" class="form-control form-control-sm" id="inputUsePts" name="use_pts" min="0" max="<?php echo $member_pts; ?>" value="0" placeholder="輸入欲折抵點數">
-                                        </div>
-                                    </div>
-
-                                    <!-- 2. 實體商品宅配收件資訊（僅當購物車內含實體商品時自動顯示） -->
-                                    <?php if ($has_physical): ?>
-                                        <div class="p-3 bg-light border border-primary-subtle rounded-3 mb-3">
-                                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-truck me-2 text-primary"></i>實體商品收件資訊</h6>
-                                            <div class="row g-2">
-                                                <div class="col-6">
-                                                    <label class="form-label small fw-bold">收件人姓名 <span class="text-danger">*</span></label>
-                                                    <input type="text" class="form-control form-control-sm" name="receiver_name" value="<?php echo htmlspecialchars($def_name); ?>" required>
-                                                </div>
-                                                <div class="col-6">
-                                                    <label class="form-label small fw-bold">聯絡電話 <span class="text-danger">*</span></label>
-                                                    <input type="tel" class="form-control form-control-sm" name="receiver_phone" value="<?php echo htmlspecialchars($def_phone); ?>" required>
-                                                </div>
-                                                <div class="col-12">
-                                                    <label class="form-label small fw-bold">配送地址 <span class="text-danger">*</span></label>
-                                                    <input type="text" class="form-control form-control-sm" name="receiver_address" value="<?php echo htmlspecialchars($def_addr); ?>" placeholder="請輸入完整宅配地址" required>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    <?php endif; ?>
-
-                                    <!-- 3. 付款方式與電子發票設定（自動預填會員預設載具＋記憶設定） -->
-                                    <div class="p-3 bg-light border rounded-3">
-                                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-receipt me-2 text-success"></i>付款方式與電子發票</h6>
-                                        <div class="row g-2 mb-2">
-                                            <div class="col-6">
-                                                <label class="form-label small fw-bold text-muted">線上支付管道</label>
-                                                <select class="form-select form-select-sm" name="pay_gateway">
-                                                    <option value="ShoplinePayments" selected>SHOPLINE Payments 線上金流</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-6">
-                                                <label class="form-label small fw-bold text-muted">付款方式</label>
-                                                <select class="form-select form-select-sm" name="pay_method">
-                                                    <option value="Credit">信用卡一次付清</option>
-                                                    <option value="Installment">信用卡分期付款</option>
-                                                    <option value="LinePay">LINE Pay 行動支付</option>
-                                                    <option value="ApplePay">Apple Pay</option>
-                                                    <option value="ATM">ATM 虛擬帳號轉帳</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <?php if ($is_einvoice_enabled): ?>
-                                            <div class="row g-2 mb-2">
-                                                <div class="col-5">
-                                                    <label class="form-label small fw-bold text-muted">發票類型</label>
-                                                    <select class="form-select form-select-sm" id="selectInvType" name="inv_type">
-                                                        <option value="1" <?php echo ($def_inv_type === 1) ? 'selected' : ''; ?>>二聯式個人電子發票</option>
-                                                        <option value="2" <?php echo ($def_inv_type === 2) ? 'selected' : ''; ?>>三聯式公司統一編號</option>
-                                                    </select>
-                                                </div>
-                                                <div class="col-7 <?php echo ($def_inv_type === 2) ? 'd-none' : ''; ?>" id="carrierBox">
-                                                    <label class="form-label small fw-bold text-muted">載具方式</label>
-                                                    <select class="form-select form-select-sm" id="selectCarrierType" name="carrier_type">
-                                                        <option value="0" <?php echo ($def_carrier_type === 0) ? 'selected' : ''; ?>>會員載具（自動歸戶）</option>
-                                                        <option value="1" <?php echo ($def_carrier_type === 1) ? 'selected' : ''; ?>>手機條碼載具</option>
-                                                        <option value="2" <?php echo ($def_carrier_type === 2) ? 'selected' : ''; ?>>自然人憑證條碼</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-
-                                            <!-- 載具條碼輸入框（選擇手機條碼或自然人憑證時顯示） -->
-                                            <div class="mb-2 <?php echo ($def_inv_type === 2 || $def_carrier_type === 0) ? 'd-none' : ''; ?>" id="carrierCodeBox">
-                                                <input type="text" class="form-control form-control-sm text-uppercase" id="inputCarrierCode" name="inv_carrier_code"
-                                                    value="<?php echo htmlspecialchars($def_carrier_code); ?>"
-                                                    placeholder="<?php echo ($def_carrier_type === 2) ? '請輸入自然人憑證（2碼英文+14碼數字）' : '請輸入手機條碼載具（例：/AB12345）'; ?>">
-                                            </div>
-
-                                            <!-- 三聯式公司統編輸入框 -->
-                                            <div class="row g-2 mb-2 <?php echo ($def_inv_type === 1) ? 'd-none' : ''; ?>" id="companyTaxBox">
-                                                <div class="col-5">
-                                                    <input type="text" class="form-control form-control-sm" name="inv_tax_id" maxlength="8"
-                                                        value="<?php echo htmlspecialchars($def_tax_id); ?>" placeholder="8碼統一編號">
-                                                </div>
-                                                <div class="col-7">
-                                                    <input type="text" class="form-control form-control-sm" name="inv_company_title"
-                                                        value="<?php echo htmlspecialchars($def_company_title); ?>" placeholder="公司發票抬頭">
-                                                </div>
-                                            </div>
-
-                                            <div class="form-check mb-2">
-                                                <input class="form-check-input" type="checkbox" id="chkSaveDefaultInv" name="save_default_inv" value="1" checked>
-                                                <label class="form-check-label small text-muted" for="chkSaveDefaultInv">
-                                                    記憶為我的常用電子發票設定（下次結帳自動帶入）
-                                                </label>
-                                            </div>
-                                        <?php else: ?>
-                                            <!-- 全站已關閉電子發票：改採紙本發票或免開發票 -->
-                                            <input type="hidden" name="inv_type" value="0">
-                                            <input type="hidden" name="carrier_type" value="0">
-                                            <div class="p-2 mb-2 bg-white rounded border small text-muted">
-                                                <i class="bi bi-info-circle-fill text-primary me-1"></i>
-                                                本筆訂單採<strong>紙本發票隨貨寄出或免開發票</strong>（目前未啟用電子發票系統）。如需開立三聯式紙本統編，可於下方選填：
-                                            </div>
-                                            <div class="row g-2 mb-2">
-                                                <div class="col-5">
-                                                    <input type="text" class="form-control form-control-sm" name="inv_tax_id" maxlength="8"
-                                                        value="<?php echo htmlspecialchars($def_tax_id); ?>" placeholder="統一編號（選填）">
-                                                </div>
-                                                <div class="col-7">
-                                                    <input type="text" class="form-control form-control-sm" name="inv_company_title"
-                                                        value="<?php echo htmlspecialchars($def_company_title); ?>" placeholder="公司抬頭（選填）">
-                                                </div>
-                                            </div>
-                                        <?php endif; ?>
-
-
-                                        <div>
-                                            <input type="text" class="form-control form-control-sm" name="ord_note" placeholder="訂單備註或預約補充說明 (選填)">
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <!-- 右欄：金額結算摘要卡片 -->
-                                <div class="col-lg-5">
-                                    <div class="p-4 rounded-3 bg-dark text-white shadow-sm sticky-top" style="top: 100px; border: 1px solid #ffc107;">
-                                        <h6 class="fw-bold text-warning border-bottom border-secondary pb-2 mb-3">
-                                            <i class="bi bi-calculator me-1"></i>結帳金額明細
-                                        </h6>
-                                        <div class="d-flex justify-content-between small mb-2">
-                                            <span class="text-white-50">課程與商品小計</span>
-                                            <span class="fw-bold">NT$ <span id="summarySubtotal"><?php echo number_format($subtotal_twd); ?></span></span>
-                                        </div>
-                                        <div class="d-flex justify-content-between small mb-2">
-                                            <span class="text-white-50">優惠券折抵</span>
-                                            <span class="text-success fw-bold">- NT$ <span id="summaryCoupon">0</span></span>
-                                        </div>
-                                        <div class="d-flex justify-content-between small mb-3 pb-3 border-bottom border-secondary">
-                                            <span class="text-white-50">PTS 紅利點數折抵</span>
-                                            <span class="text-warning fw-bold">- NT$ <span id="summaryPts">0</span></span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-baseline mb-4">
-                                            <span class="fw-bold">應付實付總額</span>
-                                            <span class="fs-3 fw-bold text-warning">NT$ <span id="summaryFinal"><?php echo number_format($subtotal_twd); ?></span></span>
-                                        </div>
-                                        <div class="form-check text-start mb-3">
-                                            <input class="form-check-input" type="checkbox" id="chkAgreeCheckoutTerms" required>
-                                            <label class="form-check-label small text-white-50" for="chkAgreeCheckoutTerms">
-                                                我已詳細閱讀並同意 <a href="terms" target="_blank" class="text-warning text-decoration-underline">服務條款</a> 與 <a href="refund" target="_blank" class="text-warning text-decoration-underline">退費退款政策</a>
-                                            </label>
-                                        </div>
-                                        <button type="submit" class="btn btn-warning text-dark fw-bold w-100 py-2 shadow-sm">
-                                            <i class="bi bi-lock-fill me-1"></i>確認送出並建立訂單
-                                        </button>
-                                        <div class="text-center text-white-50 mt-2" style="font-size: 0.72rem;">
-                                            點擊送出後，課程與預約名額將為您自動保留
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </form>
                     <?php endif; ?>
 
                 </div>
             </div>
         </div>
+
+
+
+
 
     </div>
 </div>

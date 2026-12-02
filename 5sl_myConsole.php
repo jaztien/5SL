@@ -382,14 +382,14 @@ if (is_array($all_merch_rows)) {
             </div>
 
             <!-- ============================================================
-                 區塊 2：近期課程與預約排程（獨立白底深框卡片）
+                 區塊 2：近期課程與預約排程（保留原標題列 ＋ 半透明炭黑 Body）
                  ============================================================ -->
-            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white mb-4 overflow-hidden">
+            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-transparent mb-4 overflow-hidden">
                 <div class="card-header bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center">
                     <span class="fw-bold small text-warning"><i class="bi bi-calendar2-week-fill me-2"></i>近期排程提醒</span>
                     <a href="member/products" class="text-white-50 text-decoration-none small">全部課程 &raquo;</a>
                 </div>
-                <div class="card-body p-3 p-md-4">
+                <div class="card-body p-3 p-md-4" style="background-color: rgba(22, 24, 27, 0.55);">
                     <div class="row g-3">
                         <?php if (empty($upcoming_schedules)): ?>
                             <div class="col-12 d-flex justify-content-between align-items-center p-3 rounded-3 bg-light border">
@@ -409,7 +409,7 @@ if (is_array($all_merch_rows)) {
                                 $pct          = (int)round(($don_les / $tot_les) * 100);
                             ?>
                                 <div class="col-md-6">
-                                    <div class="p-3 rounded-3 border-2 border bg-light h-100 d-flex flex-column justify-content-between">
+                                    <div class="p-3 rounded-3 border-2 border bg-light h-100 d-flex flex-column justify-content-between shadow-sm">
                                         <div>
                                             <div class="d-flex justify-content-between align-items-center mb-2">
                                                 <?php if ($is_consult && !$is_confirmed): ?>
@@ -452,6 +452,7 @@ if (is_array($all_merch_rows)) {
                     </div>
                 </div>
             </div>
+
 
             <!-- ============================================================
                  區塊 3：訊息、收藏與客服工作區（獨立白底深框卡片）

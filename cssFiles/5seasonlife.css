@@ -1176,3 +1176,134 @@ footer.footer-overflow-master h6 {
         padding-bottom: 2px !important;
     }
 }
+/* ==========================================================================
+   18. 會員中心低飽和度靜奢色調與獨立單元明度對比系統
+   ========================================================================== */
+/* 1. 外層底布與純白獨立單元卡（以明度差區隔單元，不靠五顏六色） */
+/*
+.fsl-unit-canvas {
+    background-color: #eaedf1 !important;
+}
+
+.fsl-unit-card {
+    background-color: #ffffff !important;
+    border: 1px solid #c6ccd4 !important;
+    border-left: 7px solid #343a40 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px rgba(18, 22, 28, 0.05) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fsl-unit-card:hover {
+    border-color: #8c95a2 !important;
+    box-shadow: 0 4px 14px rgba(18, 22, 28, 0.09) !important;
+}
+
+.fsl-unit-card.is-highlight {
+    border-left-color: #bfa054 !important;
+}
+
+
+.container:has(.fsl-member-sidebar-panel) .badge.bg-primary,
+.container:has(.fsl-member-sidebar-panel) .badge.bg-info {
+    background-color: #e6ebf0 !important;
+    color: #3b4a5a !important;
+    border: 1px solid #cbd4de !important;
+}
+
+.container:has(.fsl-member-sidebar-panel) .badge.bg-success {
+    background-color: #e5ede8 !important;
+    color: #2f523e !important;
+    border: 1px solid #c5d6cc !important;
+}
+
+.container:has(.fsl-member-sidebar-panel) .badge.bg-warning {
+    background-color: #f3ecd8 !important;
+    color: #5c4b1e !important;
+    border: 1px solid #dfd2b0 !important;
+}
+
+.container:has(.fsl-member-sidebar-panel) .badge.bg-danger {
+    background-color: #f2e4e4 !important;
+    color: #7a3535 !important;
+    border: 1px solid #dec3c3 !important;
+}
+
+.container:has(.fsl-member-sidebar-panel) .badge.bg-secondary {
+    background-color: #eceef1 !important;
+    color: #495057 !important;
+    border: 1px solid #d4d8de !important;
+}
+
+.container:has(.fsl-member-sidebar-panel) .text-primary {
+    color: #3b4a5a !important;
+}
+
+.container:has(.fsl-member-sidebar-panel) .text-success {
+    color: #365945 !important;
+}
+
+.container:has(.fsl-member-sidebar-panel) .text-danger {
+    color: #853d3d !important;
+}
+*/
+/* ==========================================================================
+   18-B. 【備份】會員中心標準正常彩度版（僅保留獨立單元明度對比容器）
+   ========================================================================== */
+/*
+.fsl-unit-canvas {
+    background-color: #eaedf1 !important;
+}
+
+.fsl-unit-card {
+    background-color: #ffffff !important;
+    border: 1px solid #c6ccd4 !important;
+    border-left: 7px solid #212529 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px rgba(18, 22, 28, 0.06) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fsl-unit-card:hover {
+    border-color: #8c95a2 !important;
+    box-shadow: 0 4px 14px rgba(18, 22, 28, 0.1) !important;
+}
+
+.fsl-unit-card.is-highlight {
+    border-left-color: #ffc107 !important;
+}
+*/
+/* ==========================================================================
+   19. 導航與分頁計數 Badge 強制鎖定 1:1 正圓形（保留 0 隱藏規則）
+   ========================================================================== */
+.fsl-member-sidebar-panel .badge.rounded-pill:not([style*="display: none"]):not(.d-none),
+.d-lg-none .badge.rounded-pill:not([style*="display: none"]):not(.d-none),
+.nav-pills .badge.rounded-pill:not([style*="display: none"]):not(.d-none),
+.navbar .badge.rounded-pill:not([style*="display: none"]):not(.d-none) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    aspect-ratio: 1 / 1 !important;
+    min-width: 1.55em !important;
+    height: auto !important;
+    padding: 0.22em !important;
+    line-height: 1 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+}
+/* ==========================================================================
+   20. 頂端導航列頭像滑過選單：強制右緣對齊、往左展開不超出視窗邊框
+   ========================================================================== */
+.fsl-avatar-hover-menu {
+    position: relative !important;
+}
+
+.fsl-avatar-hover-menu > .dropdown-menu {
+    left: auto !important;
+    right: 0 !important;
+    transform: none !important;
+    margin-top: 0.35rem !important;
+    max-width: calc(100vw - 24px) !important;
+}
+
+

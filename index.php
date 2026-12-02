@@ -794,8 +794,15 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                                     </div>
 
                                     <div class="fsl-plan-price-wrap my-3">
-                                        <span class="fsl-plan-currency">NT$</span>
-                                        <span class="fsl-plan-price"><?php echo number_format($price_num); ?></span>
+                                        <?php if ($price_num <= 0): ?>
+                                            <span class="d-inline-block px-4 py-1 rounded-pill border border-warning text-warning fw-bold"
+                                                  style="font-size: 2.1rem; letter-spacing: 3px; background: rgba(255, 193, 7, 0.12); box-shadow: 0 0 18px rgba(255, 193, 7, 0.25); line-height: 1.2;">
+                                                Free
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="fsl-plan-currency">NT$</span>
+                                            <span class="fsl-plan-price"><?php echo number_format($price_num); ?></span>
+                                        <?php endif; ?>
                                         <?php if ($unit_txt !== ''): ?>
                                             <span class="fsl-plan-unit">/ <?php echo htmlspecialchars($unit_txt, ENT_QUOTES, 'UTF-8'); ?></span>
                                         <?php endif; ?>
@@ -1521,7 +1528,8 @@ include_once '5sl_include_footer.php';
             $("#hcModalTypeBadge").text(isConsult ? "一對一顧問預約" : "陪跑與線上課程");
             $("#hcModalTitle").text(info.course_title);
             $("#hcModalBrief").text(info.course_brief);
-            $("#hcModalPrice").text("NT$ " + info.course_cost.toLocaleString());
+            //$("#hcModalPrice").text("NT$ " + info.course_cost.toLocaleString());
+            $("#hcModalPrice").text(info.course_cost <= 0 ? "Free" : ("NT$ " + info.course_cost.toLocaleString()));
             $("#btnHomeConfirmAddCart").html(`<i class="bi bi-check2-circle me-1"></i>${isConsult ? "同意預約並前往結帳" : "同意報名並前往結帳"}`);
 
             const $sel = $("#hcModalSessionSelect").empty();

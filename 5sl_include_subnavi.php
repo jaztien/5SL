@@ -161,22 +161,22 @@ $subnavi_items = [
         </div>
     </div>
 
-    <!-- 可橫向滑動的子分頁膠囊列（最後一顆為安全登出） -->
-    <div class="d-flex gap-2 overflow-auto pb-2" style="scrollbar-width: none;">
+    <!-- 可橫向滑動的子分頁膠囊列（預留 pt-3 px-2 空間，避免 translate-middle 徽章被上緣裁切） -->
+    <div class="d-flex gap-2 overflow-auto pt-3 pb-2 px-2" style="scrollbar-width: none;">
         <?php foreach ($subnavi_items as $item): 
             $is_active   = ($current_page === $item['key']);
-            $badge_val   = 0;
-            $badge_style = 'display: none; font-size: 0.6rem;';
+            $badge_val   = (int)($item['badge_val'] ?? 0);
+            $badge_cls   = $item['badge_cls'] ?? 'bg-danger';
+            $badge_style = ($badge_val > 0) ? 'font-size: 0.62rem;' : 'display: none; font-size: 0.62rem;';
 
-            // 若此項目綁定購物車徽章，且資料庫購物車件數 > 0，直接顯示紅色數字圓標
             if (($item['badge_id'] ?? '') === 'subnaviCartBadge' && !empty($global_cart_count) && $global_cart_count > 0) {
                 $badge_val   = (int)$global_cart_count;
-                $badge_style = 'font-size: 0.6rem;';
+                $badge_style = 'font-size: 0.62rem;';
             }
         ?>
         <a href="<?php echo $item['url']; ?>" class="btn btn-sm text-nowrap fw-bold position-relative <?php echo $is_active ? 'btn-dark text-warning border-warning' : 'btn-outline-secondary bg-white'; ?>">
             <i class="bi <?php echo $item['icon']; ?> me-1"></i><?php echo $item['label']; ?>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill <?php echo $badge_cls; ?>"
                   id="<?php echo $item['badge_id']; ?>_mobile"
                   style="<?php echo $badge_style; ?>">
                 <?php echo $badge_val; ?>

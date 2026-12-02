@@ -33,65 +33,59 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
             <?php include_once '5sl_include_subnavi.php'; ?>
         </div>
 
-        <!-- 右側：獨立分塊、極簡高對比帳號工作區 -->
+        <!-- 右側：帳號身份核心工作視窗（保留外層半透明底卡與頂部標題說明） -->
         <div class="col-md-8 col-lg-9">
+            <div class="card border-0 shadow-sm p-4 p-md-5 bg-white bg-opacity-75 rounded-3 h-100">
+                <div class="card-body p-0">
 
-            <!-- ============================================================
-                 區塊 1：帳號身份頂部狀態卡（獨立黑金卡片）
-                 ============================================================ -->
-            <div class="p-3 p-md-4 rounded-4 text-white mb-4 shadow" style="background: linear-gradient(135deg, #16181b 0%, #262a30 100%); border: 2px solid #ffc107;">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-person-badge fs-4 text-warning"></i>
-                        <h5 class="fw-bold text-white mb-0">帳號身份與安全設定</h5>
+                    <!-- 頁面主標題與說明（完整保留） -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
+                        <div>
+                            <h3 class="fw-bold text-dark mb-1">
+                                <i class="bi bi-person-badge me-2 text-warning"></i>帳號身份與安全設定 (Account & Security)
+                            </h3>
+                            <p class="text-muted small mb-0">管理您的個人基本資料、專屬頭像、社群快速登入與密碼安全。</p>
+                        </div>
+                        <div class="mt-3 mt-md-0">
+                            <span class="badge bg-warning text-dark fw-bold px-3 py-2 shadow-sm">
+                                <i class="bi bi-shield-check me-1"></i><?php echo ((int)($res['mb_status'] ?? 1) === 1) ? '已認證會員' : '資料待完善'; ?>
+                            </span>
+                        </div>
                     </div>
-                    <span class="badge bg-warning text-dark fw-bold px-3 py-2">
-                        <i class="bi bi-shield-check me-1"></i><?php echo ((int)($res['mb_status'] ?? 1) === 1) ? '已認證會員' : '資料待完善'; ?>
-                    </span>
-                </div>
 
-                <?php if ($need_profile_guide): ?>
-                    <div id="profileIncompleteBanner" class="mt-3 pt-3 border-top border-secondary d-flex flex-wrap align-items-center gap-2">
-                        <span class="badge bg-warning text-dark"><i class="bi bi-gift-fill me-1"></i>補齊全欄位贈 100 PTS</span>
-                        <?php foreach ($missing_fields as $mf): ?>
-                            <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"><?php echo htmlspecialchars($mf); ?></span>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-            </div>
+                    <?php if ($need_profile_guide): ?>
+                        <div id="profileIncompleteBanner" class="p-3 rounded-4 bg-white border-2 border-warning shadow-sm mb-4 d-flex flex-wrap align-items-center gap-2">
+                            <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-gift-fill me-1"></i>補齊全欄位贈 100 PTS</span>
+                            <?php foreach ($missing_fields as $mf): ?>
+                                <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"><?php echo htmlspecialchars($mf); ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
 
-            <?php
-            require_once('5sladmin/includeFiles/oauth_config.inc.php');
-            $hasGoogle    = !empty($res['mb_googlesub']);
-            $hasLine      = !empty($res['mb_linesub']);
-            $isLineFriend = ((int)($res['mb_line_friend'] ?? 0) === 1);
-            $lineAddUrl   = (defined('LINE_OA_BASIC_ID') && LINE_OA_BASIC_ID !== '' && LINE_OA_BASIC_ID !== '@您的官方帳號ID')
-                ? ('https://' . 'line.me' . '/R/ti/p/' . rawurlencode(LINE_OA_BASIC_ID))
-                : '5sl_oauth_line.php';
-            ?>
+                    <?php
+                    require_once('5sladmin/includeFiles/oauth_config.inc.php');
+                    $hasGoogle    = !empty($res['mb_googlesub']);
+                    $hasLine      = !empty($res['mb_linesub']);
+                    $isLineFriend = ((int)($res['mb_line_friend'] ?? 0) === 1);
+                    $lineAddUrl   = (defined('LINE_OA_BASIC_ID') && LINE_OA_BASIC_ID !== '' && LINE_OA_BASIC_ID !== '@您的官方帳號ID')
+                        ? ('https://' . 'line.me' . '/R/ti/p/' . rawurlencode(LINE_OA_BASIC_ID))
+                        : '5sl_oauth_line.php';
+                    ?>
 
-            <?php if (!empty($_GET['oauth_ok'])): ?>
-                <div class="alert alert-success small fw-bold py-2 px-3 mb-4 rounded-3">
-                    <i class="bi bi-check-circle-fill me-1"></i>社群帳號狀態已同步
-                </div>
-            <?php elseif (!empty($_GET['oauth_msg'])): ?>
-                <div class="alert alert-danger small fw-bold py-2 px-3 mb-4 rounded-3">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i><?php echo htmlspecialchars($_GET['oauth_msg']); ?>
-                </div>
-            <?php endif; ?>
+                    <?php if (!empty($_GET['oauth_ok'])): ?>
+                        <div class="alert alert-success small fw-bold py-2 px-3 mb-4 rounded-3">
+                            <i class="bi bi-check-circle-fill me-1"></i>社群帳號狀態已同步
+                        </div>
+                    <?php elseif (!empty($_GET['oauth_msg'])): ?>
+                        <div class="alert alert-danger small fw-bold py-2 px-3 mb-4 rounded-3">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i><?php echo htmlspecialchars($_GET['oauth_msg']); ?>
+                        </div>
+                    <?php endif; ?>
 
-            <!-- ============================================================
-                 區塊 2：社群登入與 LINE 官方通知連動（獨立白底深框卡片）
-                 ============================================================ -->
-            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white mb-4 overflow-hidden">
-                <div class="card-header bg-dark text-warning py-2 px-4 fw-bold small">
-                    <i class="bi bi-link-45deg me-1"></i>社群帳號與 LINE 通知連動
-                </div>
-                <div class="card-body p-3 p-md-4">
-                    <div class="row g-3">
-                        <!-- Google -->
+                    <!-- 內層區塊 1：社群帳號與 LINE 通知連動（無外層框線，兩張小卡直接並排） -->
+                    <div class="row g-3 mb-4">
                         <div class="col-md-5">
-                            <div class="p-3 bg-light rounded-3 border h-100 d-flex flex-column justify-content-between gap-3">
+                            <div class="p-3 bg-white rounded-4 border-2 border-dark-subtle border shadow-sm h-100 d-flex flex-column justify-content-between gap-3">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <span class="fw-bold text-dark small"><i class="bi bi-google text-danger me-1"></i>Google 登入</span>
                                     <span class="badge <?php echo $hasGoogle ? 'bg-success' : 'bg-secondary'; ?>"><?php echo $hasGoogle ? '已綁定' : '未綁定'; ?></span>
@@ -104,9 +98,8 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
                             </div>
                         </div>
 
-                        <!-- LINE -->
                         <div class="col-md-7">
-                            <div class="p-3 bg-light rounded-3 border <?php echo ($hasLine && !$isLineFriend) ? 'border-warning border-2' : ''; ?> h-100 d-flex flex-column justify-content-between gap-3">
+                            <div class="p-3 bg-white rounded-4 border-2 <?php echo ($hasLine && !$isLineFriend) ? 'border-warning' : 'border-dark-subtle'; ?> border shadow-sm h-100 d-flex flex-column justify-content-between gap-3">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
                                     <span class="fw-bold text-dark small"><i class="bi bi-chat-fill text-success me-1"></i>LINE 官方通知</span>
                                     <?php if (!$hasLine): ?>
@@ -132,188 +125,184 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- ============================================================
-                 區塊 3：個人資料與密碼安全工作區（獨立白底深框卡片）
-                 ============================================================ -->
-            <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white overflow-hidden">
-                <div class="card-header bg-light border-bottom py-3 px-4">
-                    <div id="accountAlertBox" class="alert d-none align-items-center mb-3 py-2" role="alert">
-                        <i id="accountAlertIcon" class="bi me-2"></i>
-                        <div id="accountAlertMsg" class="small fw-bold"></div>
-                    </div>
 
-                    <ul class="nav nav-pills gap-2" id="accountTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-bold px-3 px-md-4" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile-pane" type="button" role="tab">
-                                <i class="bi bi-person-lines-fill me-1"></i>個人資料
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-bold px-3 px-md-4" id="security-tab" data-bs-toggle="pill" data-bs-target="#security-pane" type="button" role="tab">
-                                <i class="bi bi-key-fill me-1"></i>密碼安全
-                            </button>
-                        </li>
-                    </ul>
-                </div>
+                    <!-- 內層區塊 2：個人資料與密碼安全工作區（獨立白底深框卡片） -->
+                    <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-white overflow-hidden">
+                        <div class="card-header bg-light border-bottom py-3 px-4">
+                            <div id="accountAlertBox" class="alert d-none align-items-center mb-3 py-2" role="alert">
+                                <i id="accountAlertIcon" class="bi me-2"></i>
+                                <div id="accountAlertMsg" class="small fw-bold"></div>
+                            </div>
 
-                <div class="card-body p-3 p-md-4">
-                    <div class="tab-content" id="accountTabContent">
-
-                        <!-- 分頁 1：個人資料維護 -->
-                        <div class="tab-pane fade show active" id="profile-pane" role="tabpanel">
-                            <form id="formUpdateProfile">
-                                <!-- 頭像更換列 -->
-                                <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-4 border">
-                                    <div class="position-relative flex-shrink-0">
-                                        <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" id="profileAvatarPreview" class="rounded-circle border border-2 border-warning" style="width: 76px; height: 76px; object-fit: cover;" alt="頭像">
-                                        <label for="avatarUploadInput" class="btn btn-xs btn-dark text-warning rounded-circle position-absolute bottom-0 end-0" style="width: 26px; height: 26px; padding: 2px; cursor: pointer;">
-                                            <i class="bi bi-camera-fill small"></i>
-                                        </label>
-                                        <input type="file" id="avatarUploadInput" name="avatar" class="d-none" accept="image/png, image/jpeg, image/webp">
-                                    </div>
-                                    <div class="flex-grow-1">
-                                        <div class="fw-bold text-dark small mb-1">個人專屬頭像</div>
-                                        <div class="text-muted mb-2" style="font-size: 0.75rem;">JPG / PNG / WebP（2MB 內）</div>
-                                        <button type="button" class="btn btn-outline-dark btn-sm py-0 px-3" onclick="$('#avatarUploadInput').click();">更換圖片</button>
-                                    </div>
-                                </div>
-
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label for="mb_name" class="form-label small fw-bold text-dark">真實姓名 <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control form-control-sm" id="mb_name" name="mb_name" value="<?php echo isset($res['mb_name']) ? _fn_secure_crypto($res['mb_name'], 'de') : ''; ?>" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold text-dark d-block">性別 <span class="text-danger">*</span></label>
-                                        <div class="btn-group btn-group-sm w-100" role="group">
-                                            <input type="radio" class="btn-check" name="mb_gender" id="mb_gender1" value="M" <?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'M') ? ' checked' : ''; ?>>
-                                            <label class="btn btn-outline-dark" for="mb_gender1">男性</label>
-
-                                            <input type="radio" class="btn-check" name="mb_gender" id="mb_gender2" value="N" <?php echo (!isset($res['mb_gender']) || $res['mb_gender'] == 'N') ? ' checked' : ''; ?>>
-                                            <label class="btn btn-outline-secondary" for="mb_gender2">保密</label>
-
-                                            <input type="radio" class="btn-check" name="mb_gender" id="mb_gender3" value="F" <?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'F') ? ' checked' : ''; ?>>
-                                            <label class="btn btn-outline-dark" for="mb_gender3">女性</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-bold text-muted">登入信箱（不可變更）</label>
-                                        <input type="email" class="form-control form-control-sm bg-light text-muted" value="<?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>" readonly disabled>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="mb_title" class="form-label small fw-bold text-dark">顯示暱稱 <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control form-control-sm" id="mb_title" name="mb_title" value="<?php echo htmlspecialchars($res['mb_title'] ?? ''); ?>" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="mb_cellphone" class="form-label small fw-bold text-dark">行動電話</label>
-                                        <input type="tel" class="form-control form-control-sm" id="mb_cellphone" name="mb_cellphone" value="<?php echo isset($res['mb_cellphone']) ? _fn_secure_crypto($res['mb_cellphone'], 'de') : ''; ?>">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="mb_birth" class="form-label small fw-bold text-dark">出生年月日</label>
-                                        <input type="date" class="form-control form-control-sm" id="mb_birth" name="mb_birth" value="<?php echo $res['mb_birth'] ?? ''; ?>">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="mb_city" class="form-label small fw-bold text-dark">居住城市</label>
-                                        <select class="form-select form-select-sm" id="mb_city" name="mb_city" data-select="city">
-                                            <option value="">-請選擇居住城市-</option>
-                                            <?php
-                                            foreach ($locJS as $key => $value) {
-                                                echo "<option value='" . $value['value'] . "'";
-                                                if (!empty($res['mb_city']) && $res['mb_city'] == $value['value']) echo " selected";
-                                                echo ">" . $value['text'] . "</option>";
-                                            }
-                                            ?>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="mb_district" class="form-label small fw-bold text-dark">行政區劃</label>
-                                        <select class="form-select form-select-sm" id="mb_district" name="mb_district" dist-fromcity="mb_city">
-                                            <?php
-                                            if (!empty($res['mb_city'])) {
-                                                echo "<option value='0'>-請選擇行政區劃-</option>";
-                                                foreach ($locJS[$res['mb_city']]['district'] as $key => $value) {
-                                                    echo "<option value='" . $key . "'";
-                                                    if (!empty($res['mb_district']) && $res['mb_district'] == $key) echo " selected";
-                                                    echo ">" . $value . "</option>";
-                                                }
-                                            }
-                                            ?>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="mb_add" class="form-label small fw-bold text-dark">通訊地址</label>
-                                        <input type="text" class="form-control form-control-sm" id="mb_add" name="mb_add" value="<?php echo isset($res['mb_add']) ? _fn_secure_crypto($res['mb_add'], 'de') : ''; ?>">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="mb_line" class="form-label small fw-bold text-dark">聯絡 LINE ID</label>
-                                        <input type="text" class="form-control form-control-sm" id="mb_line" name="mb_line" value="<?php echo htmlspecialchars($res['mb_line'] ?? ''); ?>">
-                                    </div>
-                                </div>
-
-                                <div class="mt-4 pt-3 border-top text-end">
-                                    <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm px-4 py-2">
-                                        <i class="bi bi-check2-circle me-1"></i>儲存變更
+                            <ul class="nav nav-pills gap-2" id="accountTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active fw-bold px-3 px-md-4" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile-pane" type="button" role="tab">
+                                        <i class="bi bi-person-lines-fill me-1"></i>個人資料
                                     </button>
-                                </div>
-                            </form>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold px-3 px-md-4" id="security-tab" data-bs-toggle="pill" data-bs-target="#security-pane" type="button" role="tab">
+                                        <i class="bi bi-key-fill me-1"></i>密碼安全
+                                    </button>
+                                </li>
+                            </ul>
                         </div>
 
-                        <div class="tab-pane fade" id="security-pane" role="tabpanel">
-                            <div class="row g-4">
-                                <div class="col-lg-7">
-                                    <div class="p-3 p-md-4 border rounded-3 bg-light h-100">
-                                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-shield-lock me-1 text-primary"></i>變更登入密碼</h6>
-                                        <form id="formChangePassword">
-                                            <div class="mb-2">
-                                                <label for="currentPwd" class="form-label small fw-bold">目前密碼 <span class="text-danger">*</span></label>
-                                                <div class="input-group input-group-sm">
-                                                    <input type="password" class="form-control" id="currentPwd" name="current_password" required>
-                                                    <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#currentPwd"><i class="bi bi-eye"></i></button>
-                                                </div>
+                        <div class="card-body p-3 p-md-4">
+                            <div class="tab-content" id="accountTabContent">
+                                <div class="tab-pane fade show active" id="profile-pane" role="tabpanel">
+                                    <form id="formUpdateProfile">
+                                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-4 border">
+                                            <div class="position-relative flex-shrink-0">
+                                                <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" id="profileAvatarPreview" class="rounded-circle border border-2 border-warning" style="width: 72px; height: 72px; object-fit: cover;" alt="頭像">
+                                                <label for="avatarUploadInput" class="btn btn-xs btn-dark text-warning rounded-circle position-absolute bottom-0 end-0" style="width: 24px; height: 24px; padding: 1px; cursor: pointer;">
+                                                    <i class="bi bi-camera-fill small"></i>
+                                                </label>
+                                                <input type="file" id="avatarUploadInput" name="avatar" class="d-none" accept="image/png, image/jpeg, image/webp">
                                             </div>
-                                            <div class="mb-2">
-                                                <label for="newPwd" class="form-label small fw-bold">新密碼（至少 8 碼） <span class="text-danger">*</span></label>
-                                                <div class="input-group input-group-sm">
-                                                    <input type="password" class="form-control" id="newPwd" name="new_password" minlength="8" required>
-                                                    <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#newPwd"><i class="bi bi-eye"></i></button>
-                                                </div>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="confirmNewPwd" class="form-label small fw-bold">確認新密碼 <span class="text-danger">*</span></label>
-                                                <div class="input-group input-group-sm">
-                                                    <input type="password" class="form-control" id="confirmNewPwd" name="confirm_password" minlength="8" required>
-                                                    <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#confirmNewPwd"><i class="bi bi-eye"></i></button>
-                                                </div>
-                                            </div>
-                                            <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm w-100 py-2">確認更新密碼</button>
-                                        </form>
-                                    </div>
-                                </div>
-
-                                <div class="col-lg-5">
-                                    <div class="p-3 p-md-4 border border-warning rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
-                                        <div>
-                                            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-envelope-exclamation-fill text-warning me-1"></i>忘記密碼</h6>
-                                            <div class="p-2 px-3 bg-white rounded border small text-primary fw-bold text-truncate mb-3">
-                                                <?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>
+                                            <div>
+                                                <div class="fw-bold text-dark small mb-1">個人專屬頭像</div>
+                                                <div class="text-muted mb-2" style="font-size: 0.75rem;">JPG / PNG / WebP（2MB 內）</div>
+                                                <button type="button" class="btn btn-outline-dark btn-sm py-0 px-3" onclick="$('#avatarUploadInput').click();">更換圖片</button>
                                             </div>
                                         </div>
-                                        <button type="button" id="btnSendResetPwdMail" class="btn btn-outline-dark fw-bold btn-sm w-100 py-2">
-                                            <i class="bi bi-send me-1"></i>寄送重設連結
-                                        </button>
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label for="mb_name" class="form-label small fw-bold text-dark">真實姓名 <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control form-control-sm" id="mb_name" name="mb_name" value="<?php echo isset($res['mb_name']) ? _fn_secure_crypto($res['mb_name'], 'de') : ''; ?>" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold text-dark d-block">性別 <span class="text-danger">*</span></label>
+                                                <div class="btn-group btn-group-sm w-100" role="group">
+                                                    <input type="radio" class="btn-check" name="mb_gender" id="mb_gender1" value="M" <?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'M') ? ' checked' : ''; ?>>
+                                                    <label class="btn btn-outline-dark" for="mb_gender1">男性</label>
+
+                                                    <input type="radio" class="btn-check" name="mb_gender" id="mb_gender2" value="N" <?php echo (!isset($res['mb_gender']) || $res['mb_gender'] == 'N') ? ' checked' : ''; ?>>
+                                                    <label class="btn btn-outline-secondary" for="mb_gender2">保密</label>
+
+                                                    <input type="radio" class="btn-check" name="mb_gender" id="mb_gender3" value="F" <?php echo (isset($res['mb_gender']) && $res['mb_gender'] == 'F') ? ' checked' : ''; ?>>
+                                                    <label class="btn btn-outline-dark" for="mb_gender3">女性</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold text-muted">登入信箱（不可變更）</label>
+                                                <input type="email" class="form-control form-control-sm bg-light text-muted" value="<?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>" readonly disabled>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="mb_title" class="form-label small fw-bold text-dark">顯示暱稱 <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control form-control-sm" id="mb_title" name="mb_title" value="<?php echo htmlspecialchars($res['mb_title'] ?? ''); ?>" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="mb_cellphone" class="form-label small fw-bold text-dark">行動電話</label>
+                                                <input type="tel" class="form-control form-control-sm" id="mb_cellphone" name="mb_cellphone" value="<?php echo isset($res['mb_cellphone']) ? _fn_secure_crypto($res['mb_cellphone'], 'de') : ''; ?>">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="mb_birth" class="form-label small fw-bold text-dark">出生年月日</label>
+                                                <input type="date" class="form-control form-control-sm" id="mb_birth" name="mb_birth" value="<?php echo $res['mb_birth'] ?? ''; ?>">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="mb_city" class="form-label small fw-bold text-dark">居住城市</label>
+                                                <select class="form-select form-select-sm" id="mb_city" name="mb_city" data-select="city">
+                                                    <option value="">-請選擇居住城市-</option>
+                                                    <?php
+                                                    foreach ($locJS as $key => $value) {
+                                                        echo "<option value='" . $value['value'] . "'";
+                                                        if (!empty($res['mb_city']) && $res['mb_city'] == $value['value']) echo " selected";
+                                                        echo ">" . $value['text'] . "</option>";
+                                                    }
+                                                    ?>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="mb_district" class="form-label small fw-bold text-dark">行政區劃</label>
+                                                <select class="form-select form-select-sm" id="mb_district" name="mb_district" dist-fromcity="mb_city">
+                                                    <?php
+                                                    if (!empty($res['mb_city'])) {
+                                                        echo "<option value='0'>-請選擇行政區劃-</option>";
+                                                        foreach ($locJS[$res['mb_city']]['district'] as $key => $value) {
+                                                            echo "<option value='" . $key . "'";
+                                                            if (!empty($res['mb_district']) && $res['mb_district'] == $key) echo " selected";
+                                                            echo ">" . $value . "</option>";
+                                                        }
+                                                    }
+                                                    ?>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="mb_add" class="form-label small fw-bold text-dark">通訊地址</label>
+                                                <input type="text" class="form-control form-control-sm" id="mb_add" name="mb_add" value="<?php echo isset($res['mb_add']) ? _fn_secure_crypto($res['mb_add'], 'de') : ''; ?>">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="mb_line" class="form-label small fw-bold text-dark">聯絡 LINE ID</label>
+                                                <input type="text" class="form-control form-control-sm" id="mb_line" name="mb_line" value="<?php echo htmlspecialchars($res['mb_line'] ?? ''); ?>">
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-4 pt-3 border-top text-end">
+                                            <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm px-4 py-2">
+                                                <i class="bi bi-check2-circle me-1"></i>儲存變更
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <div class="tab-pane fade" id="security-pane" role="tabpanel">
+                                    <div class="row g-3">
+                                        <div class="col-lg-7">
+                                            <div class="p-3 p-md-4 border rounded-3 bg-light h-100">
+                                                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-shield-lock me-1 text-primary"></i>變更登入密碼</h6>
+                                                <form id="formChangePassword">
+                                                    <div class="mb-2">
+                                                        <label for="currentPwd" class="form-label small fw-bold">目前密碼 <span class="text-danger">*</span></label>
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="password" class="form-control" id="currentPwd" name="current_password" required>
+                                                            <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#currentPwd"><i class="bi bi-eye"></i></button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-2">
+                                                        <label for="newPwd" class="form-label small fw-bold">新密碼（至少 8 碼） <span class="text-danger">*</span></label>
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="password" class="form-control" id="newPwd" name="new_password" minlength="8" required>
+                                                            <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#newPwd"><i class="bi bi-eye"></i></button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label for="confirmNewPwd" class="form-label small fw-bold">確認新密碼 <span class="text-danger">*</span></label>
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="password" class="form-control" id="confirmNewPwd" name="confirm_password" minlength="8" required>
+                                                            <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="#confirmNewPwd"><i class="bi bi-eye"></i></button>
+                                                        </div>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-dark text-warning fw-bold btn-sm w-100 py-2">確認更新密碼</button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-5">
+                                            <div class="p-3 p-md-4 border border-warning rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                                                <div>
+                                                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-envelope-exclamation-fill text-warning me-1"></i>忘記密碼</h6>
+                                                    <div class="p-2 px-3 bg-white rounded border small text-primary fw-bold text-truncate mb-3">
+                                                        <?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>
+                                                    </div>
+                                                </div>
+                                                <button type="button" id="btnSendResetPwdMail" class="btn btn-outline-dark fw-bold btn-sm w-100 py-2">
+                                                    <i class="bi bi-send me-1"></i>寄送重設連結
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
+
                 </div>
             </div>
-
         </div>
+
 
 
 

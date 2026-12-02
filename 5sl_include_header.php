@@ -172,16 +172,16 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
                     
                     <!-- 手機版專用大頭像區塊 -->
-                    <li class="nav-item text-center d-lg-none my-4" id="mobileAvatarZone">
+                    <li class="nav-item text-center d-lg-none my-3" id="mobileAvatarZone">
                         <?php if (isset($_SESSION['mbID'])): ?>
-                            <div class="py-2 border-bottom border-secondary mb-3">
+                            <div class="py-2 border-bottom border-secondary mb-2">
                                 <div class="position-relative d-inline-block mb-2">
                                     <img src="<?php echo _fn_getMemberAvatar($mb_id, true); ?>" class="user-avatar-lg" alt="User Large Avatar">
                                 </div>
                                 <div class="text-white fw-bold small">歡迎回來，<?php echo $_SESSION['mbTitle'] ?? '會員'; ?></div>
                                 <div class="d-flex justify-content-center gap-2 mt-2">
-                                    <a href="myConsole" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.75rem;">主控台</a>
-                                    <a href="myCart" class="btn btn-sm btn-warning text-dark fw-bold py-0 px-2" style="font-size: 0.75rem;">
+                                    <a href="member/console" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.75rem;">主控台</a>
+                                    <a href="member/cart" class="btn btn-sm btn-warning text-dark fw-bold py-0 px-2" style="font-size: 0.75rem;">
                                         購物車 <span class="badge bg-dark text-warning nav-cart-badge <?php echo ($global_cart_count > 0) ? '' : 'd-none'; ?>"><?php echo $global_cart_count; ?></span>
                                     </a>
                                     <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger py-0 px-2 btn-ajax-logout" style="font-size: 0.75rem;">安全登出</a>
@@ -197,6 +197,59 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                         <?php endif; ?>
                     </li>
 
+                    <?php
+                    // 共用會員中心子選單 HTML（手機版與電腦版共用，避免重複維護）
+                    ob_start();
+                    ?>
+                    <li>
+                        <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myConsole') ? 'active' : ''; ?>" href="member/console">
+                            <span><i class="bi bi-grid-1x2 me-2"></i>訊息中心</span>
+                            <?php if ($global_unread_msg > 0): ?><span class="badge rounded-pill bg-danger ms-2"><?php echo $global_unread_msg; ?></span><?php endif; ?>
+                        </a>
+                    </li>
+                    <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="member/account"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
+                    <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="member/products"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
+                    <li>
+                        <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="member/gifts">
+                            <span><i class="bi bi-gift me-2"></i>禮物與點券</span>
+                            <?php if ($pending_gifts > 0): ?><span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_gifts; ?></span><?php endif; ?>
+                        </a>
+                    </li>
+                    <li><a class="dropdown-item <?php echo ($current_page == 'myOrders') ? 'active' : ''; ?>" href="member/orders"><i class="bi bi-receipt-cutoff me-2"></i>我的訂購</a></li>
+                    <li>
+                        <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myQuests') ? 'active' : ''; ?>" href="member/quests">
+                            <span><i class="bi bi-trophy me-2"></i>我的任務</span>
+                            <?php if ($pending_quests > 0): ?><span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_quests; ?></span><?php endif; ?>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider opacity-25"></li>
+                    <li>
+                        <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myCart') ? 'active' : ''; ?>" href="member/cart">
+                            <span><i class="bi bi-cart3 me-2"></i>購物車</span>
+                            <span class="badge rounded-pill bg-danger ms-2 nav-cart-badge <?php echo ($global_cart_count > 0) ? '' : 'd-none'; ?>"><?php echo $global_cart_count; ?></span>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider opacity-25"></li>
+                    <li><a class="dropdown-item text-white fw-bold btn-ajax-logout" href="javascript:void(0);"><i class="bi bi-power me-1"></i>安全登出</a></li>
+                    <?php
+                    $member_dropdown_items_html = ob_get_clean();
+                    ?>
+
+                    <!-- 📱 手機版專用：會員中心排在最上方（避免在最底部展開時超出螢幕下緣） -->
+                    <?php if (isset($_SESSION['mbID'])): ?>
+                        <li class="nav-item dropdown d-lg-none border-bottom border-secondary pb-2 mb-2">
+                            <a class="nav-link dropdown-toggle text-warning fw-bold" href="#" id="memberDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle me-1"></i>會員中心
+                                <span class="badge rounded-pill bg-danger ms-1 <?php echo ($global_todo_count > 0) ? '' : 'd-none'; ?>" style="font-size: 0.65rem;">
+                                    <?php echo ($global_todo_count > 99) ? '99+' : $global_todo_count; ?>
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark shadow-lg border border-secondary border-opacity-50 mb-2">
+                                <?php echo $member_dropdown_items_html; ?>
+                            </ul>
+                        </li>
+                    <?php endif; ?>
+
                     <li class="nav-item"><a class="nav-link <?php echo ($current_page == 'index') ? 'active' : ''; ?>" href="./">首頁</a></li>
                     <li class="nav-item"><a class="nav-link" href="./#coreservices">服務</a></li>
                     <li class="nav-item"><a class="nav-link" href="./#courseinfo">課程</a></li>
@@ -209,48 +262,6 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                             <a class="nav-link <?php echo ($current_page == 'login') ? 'active' : ''; ?>" href="login">登入</a>
                         </li>
                     <?php else: ?>
-                        <!-- 📱 手機版專用：會員中心下拉選單 (d-lg-none) -->
-                        <li class="nav-item dropdown d-lg-none">
-                            <a class="nav-link dropdown-toggle" href="#" id="memberDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                會員中心
-                                <span class="badge rounded-pill bg-danger ms-1 <?php echo ($global_todo_count > 0) ? '' : 'd-none'; ?>" style="font-size: 0.65rem;">
-                                    <?php echo ($global_todo_count > 99) ? '99+' : $global_todo_count; ?>
-                                </span>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-0">
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myConsole') ? 'active' : ''; ?>" href="member/console">
-                                        <span><i class="bi bi-grid-1x2 me-2"></i>訊息中心</span>
-                                        <?php if ($global_unread_msg > 0): ?><span class="badge rounded-pill bg-danger ms-2"><?php echo $global_unread_msg; ?></span><?php endif; ?>
-                                    </a>
-                                </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="member/account"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="member/products"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="member/gifts">
-                                        <span><i class="bi bi-gift me-2"></i>禮物與點券</span>
-                                        <?php if ($pending_gifts > 0): ?><span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_gifts; ?></span><?php endif; ?>
-                                    </a>
-                                </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myOrders') ? 'active' : ''; ?>" href="member/orders"><i class="bi bi-receipt-cutoff me-2"></i>我的訂購</a></li>
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myQuests') ? 'active' : ''; ?>" href="member/quests">
-                                        <span><i class="bi bi-trophy me-2"></i>我的任務</span>
-                                        <?php if ($pending_quests > 0): ?><span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_quests; ?></span><?php endif; ?>
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider opacity-25"></li>
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myCart') ? 'active' : ''; ?>" href="member/cart">
-                                        <span><i class="bi bi-cart3 me-2"></i>購物車</span>
-                                        <span class="badge rounded-pill bg-danger ms-2 nav-cart-badge <?php echo ($global_cart_count > 0) ? '' : 'd-none'; ?>"><?php echo $global_cart_count; ?></span>
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider opacity-25"></li>
-                                <li><a class="dropdown-item text-white fw-bold btn-ajax-logout" href="javascript:void(0);"><i class="bi bi-power me-1"></i>安全登出</a></li>
-                            </ul>
-                        </li>
-
                         <!-- 💻 電腦版專用：最右側圓形小頭像＋待辦總數紅標 (d-none d-lg-block) -->
                         <li class="nav-item dropdown d-none d-lg-block ms-lg-3 fsl-avatar-hover-menu">
                             <a href="member/console" class="d-inline-flex align-items-center text-decoration-none dropdown-toggle text-white" id="userMenu" title="進入會員訊息中心">
@@ -263,49 +274,17 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                                     </span>
                                 </div>
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow-lg border-0" aria-labelledby="userMenu">
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myConsole') ? 'active' : ''; ?>" href="member/console">
-                                        <span><i class="bi bi-grid-1x2 me-2"></i>訊息中心</span>
-                                        <?php if ($global_unread_msg > 0): ?>
-                                            <span class="badge rounded-pill bg-danger ms-2"><?php echo $global_unread_msg; ?></span>
-                                        <?php endif; ?>
-                                    </a>
-                                </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="member/account"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="member/products"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="member/gifts">
-                                        <span><i class="bi bi-gift me-2"></i>禮物與點券</span>
-                                        <?php if ($pending_gifts > 0): ?>
-                                            <span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_gifts; ?></span>
-                                        <?php endif; ?>
-                                    </a>
-                                </li>
-                                <li><a class="dropdown-item <?php echo ($current_page == 'myOrders') ? 'active' : ''; ?>" href="member/orders"><i class="bi bi-receipt-cutoff me-2"></i>我的訂購</a></li>
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myQuests') ? 'active' : ''; ?>" href="member/quests">
-                                        <span><i class="bi bi-trophy me-2"></i>我的任務</span>
-                                        <?php if ($pending_quests > 0): ?>
-                                            <span class="badge rounded-pill bg-warning text-dark ms-2"><?php echo $pending_quests; ?></span>
-                                        <?php endif; ?>
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider opacity-25"></li>
-                                <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myCart') ? 'active' : ''; ?>" href="member/cart">
-                                        <span><i class="bi bi-cart3 me-2"></i>購物車</span>
-                                        <span class="badge rounded-pill bg-danger ms-2 nav-cart-badge <?php echo ($global_cart_count > 0) ? '' : 'd-none'; ?>"><?php echo $global_cart_count; ?></span>
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider opacity-25"></li>
-                                <li><a class="dropdown-item text-white fw-bold btn-ajax-logout" href="javascript:void(0);"><i class="bi bi-power me-1"></i>安全登出</a></li>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow-lg border-0"
+                                aria-labelledby="userMenu"
+                                style="left: auto !important; right: 0 !important; min-width: 215px;">
+                                <?php echo $member_dropdown_items_html; ?>
                             </ul>
                         </li>
                     <?php endif; ?>
 
                 </ul>
             </div>
+
         </div>
     </nav>
 
