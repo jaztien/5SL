@@ -597,8 +597,8 @@ try {
                         $mb_district,
                         $enc_add,
                         $profile_bonus,
-                        $mb_id,
-                        $mb_line
+                        $mb_line,
+                        $mb_id
                     ]);
 
                     $new_pts = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
@@ -626,8 +626,8 @@ try {
                         $mb_city,
                         $mb_district,
                         $enc_add,
-                        $mb_id,
-                        $mb_line
+                        $mb_line,
+                        $mb_id
                     ]);
                 }
 

@@ -42,7 +42,7 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
                         <div>
                             <h3 class="fw-bold text-dark mb-1">
-                                <i class="bi bi-person-badge me-2 text-warning"></i>帳號身份與安全設定 (Account & Security)
+                                <i class="bi bi-person-badge me-2 text-warning"></i>帳號身份與安全設定 <span class="fs-5">(Account & Security)</span>
                             </h3>
                             <p class="text-muted small mb-0">管理您的個人基本資料、專屬頭像、社群快速登入與密碼安全。</p>
                         </div>
@@ -287,6 +287,9 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
                                                     <div class="p-2 px-3 bg-white rounded border small text-primary fw-bold text-truncate mb-3">
                                                         <?php echo isset($res['mb_email']) ? _fn_secure_crypto($res['mb_email'], 'de') : ''; ?>
                                                     </div>
+                                                    <p class="text-muted small mb-3">
+                                                        點擊下方按鈕，系統將寄送密碼重設驗證信至上方註冊信箱，請依信件連結完成設定。
+                                                    </p>
                                                 </div>
                                                 <button type="button" id="btnSendResetPwdMail" class="btn btn-outline-dark fw-bold btn-sm w-100 py-2">
                                                     <i class="bi bi-send me-1"></i>寄送重設連結
