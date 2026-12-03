@@ -328,6 +328,7 @@ switch ($formAcce) {
         }
         echo json_encode($rtn);
     break;
+    
     case "func_ad_imgupdate":////////////////////////////////////////// func_ad_imgupdate 編輯圖像
         $viID = intval($_POST['viID']);
         $srC = $_POST['srC'] ?? '';

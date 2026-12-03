@@ -1,9 +1,10 @@
 <?php
-
+/*
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
-
+*/
+require_once __DIR__ . '/secrets.inc.php';
 ///////////////////////////////system functions/////////////////////////////////////
 //取得客戶端瀏覽器種類
 function _FUN_GET_BROWSER() {}
@@ -51,7 +52,7 @@ function _FUN_WEEK_BIG5($weeK = 0, $fulL = false)
 //返回指定日期(YYYYMMDD)處於特定期間內布林值([起始日],[終止日])
 function _FUN_INDATE($startDATE = '', $endDATE = '')
 {
-	$nowDATE = date('Ymd', CF_NOWTIME);
+	$nowDATE = date('Ymd', time());
 	if (empty($startDATE) == true && empty($endDATE) == true) return true;
 	else {
 		if (!empty($startDATE) && !empty($endDATE)) {
@@ -891,10 +892,11 @@ function _fn_token_verify($uid = '', $key = '', $time = '', $token = '', $skipti
 //************************************ ****************************************//
 function _fn_hash_hmac($str = '')
 {
+	if (!defined('FSL_HMAC_SECRET_KEY')) return $str;
 	$stringHash = hash_hmac(
 		'sha256',
 		$str,
-		'MyCatISaPuppy'
+		FSL_HMAC_SECRET_KEY
 	);
 	return $stringHash ?? $str;
 }
@@ -904,11 +906,11 @@ function _fn_hash_hmac($str = '')
 //----------------_fn_FH_crypto()-- 這個加解密功能準備被取代
 function _fn_FH_crypto($str = '', $crypto = 'de')
 {
-	$passCode = 'eighteenwalnuttrees';
+	if (!defined('FSL_FH_CRYPTO_PASS')) return '';
+	$passCode = FSL_FH_CRYPTO_PASS;
 	$encryptMode = 'AES-256-CBC';
 	$keyCode = substr(hash('sha256', $passCode, true), 0, 32);
-	//$ivCode = chr(112).chr(105).chr(103).chr(103).chr(121).chr(115).chr(101).chr(118).chr(101).chr(114).chr(121).chr(119).chr(104).chr(101).chr(114).chr(101);//piggyseverywhere
-	$ivCode = chr(80) . chr(105) . chr(103) . chr(103) . chr(121) . Chr(84) . Chr(97) . Chr(105) . Chr(108) . Chr(79) . Chr(110) . Chr(77) . Chr(121) . Chr(67) . Chr(97) . Chr(116); //PiggyTailOnMyCat
+	$ivCode = $passCode;
 	if ($crypto == 'de') {
 		$crypted = openssl_decrypt(base64_decode($str), $encryptMode, $keyCode, OPENSSL_RAW_DATA, $ivCode);
 	} else {
@@ -921,25 +923,20 @@ function _fn_FH_crypto($str = '', $crypto = 'de')
 //JazNOTE:每次加密的字串都不同，但是解碼後的字串保持原始是一樣的
 function _fn_secure_crypto($str = '', $action = 'en')
 {
-	$passCode = 'eighteenwalnuttrees';
+	if (!defined('FSL_SECURE_CRYPTO_KEY')) return '';
+	$passCode = FSL_SECURE_CRYPTO_KEY;
 	$encryptMode = 'AES-256-CBC';
-	// 效能優化：金鑰可用單引號，這段維持不變
 	$keyCode = substr(hash('sha256', $passCode, true), 0, 32);
 	if ($action === 'de') {
-		// 先將 Base64 还原為二進位
 		$rawBinary = base64_decode($str);
-		if (strlen($rawBinary) < 32) return ''; // 安全檢查
-		// 前 16 Bytes 是 IV，後面才是真正的密文
+		if (strlen($rawBinary) < 32) return ''; 
 		$ivCode = substr($rawBinary, 0, 16);
 		$ciphertext = substr($rawBinary, 16);
 		$decrypted = openssl_decrypt($ciphertext, $encryptMode, $keyCode, OPENSSL_RAW_DATA, $ivCode);
 		return $decrypted ?: '';
 	} else {
-		//每次都產生全新、隨機、不可預測的 16 Bytes IV
 		$ivCode = openssl_random_pseudo_bytes(16);
-		//執行加密（維持原始二進位輸出）
 		$ciphertext = openssl_encrypt($str, $encryptMode, $keyCode, OPENSSL_RAW_DATA, $ivCode);
-		//將 [16 Bytes IV] + [密文] 拼接後，再一次做 Base64 轉碼存入資料庫
 		return base64_encode($ivCode . $ciphertext);
 	}
 }
