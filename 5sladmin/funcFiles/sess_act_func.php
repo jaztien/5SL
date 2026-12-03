@@ -1,8 +1,8 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
-require_once('../includeFiles/zoom_api.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/zoom_api.inc.php');
 
 header('Content-Type: application/json; charset=utf-8');
 

@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 define('PAGE_MARK', 'PG_DASHBOARD');
 define('PAGE_ITEM', 'ITEM_HOME');
@@ -8,9 +8,9 @@ define('PAGE_OPANEL', 1);
 define('DRAWER_OPANEL', 0);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
-@require_once('../includeFiles/secrets.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
+@require_once(ADMIN_PATH . 'includeFiles/secrets.inc.php');
 
 // =========================================================================
 // 1. 即時在線人數估算（統計近 15 分鐘內活躍會員、管理員與伺服器 Session 檔數）

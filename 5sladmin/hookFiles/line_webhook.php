@@ -1,8 +1,8 @@
 <?php
-require_once('../includeFiles/cli.init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
-require_once('../includeFiles/oauth_config.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/cli.init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/oauth_config.inc.php');
 
 // 1. 讀取 LINE Webhook 原始 JSON 請求並驗證 HMAC-SHA256 簽章
 $rawBody   = file_get_contents('php://input');

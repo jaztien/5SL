@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼，用於 SideBar 開合與頂部操作權限連動
 define('PAGE_MARK', 'PG_COURSE');
@@ -9,8 +9,8 @@ define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $csID = currID;
 $res  = ($csID > 0) ? DB->row("SELECT * FROM fsl_courses WHERE course_id = ? AND course_status != 9", array($csID)) : array();
@@ -24,17 +24,17 @@ $masterCourses = DB->query("SELECT course_id, course_title FROM fsl_courses WHER
 if (!is_array($masterCourses)) $masterCourses = array();
 
 // 課程封面圖片設定（支援子方案繼承主課程封面預覽）
-if (!empty($csID) && file_exists("../uploadFiles/cs/cimg_" . $csID . "_.jpg")) {
+if (!empty($csID) && file_exists(ADMIN_PATH . "uploadFiles/cs/cimg_" . $csID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = '../uploadFiles/cs/cimg_' . $csID . '_.jpg?' . time();
+  $mainimgpath    = ADMIN_PATH . 'uploadFiles/cs/cimg_' . $csID . '_.jpg?' . time();
   $mainimgchk     = 'cimg_' . $csID . '_.jpg';
-} elseif ($parentID > 0 && file_exists("../uploadFiles/cs/cimg_" . $parentID . "_.jpg")) {
+} elseif ($parentID > 0 && file_exists(ADMIN_PATH . "uploadFiles/cs/cimg_" . $parentID . "_.jpg")) {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = '../uploadFiles/cs/cimg_' . $parentID . '_.jpg?' . time();
+  $mainimgpath    = ADMIN_PATH . 'uploadFiles/cs/cimg_' . $parentID . '_.jpg?' . time();
   $mainimgchk     = '';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = '../imageFiles/nopic_400x300.jpg';
+  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_400x300.jpg';
   $mainimgchk     = '';
 }
 

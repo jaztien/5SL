@@ -1,7 +1,7 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -90,7 +90,7 @@ switch ($formAcce) {
     // 處理文章封面圖上傳 (800x500)
     $imgMsg = '';
     if ($targetID > 0 && $imgUp !== '') {
-      $uploadDir = '../uploadFiles/art/';
+      $uploadDir = ADMIN_PATH . 'uploadFiles/art/';
       if (!is_dir($uploadDir)) {
         @mkdir($uploadDir, 0755, true);
       }

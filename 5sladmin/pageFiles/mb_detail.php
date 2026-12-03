@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼，用於 SideBar 開合與頂部操作權限連動
 define('PAGE_MARK', 'PG_MEM');
@@ -9,8 +9,8 @@ define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $mbID = currID;
 $res  = ($mbID > 0) ? DB->row("SELECT * FROM fsl_members WHERE mb_id = ? AND mb_status != 9", array($mbID)) : array();
@@ -22,13 +22,13 @@ $decPhone = (!empty($res['mb_cellphone'])) ? _fn_safe_dec_name($res['mb_cellphon
 $decAddr  = (!empty($res['mb_add']))  ? _fn_safe_dec_name($res['mb_add'])  : '';
 
 // 代表圖像設定
-if (!empty($mbID) && file_exists("../uploadFiles/mb/mbphoto_" . $mbID . "_.jpg")) {
+if (!empty($mbID) && file_exists(ADMIN_PATH . "uploadFiles/mb/mbphoto_" . $mbID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = '../uploadFiles/mb/mbphoto_' . $mbID . '_.jpg?' . time();
+  $mainimgpath    = ADMIN_PATH . 'uploadFiles/mb/mbphoto_' . $mbID . '_.jpg?' . time();
   $mainimgchk = 'mbphoto_' . $mbID . '_.jpg';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = '../imageFiles/nopic_user_200x200.jpg';
+  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
   $mainimgchk = "";
 }
 
@@ -87,8 +87,8 @@ if ($mbID > 0) {
 $levelLabels  = array(1 => '一般會員', 2 => '向光學員', 3 => 'VIP 會員');
 $statusLabels = array(0 => '停權凍結', 1 => '正常啟用', 2 => '待信箱驗證');
 //功能陣列建立，取自JSON檔案
-$mbJS = _fn_getCachedJsonData("../jsonFiles/member.json");
-$locJS = _fn_getCachedJsonData("../jsonFiles/locations.json");
+$mbJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/member.json");
+$locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">

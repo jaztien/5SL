@@ -1,7 +1,7 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -83,7 +83,7 @@ switch ($formAcce) {
     // 處理 6 張商品主圖裁切上傳 (直接檔名 + 索引號 mimg_{id}_{1~6}_.jpg，不寫入資料庫)
     $uploadedCnt = 0;
     if ($targetID > 0 && !empty($slotImages)) {
-      $uploadDir = '../uploadFiles/merch/';
+      $uploadDir = ADMIN_PATH . 'uploadFiles/merch/';
       if (!is_dir($uploadDir)) {
         @mkdir($uploadDir, 0755, true);
       }
@@ -120,7 +120,7 @@ switch ($formAcce) {
       exit();
     }
 
-    $prefix = '../uploadFiles/merch/mimg_' . $merchID . '_' . $slot;
+    $prefix = ADMIN_PATH . 'uploadFiles/merch/mimg_' . $merchID . '_' . $slot;
     foreach (array($prefix . '_.jpg', $prefix . '_thumb.jpg') as $f) {
       if (file_exists($f)) {
         @unlink($f);

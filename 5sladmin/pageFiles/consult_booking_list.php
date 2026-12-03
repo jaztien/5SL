@@ -1,13 +1,13 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 define('PAGE_MARK', 'PG_SCH_CONSULT');
 define('PAGE_ITEM', 'ITEM_SCH');
 define('PAGE_OPANEL', 1); // 1-新增開放諮詢時段
 define('DRAWER_OPANEL', 0);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['token'] ?? '');
 $myAdId    = (int)($_SESSION['SESS_AD_ID'] ?? 0);
@@ -69,7 +69,7 @@ foreach ($allRules as $rl) {
 }
 
 $admins  = DB->query("SELECT ad_id, ad_name FROM fsl_administrator WHERE ad_status = 1 ORDER BY ad_id ASC") ?: [];
-$mbJS    = function_exists('_fn_getCachedJsonData') ? _fn_getCachedJsonData('../jsonFiles/member.json') : [];
+$mbJS    = function_exists('_fn_getCachedJsonData') ? _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/member.json') : [];
 $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' => '向光學員'], 3 => ['title' => 'VIP 會員']];
 ?>
 <!doctype html>

@@ -5,9 +5,9 @@
 //////////////////////////// 2025-01-25 By Jaz Tien ///////////////////////////////
 //////////////////////////// jaztien@gmail.com ////////////////////////////////////
 //-------------------------------------------------------------------------------//
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 //-------------------------------------------------------------------------------//
 //若有 TOKEN 驗證要求時，進行雙重認證。
 
@@ -156,13 +156,13 @@ switch ($formAcce) {
                 $file_array_2 = explode(",", $file_array_1[1]);
                 $fileUp = base64_decode($file_array_2[1]);
                 $newName = 'chatfile_' . $cTimeStamp . '_';
-                $filePath = '../uploadFiles/chat/'.$newName.'.'.$fileExt;
+                $filePath = ADMIN_PATH . 'uploadFiles/chat/'.$newName.'.'.$fileExt;
                 if (file_put_contents($filePath, $fileUp)!==false){
                     chmod($filePath, 0755);
                 }
                 if($messType==1){
                     //---------------- 製作縮圖 ----------------//
-                    $thumbPath = '../uploadFiles/chat/' . $newName . 'thumb.'.$fileExt;
+                    $thumbPath = ADMIN_PATH . 'uploadFiles/chat/' . $newName . 'thumb.'.$fileExt;
                     $toThumb = _fn_image_autothumb($filePath, $thumbPath, 200);
                     if($toThumb){
                         chmod($thumbPath, 0755);
@@ -315,9 +315,9 @@ switch ($formAcce) {
             $getStars = floor($totAVE);
             $getHStar = round($totAVE - $getStars);
             */
-            $chatAvatar = '../imageFiles/nopic_user_64x64.jpg';
-            if (file_exists('../uploadFiles/mb/mbphoto_'.$value['chat_postid'].'_thumb.jpg')) {
-                $chatAvatar = '../uploadFiles/mb/mbphoto_'.$value['chat_postid'].'_thumb.jpg';
+            $chatAvatar = ADMIN_PATH . 'imageFiles/nopic_user_64x64.jpg';
+            if (file_exists(ADMIN_PATH . 'uploadFiles/mb/mbphoto_'.$value['chat_postid'].'_thumb.jpg')) {
+                $chatAvatar = ADMIN_PATH . 'uploadFiles/mb/mbphoto_'.$value['chat_postid'].'_thumb.jpg';
             }
             $getUNread[$key]['chatAvatar'] = $chatAvatar;
             //$postPast = floor((time() - $value['chat_published']) / 3600);

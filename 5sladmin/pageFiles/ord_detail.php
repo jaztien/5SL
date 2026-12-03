@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼（對應左側樹狀導航列與頂部操作面板）
 define('PAGE_MARK', 'PG_ORDER');
@@ -9,8 +9,8 @@ define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $ordID = currID;
 $res   = ($ordID > 0) ? DB->row("

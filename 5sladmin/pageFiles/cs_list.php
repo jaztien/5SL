@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 架構搜尋條件
 $searchText   = isset($_REQUEST['searchText']) ? trim(rawurldecode($_REQUEST['searchText'])) : '';
@@ -31,8 +31,8 @@ define('DRAWER_OPANEL', !empty($searchURI) ? 2 : 1);
 define('EXPORT_OPANEL', 3); // 3-Excel+Print
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 // 組合查詢條件（關聯主課程名稱、梯次數與有效報名學員數）
 $whereSql = " WHERE c.course_status != 9 ";
@@ -164,7 +164,7 @@ $statusMap = array(
                         <?php foreach ($csList as $row):
                           $cid       = (int)$row['course_id'];
                           $pid       = (int)($row['parent_id'] ?? 0);
-                          $coverFile = "../uploadFiles/cs/cimg_" . ($pid > 0 && !file_exists("../uploadFiles/cs/cimg_{$cid}_.jpg") ? $pid : $cid) . "_.jpg";
+                          $coverFile = "../uploadFiles/cs/cimg_" . ($pid > 0 && !file_exists(ADMIN_PATH . "uploadFiles/cs/cimg_{$cid}_.jpg") ? $pid : $cid) . "_.jpg";
                           $coverSrc  = file_exists($coverFile) ? ($coverFile . "?t=" . filemtime($coverFile)) : "../imageFiles/nopic_user_200x200.jpg";
                           $tierKey   = $row['course_tier_class'] ?? 'plan-tier-standard';
                           $sta       = (int)($row['course_status'] ?? 1);

@@ -26,10 +26,10 @@
  *    完美契合主資料庫類別（DB Class）由內部自動補足冒號繫結（:name）之底層脾氣。
  * 
  * 【依賴項目】
- * @see DB (主資料庫操作類別 - pdoSQL.class.php)
+ * @see $db (主資料庫操作類別 - pdoSQL.class.php)
  * @see _fn_getCachedJsonData (共用快取函式 - common.lib.php)
  * 
- * @package    FH-Php\ClassFiles
+ * @package    ClassFiles
  * @author     Jaztien <jaztien@gmail.com>
  * @version    3.0.0 (授權防刷暨 Transaction 完全定案版)
  * @date       2026-08-18

@@ -1,11 +1,11 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 define('PAGE_MARK', 'PG_SYS_OPLOG');
 define('PAGE_ITEM', 'ITEM_SYS');
 define('bkRedir', 1);
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $dict = _fn_get_op_log_dict();
 

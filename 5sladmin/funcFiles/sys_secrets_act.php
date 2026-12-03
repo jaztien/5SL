@@ -1,7 +1,7 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -19,7 +19,7 @@ if (function_exists('_fn_chkToken') && !_fn_chkToken($token)) {
     exit();
 }
 
-$secretFile = __DIR__ . '/../includeFiles/secrets.inc.php';
+$secretFile = ADMIN_PATH . 'includeFiles/secrets.inc.php';
 
 /** 安全解析 secrets.inc.php 內的分組與 define() 常數 */
 function _fn_parse_secrets_file(string $filePath): array {

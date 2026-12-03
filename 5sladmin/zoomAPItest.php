@@ -1,5 +1,5 @@
 <?php
-//require_once('5sladmin/includeFiles/init.inc.php');
+//require_once(ADMIN_PATH . 'includeFiles/init.inc.php');
 //require_once('includeFiles/db.inc.php');
 //require_once('includeFiles/common.lib.php');
 ?>
@@ -119,7 +119,7 @@ if(!isset($_POST['pass'])){
 
 
 
-require_once 'classFiles/ZoomManager.class.php';
+require_once(ADMIN_PATH . 'classFiles/ZoomManager.class.php');
 /*
 Account ID：
 aSV8ksGWQsmT3_0XcLTrng

@@ -28,7 +28,7 @@ if (defined('DB')) {
             $cid = (int)$cr['course_id'];
             $pid = (int)($cr['parent_id'] ?? 0);
             $imgId = ($pid > 0) ? $pid : $cid;
-            $cover_path = './5sladmin/uploadFiles/cs/cimg_' . $imgId . '_.jpg';
+            $cover_path = ADMIN_URL . 'uploadFiles/cs/cimg_' . $imgId . '_.jpg';
             $cover_url  = file_exists($cover_path)
                 ? ($cover_path . '?v=' . filemtime($cover_path))
                 : ('imageFiles/test/' . ((($imgId - 1) % 18) + 1) . '.jpg');
@@ -84,7 +84,7 @@ if (defined('DB')) {
 }
 
 //----------------------------------------------------//
-$geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 
 ?>
 <link rel="stylesheet" href="cssFiles/5sl_mainpage.css">
@@ -651,8 +651,8 @@ $geJS = _fn_getCachedJsonData('5sladmin/jsonFiles/5sl_general.json');
                         $date_fmt  = !empty($row['med_event_date']) ? date('Y.m.d', strtotime($row['med_event_date'])) : '';
 
                         // 優先讀取後台上傳縮圖與主圖 (./5sladmin/uploadFiles/md/mdimg_{id}_thumb.jpg)
-                        $thumb_disk = './5sladmin/uploadFiles/md/mdimg_' . $mid . '_thumb.jpg';
-                        $main_disk  = './5sladmin/uploadFiles/md/mdimg_' . $mid . '_.jpg';
+                        $thumb_disk = ADMIN_URL . 'uploadFiles/md/mdimg_' . $mid . '_thumb.jpg';
+                        $main_disk  = ADMIN_URL . 'uploadFiles/md/mdimg_' . $mid . '_.jpg';
                         $fallback   = 'imageFiles/test/' . ((($mid - 1) % 18) + 1) . '.jpg';
 
                         $thumb_url = file_exists($thumb_disk) ? ($thumb_disk . '?v=' . filemtime($thumb_disk)) : (file_exists($main_disk) ? ($main_disk . '?v=' . filemtime($main_disk)) : $fallback);

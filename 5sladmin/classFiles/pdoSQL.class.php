@@ -357,7 +357,7 @@ class DB
 	public function guard()
 	{
 		if (!class_exists('SecurityGuard')) {
-			$guardFile = DIR . '/SecurityGuard.class.php';
+			$guardFile = __DIR__ . '/SecurityGuard.class.php';
 			if (file_exists($guardFile)) {
 				require_once $guardFile;
 			} else {
@@ -411,7 +411,7 @@ class DB
 	{
 		if (empty($iD)) { return false; }
 		$ar = array();
-		$admJS=_fn_getCachedJsonData("../5sladmin/jsonFiles/adminpage.json");
+		$admJS=_fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/adminpage.json');
 		$authpage = $admJS['sidebar'];
 		$optARR = array();
 		$i=0;
@@ -538,6 +538,7 @@ class DB
 		}
 	}
 	/*-----  發送電子郵件 ---------------------------------**/
+	/*
 	public function doSendEmail($codE='', $markerARR=[], $replaceARR=[], $subJect='', $htmlBody='', $setTo=[], $setCC=[], $setBCC=[])
 	{
 		if(empty($codE) && (empty($subJect) || empty($htmlBody))){
@@ -634,6 +635,7 @@ class DB
 		$mail->Body = $htmlBody;
 		return $mail->send();
 	}
+	*/
 	//-----  會員財務總額計算  -----//
 	public function getTotalPayments($mbID = 0)
 	{
@@ -670,7 +672,7 @@ class DB
  * @param object|null $dbObj      選填資料庫物件（前台傳入 DB，後台留空自動使用 DB 常數）
  * @return array ['available' => int, 'total_earned' => int, 'total_spent' => int, 'last_balance' => int, 'record_count' => int]
  */
-/*
+
 	public function getTotalPoints($mbID = 0)
 	{
 		if(empty($mbID)){ return false; }
@@ -702,7 +704,6 @@ class DB
 		}
 		return array('totalPoints'=>$totalPoints, 'pointIN'=>$pointIN, 'pointOUT'=>$pointOUT, 'totalRedeem'=>$totalRedeem, 'redeemIN'=>$redeemIN, 'redeemOUT'=>$redeemOUT, 'totalFree'=>$totalFree);
 	}
-*/
 	//-----  取得紀錄相關的所屬項目抬頭  -----//
 	public function getIDFORtitle($idforID, $getForInfo=array(), $getFromInfo=array(), $getTypeInfo='')
 	{
@@ -780,7 +781,7 @@ class DB
 		} else {
 			if (!empty($donate) && !empty($donateTo)) {
 				if ($donateTo == 'RS') {
-					$geJS = _fn_getCachedJsonData("../jsonFiles/general.json");
+					$geJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/general.json");
 					$npobanObj = isset($geJS['npoban']) ? $geJS['npoban'] : [];
 					unset($npobanObj['RS']);
 					if (!empty($npobanObj)) {

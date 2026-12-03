@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼
 define('PAGE_MARK', 'PG_ARTI');
@@ -9,8 +9,8 @@ define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $artiID = currID;
 $res    = ($artiID > 0) ? DB->row("SELECT * FROM fsl_articles WHERE arti_id = ? AND arti_status != 9", array($artiID)) : array();
@@ -23,13 +23,13 @@ if (!is_array($courseOptions)) $courseOptions = array();
 if (!is_array($merchOptions))  $merchOptions  = array();
 
 // 封面圖設定 (800x500)
-if (!empty($artiID) && file_exists("../uploadFiles/art/aimg_" . $artiID . "_.jpg")) {
+if (!empty($artiID) && file_exists(ADMIN_PATH . "uploadFiles/art/aimg_" . $artiID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = '../uploadFiles/art/aimg_' . $artiID . '_.jpg?' . time();
+  $mainimgpath    = ADMIN_PATH . 'uploadFiles/art/aimg_' . $artiID . '_.jpg?' . time();
   $mainimgchk     = 'aimg_' . $artiID . '_.jpg';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = '../imageFiles/nopic_user_200x200.jpg';
+  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
   $mainimgchk     = '';
 }
 

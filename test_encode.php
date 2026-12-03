@@ -13,12 +13,11 @@ $conn=sqlsrv_connect($serverName,$connectionInfo);
     } 
 */
 session_start();
-//require_once('../includeFiles/init.inc.php');
-define('DOC_PATH_LAYER', '5sladmin/');
-require_once('./5sladmin/includeFiles/db.inc.php');
-require_once('./5sladmin/includeFiles/common.lib.php');
-//require_once('../5sladmin/classFiles/eRanking.class.php');
-//require_once('../includeFiles/QPay.inc.php');
+
+require_once(ADMIN_URL . 'includeFiles/db.inc.php');
+require_once(ADMIN_URL . 'includeFiles/common.lib.php');
+//require_once(ADMIN_PATH . 'classFiles/eRanking.class.php');
+//require_once(ADMIN_PATH . 'includeFiles/QPay.inc.php');
 //24.949807931325,121.48293524888
 //$str = '0919218661';
 /*
@@ -46,7 +45,7 @@ $prARR2 = json_encode($prARR, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_A
 echo is_array($prARR) ? 'true' : 'false';
 echo '<br>';
 echo is_array($prARR2) ? 'true' : 'false';
-$artiJS = _fn_getCachedJsonData("../jsonFiles/articles.json");
+$artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
 echo '<br>';
 $artiJS = json_encode($artiJS, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 echo is_array($artiJS) ? 'true' : 'false';

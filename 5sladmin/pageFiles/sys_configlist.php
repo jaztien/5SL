@@ -1,19 +1,18 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 //定義本頁面的代碼，用於 SideBar 的開合效果以及本頁面管理權限使用。
 define('PAGE_MARK', 'PG_SYSCONFIG');
 define('PAGE_ITEM', 'ITEM_SYS');
 define('bkRedir', 1);
 //頁面基本功能檔案(必須放置於 PAGE_MARK 定義之後)
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
-
-@require_once('../includeFiles/secrets.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
+@require_once(ADMIN_PATH . 'includeFiles/secrets.inc.php');
 
 // 1. 讀取一般設定檔 5sl_configurations.json 並展平進 $cr
 $cr      = [];
-$jsonCfg = _fn_getCachedJsonData('../jsonFiles/5sl_configurations.json');
+$jsonCfg = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_configurations.json');
 if (is_array($jsonCfg) && !empty($jsonCfg)) {
   $flatCfg = array_merge(...array_values($jsonCfg));
   foreach ($flatCfg as $k => $info) {

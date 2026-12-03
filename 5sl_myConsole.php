@@ -246,7 +246,7 @@ $all_courses_rows = DB->query("SELECT course_id, course_title, course_brief, cou
 if (is_array($all_courses_rows)) {
     foreach ($all_courses_rows as $cr) {
         $cid = (int)$cr['course_id'];
-        $cover_path = './5sladmin/uploadFiles/cs/cimg_' . $cid . '_.jpg';
+        $cover_path = ADMIN_URL . 'uploadFiles/cs/cimg_' . $cid . '_.jpg';
         $cover_url  = file_exists($cover_path)
             ? ($cover_path . '?v=' . filemtime($cover_path))
             : ('imageFiles/test/' . (($cid % 18) + 1) . '.jpg');
@@ -307,7 +307,7 @@ if (is_array($all_merch_rows)) {
         }
 
         // 商品封面主圖（優先讀取 uploadFiles/mc/mimg_{id}_.jpg，無檔案時自動退回預設圖）
-        $m_cover_path = './5sladmin/uploadFiles/mc/mimg_' . $mid . '_.jpg';
+        $m_cover_path = ADMIN_URL . 'uploadFiles/mc/mimg_' . $mid . '_.jpg';
         $m_cover_url  = file_exists($m_cover_path)
             ? ($m_cover_path . '?v=' . filemtime($m_cover_path))
             : ('imageFiles/test/' . ((($mid * 7 + 2) % 18) + 1) . '.jpg');

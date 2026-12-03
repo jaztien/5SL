@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼（歸屬於訊息管理系統 ITEM_MSG / PG_MSG）
 define('PAGE_MARK', 'PG_ROBOT');
@@ -9,8 +9,8 @@ define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $robID = currID;
 $res   = ($robID > 0) ? DB->row("SELECT * FROM fsl_robot WHERE rob_id = ? AND rob_status != 9", array($robID)) : array();

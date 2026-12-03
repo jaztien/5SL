@@ -18,9 +18,9 @@ foreach ($raw_media as $row) {
     $mtype = (int)$row['med_type']; // 1=圖檔, 2=YouTube視訊, 3=聲音檔
 
     // 優先讀取後台上傳的主圖與縮圖 (./5sladmin/uploadFiles/md/mdimg_{id}_.jpg)
-    $thumb_disk = './5sladmin/uploadFiles/md/mdimg_' . $mid . '_thumb.jpg';
-    $main_disk  = './5sladmin/uploadFiles/md/mdimg_' . $mid . '_.jpg';
-    $fallback   = 'imageFiles/test/' . ((($mid - 1) % 18) + 1) . '.jpg';
+    $thumb_disk = ADMIN_URL . 'uploadFiles/md/mdimg_' . $mid . '_thumb.jpg';
+    $main_disk  = ADMIN_URL . 'uploadFiles/md/mdimg_' . $mid . '_.jpg';
+    $fallback   = BASE_URL . 'imageFiles/test/' . ((($mid - 1) % 18) + 1) . '.jpg';
 
     $thumb_url = file_exists($thumb_disk) ? ($thumb_disk . '?v=' . filemtime($thumb_disk)) : (file_exists($main_disk) ? ($main_disk . '?v=' . filemtime($main_disk)) : $fallback);
     $main_url  = file_exists($main_disk)  ? ($main_disk . '?v=' . filemtime($main_disk))   : $thumb_url;

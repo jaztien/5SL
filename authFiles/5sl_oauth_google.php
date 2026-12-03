@@ -1,8 +1,8 @@
 <?php
-require_once('../5sladmin/includeFiles/cli.init.inc.php');
-require_once('../5sladmin/includeFiles/db.inc.php');
-require_once('../5sladmin/includeFiles/common.lib.php');
-require_once('../5sladmin/includeFiles/oauth_config.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/cli.init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/oauth_config.inc.php');
 
 if (GOOGLE_CLIENT_ID === '' || GOOGLE_CLIENT_SECRET === '') {
     exit('尚未設定 Google OAuth Client ID 與 Client Secret，請先至 oauth_config.inc.php 填入憑證！');
@@ -152,7 +152,7 @@ if (!$member) {
 }
 
 // 寫入正式登入 Session（與 5sl_act_member.php 完全一致）
-$mbJS = _fn_getCachedJsonData("5sladmin/jsonFiles/member.json");
+$mbJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/member.json');
 $decEmail = !empty($member['mb_email']) ? _fn_safe_dec_name($member['mb_email']) : $gMail;
 
 $_SESSION['mbID']          = (int)$member['mb_id'];
@@ -164,8 +164,8 @@ $_SESSION['mbEmail']       = $decEmail;
 $_SESSION['buyerCode']     = substr($member['mb_email'], -4);
 $_SESSION['mbPoints']      = (int)($member['mb_points'] ?? 0);
 $_SESSION['mbStatus']      = (int)$member['mb_status'];
-$_SESSION['mbAvatar']      = './5sladmin/uploadFiles/mb/mbphoto_' . $member['mb_id'] . '_.jpg?t=' . time();
-$_SESSION['mbAvatarThumb'] = './5sladmin/uploadFiles/mb/mbphoto_' . $member['mb_id'] . '_thumb.jpg?t=' . time();
+$_SESSION['mbAvatar']      = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $member['mb_id'] . '_.jpg?t=' . time();
+$_SESSION['mbAvatarThumb'] = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $member['mb_id'] . '_thumb.jpg?t=' . time();
 
 if (function_exists('_fn_write_op_log')) {
     _fn_write_op_log(1, 101, ['Google OAuth 登入'], 1, (int)$member['mb_id']);

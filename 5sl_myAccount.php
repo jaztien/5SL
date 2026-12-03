@@ -4,7 +4,7 @@ $current_page = 'myAccount';
 // 引入共用頁首，SESSION 檢查以及操作在 5sl_include_header.php 之內
 include_once '5sl_include_header.php';
 $mb_id = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
-$locJS = _fn_getCachedJsonData('5sladmin/jsonFiles/locations.json');
+$locJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/locations.json');
 $res = DB->row('SELECT * FROM fsl_members WHERE mb_id=?',array($_SESSION['mbID'] ?? 0));
 // 檢查新會員或資料尚未完善者 (mb_status === 2) 目前缺漏哪些指定欄位
 $missing_fields = [];
@@ -19,7 +19,7 @@ if (trim($dec_phone) === '') $missing_fields[] = '行動電話';
 if (empty($res['mb_birth'])) $missing_fields[] = '出生年月日';
 if (empty($res['mb_city']) || empty($res['mb_district'])) $missing_fields[] = '居住城市與行政區';
 //if (trim($dec_add) === '') $missing_fields[] = '聯絡通訊地址';
-if (!file_exists('./5sladmin/uploadFiles/mb/mbphoto_' . $mb_id . '_.jpg')) $missing_fields[] = '個人專屬頭像';
+if (!file_exists(ADMIN_PATH . 'uploadFiles/mb/mbphoto_' . $mb_id . '_.jpg')) $missing_fields[] = '個人專屬頭像';
 
 $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_fields);
 
@@ -63,7 +63,7 @@ $need_profile_guide = ((int)($res['mb_status'] ?? 1) === 2) || !empty($missing_f
                     <?php endif; ?>
 
                     <?php
-                    require_once('5sladmin/includeFiles/oauth_config.inc.php');
+                    require_once(ADMIN_PATH . 'includeFiles/oauth_config.inc.php');
                     $hasGoogle    = !empty($res['mb_googlesub']);
                     $hasLine      = !empty($res['mb_linesub']);
                     $isLineFriend = ((int)($res['mb_line_friend'] ?? 0) === 1);

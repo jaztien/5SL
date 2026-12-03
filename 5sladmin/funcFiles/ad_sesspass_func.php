@@ -5,9 +5,8 @@ session_start();
 //********************* 2026-11-22 By Jaz Tien **************************// 
 //************************ jaztien@gmail.com ****************************//
 //--------------------------------- 外部關聯文件 ---------------------------------//
-define('DOC_PATH_LAYER', '../');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 //-------------------------------------------------------------------------------//
 //若有 TOKEN 驗證要求時，進行雙重認證。
 

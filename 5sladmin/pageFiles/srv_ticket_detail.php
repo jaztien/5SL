@@ -1,14 +1,14 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 define('PAGE_MARK', 'PG_SRV_TICKET');
 define('PAGE_ITEM', 'ITEM_SRV');
 define('PAGE_OPANEL', 0);
 define('DRAWER_OPANEL', 0);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['token'] ?? '');
 $tktID     = (int)($_GET['currID'] ?? 0);
@@ -48,7 +48,7 @@ $replies = DB->query("
 // 載入管理員清單供轉派負責人
 $admins = DB->query("SELECT ad_id, ad_name FROM fsl_administrator WHERE ad_status = 1 ORDER BY ad_id ASC") ?: [];
 
-$geJS = _fn_getCachedJsonData('../jsonFiles/5sl_general.json');
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 //$catLabels = $geJS['svcate'];
 /*
 $catLabels = [

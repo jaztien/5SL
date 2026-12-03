@@ -5,9 +5,9 @@
 //////////////////////////// 2024-08-20 By Jaz Tien ///////////////////////////////
 //////////////////////////// jaztien@gmail.com ////////////////////////////////////
 //-------------------------------------------------------------------------------//
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 //-------------------------------------------------------------------------------//
 //若有 TOKEN 驗證要求時，進行雙重認證。
 
@@ -75,12 +75,12 @@ switch ($formAcce) {
         $setArr['ad_updated'] = '[EXPR]NOW()';
         $up = DB->update('fsl_administrator', $setArr,array('ad_id'=>$adID));
         if($up && $imgUp !== ''){
-            $imgOk = _fn_image_upload($imgUp, '../uploadFiles/ad/adphoto_' . $adID, 800, 600);
+            $imgOk = _fn_image_upload($imgUp, ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $adID, 800, 600);
             if ($imgOk) {
                 $imgMsg = '並同步更新頭像！';
                 if($adID == CF_AD_ID){
-                    $_SESSION['SESS_AD_THUMB'] = 'uploadFiles/ad/adphoto_' . $adID . '_thumb.jpg';
-                    $newUpPhoto = '../uploadFiles/ad/adphoto_' . $adID . '_thumb.jpg';
+                    $_SESSION['SESS_AD_THUMB'] = ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $adID . '_thumb.jpg';
+                    $newUpPhoto = ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $adID . '_thumb.jpg';
                 }
             }
             //$ilog = DB->insSysLogs(51, CF_AD_ID, 2121, '["'.CF_AD_ID.'","'.$adID.'"]');//寫入操作記錄
@@ -126,7 +126,7 @@ switch ($formAcce) {
         //echo json_encode(array('RTN'=>1, 'msgType'=>'error', 'msgStr'=>'HERE！！'));
         //exit();
 
-        $admJS=_fn_getCachedJsonData("../jsonFiles/adminpage.json");
+        $admJS=_fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
         $authpage = $admJS['sidebar'];
         $optARR = array();
         $i=0;
@@ -224,6 +224,7 @@ switch ($formAcce) {
     break;
     case "func_ad_addnew":////////////////////////////////////////// func_ad_addnew 新增管理者資料
         $ar=$arrDatA;
+        $inArr = array();
         $i=0;
         while($i<count($ar)){
             //if($ar[$i]['name']=='comfPass') continue;
@@ -257,10 +258,10 @@ switch ($formAcce) {
                 $image_array_1 = explode(";", $imgUp);
                 $image_array_2 = explode(",", $image_array_1[1]);
                 $imgUp = base64_decode($image_array_2[1]);
-                $imageName = '../uploadFiles/ad/adphoto_' . $ins . '_.jpg';
+                $imageName = ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $ins . '_.jpg';
                 file_put_contents($imageName, $imgUp);
                 if (file_put_contents($imageName, $imgUp) !== false) {
-                    _fn_resize_image($imageName,'../uploadFiles/ad/adphoto_' . $ins . '_thumb.jpg', 100, 100);//製作縮圖
+                    _fn_resize_image($imageName, ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $ins . '_thumb.jpg', 100, 100);//製作縮圖
                 }
             }
             $ilog = DB->insSysLogs(CF_AD_ID,1,2111,'["'.CF_AD_ID.'","'.$ins.'"]');//寫入操作記錄
@@ -291,7 +292,7 @@ switch ($formAcce) {
 			$image_array_2 = explode(",", $image_array_1[1]);
 			$data = base64_decode($image_array_2[1]);
             if(!empty($adID)){
-                $imageName = '../uploadFiles/ad/adphoto_' . $adID . '_.jpg';
+                $imageName = ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $adID . '_.jpg';
                 //$rtn = array('RTN'=>1, 'msgType'=>'success', 'msgStr'=>'XX成功上傳圖像！！', 'upTime'=> time(), 'imgPATH'=> '$imageName'.'?'.time());
                 //echo json_encode($rtn); exit();
                 file_put_contents($imageName, $data);
@@ -299,7 +300,7 @@ switch ($formAcce) {
                 $src = imagecreatefromjpeg($imageName);
                 $thumb = imagecreatetruecolor(100, 100);
                 imagecopyresized($thumb, $src, 0, 0, 0, 0, 100, 100, 400, 400);
-                $thumbName = '../uploadFiles/ad/adphoto_' . $adID . '_thumb.jpg';
+                $thumbName = ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $adID . '_thumb.jpg';
                 imagejpeg($thumb, $thumbName);
                 //---------------- /製作縮圖 ----------------//
             } else {
@@ -363,7 +364,7 @@ switch ($formAcce) {
                 }
                 if(is_uploaded_file($img_path)) {//當成功完成檔案上傳時，這個請求可能是新增檔案或是更新檔案
                     $decodedImage = base64_decode($img_Encoded);
-                    $putReturn = file_put_contents("../uploadFiles/".$fileName, $decodedImage);
+                    $putReturn = file_put_contents(ADMIN_PATH . 'uploadFiles/'.$fileName, $decodedImage);
                     if($putReturn !== false){//當成功完成檔案上傳，且生成檔案於指定資料夾中時
                         if(!empty($viID)){//當這個請求有ID值後送時，更新這個紀錄的資料
                             $up = DB->update('data_vdoimg', array('vi_updated'=>'[EXPR]NOW()', 'vi_name'=>$name, 'vi_alt'=>$alt, 'vi_src'=>$fileName, 'vi_tag'=>$tag), array('vi_id'=>$viID));

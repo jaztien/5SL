@@ -1,8 +1,8 @@
 <?php
-require_once('5sladmin/includeFiles/cli.init.inc.php');
-require_once('5sladmin/includeFiles/db.inc.php');
-require_once('5sladmin/includeFiles/common.lib.php');
-require_once('5sladmin/includeFiles/slp_api.inc.php');
+require_once(__DIR__ . '/5sladmin/includeFiles/cli.init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/slp_api.inc.php');
 
 $mode  = trim((string)($_GET['mode'] ?? 'return'));
 $ordNo = trim((string)($_GET['ord_no'] ?? ''));

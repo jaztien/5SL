@@ -397,7 +397,7 @@ $(document).ready(function() {
     });
     $('#logout').click(function(e) {
         if (!confirm('確定登出系統？！')) return false;
-        window.location.replace("../5sladmin.php");
+        window.location.replace("../login");
     });
 
     // 點擊側邊欄連結時即時切換 Active 樣式
@@ -451,7 +451,7 @@ $(document).ready(function() {
             seconds: countdownSec,
             format: 'h%:m%:s%',
             on_exhausted: function(timer) {
-                window.location.assign("../lockscreen.php?backURI=" + getUrlHex());
+                window.location.assign("../lock?backURI=" + getUrlHex());
             }
         });
         $(timerNode).backward_timer('start');

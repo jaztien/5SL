@@ -8,8 +8,8 @@
  */
 
 // 引入核心 ZoomManager 檔案，以便在 Webhook 中反向呼叫 API 進行權限操作
-require_once('5sladmin/includeFiles/db.inc.php');
-require_once '5sladmin/classFiles/ZoomManager.class.php';
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'classFiles/ZoomManager.class.php');
 
 $getZoomInfo = DB->getConfigVal('','zoom');
 $accountId    = $getZoomInfo['zoom_accountid']['config_value'];

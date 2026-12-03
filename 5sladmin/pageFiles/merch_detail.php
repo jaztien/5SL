@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼（對應左側樹狀導航列與頂部操作面板）
 define('PAGE_MARK', 'PG_MERCH');
@@ -9,8 +9,8 @@ define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $merchID = currID;
 $res     = ($merchID > 0) ? DB->row("SELECT * FROM fsl_merchandise WHERE merch_id = ? AND merch_status != 9", array($merchID)) : array();
@@ -793,7 +793,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
         // 若只是尚未儲存的暫存圖，直接清除畫面即可
         if (pendingSlotImages[slot]) {
           delete pendingSlotImages[slot];
-          $('#merchSlotImg_' + slot).attr('src', '../imageFiles/nopic_200x200.jpg');
+          $('#merchSlotImg_' + slot).attr('src', ADMIN_PATH . 'imageFiles/nopic_200x200.jpg');
           $('#merchSlotBox_' + slot).removeClass('has-img');
           return;
         }
@@ -806,10 +806,10 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) {
-            $('#merchSlotImg_' + slot).attr('src', '../imageFiles/nopic_200x200.jpg');
+            $('#merchSlotImg_' + slot).attr('src', ADMIN_PATH . 'imageFiles/nopic_200x200.jpg');
             $('#merchSlotBox_' + slot).removeClass('has-img');
             $(`.btn-del-merch-img[data-slot="${slot}"]`).remove();
-            if (slot === 1) $('#sideMainCover').attr('src', '../imageFiles/nopic_200x200.jpg');
+            if (slot === 1) $('#sideMainCover').attr('src', ADMIN_PATH . 'imageFiles/nopic_200x200.jpg');
           }
         }, 'json');
       });

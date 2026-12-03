@@ -150,11 +150,24 @@ function _FUN_FILE_BASETITLE($filE)
  * @param string $jsonPath JSON 檔案路徑
  * @param int $maxCacheAge 快取最大存活時間（秒），預設 7 天 (604800 秒)，若 <= 0 則不主動過期
  * @return array 解析後的陣列資料
- * $artiJS = _fn_getCachedJsonData("../jsonFiles/articles.json");
+ * $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
  */
 function _fn_getCachedJsonData($jsonPath, $maxCacheAge = 604800)
 {
 	static $memoryCaches = array();
+
+	// 自動校正相對路徑：若傳入路徑不存在，自動嘗試從 5sladmin/ 與專案根目錄解析
+	if (!file_exists($jsonPath)) {
+		$cleanRel = ltrim(preg_replace('#^(\./|\.\./)+#', '', str_replace('\\', '/', $jsonPath)), '/');
+		$adminTry = dirname(__DIR__) . '/' . $cleanRel;
+		$rootTry  = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 2) . '/') . $cleanRel;
+		if (file_exists($adminTry)) {
+			$jsonPath = $adminTry;
+		} elseif (file_exists($rootTry)) {
+			$jsonPath = $rootTry;
+		}
+	}
+
 	// 1. 記憶體靜態快取檢查
 	if (isset($memoryCaches[$jsonPath])) {
 		return $memoryCaches[$jsonPath];
@@ -1161,25 +1174,17 @@ function _fn_image_autothumb($source_file = '', $dst_dir = '', $longsize = 0, $q
 ////////////////////////////////////////////////////////////////
 function _fn_get_citydistrict($distCode = '')
 {
-	if (empty($distCode)) {
+	if (empty($distCode) || strlen($distCode) != 4) {
 		return false;
-	} else {
-		if (strlen($distCode) != 4) {
-			return false;
-		}
 	}
 
 	$citY = substr($distCode, 0, 2);
-	//$disT = substr($distCode, 2, 2);
-	$locJS = _fn_getCachedJsonData("../jsonFiles/locations.json");
-	$getCityarea = $locJS[$citY]['text'] . $locJS[$citY]['district'][$distCode];
+	$locJS = _fn_getCachedJsonData(dirname(__DIR__) . "/jsonFiles/locations.json");
+	$getCityarea = ($locJS[$citY]['text'] ?? '') . ($locJS[$citY]['district'][$distCode] ?? '');
 
 	return $getCityarea;
 }
 
-
-//Google Map 相關
-//合成完整住址
 function _fn_get_fulladdress($citY = '', $disT = '', $adD = '', $sep = '')
 {
 	$getCityarea = '';
@@ -1203,7 +1208,7 @@ function _fn_get_fulladdress($citY = '', $disT = '', $adD = '', $sep = '')
 		$getOnlyAdd = _fn_tai_2tai($getOnlyAdd);
 	}
 	if (!empty($citY) && !empty($disT)) {
-		$locJS = _fn_getCachedJsonData("../jsonFiles/locations.json");
+		$locJS = _fn_getCachedJsonData(dirname(__DIR__) . "/jsonFiles/locations.json");
 		$getOnlyAdd = str_replace([$locJS[$citY]['text'], $locJS[$citY]['district']], '', $getOnlyAdd);
 		$getCityarea = $locJS[$citY]['text'] . $sep . $locJS[$citY]['district'][$disT];
 		$getFullAdd = $getCityarea . $getOnlyAdd;
@@ -1213,6 +1218,7 @@ function _fn_get_fulladdress($citY = '', $disT = '', $adD = '', $sep = '')
 	}
 	return array("cityarea" => $getCityarea, "addonly" => $getOnlyAdd, "fulladd" => $getFullAdd, "geoadd" => $getGEOAdd);
 }
+
 //將主要地區文字「臺」轉換為簡寫「台」，以統一標準
 function _fn_tai_2tai($str = '')
 {
@@ -1379,7 +1385,8 @@ function _fn_invoice_requestSend($curlData = array())
 //------------------ Export/Import Verification ----------------
 function _fn_csvio_getdata($filE = '', $getAll = false)
 {
-	$fpPath = "../dataFiles/csvio/" . $filE;
+	$fpPath = dirname(__DIR__) . "/dataFiles/csvio/" . ltrim($filE, '/\\');
+	if (!is_file($fpPath)) return false;
 	$fpFsize = filesize($fpPath) + 1;
 	$fpInfo = array();
 	if (($handle = fopen($fpPath, "r")) !== FALSE) {
@@ -1546,15 +1553,16 @@ function _fn_upload_multi($attachARR = null, $basePath = '', $imgBase = '', $fle
 	);
 }
 //--------------- _fn_upload_multi 多圖像檔案上傳函式（課程商品管理使用） --------------
-function _fn_upload_avatar($imgUp = null, $currID = 0, $upPath = '', $thumbSize = [400, 300], $tinySize = [120, 90])
+function _fn_upload_avatar($imgUp = null, $currID = 0, $upPath = '', $thumbSize = [128, 128], $tinySize = [64, 64])
 {
 	if (empty($imgUp) || empty($currID) || empty($upPath)) {
 		return array('imgUpRtn' => false, 'imgUpDes' => '遺失重要傳遞值，操作失敗', 'newUpPhoto' => '');
 	}
-	$basePath = '../uploadFiles/' . $upPath . $currID;
-	$origPath = $basePath . '_.jpg';
-	$thumbPath = $basePath . '_thumb.jpg';
-	$tinyPath = $basePath . '_tiny.jpg';
+	$cleanSub  = ltrim($upPath, '/\\') . $currID;
+	$diskBase  = dirname(__DIR__) . '/uploadFiles/' . $cleanSub;
+	$origPath  = $diskBase . '_.jpg';
+	$thumbPath = $diskBase . '_thumb.jpg';
+	$tinyPath  = $diskBase . '_tiny.jpg';
 	$newUpPhoto = '';
 	$imgUpRtn = false;
 	$imgUpDes = '';
@@ -1566,21 +1574,18 @@ function _fn_upload_avatar($imgUp = null, $currID = 0, $upPath = '', $thumbSize 
 		) {
 			$imgUpRtn = true;
 			$imgUpDes = ',並成功刪除圖像';
-			if ($basePath === '../uploadFiles/ad/adphoto_' . CF_AD_ID) {
+			if ($cleanSub === 'ad/adphoto_' . CF_AD_ID) {
 				$_SESSION['SESS_AD_THUMB'] = 'imageFiles/nopic_user_128x128.jpg';
-				$newUpPhoto = '../imageFiles/nopic_user_200x200.jpg';
+				$newUpPhoto = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
 			}
 		}
 	} else {
 		$image_array_1 = explode(";", $imgUp);
 		$image_array_2 = explode(",", $image_array_1[1]);
 		$imgUp = base64_decode($image_array_2[1]);
-		//$imageName = $origPath;
 		if (file_put_contents($origPath, $imgUp) !== false) {
 			chmod($origPath, 0755);
 		}
-		//---------------- 製作縮圖 ----------------//
-		//$thumbName = $thumbPath;
 		$toThumb = _fn_resize_crop($origPath, $thumbPath, $thumbSize[0], $thumbSize[1]);
 		if ($toThumb) {
 			chmod($thumbPath, 0755);
@@ -1589,13 +1594,12 @@ function _fn_upload_avatar($imgUp = null, $currID = 0, $upPath = '', $thumbSize 
 				chmod($tinyPath, 0755);
 				$imgUpRtn = true;
 				$imgUpDes = ',並成功上傳圖像且製作縮圖成功';
-				$newUpPhoto = $thumbPath;
+				$newUpPhoto = (defined('ADMIN_URL') ? ADMIN_URL : '../') . 'uploadFiles/' . $cleanSub . '_thumb.jpg';
 			}
 		}
 	}
 	return array('imgUpRtn' => $imgUpRtn, 'imgUpDes' => $imgUpDes, 'newUpPhoto' => $newUpPhoto);
 }
-
 
 /////////////////////////////// Email Sending /////////////////////////////////////
 function _fn_email_sending($subJect = '', $htmlBody = '', $setTo = [], $setCC = [], $setBCC = [], $markerARR = [], $replaceARR = [])
@@ -1692,7 +1696,7 @@ function _fn_mblevel_status($mbLevel = 0, $pointIN = 0)
 	if (empty($mbLevel)) {
 		return false;
 	}
-	$geJS = _fn_getCachedJsonData("../jsonFiles/member.json");
+	$geJS = _fn_getCachedJsonData(dirname(__DIR__) . "/jsonFiles/member.json");
 	$needUpdate = 0;
 	$newLevel = $mbLevel;
 	$nextIDX = $mbLevel < 5 ? intval($mbLevel + 1) : 5;

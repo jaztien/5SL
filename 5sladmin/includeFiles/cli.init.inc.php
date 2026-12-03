@@ -6,7 +6,9 @@ ini_set('display_errors', 1);
 // 🌐 全站自適應路徑與網址定義（自動相容開發機 /5SL/ 與正式機根目錄）
 // ==========================================================================
 if (!defined('ROOT_PATH')) {
-    define('ROOT_PATH', rtrim(str_replace('\\', '/', dirname(__DIR__)), '/') . '/');
+    $parentDir   = rtrim(str_replace('\\', '/', dirname(__DIR__)), '/');
+    $projRootDir = (basename($parentDir) === '5sladmin') ? dirname($parentDir) : $parentDir;
+    define('ROOT_PATH', $projRootDir . '/');
 }
 if (!defined('ADMIN_PATH')) {
     define('ADMIN_PATH', ROOT_PATH . '5sladmin/');

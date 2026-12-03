@@ -142,7 +142,7 @@ if ($rowData && $schema) {
     }
 
     // 自動搜尋對應主圖像（優先原圖 _.jpg -> 縮圖 _thumb.jpg -> 編號1主圖 _1_.jpg）
-    $imgBaseDir = './5sladmin/uploadFiles/' . $schema['img_dir'] . '/' . $schema['img_prefix'] . $recordId;
+    $imgBaseDir = ADMIN_URL . 'uploadFiles/' . $schema['img_dir'] . '/' . $schema['img_prefix'] . $recordId;
     $candidates = [
         $imgBaseDir . '_.jpg',
         $imgBaseDir . '_thumb.jpg',

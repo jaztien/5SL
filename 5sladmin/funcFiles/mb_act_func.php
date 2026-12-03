@@ -1,7 +1,7 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -77,7 +77,7 @@ switch ($formAcce) {
     }
 
     if ($res && $imgUp !== '') {
-      $img = _fn_image_upload($imgUp, '../uploadFiles/mb/mbphoto_'.$mbID, 400, 400);
+      $img = _fn_image_upload($imgUp, ADMIN_PATH . 'uploadFiles/mb/mbphoto_'.$mbID, 400, 400);
       if($img){
         $imgmsg = '並且成功更新頭像！！';
       }

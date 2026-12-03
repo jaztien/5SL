@@ -174,7 +174,7 @@ foreach ($raw_resources as $rr) {
     }
 
     // 封面縮圖路徑（優先讀取 ./5sladmin/uploadFiles/re/reimg_{id}_thumb.jpg）
-    $cover_url = './5sladmin/uploadFiles/re/reimg_' . $rid . '_thumb.jpg';
+    $cover_url = ADMIN_URL . 'uploadFiles/re/reimg_' . $rid . '_thumb.jpg';
     if (!file_exists($cover_url)) {
         if ($rtype === 4 && preg_match('/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/', (string)$rr['res_media_url'], $ym)) {
             $yt_id     = $ym[1];

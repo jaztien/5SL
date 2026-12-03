@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼（對應左側樹狀導航列與頂部操作面板）
 define('PAGE_MARK', 'PG_GIFT');
@@ -9,8 +9,8 @@ define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
 
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $giftID = currID;
 $res    = ($giftID > 0) ? DB->row("SELECT * FROM fsl_gifts WHERE gift_id = ? AND gift_status != 9", array($giftID)) : array();
@@ -29,13 +29,13 @@ $merchOptions = DB->query("
 if (!is_array($merchOptions)) $merchOptions = array();
 
 // 展示圖設定
-if (!empty($giftID) && file_exists("../uploadFiles/gift/gimg_" . $giftID . "_.jpg")) {
+if (!empty($giftID) && file_exists(ADMIN_PATH . "uploadFiles/gift/gimg_" . $giftID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = '../uploadFiles/gift/gimg_' . $giftID . '_.jpg?' . time();
+  $mainimgpath    = ADMIN_PATH . 'uploadFiles/gift/gimg_' . $giftID . '_.jpg?' . time();
   $mainimgchk     = 'gimg_' . $giftID . '_.jpg';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = '../imageFiles/nopic_user_200x200.jpg';
+  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
   $mainimgchk     = '';
 }
 

@@ -4,9 +4,9 @@
 //////////////////////////// 2023-02-05 By Jaz Tien ///////////////////////////////
 //////////////////////////// jaztien@gmail.com ////////////////////////////////////
 //-------------------------------------------------------------------------------//
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 //-------------------------------------------------------------------------------//
 
 if (!isset($_POST['arrDatA']) || empty($_POST['formAcce'])) {
@@ -379,7 +379,7 @@ switch ($formAcce) {
             echo json_encode(array('RTN' => 0, 'msgType' => 'error', 'msgStr' => '遺失必要傳遞值，同步校正操作失敗！請聯絡相關管理人員！！'));
             exit();
         }
-        $geJS = _fn_getCachedJsonData("../jsonFiles/general.json");
+        $geJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/general.json");
         $geJSfor = $geJS['idfor'][$forVal] ?? null;
         $toTable = $geJSfor['table'] ?? '';
         $getPreCol = $geJSfor['precol'] ?? '';
@@ -464,7 +464,7 @@ switch ($formAcce) {
             $updateArray[$getRateTop] = $rateRes['totalSum'];
             $updateArray[$getRateBottom] = $newTotalCount;
             $newDataStr = '';
-            require_once('../classFiles/eRanking.class.php');
+            require_once(ADMIN_PATH . 'classFiles/eRanking.class.php');
             if ($rateMode == 1) {
                 $getS1Col       = $getPreCol . 's1';
                 $getS2Col       = $getPreCol . 's2';

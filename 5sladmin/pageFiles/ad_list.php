@@ -1,6 +1,6 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 //架構搜尋條件(以搜尋條件架構搜尋表格，以及URI傳遞值字串)
 $searchText = isset($_REQUEST['searchText']) ? rawurldecode($_REQUEST['searchText']) : '';
 //$searchxxxx = isset($_REQUEST['searchxxxx']) ? $_REQUEST['searchxxxx'] : '';
@@ -25,10 +25,10 @@ define('EXPORT_OPANEL', 3); //1-Excel；2-PDF；3-Excel+Print；
 define('bkRedir', 1);
 
 //頁面基本功能檔案(必須放置於 PAGE_MARK 定義之後)
-require_once('../includeFiles/page.basic.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 //功能陣列建立，取自JSON檔案
-$adJS = _fn_getCachedJsonData("../jsonFiles/administrator.json");
+$adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
 
 ?>
 <!DOCTYPE html>

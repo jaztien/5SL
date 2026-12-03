@@ -1,7 +1,7 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -112,11 +112,11 @@ switch ($formAcce) {
     $imgMsg = '';
     if ($targetID > 0 && $imgUp !== '') {
       /*
-      if (!is_dir('../uploadFiles/cs/')) {
-        @mkdir('../uploadFiles/cs/', 0755, true);
+      if (!is_dir(ADMIN_PATH . 'uploadFiles/cs/')) {
+        @mkdir(ADMIN_PATH . 'uploadFiles/cs/', 0755, true);
       }
         */
-      $imgOk = _fn_image_upload($imgUp, '../uploadFiles/cs/cimg_' . $targetID, 800, 600);
+      $imgOk = _fn_image_upload($imgUp, ADMIN_PATH . 'uploadFiles/cs/cimg_' . $targetID, 800, 600);
       if ($imgOk) {
         $imgMsg = '並同步更新封面圖！';
       }

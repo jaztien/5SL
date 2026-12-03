@@ -1,7 +1,7 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 // iFrame內部網頁解析
 $iFrameURI = isset($_GET['backURI']) ? $_GET['backURI'] : '';
@@ -110,7 +110,7 @@ $leafBadges = array(
 
 
 /* [*] TreeMenu 左側選單佈局，自動注入子分類 Badge 並向上加總至主分類 ------------ */
-$admJS   = _fn_getCachedJsonData("../jsonFiles/adminpage.json");
+$admJS   = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
 $sidebar = $admJS['sidebar'] ?? array();
 
 foreach ($sidebar as $i => &$lv1) {
@@ -351,12 +351,12 @@ unset($lv1);
           <!-- 管理者功能選單 -->
           <li class="nav-item dropdown">
             <a class="nav-link" data-bs-toggle="dropdown" href="#">
-              <img src="<?php echo DOC_PATH_LAYER.$_SESSION['SESS_AD_THUMB'].'?t='.time(); ?>" width="30" height="30" class="rounded-circle shadow-sm adTopNaviPhoto" style="margin-top: -6px;">
+              <img src="<?php echo $_SESSION['SESS_AD_THUMB'].'?t='.time(); ?>" width="30" height="30" class="rounded-circle shadow-sm adTopNaviPhoto" style="margin-top: -6px;">
             </a>
             <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
               <div class="text-center pt-2">管理執行者</div>
               <div class="image mt-2 text-center">
-                <img src="<?php echo DOC_PATH_LAYER.$_SESSION['SESS_AD_THUMB'].'?t='.time(); ?>" width="80" height="80" class="rounded-circle shadow adTopNaviPhoto">
+                <img src="<?php echo $_SESSION['SESS_AD_THUMB'].'?t='.time(); ?>" width="80" height="80" class="rounded-circle shadow adTopNaviPhoto">
               </div>
               <span class="dropdown-header text-center d-block"><?php echo $_SESSION['SESS_AD_NICK']; ?></span>
               <div class="dropdown-divider"></div>

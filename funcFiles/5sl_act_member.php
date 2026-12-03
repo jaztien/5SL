@@ -1,7 +1,8 @@
 <?php
-require_once('../5sladmin/includeFiles/cli.init.inc.php');
-require_once('../5sladmin/includeFiles/db.inc.php');
-require_once('../5sladmin/includeFiles/common.lib.php');
+$frontInit = dirname(__DIR__) . '/includeFiles/cli.init.inc.php';
+require_once file_exists($frontInit) ? $frontInit : (dirname(__DIR__) . '/5sladmin/includeFiles/cli.init.inc.php');
+require_once ADMIN_PATH . 'includeFiles/db.inc.php';
+require_once ADMIN_PATH . 'includeFiles/common.lib.php';
 //////////////////////////////////////////////////////////////////////////////////
 //-------------------------------- 基礎傳遞值篩查 --------------------------------//
 //////////////////////////////////////////////////////////////////////////////////
@@ -151,7 +152,7 @@ try {
                 $mergeStr   = $res['mb_id'] . '|' . $deTokenAccount . '|' . $expireTime;
                 $enTokenStr = _fn_secure_crypto($mergeStr);
 
-                $mbJS      = _fn_getCachedJsonData("../5sladmin/jsonFiles/member.json");
+                $mbJS      = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/member.json");
                 $buyerCode = substr($deTokenAccount, -4);
 
                 // 步驟 E：寫入完整正式登入 Session（mb_status=2 資料待完善之會員亦可正常登入並被引導補齊資料）
@@ -164,8 +165,8 @@ try {
                 $_SESSION['buyerCode']     = $buyerCode;
                 $_SESSION['mbPoints']      = $nowPoints;
                 $_SESSION['mbStatus']      = (int)$res['mb_status'];
-                $_SESSION['mbAvatar']      = './5sladmin/uploadFiles/mb/mbphoto_' . $res['mb_id'] . '_.jpg?t=' . time();
-                $_SESSION['mbAvatarThumb'] = './5sladmin/uploadFiles/mb/mbphoto_' . $res['mb_id'] . '_thumb.jpg?t=' . time();
+                $_SESSION['mbAvatar']      = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $res['mb_id'] . '_.jpg?t=' . time();
+                $_SESSION['mbAvatarThumb'] = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $res['mb_id'] . '_thumb.jpg?t=' . time();
 
                 $from3rd = !empty($toTable) ? ($toTable === 'mb_linesub' ? 'Line 登入' : 'Google 登入') : '第三方登入';
                 $Note3rd = '會員 ' . $res['mb_title'] . ' 登入成功';
@@ -308,8 +309,7 @@ try {
 
                 // 6. 組合信箱驗證連結並寄發認證信
                 $scheme    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-                $baseDir   = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/\\');
-                $verifyUrl = $scheme . $_SERVER['HTTP_HOST'] . $baseDir . '/5sl_verify_email.php?token=' . $verifyToken;
+                $verifyUrl = $scheme . $_SERVER['HTTP_HOST'] . BASE_URL . '5sl_verify_email.php?token=' . $verifyToken;
 
                 $subject = "【Fifth Season Life 人生第五季】會員帳號電子信箱驗證信（識別碼：{$acsCode}）";
                 $body    = "親愛的 {$getTitle} 您好：\n\n"
@@ -507,7 +507,7 @@ try {
                 $src_x     = (int)floor(($src_w - $crop_size) / 2);
                 $src_y     = (int)floor(($src_h - $crop_size) / 2);
 
-                $upload_dir = '../5sladmin/uploadFiles/mb/';
+                $upload_dir = ADMIN_PATH . 'uploadFiles/mb/';
                 if (!is_dir($upload_dir)) {
                     mkdir($upload_dir, 0755, true);
                 }
@@ -557,7 +557,7 @@ try {
             ];
 
             // 檢查伺服器是否已存有該會員的專屬大頭貼（包含本次剛上傳裁切或先前已上傳）
-            $avatar_disk_path = '../5sladmin/uploadFiles/mb/mbphoto_' . $mb_id . '_.jpg';
+            $avatar_disk_path = ADMIN_PATH . 'uploadFiles/mb/mbphoto_' . $mb_id . '_.jpg';
             $has_avatar       = ($main_photo_name !== null) || file_exists($avatar_disk_path);
 
             $is_all_filled = $has_avatar;
@@ -638,8 +638,8 @@ try {
             }
 
             if ($main_photo_name !== null) {
-                $_SESSION['mbAvatar']      = './5sladmin/uploadFiles/mb/' . $main_photo_name . '?t=' . time();
-                $_SESSION['mbAvatarThumb'] = './5sladmin/uploadFiles/mb/' . $thumb_photo_name . '?t=' . time();
+                $_SESSION['mbAvatar']      = ADMIN_URL . 'uploadFiles/mb/' . $main_photo_name . '?t=' . time();
+                $_SESSION['mbAvatarThumb'] = ADMIN_URL . 'uploadFiles/mb/' . $thumb_photo_name . '?t=' . time();
             }
 
             // 6. 同步更新 Session 顯示暱稱
@@ -757,8 +757,7 @@ try {
             );
 
             $scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-            $baseDir  = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/\\');
-            $resetUrl = $scheme . $_SERVER['HTTP_HOST'] . $baseDir . '/5sl_reset_pwd.php?token=' . $resetToken;
+            $resetUrl = $scheme . $_SERVER['HTTP_HOST'] . BASE_URL . '5sl_reset_pwd.php?token=' . $resetToken;
 
             $subject = "【Fifth Season Life 人生第五季】會員密碼重設驗證信（識別碼：{$acsCode}）";
             $body    = "親愛的 {$userName} 您好：\n\n"

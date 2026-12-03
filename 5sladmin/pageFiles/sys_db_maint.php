@@ -1,7 +1,7 @@
 <?php
-require_once('../includeFiles/init.inc.php');
-require_once('../includeFiles/db.inc.php');
-require_once('../includeFiles/common.lib.php');
+require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 // =========================================================================
 // 最高安全權限閘門：僅限指定最高管理者進入（可依實際管理員 ad_id 或帳號調整）
@@ -193,7 +193,7 @@ define('PAGE_MARK', 'PG_SYS_DB');
 define('PAGE_ITEM', 'ITEM_SYS');
 define('PAGE_TOPAUTH', true);
 define('bkRedir', 1);
-require_once('../includeFiles/page.basic.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
 
 $csrfToken  = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['token'] ?? '');
 $dbVersion  = (string)DB->single("SELECT VERSION()");

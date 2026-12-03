@@ -3,8 +3,8 @@
  * ping_zoom.php (智慧診斷版)
  * 一鍵揪出是 accountId、ClientID、ClientSecret 還是 SecretToken 填錯的終極工具
  */
-require_once('includeFiles/db.inc.php');
-require_once 'classFiles/ZoomManager.class.php';
+require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once(ADMIN_PATH . 'classFiles/ZoomManager.class.php');
 
 // --- 🎯 請在此填入您要測試的四個核心參數 ---
 $getZoomInfo = DB->getConfigVal('','zoom');

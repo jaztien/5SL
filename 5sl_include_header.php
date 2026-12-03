@@ -1,7 +1,8 @@
 <?php
-require_once('5sladmin/includeFiles/cli.init.inc.php');
-require_once('5sladmin/includeFiles/db.inc.php');
-include_once '5sladmin/includeFiles/common.lib.php';
+$frontInit = __DIR__ . '/includeFiles/cli.init.inc.php';
+require_once file_exists($frontInit) ? $frontInit : (__DIR__ . '/5sladmin/includeFiles/cli.init.inc.php');
+require_once ADMIN_PATH . 'includeFiles/db.inc.php';
+require_once ADMIN_PATH . 'includeFiles/common.lib.php';
 $mb_id = isset($_SESSION['mbID']) ? (int)$_SESSION['mbID'] : (isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0);
 // =========================================================================
 // 計算會員中心「待處理事件總數」($global_todo_count)，供頭像右上角紅標顯示
@@ -77,33 +78,37 @@ if ($mb_id > 0 && defined('DB')) {
 
 }
 
-$mbJS=_fn_getCachedJsonData("./5sladmin/jsonFiles/member.json");
-define('MEMBER_GRADE',$mbJS['levels'][$_SESSION['mbLevel'] ?? 0] ?? []);
+$mbJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/member.json');
+define('MEMBER_GRADE', $mbJS['levels'][$_SESSION['mbLevel'] ?? 0] ?? []);
 /**
  * 取得會員專屬頭像網址（優先讀取本地裁切 JPG，無檔案時自動退回預設頭像）
  * @param int  $mbid    會員 ID
  * @param bool $is_thumb true=讀取 100x100 縮圖 (適合側邊欄/導覽列), false=讀取 400x400 主圖
  * @return string 圖片路徑網址
  */
+
+
 function _fn_getMemberAvatar($mbid, $is_thumb = false) {
     $id = (int)$mbid;
     if ($id > 0) {
         $suffix    = $is_thumb ? '_thumb.jpg' : '_.jpg';
-        $file_path = './5sladmin/uploadFiles/mb/mbphoto_' . $id . $suffix;
-        if (file_exists($file_path)) {
-            // 加上檔案修改時間戳記，確保剛換完大頭貼立刻刷新畫面不卡快取
-            return $file_path . '?v=' . filemtime($file_path);
+        $rel_path  = 'uploadFiles/mb/mbphoto_' . $id . $suffix;
+        $disk_path = ADMIN_PATH . $rel_path;
+        if (file_exists($disk_path)) {
+            return ADMIN_URL . $rel_path . '?v=' . filemtime($disk_path);
         }
     }
     return 'https://mockmind-api.uifaces.co/content/human/'.($id % 223).'.jpg';
 }
-function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_url = '') {
-    $id     = (int)$res_id;
-    $suffix = $is_thumb ? '_thumb.jpg' : '_.jpg';
-    $path   = './5sladmin/uploadFiles/re/reimg_' . $id . $suffix;
 
-    if ($id > 0 && file_exists($path)) {
-        return $path . '?v=' . filemtime($path);
+function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_url = '') {
+    $id        = (int)$res_id;
+    $suffix    = $is_thumb ? '_thumb.jpg' : '_.jpg';
+    $rel_path  = 'uploadFiles/re/reimg_' . $id . $suffix;
+    $disk_path = ADMIN_PATH . $rel_path;
+
+    if ($id > 0 && file_exists($disk_path)) {
+        return ADMIN_URL . $rel_path . '?v=' . filemtime($disk_path);
     }
     // 若為 YouTube 視訊且未另傳封面，自動抓取 YouTube 高畫質縮圖
     if ((int)$res_type === 4 && !empty($media_url)) {
@@ -113,17 +118,14 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
     }
     // 預設本地風格圖
     $fallback_idx = ($id % 18) + 1;
-    return 'imageFiles/test/' . $fallback_idx . '.jpg';
+    return BASE_URL . 'imageFiles/test/' . $fallback_idx . '.jpg';
 }
 
 ?>
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <?php
-    $siteRootUri = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/';
-    ?>
-    <base href="<?php echo htmlspecialchars($siteRootUri); ?>">
+    <base href="<?php echo htmlspecialchars(BASE_URL); ?>">
     <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta charset="utf-8">
