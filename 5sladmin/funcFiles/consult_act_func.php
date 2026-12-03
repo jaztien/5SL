@@ -337,7 +337,12 @@ switch ($formAcce) {
     $zoomTopic  = "【人生第五季】一對一顧問諮詢 - {$mbName} ({$bkg['bkg_topic']})";
     $zoomAgenda = "預約單號：{$bkg['bkg_no']}\n諮詢主題：{$bkg['bkg_topic']}\n學員備註：" . ($bkg['bkg_note'] ?? '無');
 
-    $zoomRes = _fn_zoom_create_meeting($zoomTopic, $bkg['sch_start_at'], $duration, $zoomAgenda);
+    $zoomRes = _fn_zoom_create_meeting([
+        'topic'      => $zoomTopic,
+        'start_time' => date('Y-m-d\TH:i:s', strtotime($bkg['sch_start_at'])),
+        'duration'   => $duration
+    ]);
+    //$zoomRes = _fn_zoom_create_meeting($zoomTopic, $bkg['sch_start_at'], $duration, $zoomAgenda);
     if (!$zoomRes['ok']) {
       echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => 'Zoom 會議室建立失敗：' . $zoomRes['msg']]);
       exit();

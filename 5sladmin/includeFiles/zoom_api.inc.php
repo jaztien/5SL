@@ -217,3 +217,170 @@ function _fn_zoom_add_registrant(string $meetingId, string $email, string $first
 
     return ['ok' => false, 'msg' => '註冊 Zoom 參加者失敗：' . ($res['message'] ?? "HTTP {$httpCode}")];
 }
+
+/**
+ * 更新既有 Zoom 會議的時間、時長或主題
+ */
+function _fn_zoom_update_meeting(string $meetingId, array $opts): array
+{
+    $meetingId = preg_replace('/\s+/', '', $meetingId);
+    if ($meetingId === '') {
+        return ['ok' => false, 'msg' => '缺少有效的 Zoom 會議室 ID'];
+    }
+
+    if (defined('ZOOM_DRY_RUN') && ZOOM_DRY_RUN) {
+        return ['ok' => true, 'dry_run' => true, 'msg' => '模擬模式：Zoom 會議時間已同步更新'];
+    }
+
+    $tokRes = _fn_zoom_get_token();
+    if (empty($tokRes['ok'])) {
+        return ['ok' => false, 'msg' => $tokRes['msg'] ?? '取得 Zoom Token 失敗'];
+    }
+
+    $data = ['timezone' => 'Asia/Taipei'];
+    if (!empty($opts['topic'])) {
+        $data['topic'] = trim((string)$opts['topic']);
+    }
+    if (!empty($opts['start_time'])) {
+        $data['start_time'] = date('Y-m-d\TH:i:s', strtotime((string)$opts['start_time']));
+    }
+    if (!empty($opts['duration'])) {
+        $data['duration'] = max(15, (int)$opts['duration']);
+    }
+    if (!empty($opts['agenda'])) {
+        $data['agenda'] = trim((string)$opts['agenda']);
+    }
+
+    //$url = 'https://zoom.us' . rawurlencode($meetingId);
+    $url = 'https://' . 'api.zoom.us' . '/v2/meetings/' . rawurlencode($meetingId);
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST  => 'PATCH',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $tokRes['token'],
+            'Content-Type: application/json'
+        ],
+        CURLOPT_POSTFIELDS     => json_encode($data, JSON_UNESCAPED_UNICODE)
+    ]);
+    $resp     = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($httpCode === 204) {
+        return ['ok' => true, 'dry_run' => false, 'msg' => 'Zoom 會議室設定已同步更新'];
+    }
+
+    $res = json_decode((string)$resp, true) ?: [];
+    return ['ok' => false, 'msg' => '更新 Zoom 會議失敗：' . ($res['message'] ?? "HTTP {$httpCode}")];
+}
+
+/**
+ * 刪除或取消既有的 Zoom 會議室
+ */
+function _fn_zoom_delete_meeting(string $meetingId): array
+{
+    $meetingId = preg_replace('/\s+/', '', $meetingId);
+    if ($meetingId === '') {
+        return ['ok' => false, 'msg' => '缺少有效的 Zoom 會議室 ID'];
+    }
+
+    if (defined('ZOOM_DRY_RUN') && ZOOM_DRY_RUN) {
+        return ['ok' => true, 'dry_run' => true, 'msg' => '模擬模式：Zoom 會議室已刪除'];
+    }
+
+    $tokRes = _fn_zoom_get_token();
+    if (empty($tokRes['ok'])) {
+        return ['ok' => false, 'msg' => $tokRes['msg'] ?? '取得 Zoom Token 失敗'];
+    }
+
+    $url = 'https://' . 'api.zoom.us' . '/v2/meetings/' . rawurlencode($meetingId);
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST  => 'DELETE',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $tokRes['token'],
+            'Content-Type: application/json'
+        ]
+    ]);
+    $resp     = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    // HTTP 204 代表刪除成功；404 代表該會議室原本已不存在（視為清理完成）
+    if ($httpCode === 204 || $httpCode === 404) {
+        return ['ok' => true, 'dry_run' => false, 'msg' => 'Zoom 會議室已成功取消並移除'];
+    }
+
+    $res = json_decode((string)$resp, true) ?: [];
+    return ['ok' => false, 'msg' => '刪除 Zoom 會議失敗：' . ($res['message'] ?? "HTTP {$httpCode}")];
+}
+
+/**
+ * 查詢已結束 Zoom 會議的實際與會者出席名單
+ */
+function _fn_zoom_get_past_participants(string $meetingId): array
+{
+    $meetingId = preg_replace('/\s+/', '', $meetingId);
+    if ($meetingId === '') {
+        return ['ok' => false, 'participants' => [], 'msg' => '缺少有效的 Zoom 會議室 ID'];
+    }
+
+    if (defined('ZOOM_DRY_RUN') && ZOOM_DRY_RUN) {
+        return [
+            'ok'           => true,
+            'dry_run'      => true,
+            'participants' => [],
+            'msg'          => '模擬模式：尚無實際 Zoom 與會者出席紀錄'
+        ];
+    }
+
+    $tokRes = _fn_zoom_get_token();
+    if (empty($tokRes['ok'])) {
+        return ['ok' => false, 'participants' => [], 'msg' => $tokRes['msg'] ?? '取得 Zoom Token 失敗'];
+    }
+
+    $url = 'https://' . 'api.zoom.us' . '/v2/past_meetings/' . rawurlencode($meetingId) . '/participants?page_size=300';
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_HTTPGET        => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $tokRes['token'],
+            'Content-Type: application/json'
+        ]
+    ]);
+    $resp     = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $res = json_decode((string)$resp, true) ?: [];
+    if ($httpCode === 200) {
+        return [
+            'ok'           => true,
+            'dry_run'      => false,
+            'participants' => $res['participants'] ?? [],
+            'msg'          => '已成功取得 Zoom 會議出席名單'
+        ];
+    }
+
+    // HTTP 404 通常代表會議尚未開始、無人進入或會議紀錄尚未產生
+    if ($httpCode === 404) {
+        return [
+            'ok'           => true,
+            'dry_run'      => false,
+            'participants' => [],
+            'msg'          => '此會議尚無已結束的出席紀錄'
+        ];
+    }
+
+    return [
+        'ok'           => false,
+        'participants' => [],
+        'msg'          => '查詢 Zoom 與會者失敗：' . ($res['message'] ?? "HTTP {$httpCode}")
+    ];
+}

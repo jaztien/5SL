@@ -76,13 +76,13 @@ switch ($formAcce) {
     unset($formData['auto_create_zoom']);
 
     if (in_array($formData['sess_batchmode'], [1, 2], true) && $curMeetId === '' && $autoCreateZoom && function_exists('_fn_zoom_create_meeting')) {
-      $zRes = _fn_zoom_create_meeting(
-        $zoomTopic,
-        $fullStartAt,
-        $formData['sess_duration'],
-        (string)($formData['sess_subscript'] ?? ''),
-        ($formData['sess_approval'] === 1)
-      );
+      $zRes = _fn_zoom_create_meeting([
+        'topic'               => $zoomTopic,
+        'start_time'          => date('Y-m-d\TH:i:s', strtotime($fullStartAt)),
+        'duration'            => max(15, (int)$formData['sess_duration']),
+        'agenda'              => (string)($formData['sess_subscript'] ?? ''),
+        'enable_registration' => ((int)($formData['sess_approval'] ?? 0) === 1)
+      ]);
       if ($zRes['ok']) {
         $formData['sess_meetingid'] = $zRes['meeting_id'];
         $formData['sess_passcode']  = $zRes['password'];
@@ -314,8 +314,14 @@ switch ($formAcce) {
     }
     $zTopic = "【人生第五季】{$sRow['course_title']}（第 {$sRow['sess_batch']} 梯）";
     $zStart = ($sRow['sess_startdate'] ?: date('Y-m-d')) . ' ' . ($sRow['sess_starttime'] ?: '19:30:00');
-    $zRes   = _fn_zoom_create_meeting($zTopic, $zStart, max(15, (int)$sRow['sess_duration']), (string)($sRow['sess_subscript'] ?? ''), ((int)$sRow['sess_approval'] === 1));
-
+    //$zRes   = _fn_zoom_create_meeting($zTopic, $zStart, max(15, (int)$sRow['sess_duration']), (string)($sRow['sess_subscript'] ?? ''), ((int)$sRow['sess_approval'] === 1));
+    $zRes = _fn_zoom_create_meeting([
+      'topic'               => $zTopic,
+      'start_time'          => date('Y-m-d\TH:i:s', strtotime($zStart)),
+      'duration'            => max(15, (int)$sRow['sess_duration']),
+      'agenda'              => (string)($sRow['sess_subscript'] ?? ''),
+      'enable_registration' => ((int)$sRow['sess_approval'] === 1)
+    ]);
     if (!$zRes['ok']) {
       echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => 'Zoom 建房失敗：' . $zRes['msg']]);
       exit();
@@ -371,13 +377,13 @@ switch ($formAcce) {
     $endAt    = (string)$info['less_end_at'];
     $duration = max(15, (int)round((strtotime($endAt) - strtotime($startAt)) / 60));
 
-    $zRes = _fn_zoom_create_meeting(
-      $zTopic,
-      $startAt,
-      $duration,
-      (string)($info['less_note'] ?? ''),
-      ((int)($info['sess_approval'] ?? 0) === 1)
-    );
+    $zRes = _fn_zoom_create_meeting([
+      'topic'               => $zTopic,
+      'start_time'          => date('Y-m-d\TH:i:s', strtotime($startAt)),
+      'duration'            => $duration,
+      'agenda'              => (string)($info['less_note'] ?? ''),
+      'enable_registration' => ((int)($info['sess_approval'] ?? 0) === 1)
+    ]);
 
     if (!$zRes['ok']) {
       echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => 'Zoom 單堂會議室建立失敗：' . $zRes['msg']]);
