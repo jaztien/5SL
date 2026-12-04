@@ -150,7 +150,7 @@ foreach ($raw_media as $row) {
                     載入更多花絮 <i class="bi bi-plus-lg ms-1"></i>
                 </button>
             <?php endif; ?>
-            <a href="index.php#portfolio" class="btn btn-outline-light rounded-3 px-4 py-2 fw-semibold">
+            <a href="./#portfolio" class="btn btn-outline-light rounded-3 px-4 py-2 fw-semibold">
                 <i class="bi bi-arrow-left me-1"></i> 返回首頁
             </a>
         </div>

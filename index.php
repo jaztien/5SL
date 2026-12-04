@@ -7,46 +7,49 @@ $mb_id = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
 $mb_lvl     = isset($_SESSION['mbLevel']) ? (int)$_SESSION['mbLevel'] : 3;
 // 查詢目前登入會員已收藏的課程 ID 陣列（供首頁卡片自動點亮實心愛心）
 $user_wished_courses = [];
-if (!empty($mb_id) && $mb_id > 0 && defined('DB')) {
-    $wish_rows = DB->query(
-        "SELECT wish_target_id FROM fsl_wishlists WHERE mb_id = ? AND wish_target_type = 1",
-        [$mb_id]
-    );
-    if (is_array($wish_rows)) {
-        foreach ($wish_rows as $wr) {
-            $user_wished_courses[(int)$wr['wish_target_id']] = true;
+if (!FSL_DB_OFFLINE && defined('DB')) {
+    if (!empty($mb_id) && $mb_id > 0 && defined('DB')) {
+        $wish_rows = DB->query(
+            "SELECT wish_target_id FROM fsl_wishlists WHERE mb_id = ? AND wish_target_type = 1",
+            [$mb_id]
+        );
+        if (is_array($wish_rows)) {
+            foreach ($wish_rows as $wr) {
+                $user_wished_courses[(int)$wr['wish_target_id']] = true;
+            }
         }
     }
 }
 
 // 預載所有上架課程詳細資訊與開放梯次（供首頁點擊「立即預約報名 / 我要預約」先跳出確認彈窗）
 $home_courses_map = array();
-if (defined('DB')) {
-    $cs_rows = DB->query("SELECT course_id, parent_id, course_title, course_brief, course_cost, course_type, course_max FROM fsl_courses WHERE course_status = 1");
-    if (is_array($cs_rows)) {
-        foreach ($cs_rows as $cr) {
-            $cid = (int)$cr['course_id'];
-            $pid = (int)($cr['parent_id'] ?? 0);
-            $imgId = ($pid > 0) ? $pid : $cid;
-            $cover_path = ADMIN_URL . 'uploadFiles/cs/cimg_' . $imgId . '_.jpg';
-            $cover_url  = file_exists($cover_path)
-                ? ($cover_path . '?v=' . filemtime($cover_path))
-                : ('imageFiles/test/' . ((($imgId - 1) % 18) + 1) . '.jpg');
+if (!FSL_DB_OFFLINE && defined('DB')) {
+    if (defined('DB')) {
+        $cs_rows = DB->query("SELECT course_id, parent_id, course_title, course_brief, course_cost, course_type, course_max FROM fsl_courses WHERE course_status = 1");
+        if (is_array($cs_rows)) {
+            foreach ($cs_rows as $cr) {
+                $cid = (int)$cr['course_id'];
+                $pid = (int)($cr['parent_id'] ?? 0);
+                $imgId = ($pid > 0) ? $pid : $cid;
+                $cover_path = ADMIN_URL . 'uploadFiles/cs/cimg_' . $imgId . '_.jpg';
+                $cover_url  = file_exists($cover_path)
+                    ? ($cover_path . '?v=' . filemtime($cover_path))
+                    : ('imageFiles/test/' . ((($imgId - 1) % 18) + 1) . '.jpg');
 
-            $home_courses_map[$cid] = array(
-                'course_id'    => $cid,
-                'parent_id'    => $pid,
-                'course_title' => $cr['course_title'],
-                'course_brief' => strip_tags($cr['course_brief'] ?? '人生第五季精選陪跑與生命美學課程，陪伴您一步一步找回方向與力量。'),
-                'course_cost'  => (int)round((float)$cr['course_cost']),
-                'course_type'  => (int)$cr['course_type'],
-                'cover_url'    => $cover_url,
-                'sessions'     => array()
-            );
+                $home_courses_map[$cid] = array(
+                    'course_id'    => $cid,
+                    'parent_id'    => $pid,
+                    'course_title' => $cr['course_title'],
+                    'course_brief' => strip_tags($cr['course_brief'] ?? '人生第五季精選陪跑與生命美學課程，陪伴您一步一步找回方向與力量。'),
+                    'course_cost'  => (int)round((float)$cr['course_cost']),
+                    'course_type'  => (int)$cr['course_type'],
+                    'cover_url'    => $cover_url,
+                    'sessions'     => array()
+                );
+            }
         }
-    }
 
-    $sess_rows = DB->query("
+        $sess_rows = DB->query("
         SELECT s.sess_id, s.course_id, s.sess_batch, s.sess_altname, s.sess_startdate, s.sess_starttime, s.sess_duration, s.sess_enrollee, c.course_max
         FROM fsl_course_sessions s
         INNER JOIN fsl_courses c ON s.course_id = c.course_id
@@ -55,34 +58,38 @@ if (defined('DB')) {
           AND s.sess_enrollee < c.course_max
         ORDER BY s.sess_startdate ASC, s.sess_starttime ASC
     ");
-    $wk_chars = array('日', '一', '二', '三', '四', '五', '六');
-    if (is_array($sess_rows)) {
-        foreach ($sess_rows as $sr) {
-            $cid = (int)$sr['course_id'];
-            if (!isset($home_courses_map[$cid])) continue;
-            $ts1 = strtotime($sr['sess_startdate'] . ' ' . $sr['sess_starttime']);
-            $ts2 = $ts1 + ((int)$sr['sess_duration'] * 60);
-            $rem = max(1, (int)$sr['course_max'] - (int)$sr['sess_enrollee']);
-            $lbl = '第 ' . (int)$sr['sess_batch'] . ' 梯 • ' . date('Y/m/d', $ts1) . ' (' . $wk_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . '-' . date('H:i', $ts2);
-            if (!empty($sr['sess_altname'])) $lbl .= '｜' . $sr['sess_altname'];
-            $lbl .= " (剩餘 {$rem} 名額)";
+        $wk_chars = array('日', '一', '二', '三', '四', '五', '六');
+        if (is_array($sess_rows)) {
+            foreach ($sess_rows as $sr) {
+                $cid = (int)$sr['course_id'];
+                if (!isset($home_courses_map[$cid])) {
+                    continue;
+                }
+                $ts1 = strtotime($sr['sess_startdate'] . ' ' . $sr['sess_starttime']);
+                $ts2 = $ts1 + ((int)$sr['sess_duration'] * 60);
+                $rem = max(1, (int)$sr['course_max'] - (int)$sr['sess_enrollee']);
+                $lbl = '第 ' . (int)$sr['sess_batch'] . ' 梯 • ' . date('Y/m/d', $ts1) . ' (' . $wk_chars[(int)date('w', $ts1)] . ') ' . date('H:i', $ts1) . '-' . date('H:i', $ts2);
+                if (!empty($sr['sess_altname'])) {
+                    $lbl .= '｜' . $sr['sess_altname'];
+                }
+                $lbl .= " (剩餘 {$rem} 名額)";
 
-            $home_courses_map[$cid]['sessions'][] = array(
-                'sess_id' => (int)$sr['sess_id'],
-                'label'   => $lbl
-            );
+                $home_courses_map[$cid]['sessions'][] = array(
+                    'sess_id' => (int)$sr['sess_id'],
+                    'label'   => $lbl
+                );
+            }
         }
-    }
 
-    // 讓特惠子方案 (parent_id > 0) 自動繼承主課程的開放梯次
-    foreach ($home_courses_map as $cid => $cItem) {
-        $pid = (int)($cItem['parent_id'] ?? 0);
-        if ($pid > 0 && empty($cItem['sessions']) && !empty($home_courses_map[$pid]['sessions'])) {
-            $home_courses_map[$cid]['sessions'] = $home_courses_map[$pid]['sessions'];
+        // 讓特惠子方案 (parent_id > 0) 自動繼承主課程的開放梯次
+        foreach ($home_courses_map as $cid => $cItem) {
+            $pid = (int)($cItem['parent_id'] ?? 0);
+            if ($pid > 0 && empty($cItem['sessions']) && !empty($home_courses_map[$pid]['sessions'])) {
+                $home_courses_map[$cid]['sessions'] = $home_courses_map[$pid]['sessions'];
+            }
         }
     }
 }
-
 //----------------------------------------------------//
 $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 
@@ -421,6 +428,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         $heart_icon = $is_wished ? 'bi-heart-fill text-danger' : 'bi-heart';
                         ?>
                         <div class="d-flex align-items-center gap-2 mt-3">
+                            <?php if (!FSL_MAINTENANCE_MODE): ?>
                             <!-- 立即預約 / 報名課程（自動寫入 fsl_cart_items 並跳轉 5sl_myCart.php） -->
                             <button type="button"
                                 class="btn btn-dark text-warning fw-bold flex-grow-1 btn-home-book-course"
@@ -436,6 +444,8 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                                 title="加入/取消收藏追蹤">
                                 <i class="bi <?php echo $heart_icon; ?>"></i>
                             </button>
+                            <?php endif; ?>
+                            
                         </div>
 
                     </div>
@@ -612,6 +622,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
             </div>
         </section>
          -->
+<?php if (!FSL_DB_OFFLINE): ?>
 <!-- 課程&活動花絮 -->
 <section id="portfolio" class="py-5 text-white" style="background-image: url('imageFiles/mainBG5.jpg');">
     <div class="container py-4">
@@ -796,7 +807,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                                     <div class="fsl-plan-price-wrap my-3">
                                         <?php if ($price_num <= 0): ?>
                                             <span class="d-inline-block px-4 py-1 rounded-pill border border-warning text-warning fw-bold"
-                                                  style="font-size: 2.1rem; letter-spacing: 3px; background: rgba(255, 193, 7, 0.12); box-shadow: 0 0 18px rgba(255, 193, 7, 0.25); line-height: 1.2;">
+                                                style="font-size: 2.1rem; letter-spacing: 3px; background: rgba(255, 193, 7, 0.12); box-shadow: 0 0 18px rgba(255, 193, 7, 0.25); line-height: 1.2;">
                                                 Free
                                             </span>
                                         <?php else: ?>
@@ -845,6 +856,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         <div class="d-flex justify-content-center gap-2 mt-4" id="fslPricingDots"></div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- 顧問&講師 imageFiles/mainBG2.jpg -->
 <section id="mentor" class="py-5 text-white static-bg-zone" style="background-image: url('imageFiles/mainBG2.jpg');">
@@ -1025,7 +1037,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         </form>
     </div>
 </section>
-
+<?php if (!FSL_MAINTENANCE_MODE): ?>
 <!-- Footer 之前留白區 -->
 <section class="py-5 text-center">
     <div class="container py-4" style="max-width: 680px;">
@@ -1040,9 +1052,11 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         </div>
     </div>
 </section>
+<?php endif; ?>
 <section class="py-5 text-center">
     <p>&nbsp;</p>
-</section>
+</section>  
+
 
 
 <!-- 首頁聲音檔播放 Lightbox -->
@@ -1101,6 +1115,41 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         </div>
     </div>
 </div>
+<?php if (FSL_MAINTENANCE_MODE): ?>
+    <!-- 維修模式自動彈出公告視窗 -->
+    <div class="modal fade" id="fslMaintenanceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-2 border-warning shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-black border-bottom border-secondary">
+                    <h5 class="modal-title fw-bold text-warning">
+                        <i class="bi bi-tools me-2"></i><?php echo htmlspecialchars(FSL_STOP_BRIEF, ENT_QUOTES, 'UTF-8'); ?>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-white-50 lh-lg">
+                    <?php echo nl2br(htmlspecialchars(FSL_STOP_DES, ENT_QUOTES, 'UTF-8')); ?>
+                </div>
+                <div class="modal-footer bg-black bg-opacity-50 border-top border-secondary">
+                    <button type="button" class="btn btn-warning text-dark fw-bold px-4" data-bs-dismiss="modal">我知道了，瀏覽首頁</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var mEl = document.getElementById('fslMaintenanceModal');
+            if (mEl && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(mEl).show();
+            }
+        });
+    </script>
+<?php elseif (FSL_MAINT_BYPASS): ?>
+    <!-- 維修人員預覽通行浮動提示（僅維修人員可見） -->
+    <div class="position-fixed bottom-0 start-0 m-3 px-3 py-2 rounded-pill bg-dark text-warning border border-warning shadow-lg small fw-bold" style="z-index: 1250;">
+        <i class="bi bi-shield-lock-fill me-1"></i>維修人員通行模式中
+        <a href="index.php?maint_key=off" class="text-white text-decoration-underline ms-2">退出預覽</a>
+    </div>
+<?php endif; ?>
 
 <?php
 // 引入完整頁尾與地端腳本載入區

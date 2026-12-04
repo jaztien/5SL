@@ -50,6 +50,11 @@ switch ($formAcce) {
 
         // 定義應寫入 secrets.inc.php 的機密常數清單（小寫表單欄位名 => [分組代號, 分組標題]）
         $secretFieldMeta = [
+            'db_host'                 => ['db',       '資料庫設置參數'],
+            'db_port'                 => ['db',       '資料庫設置參數'],
+            'db_name'                 => ['db',       '資料庫設置參數'],
+            'db_user'                 => ['db',       '資料庫設置參數'],
+            'db_password'             => ['db',       '資料庫設置參數'],
             'zoom_accountid'          => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
             'zoom_clientid'           => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
             'zoom_clientsecret'       => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
@@ -139,6 +144,7 @@ switch ($formAcce) {
         $prefixGroupMap = [
             'comp_'  => 'comp',
             'mail_'  => 'mailserver',
+            'db_'    => 'db',
             'smtp_'  => 'mailserver',
             'sys_'   => 'sys',
             'page_'  => 'webpage',

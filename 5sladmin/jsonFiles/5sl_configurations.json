@@ -251,17 +251,17 @@
         },
         "sys_serverstatus": {
             "config_crypt": "0",
-            "config_value": "1",
+            "config_value": "2",
             "config_autoload": "1"
         },
         "sys_stopbrief": {
             "config_crypt": "0",
-            "config_value": "系統維護中......！",
+            "config_value": "新站試運行功能偵錯中，敬請期待！",
             "config_autoload": "1"
         },
         "sys_stopdes": {
             "config_crypt": "0",
-            "config_value": "系統將於本月10日AM 00:00起關機維修，預計維護時間48小時，系統將於12日00:00開啟，若造成不便還請見諒！",
+            "config_value": "\r\nFifth Season Life 人生第五季即將進入新的篇章！在醞釀的過程中，依然可以碰觸人生第五季的世界......直到我們再次相遇......\r\n\r\n搜尋並加入 LINE「人生第五季」官方網站，讓我們的距離更貼近，心靈更融合。\r\n\r\n\r\n-- 你的專屬顧問  田田姐--\r\n\r\n",
             "config_autoload": "1"
         },
         "sys_stopdirto": {
@@ -277,6 +277,18 @@
         "sys_lang": {
             "config_crypt": "0",
             "config_value": "zh-tw",
+            "config_autoload": "1"
+        },
+        "sys_maintkey": {
+            "config_crypt": "0",
+            "config_value": "5sl_staff_2026",
+            "config_autoload": "1"
+        }
+    },
+    "db": {
+        "db_dbstatus": {
+            "config_crypt": "0",
+            "config_value": "1",
             "config_autoload": "1"
         }
     },

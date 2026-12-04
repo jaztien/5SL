@@ -1,7 +1,9 @@
 <?php
 $frontInit = __DIR__ . '/includeFiles/cli.init.inc.php';
 require_once file_exists($frontInit) ? $frontInit : (__DIR__ . '/5sladmin/includeFiles/cli.init.inc.php');
-require_once ADMIN_PATH . 'includeFiles/db.inc.php';
+if (!defined('FSL_DB_OFFLINE') || !FSL_DB_OFFLINE) {
+    require_once ADMIN_PATH . 'includeFiles/db.inc.php';
+}
 require_once ADMIN_PATH . 'includeFiles/common.lib.php';
 $mb_id = isset($_SESSION['mbID']) ? (int)$_SESSION['mbID'] : (isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0);
 // =========================================================================
@@ -14,7 +16,8 @@ $pending_quests     = 0;
 $global_claim_count = 0;
 $global_todo_count  = 0;
 
-if ($mb_id > 0 && defined('DB')) {
+if ($mb_id > 0 && defined('DB') && !FSL_MAINTENANCE_MODE) {
+//if ($mb_id > 0 && defined('DB')) {
     try {
         $mb_lvl = (int)($_SESSION['mbLevel'] ?? $_SESSION['user_lvl'] ?? 0);
 
@@ -174,6 +177,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
                     
                     <!-- 手機版專用大頭像區塊 -->
+                     <?php if (!FSL_MAINTENANCE_MODE): ?>
                     <li class="nav-item text-center d-lg-none my-3" id="mobileAvatarZone">
                         <?php if (isset($_SESSION['mbID'])): ?>
                             <div class="py-2 border-bottom border-secondary mb-2">
@@ -198,6 +202,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                             </div>
                         <?php endif; ?>
                     </li>
+                    <?php endif; ?>
 
                     <?php
                     // 共用會員中心子選單 HTML（手機版與電腦版共用，避免重複維護）
@@ -236,7 +241,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                     <?php
                     $member_dropdown_items_html = ob_get_clean();
                     ?>
-
+                    <?php if (!FSL_MAINTENANCE_MODE && isset($_SESSION['mbID'])): ?>
                     <!-- 📱 手機版專用：會員中心排在最上方（避免在最底部展開時超出螢幕下緣） -->
                     <?php if (isset($_SESSION['mbID'])): ?>
                         <li class="nav-item dropdown d-lg-none border-bottom border-secondary pb-2 mb-2">
@@ -251,14 +256,17 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                             </ul>
                         </li>
                     <?php endif; ?>
+                    <?php endif; ?>
 
                     <li class="nav-item"><a class="nav-link <?php echo ($current_page == 'index') ? 'active' : ''; ?>" href="./">首頁</a></li>
                     <li class="nav-item"><a class="nav-link" href="./#coreservices">服務</a></li>
                     <li class="nav-item"><a class="nav-link" href="./#courseinfo">課程</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./#pricing">價格</a></li>
+                    <?php if (!FSL_DB_OFFLINE): ?>
+                        <li class="nav-item"><a class="nav-link" href="./#pricing">價格</a></li>
+                    <?php endif; ?>
                     <li class="nav-item"><a class="nav-link" href="./#mentor">講師</a></li>
                     <li class="nav-item"><a class="nav-link" href="./#faqSection">FAQ</a></li>
-
+                    <?php if (!FSL_MAINTENANCE_MODE): ?>
                     <?php if (!isset($_SESSION['mbID'])): ?>
                         <li class="nav-item">
                             <a class="nav-link <?php echo ($current_page == 'login') ? 'active' : ''; ?>" href="login">登入</a>
@@ -282,6 +290,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                                 <?php echo $member_dropdown_items_html; ?>
                             </ul>
                         </li>
+                    <?php endif; ?>
                     <?php endif; ?>
 
                 </ul>

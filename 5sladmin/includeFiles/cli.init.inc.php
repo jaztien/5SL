@@ -40,6 +40,52 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+
+// ==========================================================================
+// 🛠️ 全站維修模式與資料庫狀態聯動 (5sl_configurations.json)
+// ==========================================================================
+/*
+維修人員正常瀏覽與操作前台的方法
+1. 方法一（最無感）：只要您已經登入管理後台（5sladmin/），直接開啟前台 index.php 就會自動識別管理員 Session 并解除維修封鎖，可正常登入會員帳號與測試預約。
+2. 方法二（免進後台直接測試）：在網址列加上通行參數開啟首頁：
+https://您的網域/index.php?maint_key=5sl_staff_2026
+(登入一次後會寫入 Session，整個瀏覽器工作階段都可正常操作；想切回一般訪客視角確認公告彈窗時，點擊左下角「退出預覽」或開啟 index.php?maint_key=off 即可。日後也可在後台 5sl_configurations.json 新增 sys_maintkey 隨時更換通行密鑰。)
+*/
+$cfgFile = ADMIN_PATH . 'jsonFiles/5sl_configurations.json';
+$rawCfg  = file_exists($cfgFile) ? (json_decode((string)@file_get_contents($cfgFile), true) ?: []) : [];
+$flatCfg = !empty($rawCfg) ? array_merge(...array_values($rawCfg)) : [];
+
+$getSysCfg = function (string $code, $default = '') use ($flatCfg) {
+    return isset($flatCfg[$code]['config_value']) ? $flatCfg[$code]['config_value'] : $default;
+};
+
+// 1. 維修人員通行機制（符合任一條件即可正常瀏覽與操作全站）：
+//    條件 A：已登入管理後台 ($_SESSION['SESS_AD_ID'] > 0)
+//    條件 B：網址帶入維修通行密鑰 ?maint_key=5sl_staff_2026（輸入 ?maint_key=off 可退出預覽）
+$bypassSecret = trim((string)$getSysCfg('sys_maintkey', '5sl_staff_2026'));
+if (isset($_GET['maint_key'])) {
+    if ($_GET['maint_key'] === 'off') {
+        unset($_SESSION['fsl_maint_bypass']);
+    } elseif ($bypassSecret !== '' && hash_equals($bypassSecret, (string)$_GET['maint_key'])) {
+        $_SESSION['fsl_maint_bypass'] = true;
+    }
+}
+$isStaffBypass = (!empty($_SESSION['SESS_AD_ID']) && (int)$_SESSION['SESS_AD_ID'] > 0)
+    || !empty($_SESSION['fsl_maint_bypass']);
+
+// 2. 判定維修模式 (sys_serverstatus >= 2 且非維修人員) 與資料庫離線狀態 (db_dbstatus == 2)
+$srvStatus  = (int)$getSysCfg('sys_serverstatus', 1);
+$dbStatus   = (int)$getSysCfg('db_dbstatus', 1);
+$isMaintRaw = ($srvStatus >= 2);
+
+if (!defined('FSL_MAINT_BYPASS'))    define('FSL_MAINT_BYPASS',    $isMaintRaw && $isStaffBypass);
+if (!defined('FSL_MAINTENANCE_MODE')) define('FSL_MAINTENANCE_MODE', $isMaintRaw && !$isStaffBypass);
+if (!defined('FSL_DB_OFFLINE'))       define('FSL_DB_OFFLINE',       FSL_MAINTENANCE_MODE && ($dbStatus === 2));
+if (!defined('FSL_STOP_BRIEF'))       define('FSL_STOP_BRIEF',       (string)$getSysCfg('sys_stopbrief', '系統維護公告'));
+if (!defined('FSL_STOP_DES'))         define('FSL_STOP_DES',         (string)$getSysCfg('sys_stopdes', '系統目前正在進行例行維護，暫停會員登入與線上預約服務，感謝您的耐心等候。'));
+// ==========================================================================
+
+
 // 定義受保護的會員中心頁面清單（建議將 myCart 也納入保護）
 $protected_member_pages = [
     'myConsole',

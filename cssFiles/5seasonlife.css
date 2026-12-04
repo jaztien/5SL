@@ -1350,3 +1350,105 @@ footer.footer-overflow-master h6 {
     }
 }
 
+/* ==========================================================================
+   22. 全站共用低飽和靜奢風 .text-bg-* 徽章與標籤色票系統
+   ========================================================================== */
+/* A. 覆寫 Bootstrap 原生 .text-bg-*（降飽和、保留明確色相差與高對比文字） */
+.text-bg-primary {
+    background-color: #3b5978 !important;
+    color: #ffffff !important;
+}
+
+.text-bg-secondary {
+    background-color: #5c6470 !important;
+    color: #ffffff !important;
+}
+
+.text-bg-success {
+    background-color: #35634d !important;
+    color: #ffffff !important;
+}
+
+.text-bg-danger {
+    background-color: #8f3d44 !important;
+    color: #ffffff !important;
+}
+
+.text-bg-warning {
+    background-color: #e6c875 !important;
+    color: #16181b !important;
+}
+
+.text-bg-info {
+    background-color: #3a6e78 !important;
+    color: #ffffff !important;
+}
+
+.text-bg-dark {
+    background-color: #1f2328 !important;
+    color: #f8f9fa !important;
+}
+
+.text-bg-light {
+    background-color: #eceff3 !important;
+    color: #1f2328 !important;
+    border: 1px solid #d0d7de !important;
+}
+
+/* B. 擴充自定義高辨識靜奢色票（彼此色相分明、適合多分類標籤） */
+.text-bg-fsl-plum {
+    background-color: #63486e !important; /* 煙燻梅紫 */
+    color: #ffffff !important;
+}
+
+.text-bg-fsl-terracotta {
+    background-color: #8c533e !important; /* 暖陶土棕 */
+    color: #ffffff !important;
+}
+
+.text-bg-fsl-olive {
+    background-color: #58663b !important; /* 橄欖苔綠 */
+    color: #ffffff !important;
+}
+
+.text-bg-fsl-cobalt {
+    background-color: #2f4566 !important; /* 深海靛藍 */
+    color: #ffffff !important;
+}
+
+.text-bg-fsl-ochre {
+    background-color: #9c6f34 !important; /* 焦糖琥珀 */
+    color: #ffffff !important;
+}
+
+.text-bg-fsl-rose {
+    background-color: #8a5260 !important; /* 莫蘭迪豆沙 */
+    color: #ffffff !important;
+}
+
+.text-bg-fsl-oat {
+    background-color: #e8e2d5 !important; /* 暖燕麥米 */
+    color: #2c2820 !important;
+    border: 1px solid #d2c9b6 !important;
+}
+
+.text-bg-fsl-gold {
+    background: linear-gradient(135deg, #23262b 0%, #343942 100%) !important;
+    color: #f2cf66 !important;
+    border: 1px solid rgba(242, 207, 102, 0.55) !important;
+}
+/* 確保套用在 .card-header 時，背景變數與內部 h5/.card-title 文字顏色完整繼承 */
+.card-header[class*="text-bg-fsl-"],
+.card-header[class*="text-bg-"] {
+    --bs-card-cap-bg: transparent;
+}
+
+.card-header[class*="text-bg-fsl-"] .card-title,
+.card-header[class*="text-bg-fsl-"] h1,
+.card-header[class*="text-bg-fsl-"] h2,
+.card-header[class*="text-bg-fsl-"] h3,
+.card-header[class*="text-bg-fsl-"] h4,
+.card-header[class*="text-bg-fsl-"] h5,
+.card-header[class*="text-bg-fsl-"] h6 {
+    color: inherit !important;
+}

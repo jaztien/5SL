@@ -177,7 +177,7 @@ $lvl_names = [
                                         <button type="button" class="btn btn-outline-warning btn-sm px-3" data-bs-toggle="modal" data-bs-target="#ptsHistoryModal">
                                             <i class="bi bi-clock-history me-1"></i>點數明細
                                         </button>
-                                        <a href="index.php#pricing" class="btn btn-warning text-dark fw-bold btn-sm px-3">
+                                        <a href="./#pricing" class="btn btn-warning text-dark fw-bold btn-sm px-3">
                                             前往折抵
                                         </a>
                                     </div>

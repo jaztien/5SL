@@ -15,7 +15,7 @@ include_once '5sl_include_header.php';
         <!-- 麵包屑導覽 -->
         <nav aria-label="breadcrumb" class="mb-4">
             <ol class="breadcrumb small mb-0">
-                <li class="breadcrumb-item"><a href="index.php" class="text-warning text-decoration-none">首頁</a></li>
+                <li class="breadcrumb-item"><a href="./" class="text-warning text-decoration-none">首頁</a></li>
                 <li class="breadcrumb-item active text-white-50" aria-current="page">服務條款</li>
             </ol>
         </nav>
@@ -139,7 +139,7 @@ include_once '5sl_include_header.php';
 
         <!-- 返回首頁按鈕 -->
         <div class="text-center mt-5">
-            <a href="index.php" class="btn btn-outline-warning rounded-pill px-4 py-2" style="letter-spacing: 2px;">
+            <a href="./" class="btn btn-outline-warning rounded-pill px-4 py-2" style="letter-spacing: 2px;">
                 <i class="bi bi-arrow-left me-2"></i>返回首頁
             </a>
         </div>
