@@ -31,11 +31,11 @@ if (!is_array($merchOptions)) $merchOptions = array();
 // 展示圖設定
 if (!empty($giftID) && file_exists(ADMIN_PATH . "uploadFiles/gift/gimg_" . $giftID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = ADMIN_PATH . 'uploadFiles/gift/gimg_' . $giftID . '_.jpg?' . time();
+  $mainimgpath    = '../uploadFiles/gift/gimg_' . $giftID . '_.jpg?' . time();
   $mainimgchk     = 'gimg_' . $giftID . '_.jpg';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
+  $mainimgpath    = '../imageFiles/nopic_user_200x200.jpg';
   $mainimgchk     = '';
 }
 

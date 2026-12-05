@@ -26,15 +26,15 @@ if (!is_array($masterCourses)) $masterCourses = array();
 // 課程封面圖片設定（支援子方案繼承主課程封面預覽）
 if (!empty($csID) && file_exists(ADMIN_PATH . "uploadFiles/cs/cimg_" . $csID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = ADMIN_PATH . 'uploadFiles/cs/cimg_' . $csID . '_.jpg?' . time();
+  $mainimgpath    = '../uploadFiles/cs/cimg_' . $csID . '_.jpg?' . time();
   $mainimgchk     = 'cimg_' . $csID . '_.jpg';
 } elseif ($parentID > 0 && file_exists(ADMIN_PATH . "uploadFiles/cs/cimg_" . $parentID . "_.jpg")) {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = ADMIN_PATH . 'uploadFiles/cs/cimg_' . $parentID . '_.jpg?' . time();
+  $mainimgpath    = '../uploadFiles/cs/cimg_' . $parentID . '_.jpg?' . time();
   $mainimgchk     = '';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_400x300.jpg';
+  $mainimgpath    = '../imageFiles/nopic_400x300.jpg';
   $mainimgchk     = '';
 }
 
@@ -142,6 +142,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
 </head>
 
 <body class="bg-body-tertiary theme-green">
+  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->

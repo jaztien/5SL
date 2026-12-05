@@ -17,11 +17,11 @@ $res = DB->row("SELECT * FROM fsl_administrator WHERE ad_id=?",array($adID));
 //代表圖像設定
 if(!empty($adID)&&file_exists(ADMIN_PATH . "uploadFiles/ad/adphoto_".$adID."_thumb.jpg")){
   $cropImgDisplay = 'show';
-  $mainimgpath = ADMIN_PATH . 'uploadFiles/ad/adphoto_'.$adID.'_thumb.jpg?'.time();
+  $mainimgpath = '../uploadFiles/ad/adphoto_'.$adID.'_thumb.jpg?'.time();
   $mainimgchk = 'adphoto_'.$adID.'_.jpg';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
+  $mainimgpath = '../imageFiles/nopic_user_200x200.jpg';
   $mainimgchk = "";
 }
 //功能陣列建立，取自JSON檔案

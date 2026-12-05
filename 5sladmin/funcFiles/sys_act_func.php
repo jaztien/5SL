@@ -197,6 +197,9 @@ switch ($formAcce) {
 
         file_put_contents($jsonFile, json_encode($jsonCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", LOCK_EX);
         if (function_exists('opcache_invalidate')) @opcache_invalidate($jsonFile, true);
+        if (function_exists('_fn_cleanAllCaches')) {
+            _fn_cleanAllCaches();
+        }
 
         echo json_encode([
             'RTN'     => 1,

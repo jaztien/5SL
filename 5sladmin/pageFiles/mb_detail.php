@@ -24,11 +24,11 @@ $decAddr  = (!empty($res['mb_add']))  ? _fn_safe_dec_name($res['mb_add'])  : '';
 // 代表圖像設定
 if (!empty($mbID) && file_exists(ADMIN_PATH . "uploadFiles/mb/mbphoto_" . $mbID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = ADMIN_PATH . 'uploadFiles/mb/mbphoto_' . $mbID . '_.jpg?' . time();
+  $mainimgpath    = '../uploadFiles/mb/mbphoto_' . $mbID . '_.jpg?' . time();
   $mainimgchk = 'mbphoto_' . $mbID . '_.jpg';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
+  $mainimgpath    = '../imageFiles/nopic_user_200x200.jpg';
   $mainimgchk = "";
 }
 

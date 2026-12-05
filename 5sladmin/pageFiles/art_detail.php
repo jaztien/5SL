@@ -25,11 +25,11 @@ if (!is_array($merchOptions))  $merchOptions  = array();
 // 封面圖設定 (800x500)
 if (!empty($artiID) && file_exists(ADMIN_PATH . "uploadFiles/art/aimg_" . $artiID . "_.jpg")) {
   $cropImgDisplay = 'show';
-  $mainimgpath    = ADMIN_PATH . 'uploadFiles/art/aimg_' . $artiID . '_.jpg?' . time();
+  $mainimgpath    = '../uploadFiles/art/aimg_' . $artiID . '_.jpg?' . time();
   $mainimgchk     = 'aimg_' . $artiID . '_.jpg';
 } else {
   $cropImgDisplay = 'hide';
-  $mainimgpath    = ADMIN_PATH . 'imageFiles/nopic_user_200x200.jpg';
+  $mainimgpath    = '../imageFiles/nopic_user_200x200.jpg';
   $mainimgchk     = '';
 }
 
@@ -53,39 +53,21 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
   <link rel="icon" href="../imageFiles/favicon.ico" type="image/ico" />
   <title>Fifth Season Life 人生第五季 | 知識專欄與動態模板編輯</title>
 
+  <!-- 1. Include CSS -->
   <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../pluginFiles/flatpickr/flatpickr.min.css">
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
   <link rel="stylesheet" href="../pluginFiles/cropper/cropper.css" />
-  <link rel="stylesheet" href="../pluginFiles/suneditor/css/suneditor.min.css">
+  <link rel="stylesheet" href="../pluginFiles/suneditor3.4.3/suneditor.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../cssFiles/5sl.fileupload.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
-
-  <style>
-    .art-cover-area.image_area label[for^="cropUploadImage"] {
-      border-radius: 12px !important;
-      border: 1px solid #dee2e6;
-      width: 100% !important;
-      max-width: 240px;
-    }
-
-    .art-cover-area.image_area label[for^="cropUploadImage"] img.imgEDicon {
-      border-radius: 12px !important;
-      width: 100%;
-      object-fit: cover;
-    }
-
-    .sun-editor {
-      font-family: 'Noto Sans TC', sans-serif !important;
-      border-radius: 8px !important;
-    }
-  </style>
 </head>
 
 <body class="bg-body-tertiary theme-blue">
+  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -176,7 +158,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                     </li>
                     <li class="nav-item" role="presentation">
                       <a class="nav-link" href="#tabMenu2" data-index="2" data-bs-toggle="tab" data-topbut="1" role="tab">
-                        <i class="bi bi-file-earmark-code me-1"></i>內文與動態變數模板 (SunEditor)
+                        <i class="bi bi-file-earmark-code me-1"></i>內文與動態變數模板
                       </a>
                     </li>
                   </ul>
@@ -190,7 +172,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                       <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
                         <div class="row g-3">
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">內容定位模式 (arti_mode)</label>
+                            <label class="form-label small fw-bold">內容定位模式</label>
                             <select class="form-select" id="arti_mode" name="arti_mode">
                               <option value="1" <?php echo ((int)($res['arti_mode'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 知識專欄文章</option>
                               <option value="2" <?php echo ((int)($res['arti_mode'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 系統通知與推播模板</option>
@@ -199,12 +181,12 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                             </select>
                           </div>
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">唯一調用代碼 (arti_keycode)</label>
+                            <label class="form-label small fw-bold">唯一調用代碼</label>
                             <input type="text" class="form-control text-uppercase" id="arti_keycode" name="arti_keycode"
                               value="<?php echo htmlspecialchars($res['arti_keycode'] ?? ''); ?>" placeholder="如：MAIL_WELCOME / PRIVACY_POLICY">
                           </div>
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">所屬分類 (arti_cate)</label>
+                            <label class="form-label small fw-bold">所屬分類</label>
                             <select class="form-select" name="arti_cate">
                               <option value="mindset" <?php echo (($res['arti_cate'] ?? 'mindset') === 'mindset') ? 'selected' : ''; ?>>mindset - 心靈與生命整理</option>
                               <option value="healing" <?php echo (($res['arti_cate'] ?? '') === 'healing') ? 'selected' : ''; ?>>healing - 自然療癒與實作</option>
@@ -215,30 +197,30 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                           </div>
 
                           <div class="col-md-7">
-                            <label class="form-label small fw-bold">文章標題 / 郵件主旨 (支援變數如 {{member_name}}) <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold">文章標題/郵件主旨 (支援變數如 {{member_name}}) <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="arti_title" name="arti_title" required
                               value="<?php echo htmlspecialchars($res['arti_title'] ?? ''); ?>" placeholder="輸入專欄標題或通知/郵件主旨...">
                           </div>
                           <div class="col-md-5">
-                            <label class="form-label small fw-bold">副標題 / 郵件摘要前言</label>
+                            <label class="form-label small fw-bold">副標題/郵件摘要前言</label>
                             <input type="text" class="form-control" name="arti_subscript"
                               value="<?php echo htmlspecialchars($res['arti_subscript'] ?? ''); ?>" placeholder="顯示於文章標題下方或郵件預覽摘要">
                           </div>
 
                           <div class="col-md-6">
-                            <label class="form-label small fw-bold">標籤關鍵字 (逗號分隔)</label>
+                            <label class="form-label small fw-bold">標籤關鍵字(逗號分隔)</label>
                             <input type="text" class="form-control" name="arti_tag"
                               value="<?php echo htmlspecialchars($res['arti_tag'] ?? ''); ?>" placeholder="如：生命整理,色彩心理,第五季">
                           </div>
                           <div class="col-md-6">
-                            <label class="form-label small fw-bold">支援動態變數清單說明 (arti_tpl_vars)</label>
+                            <label class="form-label small fw-bold">支援動態變數清單說明</label>
                             <input type="text" class="form-control" id="arti_tpl_vars" name="arti_tpl_vars"
                               value="<?php echo htmlspecialchars($res['arti_tpl_vars'] ?? ''); ?>" placeholder="如：member_name,order_no,course_title,date,url">
                           </div>
 
                           <div class="col-12">
-                            <label class="form-label small fw-bold">內容摘要說明 (arti_brief)</label>
-                            <textarea class="form-control" name="arti_brief" rows="2" maxlength="500"><?php echo htmlspecialchars($res['arti_brief'] ?? ''); ?></textarea>
+                            <label class="form-label small fw-bold">內容摘要說明</label>
+                            <textarea class="form-control" id="arti_brief" name="arti_brief" rows="2" maxlength="500"><?php echo htmlspecialchars($res['arti_brief'] ?? ''); ?></textarea>
                           </div>
 
                           <div class="col-12">
@@ -276,15 +258,15 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                           </div>
 
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">上架日期 (留空=立即)</label>
+                            <label class="form-label small fw-bold">上架日期(留空=立即)</label>
                             <input type="date" class="form-control" name="arti_dateopen" value="<?php echo htmlspecialchars($res['arti_dateopen'] ?? ''); ?>">
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">下架日期 (留空=永久)</label>
+                            <label class="form-label small fw-bold">下架日期(留空=永久)</label>
                             <input type="date" class="form-control" name="arti_dateclose" value="<?php echo htmlspecialchars($res['arti_dateclose'] ?? ''); ?>">
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">關聯推薦課程 (選填)</label>
+                            <label class="form-label small fw-bold">關聯推薦課程(選填)</label>
                             <select class="form-select" name="course_id">
                               <option value="">-- 不關聯課程 --</option>
                               <?php foreach ($courseOptions as $co): ?>
@@ -295,7 +277,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                             </select>
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">關聯推薦商品 (選填)</label>
+                            <label class="form-label small fw-bold">關聯推薦商品(選填)</label>
                             <select class="form-select" name="merch_id">
                               <option value="">-- 不關聯商品 --</option>
                               <?php foreach ($merchOptions as $mo): ?>
@@ -366,8 +348,8 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
   <script src="../pluginFiles/flatpickr/flatpickr.min.js"></script>
   <script src="../pluginFiles/flatpickr/location/zh_tw.js"></script>
   <script src="../pluginFiles/cropper/cropper.js"></script>
-  <script src="../pluginFiles/suneditor/suneditor.min.js"></script>
-  <script src="../pluginFiles/suneditor/lang/zh_tw.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_cn.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
@@ -375,7 +357,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
-    let artSunEditor = null;
+    let artiBrief = null;
+    let artiBody = null;
+    let baseBriefHtml = '';
+    let baseBodyHtml = '';
+    let hasBriefChanged = false;
+    let hasBodyChanged = false;
+    //let isSunDirty = false;
+    //let isFormDirty = false;
 
     function validateBS5Form($form) {
       if (!$form || $form.length === 0) return true;
@@ -390,9 +379,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
     }
 
     function doButSave() {
-      if (artSunEditor) {
-        $('#arti_body').val(artSunEditor.getContents());
+      // 1. 【關鍵修正】將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
+      if (typeof artiBody !== 'undefined' && artiBody && artiBody.$) {
+        $('#arti_body').val(artiBody.$.html.get());
       }
+      if (typeof artiBrief !== 'undefined' && artiBrief && artiBrief.$) {
+        $('#arti_brief').val(artiBrief.$.html.get());
+      }
+
       var frm = $('#form_artMaster');
       if (!validateBS5Form(frm)) {
         const tab1El = document.querySelector('a[href="#tabMenu1"]');
@@ -427,9 +421,21 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
       var $frm = frm || $('#form_artMaster');
       var accE = (0 == parseInt('<?php echo $artiID; ?>')) ? 'func_art_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
-      if (artSunEditor) {
-        datA['arti_body'] = artSunEditor.getContents();
+      // 【關鍵修正】移除 SunEditor 在表單內自動生成的內部輔助欄位 (如 suneditor-1-code-view-line-default)
+      Object.keys(datA).forEach(function (key) {
+        if (key.indexOf('suneditor') === 0) {
+          delete datA[key];
+        }
+      });
+
+      // 1. 【關鍵修正】改用 v3 的 $.html.get() 取得主內文，並同步擷取簡介 (artiBrief)
+      if (typeof artiBody !== 'undefined' && artiBody && artiBody.$) {
+        datA['arti_body'] = artiBody.$.html.get();
       }
+      if (typeof artiBrief !== 'undefined' && artiBrief && artiBrief.$) {
+        datA['arti_brief'] = artiBrief.$.html.get();
+      }
+
       var imgBase64 = (typeof cropImage64 !== 'undefined' && cropImage64 !== '') ?
         cropImage64 :
         ($('#main_crop_area').data('cropImage64') || '');
@@ -447,6 +453,8 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         dataType: 'json',
         success: function(data) {
           if (accE == 'func_art_addnew' && data['RTN'] == 1) {
+            // 新增成功準備跳轉前，先解除未儲存狀態，避免觸發 beforeunload 離開警告
+            if (typeof isDirty !== 'undefined') isDirty = false;
             window.parent.toastr['success'](data['msgStr']);
             window.location.replace('art_detail.php?currID=' + data['newID']);
             return false;
@@ -467,12 +475,26 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
             if (data['upTime']) $('#sideArtUpdated').text(data['upTime']);
             cropImage64 = '';
             if (typeof doSerialize === 'function') doSerialize();
+
+            // 2. 【狀態連動】編輯儲存成功後，將目前內容更新為新的基準點，並觸發 B 恢復未更動狀態
+            if (typeof artiBody !== 'undefined' && artiBody && artiBody.$) {
+              baseBodyHtml = artiBody.$.html.get();
+              hasBodyChanged = false;
+            }
+            if (typeof artiBrief !== 'undefined' && artiBrief && artiBrief.$) {
+              baseBriefHtml = artiBrief.$.html.get();
+              hasBriefChanged = false;
+            }
+            if (typeof checkDirtyState === 'function') {
+              checkDirtyState(); // 這會自動將 isDirty 設回 false 並呼叫 triggerEventB()
+            }
           }
         }
       });
     }
 
     $(document).ready(function() {
+
       if (typeof flatpickr !== 'undefined') {
         flatpickr($('input[type="date"]'), {
           locale: 'zh_tw',
@@ -482,41 +504,100 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         });
       }
 
-      // 1. 初始化 SunEditor（聯動檔案庫圖庫 img_gallery_api.php）
-      if (typeof SUNEDITOR !== 'undefined' && document.getElementById('arti_body')) {
-        artSunEditor = SUNEDITOR.create(document.getElementById('arti_body'), {
-          lang: SUNEDITOR_LANG['zh_tw'],
-          width: '100%',
-          height: '420px',
-          imageGalleryUrl: '../funcFiles/img_gallery_api.php',
-          buttonList: [
-            ['undo', 'redo'],
-            ['font', 'fontSize', 'formatBlock'],
-            ['bold', 'underline', 'italic', 'strike'],
-            ['fontColor', 'hiliteColor'],
-            ['removeFormat'],
-            ['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],
-            ['link', 'image', 'imageGallery', 'video'],
-            ['fullScreen', 'showBlocks', 'codeView']
-          ]
-        });
-
-        artSunEditor.onChange = function() {
-          if (window.parent && window.parent.$) {
-            window.parent.$('#topBut_save').addClass('active');
+      //----------------------------------------------------//
+      artiBrief = suneditorCreate('#arti_brief', 'fontbasic', '100%', '120', undefined, {
+        events: {
+          onload: function({
+            $
+          }) {
+            baseBriefHtml = $.html.get();
+          },
+          onChange: function({
+            $
+          }) {
+            const currBriefHtml = $.html.get();
+            hasBriefChanged = currBriefHtml !== baseBriefHtml;
+            checkDirtyState();
           }
-        };
-      }
-
-      // 2. 點擊一鍵插入 {{變數}} 至 SunEditor 游標處並同步更新變數說明欄
-      $(document).on('click', '.btn-insert-var', function() {
-        const vTag = $(this).data('var');
-        if (artSunEditor) {
-          artSunEditor.insertHTML(`<span style="background:#eef2ff;color:#4f46e5;padding:1px 5px;border-radius:4px;font-family:monospace;">${vTag}</span>&nbsp;`);
         }
+      });
+      //----------------------------------------------------//
+      artiBody = suneditorCreate('#arti_body', 'fontbasic', '100%', '100%', undefined, {
+        events: {
+          onload: function({
+            $
+          }) {
+            baseBodyHtml = $.html.get();
+          },
+          onChange: function({
+            $
+          }) {
+            const currBodyHtml = $.html.get();
+            hasBodyChanged = currBodyHtml !== baseBodyHtml;
+            checkDirtyState();
+          }
+        }
+      });
+      //判斷 SunEditor 創建的 textarea 內容是否有更動，並且合併Form元件的更動狀態，決定「儲存」按鈕的啟用狀態
+      function checkDirtyState() {
+        if (hasBriefChanged || hasBodyChanged) { //觸發 A：內容已更動
+          isSunDirty = true;
+        } else { //觸發 B：內容已恢復原狀
+          isSunDirty = false;
+        }
+        if (window.parent && window.parent.$) {
+          if (isSunDirty || isFormDirty) {
+            window.parent.$("#topBut_save").addClass("active");
+          } else {
+            window.parent.$("#topBut_save").removeClass("active");
+          }
+        }
+      }
+      /*
+            // 1. 初始化 SunEditor（聯動檔案庫圖庫 img_gallery_api.php）
+            if (typeof SUNEDITOR !== 'undefined' && document.getElementById('arti_body')) {
+              const artiBody = SUNEDITOR.create("#arti_body", {
+                plugins: SUNEDITOR.plugins,
+                //lang: SUNEDITOR_LANG['zh_tw'],
+                width: '100%',
+                height: '420px',
+                imageGalleryUrl: '../funcFiles/img_gallery_api.php',
+                buttonList: [
+                  ['undo', 'redo'],
+                  ['font', 'fontSize', 'formatBlock'],
+                  ['bold', 'underline', 'italic', 'strike'],
+                  ['fontColor', 'hiliteColor'],
+                  ['removeFormat'],
+                  ['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],
+                  ['link', 'image', 'imageGallery', 'video'],
+                  ['fullScreen', 'showBlocks', 'codeView']
+                ]
+              });
+              artiBody.onChange = function() {
+                if (window.parent && window.parent.$) {
+                  window.parent.$('#topBut_save').addClass('active');
+                }
+              };
+            }
+      */
+      // 2. 點擊一鍵插入 {{變數}} 至 SunEditor 游標處並同步更新變數說明欄
+      $(document).on('click', '.btn-insert-var', function(e) {
+        e.preventDefault(); // 避免按鈕在 form 內觸發預設提交
+
+        // 建議用 attr 取得原始字串，避免 jQuery data() 自動轉型或抓不到
+        const vTag = $(this).attr('data-var');
+        if (!vTag) return;
+
+        if (artiBody && artiBody.$) {
+          // 【關鍵修正】v3 必須透過 $.html.insert() 插入 HTML
+          artiBody.$.html.insert(
+            `<span style="background:#eef2ff;color:#4f46e5;padding:1px 5px;border-radius:4px;font-family:monospace;">${vTag}</span>&nbsp;`
+          );
+        }
+
         const cleanName = vTag.replace(/[{}]/g, '');
         const curVars = $('#arti_tpl_vars').val().trim();
-        const varList = curVars ? curVars.split(',').map(s => s.trim()) : [];
+        const varList = curVars ? curVars.split(',').map((s) => s.trim()) : [];
         if (!varList.includes(cleanName)) {
           varList.push(cleanName);
           $('#arti_tpl_vars').val(varList.join(','));
@@ -526,7 +607,10 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
       // 3. 模擬動態變數替換預覽
       $('#btnPreviewTplVars').on('click', function() {
         const rawTitle = $('#arti_title').val() || '（未設定標題）';
-        const rawBody = artSunEditor ? artSunEditor.getContents() : $('#arti_body').val();
+
+        // 【關鍵修正】v3 必須使用 $.html.get() 取得最新編輯器內容
+        const rawBody = (artiBody && artiBody.$) ? artiBody.$.html.get() : $('#arti_body').val();
+
         const mockData = {
           '{{member_name}}': '林向光',
           '{{member_email}}': 'guang@5slife.com',

@@ -793,7 +793,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
         // 若只是尚未儲存的暫存圖，直接清除畫面即可
         if (pendingSlotImages[slot]) {
           delete pendingSlotImages[slot];
-          $('#merchSlotImg_' + slot).attr('src', ADMIN_PATH . 'imageFiles/nopic_200x200.jpg');
+          $('#merchSlotImg_' + slot).attr('src', ' ../imageFiles/nopic_200x200.jpg');
           $('#merchSlotBox_' + slot).removeClass('has-img');
           return;
         }
@@ -806,10 +806,10 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) {
-            $('#merchSlotImg_' + slot).attr('src', ADMIN_PATH . 'imageFiles/nopic_200x200.jpg');
+            $('#merchSlotImg_' + slot).attr('src', ' ../imageFiles/nopic_200x200.jpg');
             $('#merchSlotBox_' + slot).removeClass('has-img');
             $(`.btn-del-merch-img[data-slot="${slot}"]`).remove();
-            if (slot === 1) $('#sideMainCover').attr('src', ADMIN_PATH . 'imageFiles/nopic_200x200.jpg');
+            if (slot === 1) $('#sideMainCover').attr('src', ' ../imageFiles/nopic_200x200.jpg');
           }
         }, 'json');
       });

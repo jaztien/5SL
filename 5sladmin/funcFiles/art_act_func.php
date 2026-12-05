@@ -51,6 +51,7 @@ switch ($formAcce) {
     }
 
     $upTime = date('Y-m-d H:i:s');
+/*
     $formData['arti_mode']        = (int)($formData['arti_mode'] ?? 1);
     $formData['arti_keycode']     = ($keycode !== '') ? $keycode : null;
     $formData['arti_cate']        = trim((string)($formData['arti_cate'] ?? 'mindset')) ?: null;
@@ -64,17 +65,21 @@ switch ($formAcce) {
     $formData['arti_cost_pts']    = max(0, (int)($formData['arti_cost_pts'] ?? 0));
     $formData['arti_is_featured'] = (int)($formData['arti_is_featured'] ?? 0);
     $formData['arti_status']      = (int)($formData['arti_status'] ?? 1);
+    */
     $formData['arti_dateopen']    = !empty($formData['arti_dateopen']) ? trim((string)$formData['arti_dateopen']) : null;
     $formData['arti_dateclose']   = !empty($formData['arti_dateclose']) ? trim((string)$formData['arti_dateclose']) : null;
     $formData['course_id']        = !empty($formData['course_id']) ? (int)$formData['course_id'] : null;
     $formData['merch_id']         = !empty($formData['merch_id']) ? (int)$formData['merch_id'] : null;
 
     if ($acc === 'add') {
+
       $formData['ad_id']          = (int)$_SESSION['SESS_AD_ID'];
       $formData['mb_id']          = 0;
+      /*
       $formData['arti_published'] = $upTime;
       $formData['arti_visits']    = 0;
       $formData['arti_likes']     = 0;
+      */
       DB->insert('fsl_articles', $formData);
       $targetID = (int)DB->lastInsertId();
     } else {

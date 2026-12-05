@@ -256,12 +256,12 @@
         },
         "sys_stopbrief": {
             "config_crypt": "0",
-            "config_value": "新站試運行功能偵錯中，敬請期待！",
+            "config_value": "新站功能試運行中，敬請期待！",
             "config_autoload": "1"
         },
         "sys_stopdes": {
             "config_crypt": "0",
-            "config_value": "\r\nFifth Season Life 人生第五季即將進入新的篇章！在醞釀的過程中，依然可以碰觸人生第五季的世界......直到我們再次相遇......\r\n\r\n搜尋並加入 LINE「人生第五季」官方網站，讓我們的距離更貼近，心靈更融合。\r\n\r\n\r\n-- 你的專屬顧問  田田姐--\r\n\r\n",
+            "config_value": "<b>Fifth Season Life 人生第五季</b> 即將進入新的篇章！在醞釀的過程中，我們暫時停止了互動功能，但依然可以瀏覽網頁碰觸人生第五季的世界......直到我們再次相遇......<br><br>搜尋並加入 LINE「<b>人生第五季</b>」官方網站，讓我們的距離更貼近，心靈更融合。<br><br>-- 您的專屬顧問  <b>田田姐</b> --",
             "config_autoload": "1"
         },
         "sys_stopdirto": {
@@ -288,7 +288,7 @@
     "db": {
         "db_dbstatus": {
             "config_crypt": "0",
-            "config_value": "1",
+            "config_value": "2",
             "config_autoload": "1"
         }
     },

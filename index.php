@@ -1116,30 +1116,65 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
     </div>
 </div>
 <?php if (FSL_MAINTENANCE_MODE): ?>
-    <!-- 維修模式自動彈出公告視窗 -->
+    <style>
+        /* 保持適度半透明遮罩，讓後方大圖光影自然透出 */
+        body:has(#fslMaintenanceModal.show) .modal-backdrop.show {
+            opacity: 0.45 !important;
+            background-color: #090b0e !important;
+        }
+        /* 高斯霧化毛玻璃半透明底層：看得到後方大圖色彩，同時柔化後方大圖文字不干擾閱讀 */
+        #fslMaintenanceModal .fsl-maint-unified-box {
+            background: rgba(16, 18, 22, 0.58) !important;
+            backdrop-filter: blur(18px) !important;
+            -webkit-backdrop-filter: blur(18px) !important;
+            border: none !important;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+        }
+        /* 細體字專用設定：優先調用支援極細字重的字型，並強制解除 h1 / strong 預設加粗 */
+        #fslMaintenanceModal .fsl-maint-title,
+        #fslMaintenanceModal .fsl-maint-title * {
+            font-family: 'Montserrat', 'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif !important;
+            font-size: clamp(1.5rem, 3vw, 2.25rem) !important;
+            font-weight: 100 !important;
+            letter-spacing: 3px;
+            line-height: 1.4;
+            color: #f8f9fa;
+        }
+
+    </style>
+
+    <!-- 維修模式無邊框一體化公告視窗（點擊頁面任意處即可關閉） -->
     <div class="modal fade" id="fslMaintenanceModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content bg-dark text-white border-2 border-warning shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-header bg-black border-bottom border-secondary">
-                    <h5 class="modal-title fw-bold text-warning">
-                        <i class="bi bi-tools me-2"></i><?php echo htmlspecialchars(FSL_STOP_BRIEF, ENT_QUOTES, 'UTF-8'); ?>
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4 text-white-50 lh-lg">
-                    <?php echo nl2br(htmlspecialchars(FSL_STOP_DES, ENT_QUOTES, 'UTF-8')); ?>
-                </div>
-                <div class="modal-footer bg-black bg-opacity-50 border-top border-secondary">
-                    <button type="button" class="btn btn-warning text-dark fw-bold px-4" data-bs-dismiss="modal">我知道了，瀏覽首頁</button>
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-transparent border-0 shadow-none text-white">
+                <div class="modal-body p-4 p-md-5 rounded-4 fsl-maint-unified-box">
+                    <div class="fsl-maint-title mb-3"><i class="bi bi-cone-striped"></i> <?php echo FSL_STOP_BRIEF; ?></div>
+                    <hr>
+                    <div class="text-light text-opacity-50 fs-6 lh-lg mb-4">
+                        <?php echo FSL_STOP_DES; ?>
+                    </div>
+                    <div class="pt-2 text-end">
+                        <button type="button" class="btn btn-light bg-opacity-75 text-dark fw-semibold px-4 py-2 rounded-pill border-0 shadow-sm" data-bs-dismiss="modal">
+                            關閉並瀏覽首頁
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var mEl = document.getElementById('fslMaintenanceModal');
             if (mEl && window.bootstrap) {
-                bootstrap.Modal.getOrCreateInstance(mEl).show();
+                var maintModal = bootstrap.Modal.getOrCreateInstance(mEl);
+                maintModal.show();
+
+                mEl.addEventListener('click', function (e) {
+                    if (!e.target.closest('a')) {
+                        maintModal.hide();
+                    }
+                });
             }
         });
     </script>
@@ -1150,6 +1185,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         <a href="index.php?maint_key=off" class="text-white text-decoration-underline ms-2">退出預覽</a>
     </div>
 <?php endif; ?>
+
 
 <?php
 // 引入完整頁尾與地端腳本載入區
