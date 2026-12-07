@@ -234,6 +234,7 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
       font-weight: 700;
       color: #212529;
       display: -webkit-box;
+      line-clamp: 1;
       -webkit-line-clamp: 1;
       -webkit-box-orient: vertical;
       overflow: hidden;
@@ -275,7 +276,7 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
               <div class="card shadow-sm h-100">
                 <div class="card-body p-2 d-flex flex-column">
                   <a href="media_detail.php?currID=0" class="btn btn-primary btn-sm fw-bold w-100 mb-3">
-                    <i class="bi bi-cloud-arrow-up-fill me-1"></i>上傳 / 新增檔案
+                    <i class="bi bi-cloud-arrow-up-fill me-1"></i>上傳/新增檔案
                   </a>
 
                   <div class="small fw-bold text-muted px-2 mb-1">活動與素材資料夾</div>
@@ -393,12 +394,12 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                         <div class="col fm-item-node" data-search="<?php echo htmlspecialchars($searchStr); ?>">
                           <div class="fm-file-card <?php echo ($sta === 0) ? 'opacity-50' : ''; ?>" onclick="window.location.href='media_detail.php?currID=<?php echo $mid; ?>';">
                             <div class="fm-thumb-box">
-                              <?php if ($mType === 1 && $url !== ''):
-                                $imgSrc = (strpos($url, 'http') === 0) ? $url : ('../../' . ltrim($url, '/'));
+                              <?php if ($mType === 1 && $url !== '')://圖檔
+                                $imgSrc = (strpos($url, 'http') === 0) ? $url : ('../uploadFiles/' . ltrim($url, '/'));
                               ?>
                                 <span class="fm-type-pill bg-primary text-white"><i class="bi bi-image me-1"></i>圖檔</span>
                                 <img src="<?php echo htmlspecialchars($imgSrc); ?>" loading="lazy" alt="<?php echo htmlspecialchars($title); ?>">
-                              <?php elseif ($mType === 2):
+                              <?php elseif ($mType === 2)://Youtube影片連結
                                 preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i', $url, $ytM);
                                 $ytId = $ytM[1] ?? '';
                               ?>
@@ -409,13 +410,13 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                                   <i class="bi bi-youtube fs-1 text-danger"></i>
                                 <?php endif; ?>
                                 <div class="fm-yt-play"><i class="bi bi-play-fill"></i></div>
-                              <?php elseif ($mType === 3): ?>
+                              <?php elseif ($mType === 3)://聲音檔案 ?>
                                 <span class="fm-type-pill bg-info text-dark"><i class="bi bi-music-note-beamed me-1"></i>音訊</span>
                                 <div class="text-center text-info">
                                   <i class="bi bi-soundwave fs-1 d-block"></i>
                                   <span class="badge bg-white text-dark border mt-1"><?php echo strtoupper(htmlspecialchars($row['med_ext'] ?: 'MP3')); ?></span>
                                 </div>
-                              <?php else: ?>
+                              <?php else://其他文件 ?>
                                 <span class="fm-type-pill bg-warning text-dark"><i class="bi bi-file-earmark-text me-1"></i>文件</span>
                                 <div class="text-center text-warning-emphasis">
                                   <i class="bi bi-file-earmark-pdf-fill fs-1 d-block"></i>
@@ -472,9 +473,9 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                         <thead class="table-light">
                           <tr>
                             <th style="width: 55px;" class="text-center">ID</th>
-                            <th>檔案 / 活動名稱</th>
+                            <th>檔案/活動名稱</th>
                             <th>資料夾分類</th>
-                            <th>格式 / 大小</th>
+                            <th>格式/大小</th>
                             <th>下載權限</th>
                             <th>活動日期</th>
                             <th class="text-center" style="width: 90px;">安全連結</th>

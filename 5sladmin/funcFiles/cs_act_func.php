@@ -29,7 +29,8 @@ switch ($formAcce) {
   // =========================================================================
   case 'func_cs_addnew':
   case 'func_cs_infoUpdate':
-    $acc = ($formAcce === 'func_cs_addnew') ? 'add' : 'up';
+
+  $acc = ($formAcce === 'func_cs_addnew') ? 'add' : 'up';
 
     if (empty(trim((string)($formData['course_title'] ?? '')))) {
       echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '請填寫課程或價格卡片主標題！']);
@@ -101,7 +102,7 @@ switch ($formAcce) {
           foreach ($activeSessList as $asRow) {
             $asRow['sess_lesson']   = max(1, (int)($asRow['sess_lesson'] ?? $formData['course_lesson'] ?? 1));
             $asRow['sess_duration'] = max(15, (int)($asRow['sess_duration'] ?? $formData['course_duration'] ?? 60));
-            _fn_sync_session_schedules($csID, (int)$asRow['sess_id'], $formData['course_title'], $asRow);
+            _fn_sync_session_schedules($targetID, (int)$asRow['sess_id'], $formData['course_title'], $asRow);
           }
         }
       }

@@ -595,9 +595,9 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
   <!-- ------------------------ /Scripts Link ------------------------ -->
   <script type="text/javascript">
-    //************************************************************//
+    //***************************** *******************************//
     //***************** JAVASCRIPTS 全域調用參數設置 *****************//
-    //************************************************************//
+    //***************************** *******************************//
     var adobj = <?php echo json_encode($adJS, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
     // [變更15] 內建 Bootstrap 5 原生表單驗證函式（完全取代外部 validator.js）
@@ -798,9 +798,9 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
       });
     }
 
-    //************************************************************//
+    //**************************** ********************************//
     //***************** jQuery FUNCTIONs 區域調用 ******************//
-    //************************************************************//
+    //**************************** ********************************//
     $(document).ready(function() {
 
       var logListTB = datatableCreate('dataTable_logList');

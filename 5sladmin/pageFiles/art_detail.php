@@ -310,6 +310,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
 
                         <textarea id="arti_body" name="arti_body" class="form-control" rows="16"><?php echo htmlspecialchars($res['arti_body'] ?? ''); ?></textarea>
                       </div>
+                      <!-- /Tab 2 End -->
                     </div>
                   </form>
                 </div>
@@ -357,15 +358,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
     let artiBrief = null;
     let artiBody = null;
-    let baseBriefHtml = '';
-    let baseBodyHtml = '';
-    let hasBriefChanged = false;
-    let hasBodyChanged = false;
-    //let isSunDirty = false;
-    //let isFormDirty = false;
-
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function validateBS5Form($form) {
       if (!$form || $form.length === 0) return true;
       const formEl = $form[0];
@@ -386,6 +386,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
       if (typeof artiBrief !== 'undefined' && artiBrief && artiBrief.$) {
         $('#arti_brief').val(artiBrief.$.html.get());
       }
+
 
       var frm = $('#form_artMaster');
       if (!validateBS5Form(frm)) {
@@ -421,13 +422,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
       var $frm = frm || $('#form_artMaster');
       var accE = (0 == parseInt('<?php echo $artiID; ?>')) ? 'func_art_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
-      // 【關鍵修正】移除 SunEditor 在表單內自動生成的內部輔助欄位 (如 suneditor-1-code-view-line-default)
-      Object.keys(datA).forEach(function (key) {
+      
+      //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
+      Object.keys(datA).forEach(function(key) {
         if (key.indexOf('suneditor') === 0) {
           delete datA[key];
         }
       });
-
+      //---------------------------------------------------------
       // 1. 【關鍵修正】改用 v3 的 $.html.get() 取得主內文，並同步擷取簡介 (artiBrief)
       if (typeof artiBody !== 'undefined' && artiBody && artiBody.$) {
         datA['arti_body'] = artiBody.$.html.get();
@@ -492,7 +494,9 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         }
       });
     }
-
+    //**************************** ********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //**************************** ********************************//
     $(document).ready(function() {
 
       if (typeof flatpickr !== 'undefined') {
@@ -504,83 +508,15 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         });
       }
 
-      //----------------------------------------------------//
-      artiBrief = suneditorCreate('#arti_brief', 'fontbasic', '100%', '120', undefined, {
-        events: {
-          onload: function({
-            $
-          }) {
-            baseBriefHtml = $.html.get();
-          },
-          onChange: function({
-            $
-          }) {
-            const currBriefHtml = $.html.get();
-            hasBriefChanged = currBriefHtml !== baseBriefHtml;
-            checkDirtyState();
-          }
-        }
+      $(document).on('shown.bs.tab', '[data-bs-target="#tabMenu2"]', function() {
+        window.dispatchEvent(new Event('resize'));
       });
-      //----------------------------------------------------//
-      artiBody = suneditorCreate('#arti_body', 'fontbasic', '100%', '100%', undefined, {
-        events: {
-          onload: function({
-            $
-          }) {
-            baseBodyHtml = $.html.get();
-          },
-          onChange: function({
-            $
-          }) {
-            const currBodyHtml = $.html.get();
-            hasBodyChanged = currBodyHtml !== baseBodyHtml;
-            checkDirtyState();
-          }
-        }
-      });
-      //判斷 SunEditor 創建的 textarea 內容是否有更動，並且合併Form元件的更動狀態，決定「儲存」按鈕的啟用狀態
-      function checkDirtyState() {
-        if (hasBriefChanged || hasBodyChanged) { //觸發 A：內容已更動
-          isSunDirty = true;
-        } else { //觸發 B：內容已恢復原狀
-          isSunDirty = false;
-        }
-        if (window.parent && window.parent.$) {
-          if (isSunDirty || isFormDirty) {
-            window.parent.$("#topBut_save").addClass("active");
-          } else {
-            window.parent.$("#topBut_save").removeClass("active");
-          }
-        }
-      }
-      /*
-            // 1. 初始化 SunEditor（聯動檔案庫圖庫 img_gallery_api.php）
-            if (typeof SUNEDITOR !== 'undefined' && document.getElementById('arti_body')) {
-              const artiBody = SUNEDITOR.create("#arti_body", {
-                plugins: SUNEDITOR.plugins,
-                //lang: SUNEDITOR_LANG['zh_tw'],
-                width: '100%',
-                height: '420px',
-                imageGalleryUrl: '../funcFiles/img_gallery_api.php',
-                buttonList: [
-                  ['undo', 'redo'],
-                  ['font', 'fontSize', 'formatBlock'],
-                  ['bold', 'underline', 'italic', 'strike'],
-                  ['fontColor', 'hiliteColor'],
-                  ['removeFormat'],
-                  ['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],
-                  ['link', 'image', 'imageGallery', 'video'],
-                  ['fullScreen', 'showBlocks', 'codeView']
-                ]
-              });
-              artiBody.onChange = function() {
-                if (window.parent && window.parent.$) {
-                  window.parent.$('#topBut_save').addClass('active');
-                }
-              };
-            }
-      */
-      // 2. 點擊一鍵插入 {{變數}} 至 SunEditor 游標處並同步更新變數說明欄
+
+      //--------------------- Suneditor -------------------------------//
+      artiBrief = suneditorCreate('#arti_brief', 'fontbasic', '100%', '120', undefined);
+      artiBody = suneditorCreate('#arti_body', 'full', '100%', '100%', undefined);
+
+      // 點擊一鍵插入 {{變數}} 至 SunEditor 游標處並同步更新變數說明欄
       $(document).on('click', '.btn-insert-var', function(e) {
         e.preventDefault(); // 避免按鈕在 form 內觸發預設提交
 
@@ -604,13 +540,10 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         }
       });
 
-      // 3. 模擬動態變數替換預覽
+      // 模擬動態變數替換預覽(這只是效果測試)
       $('#btnPreviewTplVars').on('click', function() {
         const rawTitle = $('#arti_title').val() || '（未設定標題）';
-
-        // 【關鍵修正】v3 必須使用 $.html.get() 取得最新編輯器內容
         const rawBody = (artiBody && artiBody.$) ? artiBody.$.html.get() : $('#arti_body').val();
-
         const mockData = {
           '{{member_name}}': '林向光',
           '{{member_email}}': 'guang@5slife.com',
@@ -633,16 +566,15 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         $('#previewRenderedBody').html(renderedBody);
         bootstrap.Modal.getOrCreateInstance(document.getElementById('tplPreviewModal')).show();
       });
-
+      //------------------- 返回列表頁設置 ------------------//
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'art_list.php'));
       });
-      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      //----------- 點擊頁面安全滯留倒數功能 scripts -----------//
       $('body').on('keypress click', function() {
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });
-
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

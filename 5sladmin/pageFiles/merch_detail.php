@@ -86,7 +86,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
   <link rel="stylesheet" href="../pluginFiles/cropper/cropper.css" />
   <!-- SunEditor 視覺化 HTML 編輯器樣式 -->
-  <link rel="stylesheet" href="../pluginFiles/suneditor/css/suneditor.min.css">
+  <link rel="stylesheet" href="../pluginFiles/suneditor3.4.3/suneditor.min.css">
   <link rel="stylesheet" href="../cssFiles/5sl.fileupload.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
@@ -182,6 +182,10 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
     .sun-editor {
       font-family: 'Noto Sans TC', sans-serif !important;
       border-radius: 8px !important;
+    }
+
+    .tox {
+      --tox-private-border-color: #6c757d;
     }
   </style>
 </head>
@@ -576,8 +580,8 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
   <script src="../pluginFiles/datatables3/datatables.min.js"></script>
   <script src="../pluginFiles/cropper/cropper.js"></script>
   <!-- SunEditor 視覺化 HTML 編輯器與繁體中文語系 -->
-  <script src="../pluginFiles/suneditor/suneditor.min.js"></script>
-  <script src="../pluginFiles/suneditor/lang/zh_tw.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_cn.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
@@ -699,32 +703,36 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
       if ($('#dataTable_merchsales').length) {
         datatableCreate('dataTable_merchsales');
       }
-      // 1. 初始化 SunEditor（聯動圖像資料庫 imageGalleryUrl）
-      if (typeof SUNEDITOR !== 'undefined' && document.getElementById('merch_body')) {
-        merchSunEditor = SUNEDITOR.create(document.getElementById('merch_body'), {
-          lang: SUNEDITOR_LANG['zh_tw'],
-          width: '100%',
-          height: '420px',
-          imageGalleryUrl: '../funcFiles/img_gallery_api.php',
-          buttonList: [
-            ['undo', 'redo'],
-            ['font', 'fontSize', 'formatBlock'],
-            ['bold', 'underline', 'italic', 'strike'],
-            ['fontColor', 'hiliteColor'],
-            ['removeFormat'],
-            ['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],
-            ['link', 'image', 'imageGallery', 'video'],
-            ['fullScreen', 'showBlocks', 'codeView']
-          ]
-        });
 
-        // 當內容異動時點亮頂部儲存按鈕
-        merchSunEditor.onChange = function() {
-          if (window.parent && window.parent.$) {
-            window.parent.$('#topBut_save').addClass('active');
-          }
-        };
-      }
+            // 1. 初始化 SunEditor（聯動圖像資料庫 imageGalleryUrl）
+            if (typeof SUNEDITOR !== 'undefined' && document.getElementById('merch_body')) {
+              merchSunEditor = SUNEDITOR.create(document.getElementById('merch_body'), {
+                lang: SUNEDITOR_LANG['zh_tw'],
+                width: '100%',
+                height: '420px',
+                imageGalleryUrl: '../funcFiles/img_gallery_api.php',
+                buttonList: [
+                  ['undo', 'redo'],
+                  ['font', 'fontSize', 'formatBlock'],
+                  ['bold', 'underline', 'italic', 'strike'],
+                  ['fontColor', 'hiliteColor'],
+                  ['removeFormat'],
+                  ['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],
+                  ['link', 'image', 'imageGallery', 'video'],
+                  ['fullScreen', 'showBlocks', 'codeView']
+                ]
+              });
+
+              // 當內容異動時點亮頂部儲存按鈕
+              merchSunEditor.onChange = function() {
+                if (window.parent && window.parent.$) {
+                  window.parent.$('#topBut_save').addClass('active');
+                }
+              };
+            }
+
+
+
 
       // 2. 點擊 6 張主圖任一槽位開啟選檔
       $(document).on('click', '.merch-slot-card', function(e) {
@@ -817,8 +825,8 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'merch_list.php'));
       });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

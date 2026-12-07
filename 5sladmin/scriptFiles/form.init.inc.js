@@ -5,9 +5,8 @@ $.getJSON("../jsonFiles/locations.json", function (data) {
 
 //////////////////// 載入並定義頁面表單現狀 ////////////////////////
 // [變更1] 兼容 AdminLTE 4 (.app-main .app-content) 與舊版 (.content-wrapper .content)
-var CHGform = $(".app-main .app-content form, .content-wrapper .content form");
-var ORGForm = CHGform.serialize();
-let isSunDirty = false;
+let CHGform = $(".app-main .app-content form, .content-wrapper .content form");
+let ORGForm = CHGform.serialize();
 let isFormDirty = false;
 
 ////////////////////////////////////////////////////////////////
@@ -18,8 +17,11 @@ $(function () {
   CHGform = $(".app-main .app-content form, .content-wrapper .content form");
   ORGForm = CHGform.serialize();
 
+  ////////////////////////////////////////////////////////////////
+  // ------------------ JAVASCRIPTS FUNCTIONs ----------------- //
+  // -------------------- 可接收外部要求後動作 ------------------- //
+  ////////////////////////////////////////////////////////////////
   // --------------- 當改變城市選項時 ---------------------
-  // [變更2] 納入 #offcanvasSearch 與 .app-main 範圍進行事件委派
   $(document).on(
     "change",
     ".tab-pane.active form select[data-select=city], #form_search select[data-select=city], .app-main form select[data-select=city]",
@@ -139,17 +141,25 @@ $(function () {
     }
   });
 
-  // 表單異動處理
-  // [變更4] 更新選取器至 AdminLTE 4 (.app-main .app-content)，同時保留舊版相容
+  // ------------------------------------------------------- //
+  // ---------------------- 表單異動處理 --------------------- //
+  // ------------------------------------------------------- //
+  //監聽form元件的輸入狀態，輸入內容異動時觸發
+  let isLocked = false;
   $(document).on(
     "change input",
     ".app-main .app-content form :input:not(:file), .content-wrapper .content form :input:not(:file)",
-    function () {
+    function (e) {
+      if (isLocked) return; // 如果剛執行過，直接忽略第二個事件
+      isLocked = true;
       doSerializeCheck();
+      setTimeout(() => {
+        // 50 毫秒後解鎖，不影響下一次正常操作
+        isLocked = false;
+      }, 50);
     },
   );
 
-  /////////////// Datatable 整合操作 //////////////////////
   $.fn.serializeObject = function () {
     var o = {};
     var a = this.serializeArray();
@@ -172,9 +182,7 @@ $(function () {
     return o;
   };
 
-  /**
-   * 還原序列化到表單
-   */
+  //還原序列化到表單
   $.fn.doDeSerialize = function (serializedString) {
     var $form = $(this);
     if ($form.length == 0) return;
@@ -213,10 +221,6 @@ $(function () {
   };
 });
 
-////////////////////////////////////////////////////////////////
-// ------------------ JAVASCRIPTS FUNCTIONs ----------------- //
-// -------------------- 可接收外部要求後動作 ------------------- //
-////////////////////////////////////////////////////////////////
 // 表單異動處理執行
 function doSerializeCheck() {
   if (CHGform.serialize() !== ORGForm) {
@@ -224,25 +228,24 @@ function doSerializeCheck() {
   } else {
     isFormDirty = false;
   }
+  checkDirtyState();
+}
+
+function doSerialize() {
+  checkDirtyState();
+  ORGForm = CHGform.serialize();
+}
+//執行儲存按鈕
+function checkDirtyState() {
   if (window.parent && window.parent.$) {
-    if(isSunDirty || isFormDirty){
+    if (isSunDirty || isFormDirty) {
       window.parent.$("#topBut_save").addClass("active");
     } else {
       window.parent.$("#topBut_save").removeClass("active");
     }
   }
- 
 }
-
-function doSerialize() {
-    if(!isSunDirty){
-      if (window.parent && window.parent.$) {
-        window.parent.$("#topBut_save").removeClass("active");
-      }
-    }
-    ORGForm = CHGform.serialize();
-}
-
+//-----------------------------------------------------//
 // 将form.serialize() 转json
 function formToJson(data) {
   data = data.replace(/&/g, '","');
@@ -344,6 +347,18 @@ function getFormObjects(frm) {
 
   return formOBJ;
 }
+// --------------------------------------------------------- //
+// ---------------------- SunEditor建構 --------------------- //
+// --------------------------------------------------------- //
+
+let isSunDirty = false;
+const _seList = [];
+const _seChanged = [];
+let hasChanged = false;
+
+function _seCheckDirty() {
+  hasChanged = Object.values(_seChanged).includes(true);
+}
 
 function suneditorCreate(
   elM,
@@ -351,119 +366,253 @@ function suneditorCreate(
   w = "100%",
   h = "auto",
   holD = "請利用編輯器，或直接留下HTML語法的內容...",
-  extraOptions = {},
+  //,extraOptions = {}
 ) {
-  //function suneditorCreate(elM,typE='ez',w='100%',h='auto',holD='請利用編輯器，或直接留下HTML語法的內容...'){
-  var buttonType = [];
-  buttonType["full"] = [
+  const buttonType = {
     // 1. 預設大螢幕寬度 (> 992px)
-    ["undo", "redo"],
-    "|",
-    ["blockStyle", "font", "fontSize"],
-    "|",
-    ["bold", "italic", "underline", "strike", "subscript", "superscript"],
-    "|",
-    ["fontColor", "backgroundColor"],
-    "|",
-    ["removeFormat"],
-    "/",
-    ["outdent", "indent", "align", "list", "lineHeight"],
-    "|",
-    ["table", "hr", "blockquote"], // 這裡改為 "hr"
-    "|",
-    ["link", "image", "video", "audio", "fileUpload"],
-    "|",
-    ["-right", "fullScreen", "codeView", "preview", "showBlocks", "print"],
+    full: [
+      ["undo", "redo"],
+      "|",
+      ["blockStyle", "font", "fontSize"],
+      "|",
+      ["bold", "italic", "underline", "strike", "subscript", "superscript"],
+      "|",
+      ["fontColor", "backgroundColor"],
+      "|",
+      ["removeFormat"],
+      "/",
+      ["outdent", "indent", "align", "list", "lineHeight"],
+      "|",
+      ["table", "hr", "blockquote"], // 這裡改為 "hr"
+      "|",
+      ["link", "image", "imageGallery", "video", "audio", "fileUpload"],
+      "|",
+      ["-right", "fullScreen", "codeView", "preview", "showBlocks", "print"],
 
-    // 2. 平板橫向 / 小筆電寬度 (<= 992px)
-    [
-      "%992",
+      // 2. 平板橫向 / 小筆電寬度 (<= 992px)
       [
-        ["undo", "redo"],
-        "|",
-        [":Format-default.more_paragraph", "blockStyle", "font", "fontSize", "|", "lineHeight", "blockquote"],
-        ["bold", "italic", "underline", "strike", "|", "subscript", "superscript", "|", "removeFormat"],
-        "|",
-        ["fontColor", "backgroundColor"],
-        "|",
-        ["outdent", "indent", "align", "list"],
-        "|",
-        ["table", "hr", "link", "image", "video", "audio", "fileUpload"], // 這裡改為 "hr"
-        "|",
-        ["-right", ":View-default.more_vertical", "fullScreen", "codeView", "preview", "showBlocks", "print"]
-      ]
+        "%992",
+        [
+          ["undo", "redo"],
+          "|",
+          [
+            ":Format-default.more_paragraph",
+            "blockStyle",
+            "font",
+            "fontSize",
+            "|",
+            "lineHeight",
+            "blockquote",
+          ],
+          [
+            "bold",
+            "italic",
+            "underline",
+            "strike",
+            "|",
+            "subscript",
+            "superscript",
+            "|",
+            "removeFormat",
+          ],
+          "|",
+          ["fontColor", "backgroundColor"],
+          "|",
+          ["outdent", "indent", "align", "list"],
+          "|",
+          [
+            "table",
+            "hr",
+            "link",
+            "image",
+            "imageGallery",
+            "video",
+            "audio",
+            "fileUpload",
+          ], // 這裡改為 "hr"
+          "|",
+          [
+            "-right",
+            ":View-default.more_vertical",
+            "fullScreen",
+            "codeView",
+            "preview",
+            "showBlocks",
+            "print",
+          ],
+        ],
+      ],
+
+      // 3. 平板直向寬度 (<= 768px)
+      [
+        "%768",
+        [
+          ["undo", "redo"],
+          "|",
+          [
+            ":Format-default.more_paragraph",
+            "blockStyle",
+            "font",
+            "fontSize",
+            "|",
+            "lineHeight",
+            "blockquote",
+            "|",
+            "removeFormat",
+          ],
+          [
+            ":Text-default.more_text",
+            "bold",
+            "italic",
+            "underline",
+            "strike",
+            "|",
+            "subscript",
+            "superscript",
+            "|",
+            "fontColor",
+            "backgroundColor",
+          ],
+          "|",
+          ["outdent", "indent", "align", "list"],
+          "|",
+          [
+            ":Insert-default.more_plus",
+            "table",
+            "hr",
+            "link",
+            "image",
+            "imageGallery",
+            "video",
+            "audio",
+            "fileUpload",
+          ], // 這裡改為 "hr"
+          "|",
+          [
+            "-right",
+            ":View-default.more_vertical",
+            "fullScreen",
+            "codeView",
+            "preview",
+            "showBlocks",
+            "print",
+          ],
+        ],
+      ],
+
+      // 4. 手機寬度 (<= 576px)
+      [
+        "%576",
+        [
+          ["undo", "redo"],
+          "|",
+          [
+            ":Format-default.more_paragraph",
+            "blockStyle",
+            "font",
+            "fontSize",
+            "|",
+            "outdent",
+            "indent",
+            "align",
+            "list",
+            "lineHeight",
+          ],
+          [
+            ":Text-default.more_text",
+            "bold",
+            "italic",
+            "underline",
+            "strike",
+            "|",
+            "subscript",
+            "superscript",
+            "|",
+            "fontColor",
+            "backgroundColor",
+            "|",
+            "removeFormat",
+          ],
+          [
+            ":Insert-default.more_plus",
+            "table",
+            "hr",
+            "blockquote",
+            "link",
+            "image",
+            "imageGallery",
+            "video",
+            "audio",
+            "fileUpload",
+          ], // 這裡改為 "hr"
+          [
+            "-right",
+            ":View-default.more_vertical",
+            "fullScreen",
+            "codeView",
+            "preview",
+            "showBlocks",
+            "print",
+          ],
+        ],
+      ],
     ],
 
-    // 3. 平板直向寬度 (<= 768px)
-    [
-      "%768",
-      [
-        ["undo", "redo"],
-        "|",
-        [":Format-default.more_paragraph", "blockStyle", "font", "fontSize", "|", "lineHeight", "blockquote", "|", "removeFormat"],
-        [":Text-default.more_text", "bold", "italic", "underline", "strike", "|", "subscript", "superscript", "|", "fontColor", "backgroundColor"],
-        "|",
-        ["outdent", "indent", "align", "list"],
-        "|",
-        [":Insert-default.more_plus", "table", "hr", "link", "image", "video", "audio", "fileUpload"], // 這裡改為 "hr"
-        "|",
-        ["-right", ":View-default.more_vertical", "fullScreen", "codeView", "preview", "showBlocks", "print"]
-      ]
+    fontbasic: [
+      ["undo", "redo", "font", "fontSize", "blockStyle", "link"],
+      ["bold", "underline", "italic", "strike", "subscript", "superscript"],
+      "|",
+      ["removeFormat"],
+      ["codeView"],
     ],
+  };
 
-    // 4. 手機寬度 (<= 576px)
-    [
-      "%576",
-      [
-        ["undo", "redo"],
-        "|",
-        [":Format-default.more_paragraph", "blockStyle", "font", "fontSize", "|", "outdent", "indent", "align", "list", "lineHeight"],
-        [":Text-default.more_text", "bold", "italic", "underline", "strike", "|", "subscript", "superscript", "|", "fontColor", "backgroundColor", "|", "removeFormat"],
-        [":Insert-default.more_plus", "table", "hr", "blockquote", "link", "image", "video", "audio", "fileUpload"], // 這裡改為 "hr"
-        ["-right", ":View-default.more_vertical", "fullScreen", "codeView", "preview", "showBlocks", "print"]
-      ]
-    ]
-  ];
+  const adminBase = window.location.pathname.replace(
+    /\/5sladmin\/.*$/,
+    "/5sladmin/",
+  );
+  const galleryUrl = adminBase + "jsonFiles/imagelist.json.php";
 
-
-  
-  buttonType["fontbasic"] = [
-    ["undo", "redo", "font", "fontSize", "blockStyle", "link"],
-    ["bold", "underline", "italic", "strike", "subscript", "superscript"],
-    "|",
-    ["removeFormat"],
-    ["codeView"],
-  ];
+  //const hostEl  = (typeof elM === "string") ? document.querySelector(elM) : elM;
+  //const initVal = _seNorm(hostEl ? hostEl.value : '');
+  //const entry   = { init: initVal, curr: initVal };
+  //_seList.push(entry);
 
   const editor = SUNEDITOR.create(elM, {
     plugins: SUNEDITOR.plugins,
-    // 同時排除 template 與 layout（以及其他未設定的外部依賴外掛）
-    excludedPlugins: [
-      "template",
-      "layout",
-      "imageGallery",
-      "math",
-      "mention",
-      "exportPDF",
-    ],
-    fileUpload: {
-      uploadUrl: "/api/upload-file",
-    },
+    excludedPlugins: ["template", "layout", "math", "mention", "exportPDF"],
     lang: SUNEDITOR_LANG.zh_cn,
     width: w,
     height: h,
     placeholder: holD,
-    /*
-        videoWidth : '80%',
-        youtubeQuery : 'autoplay=1&mute=1&enablejsapi=1',
-        resizingBar : false,
-        popupDisplay: 'full',
-        charCounter: true,
-        charCounterLabel: 'Characters :',
-    */
-    imageGalleryUrl: "../jsonFiles/imagelist.json.php",
-    buttonList: buttonType[typE],
-    ...extraOptions,
+    buttonList: buttonType[typE] || buttonType["fontbasic"],
+    imageGallery: { url: galleryUrl },
+    fileUpload: { uploadUrl: adminBase + "funcFiles/media_act_upload.php" },
+    image: { uploadUrl: adminBase + "funcFiles/media_act_upload.php" },
+    //...extraOptions,
+    events: {
+      //...(extraOptions.events || {}),
+      onload: function ({ $ }) {
+        _seList[elM] = $.html.get();
+      },
+      onChange: function ({ $ }) {
+        if ($.html.get() !== _seList[elM] && !_seChanged[elM]) {
+          _seChanged[elM] = true;
+          if (!hasChanged) {
+            isSunDirty = true;
+            checkDirtyState();
+          }
+          _seCheckDirty();
+        } else if ($.html.get() == _seList[elM] && _seChanged[elM]) {
+          _seChanged[elM] = false;
+          _seCheckDirty();
+          if (!hasChanged) {
+            isSunDirty = false;
+            checkDirtyState();
+          }
+        }
+      },
+    },
   });
 
   return editor;

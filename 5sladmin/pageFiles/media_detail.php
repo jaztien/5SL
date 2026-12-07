@@ -36,7 +36,7 @@ $mType    = (int)($res['med_type'] ?? 1);
 $mSrc     = (int)($res['med_source'] ?? 1);
 $rawUrl   = $res['med_url'] ?? '';
 $ytEmbed  = ($mType === 2) ? _getYoutubeEmbedUrl($rawUrl) : '';
-$fullUrl  = ($rawUrl !== '' && strpos($rawUrl, 'http') !== 0) ? ('../../' . ltrim($rawUrl, '/')) : $rawUrl;
+$fullUrl  = ($rawUrl !== '' && strpos($rawUrl, 'http') !== 0) ? ('../uploadFiles/' . ltrim($rawUrl, '/')) : $rawUrl;
 $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
 ?>
 <!DOCTYPE html>
@@ -140,7 +140,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
 
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>檔案格式 / 大小</b>
+                      <b>檔案格式/大小</b>
                       <span>
                         <?php echo strtoupper(htmlspecialchars($res['med_ext'] ?? '-')); ?>
                         <?php if (!empty($res['med_filesize'])): ?>
@@ -177,12 +177,12 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
 
                     <div class="row g-3">
                       <div class="col-md-7">
-                        <label class="form-label small fw-bold">媒體名稱 / 標題 <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold">媒體名稱/標題 <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="med_title" name="med_title" required
-                          value="<?php echo htmlspecialchars($res['med_title'] ?? ''); ?>" placeholder="例如：2026 冬季向光工作坊現場紀實 / 冥想引導音檔">
+                          value="<?php echo htmlspecialchars($res['med_title'] ?? ''); ?>" placeholder="例如：2026 冬季向光工作坊現場紀實/冥想引導音檔">
                       </div>
                       <div class="col-md-5">
-                        <label class="form-label small fw-bold">活動 / 素材分類</label>
+                        <label class="form-label small fw-bold">活動/素材分類</label>
                         <select class="form-select" name="med_category">
                           <option value="workshop" <?php echo (($res['med_category'] ?? 'workshop') === 'workshop') ? 'selected' : ''; ?>>workshop - 課程與工作坊</option>
                           <option value="salon" <?php echo (($res['med_category'] ?? '') === 'salon') ? 'selected' : ''; ?>>salon - 生命藝術沙龍</option>
@@ -193,7 +193,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                       </div>
 
                       <div class="col-md-4">
-                        <label class="form-label small fw-bold">媒體類型 (med_type)</label>
+                        <label class="form-label small fw-bold">媒體類型</label>
                         <select class="form-select" id="med_type" name="med_type">
                           <option value="1" <?php echo ($mType === 1) ? 'selected' : ''; ?>>1 - 圖檔 (Photo: JPG/PNG/WEBP)</option>
                           <option value="2" <?php echo ($mType === 2) ? 'selected' : ''; ?>>2 - YouTube 視訊 (Video Embed)</option>
@@ -202,14 +202,14 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                         </select>
                       </div>
                       <div class="col-md-4">
-                        <label class="form-label small fw-bold">檔案來源模式 (med_source)</label>
+                        <label class="form-label small fw-bold">檔案來源模式</label>
                         <select class="form-select" id="med_source" name="med_source">
                           <option value="1" <?php echo ($mSrc === 1) ? 'selected' : ''; ?>>1 - 本地伺服器上傳 (uploadFiles/md/)</option>
-                          <option value="2" <?php echo ($mSrc === 2) ? 'selected' : ''; ?>>2 - 雲端外部連結 (YouTube / 雲端硬碟)</option>
+                          <option value="2" <?php echo ($mSrc === 2) ? 'selected' : ''; ?>>2 - 雲端外部連結 (YouTube/雲端硬碟)</option>
                         </select>
                       </div>
                       <div class="col-md-4">
-                        <label class="form-label small fw-bold">活動 / 事件發生日期 <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold">活動/事件發生日期 <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" name="med_event_date" required
                           value="<?php echo htmlspecialchars($res['med_event_date'] ?? date('Y-m-d')); ?>">
                       </div>
@@ -225,9 +225,9 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                         <?php endif; ?>
                       </div>
 
-                      <!-- 雲端連結 / YouTube 網址輸入欄位 -->
+                      <!-- 雲端連結/YouTube 網址輸入欄位 -->
                       <div class="col-md-9" id="boxCloudUrl">
-                        <label class="form-label small fw-bold">檔案路徑或雲端 / YouTube 連結 (med_url)</label>
+                        <label class="form-label small fw-bold">檔案路徑或雲端/YouTube 連結</label>
                         <input type="text" class="form-control" id="med_url" name="med_url"
                           value="<?php echo htmlspecialchars($rawUrl); ?>" placeholder="貼上 YouTube 網址（自動轉 Embed 預覽）或雲端檔案連結">
                       </div>
@@ -243,7 +243,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                       </div>
 
                       <div class="col-md-4">
-                        <label class="form-label small fw-bold">下載權限註記 (med_allow_download)</label>
+                        <label class="form-label small fw-bold">下載權限註記</label>
                         <select class="form-select" name="med_allow_download">
                           <option value="0" <?php echo ((int)($res['med_allow_download'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 禁止下載 (僅供前台預覽/內嵌)</option>
                           <option value="1" <?php echo ((int)($res['med_allow_download'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 公開免費下載 (不限身分)</option>
@@ -252,22 +252,22 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                         </select>
                       </div>
                       <div class="col-md-4">
-                        <label class="form-label small fw-bold">關聯模組代碼 (med_for)</label>
+                        <label class="form-label small fw-bold">關聯模組代碼</label>
                         <select class="form-select" name="med_for">
-                          <option value="general" <?php echo (($res['med_for'] ?? 'general') === 'general') ? 'selected' : ''; ?>>general - 全站一般花絮 / 素材</option>
+                          <option value="general" <?php echo (($res['med_for'] ?? 'general') === 'general') ? 'selected' : ''; ?>>general - 全站一般花絮/素材</option>
                           <option value="course" <?php echo (($res['med_for'] ?? '') === 'course') ? 'selected' : ''; ?>>course - 關聯特定課程 (fsl_courses)</option>
                           <option value="session" <?php echo (($res['med_for'] ?? '') === 'session') ? 'selected' : ''; ?>>session - 關聯開課梯次 (fsl_course_sessions)</option>
                           <option value="article" <?php echo (($res['med_for'] ?? '') === 'article') ? 'selected' : ''; ?>>article - 關聯專欄文章</option>
                         </select>
                       </div>
                       <div class="col-md-4">
-                        <label class="form-label small fw-bold">關聯模組主鍵 ID (med_forid)</label>
+                        <label class="form-label small fw-bold">關聯模組主鍵 ID</label>
                         <input type="number" class="form-control" name="med_forid" min="0"
                           value="<?php echo (int)($res['med_forid'] ?? 0); ?>" placeholder="0 代表不指定特定ID">
                       </div>
 
                       <div class="col-md-6">
-                        <label class="form-label small fw-bold">關聯禮品項目 (gift_id，選填)</label>
+                        <label class="form-label small fw-bold">關聯禮品項目</label>
                         <select class="form-select" name="gift_id">
                           <option value="">-- 不關聯特定禮品 --</option>
                           <?php foreach ($giftOptions as $go): ?>
@@ -278,7 +278,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                         </select>
                       </div>
                       <div class="col-md-6">
-                        <label class="form-label small fw-bold">關聯商品項目 (merch_id，選填)</label>
+                        <label class="form-label small fw-bold">關聯商品項目</label>
                         <select class="form-select" name="merch_id">
                           <option value="">-- 不關聯特定商品 --</option>
                           <?php foreach ($merchOptions as $mo): ?>
@@ -309,7 +309,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                         </select>
                       </div>
                       <div class="col-md-3">
-                        <label class="form-label small fw-bold">排序權重 (小靠前)</label>
+                        <label class="form-label small fw-bold">排序權重(小靠前)</label>
                         <input type="number" class="form-control" name="med_sort" min="0" value="<?php echo (int)($res['med_sort'] ?? 100); ?>">
                       </div>
                       <div class="col-md-3">

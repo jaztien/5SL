@@ -102,6 +102,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
   <link rel="stylesheet" href="../pluginFiles/dropzone/dropzone.css" />
   <link rel="stylesheet" href="../pluginFiles/cropper/cropper.css" />
+  <link rel="stylesheet" href="../pluginFiles/suneditor3.4.3/suneditor.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../cssFiles/5sl.fileupload.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl.lightbox.css">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
@@ -232,23 +233,28 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                   <ul class="nav nav-tabs card-header-tabs" role="tablist">
                     <li class="nav-item" role="presentation">
                       <a class="nav-link active" href="#tabMenu1" data-index="1" data-bs-toggle="tab" data-topbut="1" role="tab">
-                        <i class="bi bi-card-heading me-1"></i>課程與價格卡片設定
+                        <i class="bi bi-card-heading me-1"></i>課程内容設定
+                      </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                      <a class="nav-link" href="#tabMenu2" data-index="2" data-bs-toggle="tab" data-topbut="1" role="tab">
+                        <i class="bi bi-card-heading me-1"></i>詳細介紹內容
                       </a>
                     </li>
                     <?php if ($csID > 0): ?>
                       <li class="nav-item" role="presentation">
-                        <a class="nav-link" href="#tabMenu2" data-index="2" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-calendar3 me-1"></i>開課梯次排程 (<?php echo count($sessionRows); ?>)
-                        </a>
-                      </li>
-                      <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu3" data-index="3" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-people me-1"></i>參與學員名單 (<?php echo count($enrollRows); ?>)
+                          <i class="bi bi-calendar3 me-1"></i>開課梯次排程<?php //echo '('.count($sessionRows).')'; ?>)
                         </a>
                       </li>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu4" data-index="4" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-shield-check me-1"></i>優惠資格規則 (<?php echo count($ruleRows); ?>)
+                          <i class="bi bi-people me-1"></i>參與學員名單<?php //echo '('.count($enrollRows).')'; ?>
+                        </a>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tabMenu5" data-index="5" data-bs-toggle="tab" data-topbut="0" role="tab">
+                          <i class="bi bi-shield-check me-1"></i>優惠資格規則<?php //echo '('.count($ruleRows).')'; ?>
                         </a>
                       </li>
                     <?php endif; ?>
@@ -331,7 +337,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
 
                           <div class="col-12">
                             <label class="form-label small fw-bold">價格卡片簡短描述<span class="text-danger">*</span></label>
-                            <textarea class="form-control" name="course_brief" rows="3" required><?php echo htmlspecialchars($res['course_brief'] ?? ''); ?></textarea>
+                            <textarea class="form-control" id="course_brief" name="course_brief" rows="3" required><?php echo htmlspecialchars($res['course_brief'] ?? ''); ?></textarea>
                           </div>
 
                           <div class="col-12">
@@ -399,10 +405,18 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                           </div>
 
                         </div>
-                      </form>
                     </div>
-                    <!-- Tab 2: 開課梯次排程管理 (共用 masterID) -->
-                    <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
+
+                      <!-- Tab 2: SunEditor 圖文編輯器與動態變數插入預覽 -->
+                      <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
+                        <textarea id="course_body" name="course_body" class="form-control" rows="16"><?php echo htmlspecialchars($res['course_body'] ?? ''); ?></textarea>
+                      </form>
+                      </div>
+                      <!-- /Tab 2 End -->
+
+
+                    <!-- Tab 3: 開課梯次排程管理 (共用 masterID) -->
+                    <div class="tab-pane fade" id="tabMenu3" role="tabpanel">
                       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <div class="small text-muted">
                           <?php if ($parentID > 0): ?>
@@ -460,8 +474,8 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                       </div>
                     </div>
 
-                    <!-- Tab 3: 參與學員名單與出席進度管理 -->
-                    <div class="tab-pane fade" id="tabMenu3" role="tabpanel">
+                    <!-- Tab 4: 參與學員名單與出席進度管理 -->
+                    <div class="tab-pane fade" id="tabMenu4" role="tabpanel">
                       <div class="table-responsive">
                         <table id="dataTable_csenroll" class="table table-sm table-bordered table-hover align-middle w-100 small">
                           <thead class="table-light">
@@ -663,6 +677,8 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
   <script src="../pluginFiles/flatpickr/location/zh_tw.js"></script>
   <script src="../pluginFiles/dropzone/dropzone.js"></script>
   <script src="../pluginFiles/cropper/cropper.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_cn.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
@@ -670,6 +686,14 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
+    let csBrief = null;
+    let csBody = null;
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function validateBS5Form($form) {
       if (!$form || $form.length === 0) return true;
       const isValid = $form[0].checkValidity();
@@ -715,6 +739,14 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
       var $frm = frm || $('#form_tabMenu1');
       var accE = (0 == parseInt('<?php echo $csID; ?>')) ? 'func_cs_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
+      //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
+      Object.keys(datA).forEach(function(key) {
+        if (key.indexOf('suneditor') === 0) {
+          delete datA[key];
+        }
+      });
+      //---------------------------------------------------------
+
       var imgBase64 = (typeof cropImage64 !== 'undefined' && cropImage64 !== '') ?
         cropImage64 :
         ($('#main_crop_area').data('cropImage64') || '');
@@ -757,8 +789,14 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
         }
       });
     }
-
+    //**************************** ********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //**************************** ********************************//
     $(document).ready(function() {
+      //--------------------- Suneditor -------------------------------//
+      csBrief = suneditorCreate('#course_brief', 'fontbasic', '100%', '120', undefined);
+      csBody = suneditorCreate('#course_body', 'full', '100%', '100%', undefined);
+      //--------------------- //Suneditor -------------------------------//
       if (typeof flatpickr !== 'undefined') {
         flatpickr($('input[type="date"]'), {
           locale: 'zh_tw',

@@ -93,34 +93,58 @@ body {
 .theme-lightgray .modern-card-tabs .nav-tabs .nav-link:hover   { background-color: rgba(0, 0, 0, 0.14) !important; color: #000000 !important; }
 .theme-lightgray .modern-card-tabs .nav-tabs .nav-link.active  { background-color: #ffffff !important; color: #444F61 !important; }
 
-/* ==================== 修正頭像「更改代表圖像」圓形內升起遮罩 ==================== */
-/* 1. 讓包裹頭像與 .overlay 的 <label> 成為嚴格的圓形裁切容器 */
-.image_area label[for^="cropUploadImage"] {
+/* ==================== 圖片裁切上傳區：預設全站方框（寬度 100%），僅頭像維持正圓 ==================== */
+/* 1. 全站預設：寬度 100% 方框（自動適用文章、課程、商品、活動等所有封面圖） */
+.image_area {
   position: relative;
-  display: inline-block;
-  border-radius: 50%;       /* 強制裁切成與頭像相同的正圓形 */
-  overflow: hidden;         /* 關鍵：隱藏超出圓形邊界以外的方形區域 */
-  margin-bottom: 0;
-  cursor: pointer;
-  vertical-align: middle;
+  width: 100%;
 }
 
-/* 2. 確保頭像圖片本身緊貼容器，消除底部微小留白 */
+.image_area label[for^="cropUploadImage"] {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
 .image_area label[for^="cropUploadImage"] img.imgEDicon {
   display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* 2. 僅限「會員/管理者頭像」自動套用正圓形（依檔名 photo_ / nopic_user 或正方形裁切自動識別） */
+.image_area label[for^="cropUploadImage"]:has(img[src*="photo_"]),
+.image_area label[for^="cropUploadImage"]:has(img[src*="nopic_user"]),
+.image_area label[for^="cropUploadImage"]:has(input[crop-width="200"][crop-height="200"]),
+.image_area label[for^="cropUploadImage"]:has(input[crop-width="256"][crop-height="256"]) {
+  display: inline-block;
+  width: auto;
   border-radius: 50%;
 }
 
-/* 3. 限制 .overlay 僅在圓形容器內從底部升起 */
+.image_area label[for^="cropUploadImage"]:has(img[src*="photo_"]) img.imgEDicon,
+.image_area label[for^="cropUploadImage"]:has(img[src*="nopic_user"]) img.imgEDicon,
+.image_area label[for^="cropUploadImage"]:has(input[crop-width="200"][crop-height="200"]) img.imgEDicon,
+.image_area label[for^="cropUploadImage"]:has(input[crop-width="256"][crop-height="256"]) img.imgEDicon {
+  width: auto;
+  border-radius: 50%;
+}
+
+/* 3. 滑過遮罩：統一貼齊底部並平滑升起 */
 .image_area label[for^="cropUploadImage"] .overlay {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   width: 100%;
-  height: 0;                /* 預設高度為 0（隱藏在圓形底部） */
+  height: 0;
   background-color: rgba(255, 255, 255, 0.85);
-  color: #212529;           /* 確保在深色卡片模式下文字依然是清晰的深黑色 */
+  color: #212529;
   overflow: hidden;
   transition: height 0.25s ease;
   display: flex;
@@ -128,12 +152,10 @@ body {
   justify-content: center;
 }
 
-/* 4. 滑鼠滑過頭像時，遮罩平滑升起至圓形下半部（約 38% 高度，視覺最協調） */
 .image_area label[for^="cropUploadImage"]:hover .overlay {
-  height: 38%;
+  height: 32%;
 }
 
-/* 5. 調整內部文字樣式，避免被深色主題影響變白字 */
 .image_area label[for^="cropUploadImage"] .overtext {
   position: static !important;
   transform: none !important;
@@ -143,6 +165,7 @@ body {
   white-space: nowrap;
   padding-bottom: 4px;
 }
+
 
 /* 強化垃圾桶圖示的清晰度與對比度 */
 .image_area .cropImgTrash {
@@ -474,4 +497,72 @@ html, body {
 .card-header[class*="text-bg-fsl-"] h5,
 .card-header[class*="text-bg-fsl-"] h6 {
     color: inherit !important;
+}
+/* ==========================================================================
+   23. 詳情頁分頁內 SunEditor 主編輯區與原始碼檢視自動上下撐滿（排除圖片浮動控制遮罩）
+   ========================================================================== */
+.modern-card-tabs > .card-body:has(#tabMenu2),
+.modern-card-tabs > .card-body > form:has(#tabMenu2),
+.modern-card-tabs .tab-content:has(#tabMenu2) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#tabMenu2.tab-pane.active {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#tabMenu2 .sun-editor,
+#tabMenu2 .se-container {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 460px;
+}
+
+#tabMenu2 .se-wrapper {
+  flex: 1 1 auto !important;
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 380px !important;
+  text-align: left !important;
+}
+
+/* 僅針對「主編輯區」與「原始碼區」強制滿版，絕不影響圖片懸停/縮放浮動控制框 (.se-controller) */
+#tabMenu2 .se-wrapper .se-wrapper-inner,
+#tabMenu2 .se-wrapper .se-wrapper-wysiwyg,
+#tabMenu2 .se-wrapper .se-wrapper-code,
+#tabMenu2 .se-wrapper .se-code-area,
+#tabMenu2 .se-wrapper .CodeMirror,
+#tabMenu2 .se-wrapper > iframe,
+#tabMenu2 .se-wrapper > textarea {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 380px !important;
+}
+
+#tabMenu2 .se-wrapper .se-wrapper-wysiwyg {
+  padding: 12px 16px !important;
+  overflow-y: auto !important;
+}
+
+#tabMenu2 .se-wrapper textarea {
+  resize: none !important;
+  overflow-y: auto !important;
 }
