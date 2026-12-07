@@ -435,7 +435,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                         <label class="form-label small fw-bold mb-0">商品詳細介紹頁面 HTML 內容 (merch_body)</label>
                         <span class="small text-muted"><i class="bi bi-image me-1"></i>支援直接從「圖像資料庫」選取或上傳插入圖片</span>
                       </div>
-                      <textarea id="merch_body" name="merch_body" class="form-control" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['merch_body'] ?? ''); ?></textarea>
+                      <textarea id="merch_body" name="merch_body" class="form-control fullHigh" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['merch_body'] ?? ''); ?></textarea>
                     </div>
 
                     <!-- Tab 3: 商品 6 張主圖槽位網格管理 (直接檔名+索引號，不寫入資料庫) -->

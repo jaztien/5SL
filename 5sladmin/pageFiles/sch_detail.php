@@ -72,6 +72,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
   <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css">
   <link rel="stylesheet" href="../pluginFiles/flatpickr/flatpickr.min.css">
+  <link rel="stylesheet" href="../pluginFiles/suneditor3.4.3/suneditor.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
@@ -192,7 +193,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                 </div>
 
                 <div class="card-body bg-opacity-50">
-                  <form id="form_schMaster" action="../funcFiles/sch_act_func.php" method="post" data-func="func_sch_infoUpdate" novalidate>
+                  <form id="form_mainSubmit" action="../funcFiles/sch_act_func.php" method="post" data-func="func_sch_infoUpdate" novalidate>
                     <input type="hidden" name="sch_channels" id="sch_channels" value="<?php echo htmlspecialchars($res['sch_channels'] ?? 'noti,email'); ?>">
                     <input type="hidden" name="sch_target_ids" id="sch_target_ids" value="<?php echo htmlspecialchars($res['sch_target_ids'] ?? ''); ?>">
 
@@ -200,12 +201,17 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                       <!-- Tab 1: 日曆事件與時段設定 -->
                       <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
                         <div class="row g-3">
-                          <div class="col-md-6">
+                          <div class="col-md-8">
                             <label class="form-label small fw-bold">排程事件標題 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="sch_title" name="sch_title" required
                               value="<?php echo htmlspecialchars($res['sch_title'] ?? ''); ?>" placeholder="例如：色彩覺察工作坊（台北場）開課提醒">
                           </div>
                           <div class="col-md-4">
+                            <label class="form-label small fw-bold">日曆標籤色</label>
+                            <input type="color" class="form-control form-control-color w-100" id="sch_color" name="sch_color"
+                              value="<?php echo htmlspecialchars($res['sch_color'] ?? '#3b82f6'); ?>">
+                          </div>
+                          <div class="col-md-6">
                             <label class="form-label small fw-bold">事件分類</label>
                             <select class="form-select" name="sch_category">
                               <option value="course" <?php echo (($res['sch_category'] ?? 'course') === 'course') ? 'selected' : ''; ?>>course - 課程梯次</option>
@@ -215,28 +221,23 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                               <option value="consult" <?php echo (($res['sch_category'] ?? '') === 'consult') ? 'selected' : ''; ?>>consult - 一對一顧問諮詢</option>
                             </select>
                           </div>
-                          <div class="col-md-2">
-                            <label class="form-label small fw-bold">日曆標籤色</label>
-                            <input type="color" class="form-control form-control-color w-100" id="sch_color" name="sch_color"
-                              value="<?php echo htmlspecialchars($res['sch_color'] ?? '#3b82f6'); ?>">
-                          </div>
-
-                          <div class="col-md-5">
-                            <label class="form-label small fw-bold">事件開始時間 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control datetime-picker" name="sch_start_at" required
-                              value="<?php echo htmlspecialchars($defaultStart); ?>">
-                          </div>
-                          <div class="col-md-5">
-                            <label class="form-label small fw-bold">事件結束時間 (選填)</label>
-                            <input type="text" class="form-control datetime-picker" name="sch_end_at"
-                              value="<?php echo htmlspecialchars($res['sch_end_at'] ?? ''); ?>">
-                          </div>
-                          <div class="col-md-2">
+                          <div class="col-md-6">
                             <label class="form-label small fw-bold">全天事件</label>
                             <select class="form-select" name="sch_all_day">
                               <option value="0" <?php echo ((int)($res['sch_all_day'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 指定時段</option>
                               <option value="1" <?php echo ((int)($res['sch_all_day'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 全天事件</option>
                             </select>
+                          </div>
+
+                          <div class="col-md-6">
+                            <label class="form-label small fw-bold">事件開始時間 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control datetime-picker" name="sch_start_at" required
+                              value="<?php echo htmlspecialchars($defaultStart); ?>">
+                          </div>
+                          <div class="col-md-6">
+                            <label class="form-label small fw-bold">事件結束時間 (選填)</label>
+                            <input type="text" class="form-control datetime-picker" name="sch_end_at"
+                              value="<?php echo htmlspecialchars($res['sch_end_at'] ?? ''); ?>">
                           </div>
 
                           <div class="col-md-8">
@@ -372,7 +373,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                             <input type="hidden" name="sch_channels" id="sch_channels" value="<?php echo htmlspecialchars($res['sch_channels'] ?? 'noti,email'); ?>">
                           </div>
 
-                          <div class="col-md-6">
+                          <div class="col-md-12">
                             <label class="form-label small fw-bold">關聯動態變數模板 (arti_keycode，選填)</label>
                             <select class="form-select" name="arti_keycode">
                               <option value="">-- 不套用模板（使用下方自訂主旨與內容） --</option>
@@ -383,13 +384,18 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                               <?php endforeach; ?>
                             </select>
                           </div>
-                          <div class="col-md-6">
-                            <label class="form-label small fw-bold">自訂通知 / 郵件主旨 (支援 {{member_name}}, {{course_title}}, {{date}})</label>
+                          <div class="col-md-12">
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="支援 {{member_name}}, {{course_title}}, {{date}} 變數替換"></i>
+                              自訂通知/郵件主旨 
+                            </label>
                             <input type="text" class="form-control" name="sch_msg_title" value="<?php echo htmlspecialchars($res['sch_msg_title'] ?? ''); ?>" placeholder="若未選擇動態模板則使用此主旨">
                           </div>
                           <div class="col-12">
-                            <label class="form-label small fw-bold">自訂通知 / 郵件內容 (支援 {{member_name}}, {{course_title}}, {{date}} 變數替換)</label>
-                            <textarea class="form-control" name="sch_msg_body" rows="4"><?php echo htmlspecialchars($res['sch_msg_body'] ?? ''); ?></textarea>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="支援 {{member_name}}, {{course_title}}, {{date}} 變數替換"></i>
+                              自訂通知/郵件內容</label>
+                            <textarea class="form-control" id="sch_msg_body" name="sch_msg_body" rows="4"><?php echo htmlspecialchars($res['sch_msg_body'] ?? ''); ?></textarea>
                           </div>
                         </div>
                   </form>
@@ -453,12 +459,21 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
   <script src="../pluginFiles/datatables3/datatables.min.js"></script>
   <script src="../pluginFiles/flatpickr/flatpickr.min.js"></script>
   <script src="../pluginFiles/flatpickr/location/zh_tw.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_tw.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
+    let schBrief = null;
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function syncScheduleHiddenFields() {
       // 1. 同步多通路複選值
       const chs = [];
@@ -496,15 +511,25 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
 
     function doButSave() {
       syncScheduleHiddenFields();
-      const frm1 = document.getElementById('form_schMaster');
-      if (!frm1.checkValidity()) {
-        frm1.classList.add('was-validated');
+     //【關鍵修正】將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
+      if (typeof schBrief !== 'undefined' && schBrief && schBrief.$) {
+        $('#sch_msg_body').val(schBrief.$.html.get());
+      }
+      const frm = $('#form_mainSubmit');
+      if (!frm[0].checkValidity()) {
+        frm[0].classList.add('was-validated');
         window.parent.toastr['warning']('請檢查標示紅框的必填欄位（事件標題與開始時間）！');
         return false;
       }
-      // 合併 Tab 1 與 Tab 2 所有欄位送出儲存
-      //const datA = Object.assign({}, getFormObjects($('#form_schMaster')), getFormObjects($('#form_tabMenu2')));
-      const datA = getFormObjects($('#form_schMaster'));
+
+      const datA = getFormObjects(frm);
+      //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
+      Object.keys(datA).forEach(function(key) {
+        if (key.indexOf('suneditor') === 0) {
+          delete datA[key];
+        }
+      });
+      //---------------------------------------------------------      
       const accE = (0 == parseInt('<?php echo $schID; ?>')) ? 'func_sch_addnew' : 'func_sch_infoUpdate';
 
       $.ajax({
@@ -551,8 +576,16 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
     function doButReset() {
       location.reload(true);
     }
-
+    //*************************** *********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //*************************** *********************************//
     $(document).ready(function() {
+      //--------------------- Suneditor -------------------------------//
+      schBrief = suneditorCreate('#sch_msg_body', 'fontbasic', '100%', '120', undefined);
+      //------------------------- Bootstrap 5 Tooltips 初始化 -----------------------------//
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+      [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+    
       if (typeof flatpickr !== 'undefined') {
         flatpickr($('.datetime-picker'), {
           locale: 'zh_tw',

@@ -309,7 +309,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                           </button>
                         </div>
 
-                        <textarea id="arti_body" name="arti_body" class="form-control" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['arti_body'] ?? ''); ?></textarea>
+                        <textarea id="arti_body" name="arti_body" class="form-control fullHigh" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['arti_body'] ?? ''); ?></textarea>
                       </div>
                       <!-- /Tab 2 End -->
                     </div>
@@ -504,11 +504,6 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
           disableMobile: true
         });
       }
-
-      $(document).on('shown.bs.tab', '[data-bs-target="#tabMenu2"]', function() {
-        window.dispatchEvent(new Event('resize'));
-      });
-
       //--------------------- Suneditor -------------------------------//
       artiBrief = suneditorCreate('#arti_brief', 'fontbasic', '100%', '120', undefined);
       artiBody = suneditorCreate('#arti_body', 'full', '100%', '100%', undefined);

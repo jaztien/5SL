@@ -499,24 +499,26 @@ html, body {
     color: inherit !important;
 }
 /* ==========================================================================
-   23. 詳情頁分頁內 SunEditor 主編輯區與原始碼檢視自動上下撐滿（排除圖片浮動控制遮罩）
+   23. 詳情頁任一分頁內，凡 class 包含 "fullHigh" 的 SunEditor 自動上下撐滿
    ========================================================================== */
-.modern-card-tabs > .card-body:has(#tabMenu2),
-.modern-card-tabs > .card-body > form:has(#tabMenu2),
-.modern-card-tabs .tab-content:has(#tabMenu2) {
+.modern-card-tabs > .card-body:has(textarea.fullHigh),
+.modern-card-tabs > .card-body > form:has(textarea.fullHigh),
+.modern-card-tabs .tab-content:has(textarea.fullHigh) {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
 }
 
-#tabMenu2.tab-pane.active {
+/* 僅當包含 textarea.fullHigh 的分頁處於顯示 (.active) 時才啟用 Flex 撐滿 */
+.modern-card-tabs .tab-pane.active:has(textarea.fullHigh) {
   flex: 1 1 auto !important;
   display: flex !important;
   flex-direction: column !important;
 }
 
-#tabMenu2 .sun-editor,
-#tabMenu2 .se-container {
+/* 僅讓 textarea.fullHigh 緊鄰的 .sun-editor 撐滿剩餘高度 */
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor,
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-container {
   flex: 1 1 auto !important;
   display: flex !important;
   flex-direction: column !important;
@@ -525,7 +527,7 @@ html, body {
   min-height: 460px;
 }
 
-#tabMenu2 .se-wrapper {
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper {
   flex: 1 1 auto !important;
   display: block !important;
   position: relative !important;
@@ -536,13 +538,13 @@ html, body {
 }
 
 /* 僅針對「主編輯區」與「原始碼區」強制滿版，絕不影響圖片懸停/縮放浮動控制框 (.se-controller) */
-#tabMenu2 .se-wrapper .se-wrapper-inner,
-#tabMenu2 .se-wrapper .se-wrapper-wysiwyg,
-#tabMenu2 .se-wrapper .se-wrapper-code,
-#tabMenu2 .se-wrapper .se-code-area,
-#tabMenu2 .se-wrapper .CodeMirror,
-#tabMenu2 .se-wrapper > iframe,
-#tabMenu2 .se-wrapper > textarea {
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper .se-wrapper-inner,
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper .se-wrapper-wysiwyg,
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper .se-wrapper-code,
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper .se-code-area,
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper .CodeMirror,
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper > iframe,
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper > textarea {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
@@ -557,12 +559,12 @@ html, body {
   min-height: 380px !important;
 }
 
-#tabMenu2 .se-wrapper .se-wrapper-wysiwyg {
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper .se-wrapper-wysiwyg {
   padding: 12px 16px !important;
   overflow-y: auto !important;
 }
 
-#tabMenu2 .se-wrapper textarea {
+.modern-card-tabs .tab-pane.active textarea.fullHigh + .sun-editor .se-wrapper textarea {
   resize: none !important;
   overflow-y: auto !important;
 }

@@ -421,7 +421,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
 
                     <!-- Tab 2: SunEditor 圖文編輯器與動態變數插入預覽 -->
                     <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
-                        <textarea id="course_body" name="course_body" class="form-control" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['course_body'] ?? ''); ?></textarea>
+                        <textarea id="course_body" name="course_body" class="form-control fullHigh" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['course_body'] ?? ''); ?></textarea>
                     </div>
                     <!-- /Tab 2 End -->
 
