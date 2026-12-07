@@ -265,7 +265,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                   <div class="tab-content">
                     <!-- Tab 1: 課程與價格卡片設定 -->
                     <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
-                      <form id="form_tabMenu1" action="../funcFiles/cs_act_func.php" method="post" data-func="func_cs_infoUpdate" novalidate>
+                      <form id="form_mainSubmit" action="../funcFiles/cs_act_func.php" method="post" data-func="func_cs_infoUpdate" novalidate>
                         <input type="hidden" name="mainimgchk" id="mainimgchk" class="notSubmit" value="<?php echo $mainimgchk; ?>">
                         <div class="row g-3">
                           <div class="col-md-12">
@@ -378,14 +378,20 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                             </select>
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">總堂數</label>
-                            <input type="number" class="form-control" name="course_lesson" min="1"
-                              value="<?php echo (int)($res['course_lesson'] ?? 1); ?>">
+                            <label class="form-label small fw-bold">預計總堂數</label>
+                            <div class="input-group">
+                              <input type="number" class="form-control" name="course_lesson" min="1"
+                                value="<?php echo (int)($res['course_lesson'] ?? 1); ?>">
+                              <span class="input-group-text text-muted">堂</span>
+                            </div>
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">單堂時長 (分鐘)</label>
-                            <input type="number" class="form-control" name="course_duration" min="15" step="15"
-                              value="<?php echo (int)($res['course_duration'] ?? 60); ?>">
+                            <label class="form-label small fw-bold">預計單堂時長</label>
+                            <div class="input-group">
+                              <input type="number" class="form-control" name="course_duration" min="15" step="15"
+                                value="<?php echo (int)($res['course_duration'] ?? 60); ?>">
+                              <span class="input-group-text text-muted">分鐘</span>
+                            </div>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">單梯次名額上限</label>
@@ -395,25 +401,29 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
 
                           <div class="col-md-6">
                             <label class="form-label small fw-bold">預設開課日期</label>
-                            <input type="date" class="form-control" name="course_startdate"
-                              value="<?php echo htmlspecialchars($res['course_startdate'] ?? date('Y-m-d')); ?>">
+                            <div class="input-group">
+                              <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                              <input type="date" class="form-control" name="course_startdate"
+                                value="<?php echo htmlspecialchars($res['course_startdate'] ?? date('Y-m-d')); ?>">
+                            </div>
                           </div>
                           <div class="col-md-6">
                             <label class="form-label small fw-bold">預設開課時間</label>
-                            <input type="text" class="form-control" name="course_starttime"
-                              value="<?php echo htmlspecialchars($res['course_starttime'] ?? '14:00:00'); ?>" placeholder="14:00:00">
+                            <div class="input-group">
+                              <span class="input-group-text"><i class="bi bi-clock"></i></span>
+                              <input type="text" class="form-control" name="course_starttime"
+                                value="<?php echo htmlspecialchars($res['course_starttime'] ?? '14:00:00'); ?>" placeholder="14:00:00">
+                            </div>
                           </div>
-
                         </div>
+                      </form>
                     </div>
 
-                      <!-- Tab 2: SunEditor 圖文編輯器與動態變數插入預覽 -->
-                      <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
-                        <textarea id="course_body" name="course_body" class="form-control" rows="16"><?php echo htmlspecialchars($res['course_body'] ?? ''); ?></textarea>
-                      </form>
-                      </div>
-                      <!-- /Tab 2 End -->
-
+                    <!-- Tab 2: SunEditor 圖文編輯器與動態變數插入預覽 -->
+                    <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
+                        <textarea id="course_body" name="course_body" class="form-control" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['course_body'] ?? ''); ?></textarea>
+                    </div>
+                    <!-- /Tab 2 End -->
 
                     <!-- Tab 3: 開課梯次排程管理 (共用 masterID) -->
                     <div class="tab-pane fade" id="tabMenu3" role="tabpanel">
@@ -437,7 +447,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                               <th class="text-center">梯次</th>
                               <th>開課日期與時間</th>
                               <th>Zoom 會議室 ID</th>
-                              <th class="text-center">已報名 / 上限</th>
+                              <th class="text-center">已報名/上限</th>
                               <th class="text-center">狀態</th>
                               <th class="text-center" style="width: 110px;">操作</th>
                             </tr>
@@ -678,7 +688,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
   <script src="../pluginFiles/dropzone/dropzone.js"></script>
   <script src="../pluginFiles/cropper/cropper.js"></script>
   <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
-  <script src="../pluginFiles/suneditor3.4.3/zh_cn.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_tw.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
@@ -706,7 +716,20 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
     }
 
     function doButSave() {
-      var frm = $('#form_' + $('.tab-pane.active').prop("id"));
+      if (typeof csBody !== 'undefined' && csBody && csBody.$) {
+        $('#course_body').val(csBody.$.html.get());
+      }
+      if (typeof csBrief !== 'undefined' && csBrief && csBrief.$) {
+        $('#course_brief').val(csBrief.$.html.get());
+      }
+      let frm = $('#form_mainSubmit');
+
+      //let postFix = $('.tab-pane.active').prop("id");
+      //---- 當<form></form>包裹整個 tabMenu1 以及 tabMenu2 時，無論頁面處----
+      //---- 在 Tab1 或是 Tab2 時，必須指定<form>所在的位置。-----------------
+      //if(postFix === 'tabMenu2') { postFix = 'tabMenu1';}
+      //-----------------------------------------------------------------
+      //let frm = $('#form_' + postFix);
       if (!frm.length) return false;
       if (!validateBS5Form(frm)) {
         window.parent.toastr['warning']('請檢查標示紅框的必填或格式錯誤欄位！');
@@ -736,7 +759,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
     }
 
     function ajaxPOST(frm) {
-      var $frm = frm || $('#form_tabMenu1');
+      var $frm = frm || $('#form_mainSubmit');
       var accE = (0 == parseInt('<?php echo $csID; ?>')) ? 'func_cs_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
       //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
@@ -745,8 +768,10 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
           delete datA[key];
         }
       });
+      //---- 送出AJAX之前，將 Suneditor3 負責的 textarea 輸入框儲存回有效的 form 元件中 ----
+      //datA['course_brief'] = csBrief.$.html.get();
+      //datA['course_body'] = csBody.$.html.get();
       //---------------------------------------------------------
-
       var imgBase64 = (typeof cropImage64 !== 'undefined' && cropImage64 !== '') ?
         cropImage64 :
         ($('#main_crop_area').data('cropImage64') || '');

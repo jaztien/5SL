@@ -279,12 +279,12 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                     </li>
                     <li class="nav-item" role="presentation">
                       <a class="nav-link" href="#tabMenu2" data-index="2" data-bs-toggle="tab" data-topbut="1" role="tab">
-                        <i class="bi bi-images me-1"></i>商品主圖庫
+                        <i class="bi bi-file-richtext me-1"></i>詳細圖文介紹
                       </a>
                     </li>
                     <li class="nav-item" role="presentation">
                       <a class="nav-link" href="#tabMenu3" data-index="3" data-bs-toggle="tab" data-topbut="1" role="tab">
-                        <i class="bi bi-file-richtext me-1"></i>詳細圖文介紹
+                        <i class="bi bi-images me-1"></i>商品主圖庫
                       </a>
                     </li>
                     <?php if ($merchID > 0): ?>
@@ -298,13 +298,13 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                 </div>
 
                 <div class="card-body bg-opacity-50">
-                  <form id="form_merchMaster" action="../funcFiles/merch_act_func.php" method="post" data-func="func_merch_infoUpdate" novalidate>
-                    <div class="tab-content">
-                      <!-- Tab 1: 基本規格、雙幣定價與庫存管理 -->
-                      <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
+                  <div class="tab-content">
+                    <!-- Tab 1: 基本規格、雙幣定價與庫存管理 -->
+                    <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
+                      <form id="form_mainSubmit" action="../funcFiles/merch_act_func.php" method="post" data-func="func_merch_infoUpdate" novalidate>
                         <div class="row g-3">
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">商品貨號 / SKU <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold">商品貨號/SKU <span class="text-danger">*</span></label>
                             <input type="text" class="form-control text-uppercase" id="merch_sku" name="merch_sku" required
                               value="<?php echo htmlspecialchars($res['merch_sku'] ?? ''); ?>" placeholder="如：5SL-PHY-001">
                           </div>
@@ -314,7 +314,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                               value="<?php echo htmlspecialchars($res['merch_keycode'] ?? ''); ?>" placeholder="獨立調用代碼">
                           </div>
                           <div class="col-md-5">
-                            <label class="form-label small fw-bold">商品分類目錄 (逗號分隔)</label>
+                            <label class="form-label small fw-bold">商品分類目錄(逗號分隔)</label>
                             <input type="text" class="form-control" name="merch_cate"
                               value="<?php echo htmlspecialchars($res['merch_cate'] ?? ''); ?>" placeholder="如：療癒書籍,生命整理工具">
                           </div>
@@ -325,9 +325,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                               value="<?php echo htmlspecialchars($res['merch_title'] ?? ''); ?>" placeholder="例如：《我的生命微整理素描地圖》">
                           </div>
                           <div class="col-md-5">
-                            <label class="form-label small fw-bold">商品副標題 / 下標</label>
+                            <label class="form-label small fw-bold">商品副標題/下標</label>
                             <input type="text" class="form-control" name="merch_subtitle"
                               value="<?php echo htmlspecialchars($res['merch_subtitle'] ?? ''); ?>" placeholder="簡短亮點說明">
+                          </div>
+
+                          <div class="col-12">
+                            <label class="form-label small fw-bold">商品簡短描述<span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="merch_brief" name="merch_brief" rows="3" required><?php echo htmlspecialchars($res['merch_brief'] ?? ''); ?></textarea>
                           </div>
 
                           <div class="col-md-3">
@@ -385,7 +390,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                               value="<?php echo htmlspecialchars($res['merch_file_format'] ?? ''); ?>" placeholder="PDF/MP3">
                           </div>
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">數位物件下載連結 (型態=2時填寫)</label>
+                            <label class="form-label small fw-bold">數位物件下載連結(型態=2時填寫)</label>
                             <input type="text" class="form-control" name="merch_download_url"
                               value="<?php echo htmlspecialchars($res['merch_download_url'] ?? ''); ?>" placeholder="https:// 或 /uploadFiles/...">
                           </div>
@@ -396,17 +401,17 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                           </div>
 
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">台幣參考定價 (NT$) <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold">台幣參考定價(NT$) <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" id="merch_price_twd" name="merch_price_twd" min="0" step="1" required
                               value="<?php echo (int)($res['merch_price_twd'] ?? 0); ?>">
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">美金定價 (USD)</label>
+                            <label class="form-label small fw-bold">美金定價(USD)</label>
                             <input type="number" class="form-control" id="merch_price_usd" name="merch_price_usd" min="0" step="0.01"
                               value="<?php echo number_format((float)($res['merch_price_usd'] ?? 0), 2, '.', ''); ?>">
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">美金特價 (USD，留空=無特價)</label>
+                            <label class="form-label small fw-bold">美金特價(USD，留空=無特價)</label>
                             <input type="number" class="form-control" name="merch_sale_usd" min="0" step="0.01"
                               value="<?php echo ($res['merch_sale_usd'] !== null) ? number_format((float)$res['merch_sale_usd'], 2, '.', '') : ''; ?>">
                           </div>
@@ -421,137 +426,130 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                             <input type="number" class="form-control" id="merch_stock" name="merch_stock" min="-1" step="1"
                               value="<?php echo (int)($res['merch_stock'] ?? 999); ?>">
                           </div>
-                          <div class="col-md-8">
-                            <label class="form-label small fw-bold">商品列表簡述 (merch_brief)</label>
-                            <input type="text" class="form-control" name="merch_brief" maxlength="300"
-                              value="<?php echo htmlspecialchars($res['merch_brief'] ?? ''); ?>" placeholder="顯示於商品卡片與搜尋摘要的簡短介紹">
-                          </div>
+                        </div>
+                      </form>
+                    </div>
+                    <!-- Tab 2: SunEditor 詳細圖文介紹 (聯動圖像資料庫) -->
+                    <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
+                      <div class="mb-2 d-flex justify-content-between align-items-center">
+                        <label class="form-label small fw-bold mb-0">商品詳細介紹頁面 HTML 內容 (merch_body)</label>
+                        <span class="small text-muted"><i class="bi bi-image me-1"></i>支援直接從「圖像資料庫」選取或上傳插入圖片</span>
+                      </div>
+                      <textarea id="merch_body" name="merch_body" class="form-control" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['merch_body'] ?? ''); ?></textarea>
+                    </div>
+
+                    <!-- Tab 3: 商品 6 張主圖槽位網格管理 (直接檔名+索引號，不寫入資料庫) -->
+                    <div class="tab-pane fade" id="tabMenu3" role="tabpanel">
+                      <div class="alert alert-light border small d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                          <i class="bi bi-info-circle-fill text-warning me-1"></i>
+                          圖片直接依檔名規則 <code>mimg_<?php echo $merchID ?: '{ID}'; ?>_1_.jpg</code> ～ <code>_6_.jpg</code> 儲存於伺服器，<strong>第 1 張為主封面圖</strong>，2～6 張為商品細節與多角度展示圖。
                         </div>
                       </div>
 
-                      <!-- Tab 2: 商品 6 張主圖槽位網格管理 (直接檔名+索引號，不寫入資料庫) -->
-                      <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
-                        <div class="alert alert-light border small d-flex justify-content-between align-items-center mb-3">
-                          <div>
-                            <i class="bi bi-info-circle-fill text-warning me-1"></i>
-                            圖片直接依檔名規則 <code>mimg_<?php echo $merchID ?: '{ID}'; ?>_1_.jpg</code> ～ <code>_6_.jpg</code> 儲存於伺服器，<strong>第 1 張為主封面圖</strong>，2～6 張為商品細節與多角度展示圖。
-                          </div>
-                        </div>
-
-                        <div class="row g-3">
-                          <?php for ($idx = 1; $idx <= 6; $idx++):
-                            $slot = $merchImages[$idx];
-                          ?>
-                            <div class="col-6 col-md-4">
-                              <div class="merch-slot-card <?php echo $slot['exists'] ? 'has-img' : ''; ?>" id="merchSlotBox_<?php echo $idx; ?>" data-slot="<?php echo $idx; ?>">
-                                <span class="merch-slot-badge <?php echo ($idx === 1) ? 'is-main' : ''; ?>">
-                                  <?php echo ($idx === 1) ? '主圖 #1 (封面)' : '展示圖 #' . $idx; ?>
-                                </span>
-                                <?php if ($slot['exists']): ?>
-                                  <button type="button" class="merch-slot-del btn-del-merch-img" data-slot="<?php echo $idx; ?>" title="刪除此張圖片">
-                                    <i class="bi bi-trash3"></i>
-                                  </button>
-                                <?php endif; ?>
-                                <img id="merchSlotImg_<?php echo $idx; ?>" src="<?php echo $slot['src']; ?>" alt="Slot <?php echo $idx; ?>">
-                                <div class="merch-slot-caption">
-                                  <i class="bi bi-camera me-1"></i>點擊上傳 / 裁切替換 (800×800)
-                                </div>
+                      <div class="row g-3">
+                        <?php for ($idx = 1; $idx <= 6; $idx++):
+                          $slot = $merchImages[$idx];
+                        ?>
+                          <div class="col-6 col-md-4">
+                            <div class="merch-slot-card <?php echo $slot['exists'] ? 'has-img' : ''; ?>" id="merchSlotBox_<?php echo $idx; ?>" data-slot="<?php echo $idx; ?>">
+                              <span class="merch-slot-badge <?php echo ($idx === 1) ? 'is-main' : ''; ?>">
+                                <?php echo ($idx === 1) ? '主圖 #1 (封面)' : '展示圖 #' . $idx; ?>
+                              </span>
+                              <?php if ($slot['exists']): ?>
+                                <button type="button" class="merch-slot-del btn-del-merch-img" data-slot="<?php echo $idx; ?>" title="刪除此張圖片">
+                                  <i class="bi bi-trash3"></i>
+                                </button>
+                              <?php endif; ?>
+                              <img id="merchSlotImg_<?php echo $idx; ?>" src="<?php echo $slot['src']; ?>" alt="Slot <?php echo $idx; ?>">
+                              <div class="merch-slot-caption">
+                                <i class="bi bi-camera me-1"></i>點擊上傳 / 裁切替換 (800×800)
                               </div>
                             </div>
-                          <?php endfor; ?>
-                        </div>
-                        <input type="file" id="merchSlotFileInput" class="d-none notSubmit" accept="image/*">
+                          </div>
+                        <?php endfor; ?>
                       </div>
-
-                      <!-- Tab 3: SunEditor 詳細圖文介紹 (聯動圖像資料庫) -->
-                      <div class="tab-pane fade" id="tabMenu3" role="tabpanel">
-                        <div class="mb-2 d-flex justify-content-between align-items-center">
-                          <label class="form-label small fw-bold mb-0">商品詳細介紹頁面 HTML 內容 (merch_body)</label>
-                          <span class="small text-muted"><i class="bi bi-image me-1"></i>支援直接從「圖像資料庫」選取或上傳插入圖片</span>
-                        </div>
-                        <textarea id="merch_body" name="merch_body" class="form-control" rows="16"><?php echo htmlspecialchars($res['merch_body'] ?? ''); ?></textarea>
-                      </div>
+                      <input type="file" id="merchSlotFileInput" class="d-none notSubmit" accept="image/*">
                     </div>
-                  </form>
 
-                  <?php if ($merchID > 0): ?>
-                    <!-- Tab 4: 商品歷史銷售紀錄與營收統計 -->
-                    <div class="tab-pane fade" id="tabMenu4" role="tabpanel">
-                      <div class="row g-2 mb-3">
-                        <div class="col-md-4">
-                          <div class="p-2 px-3 bg-light border rounded-3 d-flex justify-content-between align-items-center">
-                            <span class="small text-muted">有效成交筆數</span>
-                            <strong class="fs-6 text-dark"><?php echo count($salesRows); ?> 筆</strong>
+                    <?php if ($merchID > 0): ?>
+                      <!-- Tab 4: 商品歷史銷售紀錄與營收統計 -->
+                      <div class="tab-pane fade" id="tabMenu4" role="tabpanel">
+                        <div class="row g-2 mb-3">
+                          <div class="col-md-4">
+                            <div class="p-2 px-3 bg-light border rounded-3 d-flex justify-content-between align-items-center">
+                              <span class="small text-muted">有效成交筆數</span>
+                              <strong class="fs-6 text-dark"><?php echo count($salesRows); ?> 筆</strong>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="p-2 px-3 bg-light border rounded-3 d-flex justify-content-between align-items-center">
+                              <span class="small text-muted">有效銷售總件數</span>
+                              <strong class="fs-6 text-primary"><?php echo number_format($totalSalesQty); ?> 件</strong>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="p-2 px-3 bg-light border rounded-3 d-flex justify-content-between align-items-center">
+                              <span class="small text-muted">有效銷售總營收</span>
+                              <strong class="fs-6 text-success">NT$ <?php echo number_format($totalSalesAmt); ?></strong>
+                            </div>
                           </div>
                         </div>
-                        <div class="col-md-4">
-                          <div class="p-2 px-3 bg-light border rounded-3 d-flex justify-content-between align-items-center">
-                            <span class="small text-muted">有效銷售總件數</span>
-                            <strong class="fs-6 text-primary"><?php echo number_format($totalSalesQty); ?> 件</strong>
-                          </div>
-                        </div>
-                        <div class="col-md-4">
-                          <div class="p-2 px-3 bg-light border rounded-3 d-flex justify-content-between align-items-center">
-                            <span class="small text-muted">有效銷售總營收</span>
-                            <strong class="fs-6 text-success">NT$ <?php echo number_format($totalSalesAmt); ?></strong>
-                          </div>
-                        </div>
-                      </div>
 
-                      <div class="table-responsive">
-                        <table id="dataTable_merchsales" class="table table-striped table-sm table-bordered table-hover align-middle w-100 small" data-search="1">
-                          <thead class="table-light text-nowrap">
-                            <tr>
-                              <th>訂單編號</th>
-                              <th>購買會員</th>
-                              <th class="text-end">成交單價</th>
-                              <th class="text-center">數量</th>
-                              <th class="text-end">小計金額</th>
-                              <th>電子發票</th>
-                              <th class="text-center">訂單狀態</th>
-                              <th>下單時間</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <?php
-                            $ordStaBadges = array(
-                              1 => '<span class="badge text-bg-warning">待付款</span>',
-                              2 => '<span class="badge text-bg-info">已付款待出貨</span>',
-                              3 => '<span class="badge text-bg-primary">已出貨配送中</span>',
-                              4 => '<span class="badge text-bg-success">已完成</span>',
-                              5 => '<span class="badge text-bg-danger">退費申請中</span>',
-                              6 => '<span class="badge text-bg-secondary">已退費/取消</span>'
-                            );
-                            foreach ($salesRows as $sr):
-                              $decBuyer = !empty($sr['mb_name']) ? _fn_safe_dec_name($sr['mb_name']) : '會員 #' . $sr['mb_id'];
-                              $decEmail = !empty($sr['mb_email']) ? _fn_safe_dec_name($sr['mb_email']) : '';
-                              $oSta     = (int)$sr['ord_status'];
-                            ?>
+                        <div class="table-responsive">
+                          <table id="dataTable_merchsales" class="table table-striped table-sm table-bordered table-hover align-middle w-100 small" data-search="1">
+                            <thead class="table-light text-nowrap">
                               <tr>
-                                <td class="fw-bold text-primary"><?php echo htmlspecialchars($sr['ord_no']); ?></td>
-                                <td>
-                                  <a href="mb_detail.php?currID=<?php echo (int)$sr['mb_id']; ?>" class="fw-bold text-decoration-none"><?php echo htmlspecialchars($decBuyer); ?></a>
-                                  <div class="text-muted" style="font-size: 0.72rem;"><?php echo htmlspecialchars($decEmail); ?></div>
-                                </td>
-                                <td class="text-end">NT$ <?php echo number_format((float)$sr['ordi_unit_price']); ?></td>
-                                <td class="text-center fw-bold"><?php echo (int)$sr['ordi_qty']; ?></td>
-                                <td class="text-end fw-bold text-success">NT$ <?php echo number_format((float)$sr['ordi_subtotal']); ?></td>
-                                <td><?php echo !empty($sr['inv_no']) ? htmlspecialchars($sr['inv_no']) : '<span class="text-muted">未開立</span>'; ?></td>
-                                <td class="text-center"><?php echo $ordStaBadges[$oSta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
-                                <td class="text-muted"><?php echo $sr['ord_created'] ?? '-'; ?></td>
+                                <th>訂單編號</th>
+                                <th>購買會員</th>
+                                <th class="text-end">成交單價</th>
+                                <th class="text-center">數量</th>
+                                <th class="text-end">小計金額</th>
+                                <th>電子發票</th>
+                                <th class="text-center">訂單狀態</th>
+                                <th>下單時間</th>
                               </tr>
-                            <?php endforeach; ?>
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody>
+                              <?php
+                              $ordStaBadges = array(
+                                1 => '<span class="badge text-bg-warning">待付款</span>',
+                                2 => '<span class="badge text-bg-info">已付款待出貨</span>',
+                                3 => '<span class="badge text-bg-primary">已出貨配送中</span>',
+                                4 => '<span class="badge text-bg-success">已完成</span>',
+                                5 => '<span class="badge text-bg-danger">退費申請中</span>',
+                                6 => '<span class="badge text-bg-secondary">已退費/取消</span>'
+                              );
+                              foreach ($salesRows as $sr):
+                                $decBuyer = !empty($sr['mb_name']) ? _fn_safe_dec_name($sr['mb_name']) : '會員 #' . $sr['mb_id'];
+                                $decEmail = !empty($sr['mb_email']) ? _fn_safe_dec_name($sr['mb_email']) : '';
+                                $oSta     = (int)$sr['ord_status'];
+                              ?>
+                                <tr>
+                                  <td class="fw-bold text-primary"><?php echo htmlspecialchars($sr['ord_no']); ?></td>
+                                  <td>
+                                    <a href="mb_detail.php?currID=<?php echo (int)$sr['mb_id']; ?>" class="fw-bold text-decoration-none"><?php echo htmlspecialchars($decBuyer); ?></a>
+                                    <div class="text-muted" style="font-size: 0.72rem;"><?php echo htmlspecialchars($decEmail); ?></div>
+                                  </td>
+                                  <td class="text-end">NT$ <?php echo number_format((float)$sr['ordi_unit_price']); ?></td>
+                                  <td class="text-center fw-bold"><?php echo (int)$sr['ordi_qty']; ?></td>
+                                  <td class="text-end fw-bold text-success">NT$ <?php echo number_format((float)$sr['ordi_subtotal']); ?></td>
+                                  <td><?php echo !empty($sr['inv_no']) ? htmlspecialchars($sr['inv_no']) : '<span class="text-muted">未開立</span>'; ?></td>
+                                  <td class="text-center"><?php echo $ordStaBadges[$oSta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                                  <td class="text-muted"><?php echo $sr['ord_created'] ?? '-'; ?></td>
+                                </tr>
+                              <?php endforeach; ?>
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
-                    </div>
-                  <?php endif; ?>
+                    <?php endif; ?>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
     </main>
   </div>
   <!-- 6 張商品主圖專用 Cropper 裁切視窗 -->
@@ -581,18 +579,25 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
   <script src="../pluginFiles/cropper/cropper.js"></script>
   <!-- SunEditor 視覺化 HTML 編輯器與繁體中文語系 -->
   <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
-  <script src="../pluginFiles/suneditor3.4.3/zh_cn.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_tw.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
+    let mdBrief = null;
+    let mdBody = null;
     let merchSunEditor = null;
     let activeSlotIdx = 1;
     let merchCropper = null;
     const pendingSlotImages = {}; // 暫存各槽位 (1~6) 裁切後的 Base64 圖片
-
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function validateBS5Form($form) {
       if (!$form || $form.length === 0) return true;
       const formEl = $form[0];
@@ -606,11 +611,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
     }
 
     function doButSave() {
-      // 儲存前先將 SunEditor 編輯器內容同步回 textarea (#merch_body)
-      if (merchSunEditor) {
-        $('#merch_body').val(merchSunEditor.getContents());
+      // 將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
+      if (typeof mdBody !== 'undefined' && mdBody && mdBody.$) {
+        $('#merch_body').val(mdBody.$.html.get());
       }
-      var frm = $('#form_merchMaster');
+      if (typeof mdBrief !== 'undefined' && mdBrief && mdBrief.$) {
+        $('#merch_brief').val(mdBrief.$.html.get());
+      }
+      var frm = $('#form_mainSubmit');
       if (!validateBS5Form(frm)) {
         // 若有必填欄位在 Tab 1 沒填，自動切回 Tab 1 提示
         const tab1El = document.querySelector('a[href="#tabMenu1"]');
@@ -642,14 +650,17 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
     }
 
     function ajaxPOST(frm) {
-      var $frm = frm || $('#form_merchMaster');
+      var $frm = frm || $('#form_mainSubmit');
       var accE = (0 == parseInt('<?php echo $merchID; ?>')) ? 'func_merch_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
-      // 確保 merch_body 帶入 SunEditor 最新 HTML
-      if (merchSunEditor) {
-        datA['merch_body'] = merchSunEditor.getContents();
-      }
-
+      //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
+      Object.keys(datA).forEach(function(key) {
+        if (key.indexOf('suneditor') === 0) {
+          delete datA[key];
+        }
+      });
+      //---------------------------------------------------------
+      console.log(pendingSlotImages);
       $.ajax({
         type: 'post',
         url: '../funcFiles/merch_act_func.php',
@@ -700,37 +711,44 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
     }
 
     $(document).ready(function() {
+
       if ($('#dataTable_merchsales').length) {
         datatableCreate('dataTable_merchsales');
       }
 
-            // 1. 初始化 SunEditor（聯動圖像資料庫 imageGalleryUrl）
-            if (typeof SUNEDITOR !== 'undefined' && document.getElementById('merch_body')) {
-              merchSunEditor = SUNEDITOR.create(document.getElementById('merch_body'), {
-                lang: SUNEDITOR_LANG['zh_tw'],
-                width: '100%',
-                height: '420px',
-                imageGalleryUrl: '../funcFiles/img_gallery_api.php',
-                buttonList: [
-                  ['undo', 'redo'],
-                  ['font', 'fontSize', 'formatBlock'],
-                  ['bold', 'underline', 'italic', 'strike'],
-                  ['fontColor', 'hiliteColor'],
-                  ['removeFormat'],
-                  ['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],
-                  ['link', 'image', 'imageGallery', 'video'],
-                  ['fullScreen', 'showBlocks', 'codeView']
-                ]
-              });
+      //--------------------- Suneditor -------------------------------//
+      mdBrief = suneditorCreate('#merch_brief', 'fontbasic', '100%', '120', undefined);
+      mdBody = suneditorCreate('#merch_body', 'full', '100%', '100%', undefined);
 
-              // 當內容異動時點亮頂部儲存按鈕
-              merchSunEditor.onChange = function() {
-                if (window.parent && window.parent.$) {
-                  window.parent.$('#topBut_save').addClass('active');
-                }
-              };
-            }
 
+      /*
+                  // 1. 初始化 SunEditor（聯動圖像資料庫 imageGalleryUrl）
+                  if (typeof SUNEDITOR !== 'undefined' && document.getElementById('merch_body')) {
+                    merchSunEditor = SUNEDITOR.create(document.getElementById('merch_body'), {
+                      lang: SUNEDITOR_LANG['zh_tw'],
+                      width: '100%',
+                      height: '420px',
+                      imageGalleryUrl: '../funcFiles/img_gallery_api.php',
+                      buttonList: [
+                        ['undo', 'redo'],
+                        ['font', 'fontSize', 'formatBlock'],
+                        ['bold', 'underline', 'italic', 'strike'],
+                        ['fontColor', 'hiliteColor'],
+                        ['removeFormat'],
+                        ['outdent', 'indent', 'align', 'horizontalRule', 'list', 'table'],
+                        ['link', 'image', 'imageGallery', 'video'],
+                        ['fullScreen', 'showBlocks', 'codeView']
+                      ]
+                    });
+
+                    // 當內容異動時點亮頂部儲存按鈕
+                    merchSunEditor.onChange = function() {
+                      if (window.parent && window.parent.$) {
+                        window.parent.$('#topBut_save').addClass('active');
+                      }
+                    };
+                  }
+      */
 
 
 

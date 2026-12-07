@@ -905,11 +905,11 @@ function _fn_token_verify($uid = '', $key = '', $time = '', $token = '', $skipti
 //************************************ ****************************************//
 function _fn_hash_hmac($str = '')
 {
-	if (!defined('FSL_HMAC_SECRET_KEY')) return $str;
+	if (!defined('SECURE_HMAC_KEY')) return $str;
 	$stringHash = hash_hmac(
 		'sha256',
 		$str,
-		FSL_HMAC_SECRET_KEY
+		SECURE_HMAC_KEY
 	);
 	return $stringHash ?? $str;
 }
@@ -936,8 +936,8 @@ function _fn_FH_crypto($str = '', $crypto = 'de')
 //JazNOTE:每次加密的字串都不同，但是解碼後的字串保持原始是一樣的
 function _fn_secure_crypto($str = '', $action = 'en')
 {
-	if (!defined('FSL_SECURE_CRYPTO_KEY')) return '';
-	$passCode = FSL_SECURE_CRYPTO_KEY;
+	if (!defined('SECURE_CRYPTO_KEY')) return '';
+	$passCode = SECURE_CRYPTO_KEY;
 	$encryptMode = 'AES-256-CBC';
 	$keyCode = substr(hash('sha256', $passCode, true), 0, 32);
 	if ($action === 'de') {

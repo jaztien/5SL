@@ -257,9 +257,11 @@ function formToJson(data) {
 //////////////////////// AJAX 表單處理 ///////////////////////////////////////////
 function getFormObjects(frm) {
   var formOBJ = {};
-
-  frm
-    .find(":input")
+  var formID = frm.attr("id");
+  //frm
+    //.find(':input, [form="'+formID+'"]')
+    $(`#${formID} :input, [form="${formID}"]`)
+    //$('#'+formID+' :input, [form="'+formID+'"]')
     .not(".notSubmit")
     .each(function (index) {
       var itype = $(this).attr("type");
@@ -581,7 +583,7 @@ function suneditorCreate(
   const editor = SUNEDITOR.create(elM, {
     plugins: SUNEDITOR.plugins,
     excludedPlugins: ["template", "layout", "math", "mention", "exportPDF"],
-    lang: SUNEDITOR_LANG.zh_cn,
+    lang: SUNEDITOR_LANG.zh_tw,
     width: w,
     height: h,
     placeholder: holD,

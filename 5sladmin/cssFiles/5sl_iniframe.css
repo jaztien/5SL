@@ -566,3 +566,10 @@ html, body {
   resize: none !important;
   overflow-y: auto !important;
 }
+
+
+/* 覆蓋 AdminLTE 4 / Bootstrap 5.3 的輸入框 Placeholder 顏色 */
+.form-control::placeholder {
+  color: #adb5bd !important; /* 經典淺灰色，若想更淡可改用 #ced4da */
+  opacity: 1 !important;
+}

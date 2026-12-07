@@ -93,6 +93,9 @@ switch ($formAcce) {
       $targetID = $csID;
 
       // 若為主課程且有開啟同步重算，同步更新旗下進行中梯次的日曆排程
+      // 在「課程」的編輯操作下，暫時不開放同步功能，所有「課程」編輯過後會聯動「梯次的變動」，代表為不小的變動
+      // ，有可能影響較為廣泛，可以選擇另開課程，或是手動編輯相關「梯次」內容。
+      /*
       if ((int)($formData['parent_id'] ?? 0) === 0 && function_exists('_fn_sync_session_schedules')) {
         $activeSessList = DB->query(
           "SELECT * FROM fsl_course_sessions WHERE course_id = ? AND sess_status IN (1, 2)",
@@ -106,6 +109,7 @@ switch ($formAcce) {
           }
         }
       }
+        */
 
     }
 

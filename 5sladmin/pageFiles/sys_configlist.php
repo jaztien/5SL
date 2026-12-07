@@ -22,6 +22,8 @@ if (is_array($jsonCfg) && !empty($jsonCfg)) {
 
 // 2. 讀取 secrets.inc.php 內的機密常數（優先覆蓋同名鍵值，如 zoom_clientsecret / smtp_pass 等）
 $secretConstKeys = [
+  'secure_crypto_key',
+  'secure_hmac_key',
   'db_host',
   'db_port',
   'db_name',
@@ -145,52 +147,74 @@ foreach ($secretConstKeys as $sk) {
                   </div>
                   <div class="card-body pt-3">
                     <div class="mb-3">
-                      <label for="comp_fullname" class="form-label">公司全名 comp_fullname</label>
+                      <label for="comp_fullname" class="form-label">公司全名</label>
                       <input type="text" class="form-control" id="comp_fullname" name="comp_fullname" value="<?php echo $cr['comp_fullname'] ?? ''; ?>" placeholder="公司全名" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="comp_enname" class="form-label">公司英文全名 comp_enname</label>
+                      <label for="comp_enname" class="form-label">公司英文全名</label>
                       <input type="text" class="form-control" id="comp_enname" name="comp_enname" value="<?php echo $cr['comp_enname'] ?? ''; ?>" placeholder="公司英文全名" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="comp_shortname" class="form-label">公司簡稱 comp_shortname</label>
+                        <label for="comp_shortname" class="form-label">公司簡稱</label>
                         <input type="text" class="form-control" id="comp_shortname" name="comp_shortname" value="<?php echo $cr['comp_shortname'] ?? ''; ?>" placeholder="公司簡稱" required<?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="comp_enshort" class="form-label">公司英文簡稱 comp_enshort</label>
+                        <label for="comp_enshort" class="form-label">公司英文簡稱</label>
                         <input type="text" class="form-control" id="comp_enshort" name="comp_enshort" value="<?php echo $cr['comp_enshort'] ?? ''; ?>" placeholder="公司英文簡稱" required<?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="comp_abbr" class="form-label">公司縮寫 comp_abbr</label>
+                        <label for="comp_abbr" class="form-label">公司縮寫</label>
                         <input type="text" class="form-control" id="comp_abbr" name="comp_abbr" value="<?php echo $cr['comp_abbr'] ?? ''; ?>" placeholder="公司縮寫" required<?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="comp_enabbr" class="form-label">公司英文縮寫 comp_enabbr</label>
+                        <label for="comp_enabbr" class="form-label">公司英文縮寫</label>
                         <input type="text" class="form-control" id="comp_enabbr" name="comp_enabbr" value="<?php echo $cr['comp_enabbr'] ?? ''; ?>" placeholder="公司英文縮寫" required<?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label for="comp_address" class="form-label">公司住址 comp_address</label>
+                      <label for="comp_address" class="form-label">公司住址</label>
                       <input type="text" class="form-control" id="comp_address" name="comp_address" value="<?php echo $cr['comp_address'] ?? ''; ?>" placeholder="公司住址" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="comp_email" class="form-label">電子郵件 comp_email</label>
+                      <label for="comp_email" class="form-label">電子郵件</label>
                       <input type="email" class="form-control" id="comp_email" name="comp_email" value="<?php echo $cr['comp_email'] ?? ''; ?>" placeholder="電子郵件" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="comp_tel" class="form-label">公司電話 comp_tel</label>
+                      <label for="comp_tel" class="form-label">公司電話</label>
                       <input type="text" class="form-control" id="comp_tel" name="comp_tel" value="<?php echo $cr['comp_tel'] ?? ''; ?>" placeholder="公司電話" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="comp_tollfree" class="form-label">免付費電話 comp_tollfree</label>
+                      <label for="comp_tollfree" class="form-label">免付費電話</label>
                       <input type="text" class="form-control" id="comp_tollfree" name="comp_tollfree" value="<?php echo $cr['comp_tollfree'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-0">
-                      <label for="comp_fax" class="form-label">傳真號碼 comp_fax</label>
+                      <label for="comp_fax" class="form-label">傳真號碼</label>
                       <input type="text" class="form-control" id="comp_fax" name="comp_fax" value="<?php echo $cr['comp_fax'] ?? ''; ?>" <?php echo NreadOnly; ?>>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 1-2. 站內加密設定 -->
+                <div class="card shadow-sm mb-3">
+                  <div class="card-header text-bg-dark bg-gradient d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0"><i class="bi bi-wallet2 me-2 text-warning"></i>站內加密設定</h5>
+                  </div>
+                  <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-3 bg-light rounded border">
+                      <div>
+                        <div class="text-danger" style="font-size: 0.72rem;">更改以下的加密金鑰會導致之前的加密儲存資料無法正常解密，必須同步重新加密之前的舊資料。</div>
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label for="slp_api_key" class="form-label">可逆式加密金鑰</label>
+                      <input type="text" class="form-control" id="secure_crypto_key" name="secure_crypto_key" value="<?php echo htmlspecialchars($cr['secure_crypto_key'] ?? ''); ?>" placeholder="請填入可逆式加密金鑰" readonly>
+                    </div>
+                    <div class="mb-3">
+                      <label for="slp_client_key" class="form-label">Hash HMAC 金鑰</label>
+                      <input type="text" class="form-control" id="secure_hmac_key" name="secure_hmac_key" value="<?php echo htmlspecialchars($cr['secure_hmac_key'] ?? ''); ?>" placeholder="請填入 HMAC 金鑰" readonly>
                     </div>
                   </div>
                 </div>
@@ -203,7 +227,7 @@ foreach ($secretConstKeys as $sk) {
                   <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between p-2 mb-3 bg-light rounded border">
                       <div>
-                        <span class="fw-bold text-dark small"><i class="bi bi-envelope-check-fill text-primary me-1"></i>全站站內信同步寄送電子郵件</span>
+                        <span class="fw-bold text-dark small"><i class="bi bi-envelope-check-fill text-primary me-1"></i>全站站內通知同步寄送電子郵件</span>
                         <div class="text-muted" style="font-size: 0.72rem;">開啟後，凡發送站內通知皆同步寄出相同內容 Email</div>
                       </div>
                       <div class="form-check form-switch mb-0">
@@ -211,74 +235,74 @@ foreach ($secretConstKeys as $sk) {
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label for="mail_notifyadd" class="form-label">系統通知信箱 mail_notifyadd</label>
+                      <label for="mail_notifyadd" class="form-label">系統通知信箱</label>
                       <input type="email" class="form-control" id="mail_notifyadd" name="mail_notifyadd" value="<?php echo $cr['mail_notifyadd'] ?? ''; ?>" placeholder="系統通知信箱" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="mail_notifytItle" class="form-label">通知對象 mail_notifytItle</label>
+                      <label for="mail_notifytItle" class="form-label">通知對象</label>
                       <input type="text" class="form-control" id="mail_notifytItle" name="mail_notifytItle" value="<?php echo $cr['mail_notifytItle'] ?? ''; ?>" placeholder="通知對象" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="mail_cc1add" class="form-label">副本信箱1 mail_cc1add</label>
+                        <label for="mail_cc1add" class="form-label">副本信箱1</label>
                         <input type="text" class="form-control" id="mail_cc1add" name="mail_cc1add" value="<?php echo $cr['mail_cc1add'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="mail_cc1title" class="form-label">副本信箱1抬頭 mail_cc1title</label>
+                        <label for="mail_cc1title" class="form-label">副本信箱1抬頭</label>
                         <input type="text" class="form-control" id="mail_cc1title" name="mail_cc1title" value="<?php echo $cr['mail_cc1title'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="mail_cc2add" class="form-label">副本信箱2 mail_cc2add</label>
+                        <label for="mail_cc2add" class="form-label">副本信箱2</label>
                         <input type="text" class="form-control" id="mail_cc2add" name="mail_cc2add" value="<?php echo $cr['mail_cc2add'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="mail_cc2title" class="form-label">副本信箱2抬頭 mail_cc2title</label>
+                        <label for="mail_cc2title" class="form-label">副本信箱2抬頭</label>
                         <input type="text" class="form-control" id="mail_cc2title" name="mail_cc2title" value="<?php echo $cr['mail_cc2title'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="mail_bcc1add" class="form-label">密件副本信箱1 mail_bcc1add</label>
+                        <label for="mail_bcc1add" class="form-label">密件副本信箱1</label>
                         <input type="text" class="form-control" id="mail_bcc1add" name="mail_bcc1add" value="<?php echo $cr['mail_bcc1add'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="mail_bcc1title" class="form-label">密件副本信箱1抬頭 mail_bcc1title</label>
+                        <label for="mail_bcc1title" class="form-label">密件副本信箱1抬頭</label>
                         <input type="text" class="form-control" id="mail_bcc1title" name="mail_bcc1title" value="<?php echo $cr['mail_bcc1title'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="mail_bcc2add" class="form-label">密件副本信箱2 mail_bcc2add</label>
+                        <label for="mail_bcc2add" class="form-label">密件副本信箱2</label>
                         <input type="text" class="form-control" id="mail_bcc2add" name="mail_bcc2add" value="<?php echo $cr['mail_bcc2add'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="mail_bcc2title" class="form-label">密件副本信箱2抬頭 mail_bcc2title</label>
+                        <label for="mail_bcc2title" class="form-label">密件副本信箱2抬頭</label>
                         <input type="text" class="form-control" id="mail_bcc2title" name="mail_bcc2title" value="<?php echo $cr['mail_bcc2title'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <hr class="grouphr">
                     <div class="groupfield fw-bold mb-2 text-secondary">SMTP 伺服器</div>
                     <div class="mb-3">
-                      <label for="mail_fromadd" class="form-label">寄件信箱 mail_fromadd</label>
+                      <label for="mail_fromadd" class="form-label">寄件信箱</label>
                       <input type="text" class="form-control" id="mail_fromadd" name="mail_fromadd" value="<?php echo $cr['mail_fromadd'] ?? ''; ?>" placeholder="寄件信箱" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="mail_fromtitle" class="form-label">寄件人抬頭 mail_fromtitle</label>
+                      <label for="mail_fromtitle" class="form-label">寄件人抬頭</label>
                       <input type="text" class="form-control" id="mail_fromtitle" name="mail_fromtitle" value="<?php echo $cr['mail_fromtitle'] ?? ''; ?>" placeholder="寄件人抬頭" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="smtp_host" class="form-label">SMTP 伺服器 smtp_host</label>
+                      <label for="smtp_host" class="form-label">SMTP 伺服器</label>
                       <input type="text" class="form-control" id="smtp_host" name="smtp_host" value="<?php echo $cr['smtp_host'] ?? ''; ?>" placeholder="SMTP 伺服器" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="smtp_accuont" class="form-label">SMTP 帳號 smtp_accuont</label>
+                        <label for="smtp_accuont" class="form-label">SMTP 帳號</label>
                         <input type="text" class="form-control" id="smtp_accuont" name="smtp_accuont" value="<?php echo $cr['smtp_accuont'] ?? ''; ?>" placeholder="SMTP 帳號" required<?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="smtp_pass" class="form-label">SMTP 密碼 smtp_pass</label>
+                        <label for="smtp_pass" class="form-label">SMTP 密碼</label>
                         <input type="text" class="form-control" id="smtp_pass" name="smtp_pass" value="<?php echo $cr['smtp_pass'] ?? ''; ?>" placeholder="SMTP 密碼" required<?php echo NreadOnly; ?>>
                       </div>
                     </div>
@@ -291,11 +315,11 @@ foreach ($secretConstKeys as $sk) {
                         </select>
                       </div>
                       <div class="col-sm-4">
-                        <label for="smtp_tlsport" class="form-label">TLS 連接埠 smtp_tlsport</label>
+                        <label for="smtp_tlsport" class="form-label">TLS 連接埠</label>
                         <input type="text" class="form-control" id="smtp_tlsport" name="smtp_tlsport" value="<?php echo $cr['smtp_tlsport'] ?? ''; ?>" placeholder="TLS 連接埠" required<?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-4">
-                        <label for="smtp_sslport" class="form-label">SSL 連接埠 smtp_sslport</label>
+                        <label for="smtp_sslport" class="form-label">SSL 連接埠</label>
                         <input type="text" class="form-control" id="smtp_sslport" name="smtp_sslport" value="<?php echo $cr['smtp_sslport'] ?? ''; ?>" placeholder="SSL 連接埠" required<?php echo NreadOnly; ?>>
                       </div>
                     </div>
@@ -306,25 +330,25 @@ foreach ($secretConstKeys as $sk) {
                 <div class="card shadow-sm mb-3">
                   <div class="card-header text-bg-primary bg-gradient d-flex align-items-center justify-content-between">
                     <h5 class="card-title mb-0"><i class="bi bi-camera-video me-2"></i>Zoom API</h5>
-                    <button type="button" id="btnZoomPing" class="btn btn-sm btn-light text-primary fw-semibold" title="測試 Zoom API 連線" data-bs-toggle="tooltip" data-bs-placement="top">
+                    <button type="button" id="btnZoomPing" class="btn btn-sm btn-light text-primary fw-semibold ms-auto" title="測試 Zoom API 連線" data-bs-toggle="tooltip" data-bs-placement="top">
                       <i class="bi bi-plug-fill me-1"></i>測試連線
                     </button>
                   </div>
                   <div class="card-body">
                     <div class="mb-3">
-                      <label for="zoom_accountid" class="form-label">帳戶ID (Account ID) zoom_accountid</label>
+                      <label for="zoom_accountid" class="form-label">帳戶ID (Account ID)</label>
                       <input type="text" class="form-control" id="zoom_accountid" name="zoom_accountid" value="<?php echo $cr['zoom_accountid'] ?? ''; ?>" placeholder="帳戶ID(Account ID)" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="zoom_clientid" class="form-label">用戶ID (Client ID) zoom_clientid</label>
+                      <label for="zoom_clientid" class="form-label">用戶ID (Client ID)</label>
                       <input type="text" class="form-control" id="zoom_clientid" name="zoom_clientid" value="<?php echo $cr['zoom_clientid'] ?? ''; ?>" placeholder="用戶ID(Client ID)" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="zoom_clientsecret" class="form-label">用戶密鑰 (Client Secret) zoom_clientsecret</label>
+                      <label for="zoom_clientsecret" class="form-label">用戶密鑰 (Client Secret)</label>
                       <input type="text" class="form-control" id="zoom_clientsecret" name="zoom_clientsecret" value="<?php echo $cr['zoom_clientsecret'] ?? ''; ?>" placeholder="用戶密鑰(Client Secret)" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-0">
-                      <label for="zoom_secrettoken" class="form-label">安全憑證 (Secret Token) zoom_secrettoken</label>
+                      <label for="zoom_secrettoken" class="form-label">安全憑證 (Secret Token)</label>
                       <input type="text" class="form-control" id="zoom_secrettoken" name="zoom_secrettoken" value="<?php echo $cr['zoom_secrettoken'] ?? ''; ?>" placeholder="安全憑證(Secret Token)" required<?php echo NreadOnly; ?>>
                     </div>
                   </div>
@@ -335,18 +359,18 @@ foreach ($secretConstKeys as $sk) {
                 <div class="card shadow-sm mb-3">
                   <div class="card-header text-bg-danger bg-gradient d-flex align-items-center justify-content-between">
                     <h5 class="card-title mb-0"><i class="bi bi-google fs-4 me-2"></i> Google OAuth 憑證</h5>
-                    <button type="button" id="btnGooglePing" class="btn btn-sm btn-light text-danger fw-semibold" title="驗證 Google 憑證及官方帳號連線" data-bs-toggle="tooltip" data-bs-placement="top">
+                    <button type="button" id="btnGooglePing" class="btn btn-sm btn-light text-danger fw-semibold ms-auto" title="驗證 Google 憑證及官方帳號連線" data-bs-toggle="tooltip" data-bs-placement="top">
                       <i class="bi bi-plug-fill me-1"></i>測試連線
                     </button>
                   </div>
                   <div class="card-body">
                     <div class="fw-bold small text-danger mb-2"><i class="bi bi-google me-1"></i>Google OAuth 2.0 登入</div>
                     <div class="mb-3">
-                      <label for="google_client_id" class="form-label">Google Client ID google_client_id</label>
+                      <label for="google_client_id" class="form-label">Google Client ID</label>
                       <input type="text" class="form-control" id="google_client_id" name="google_client_id" value="<?php echo htmlspecialchars($cr['google_client_id'] ?? ''); ?>" placeholder="://googleusercontent.com" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="google_client_secret" class="form-label">Google Client Secret google_client_secret</label>
+                      <label for="google_client_secret" class="form-label">Google Client Secret</label>
                       <input type="text" class="form-control" id="google_client_secret" name="google_client_secret" value="<?php echo htmlspecialchars($cr['google_client_secret'] ?? ''); ?>" placeholder="GOCSPX-xxxx" <?php echo NreadOnly; ?>>
                     </div>
                   </div>
@@ -355,7 +379,7 @@ foreach ($secretConstKeys as $sk) {
                 <div class="card shadow-sm mb-3">
                   <div class="card-header text-bg-success bg-gradient d-flex align-items-center justify-content-between">
                     <h5 class="card-title mb-0"><i class="bi bi-line fs-4 me-2"></i> LINE OAuth 憑證</h5>
-                    <button type="button" id="btnLinePing" class="btn btn-sm btn-light text-success fw-semibold" title="驗證 LINE 憑證及官方帳號連線" data-bs-toggle="tooltip" data-bs-placement="top">
+                    <button type="button" id="btnLinePing" class="btn btn-sm btn-light text-success fw-semibold ms-auto" title="驗證 LINE 憑證及官方帳號連線" data-bs-toggle="tooltip" data-bs-placement="top">
                       <i class="bi bi-plug-fill me-1"></i>測試連線
                     </button>
                   </div>
@@ -363,25 +387,25 @@ foreach ($secretConstKeys as $sk) {
                     <hr class="grouphr">
                     <div class="fw-bold small text-success mb-2"><i class="bi bi-chat-fill me-1"></i>LINE Login v2.1 &amp; Messaging API 推播</div>
                     <div class="row g-2 mb-3">
-                      <div class="col-sm-6">
-                        <label for="line_channel_id" class="form-label">LINE Login Channel ID line_channel_id</label>
+                      <div class="mb-3">
+                        <label for="line_channel_id" class="form-label">LINE Login Channel ID</label>
                         <input type="text" class="form-control" id="line_channel_id" name="line_channel_id" value="<?php echo htmlspecialchars($cr['line_channel_id'] ?? ''); ?>" placeholder="純數字 Channel ID" <?php echo NreadOnly; ?>>
                       </div>
-                      <div class="col-sm-6">
-                        <label for="line_oa_basic_id" class="form-label">官方帳號 ID（含 @） line_oa_basic_id</label>
+                      <div class="mb-3">
+                        <label for="line_oa_basic_id" class="form-label">官方帳號 ID（含 @） </label>
                         <input type="text" class="form-control" id="line_oa_basic_id" name="line_oa_basic_id" value="<?php echo htmlspecialchars($cr['line_oa_basic_id'] ?? ''); ?>" placeholder="例如：@5slstudio" <?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label for="line_channel_secret" class="form-label">LINE Login Channel Secret line_channel_secret</label>
+                      <label for="line_channel_secret" class="form-label">LINE Login Channel Secret</label>
                       <input type="text" class="form-control" id="line_channel_secret" name="line_channel_secret" value="<?php echo htmlspecialchars($cr['line_channel_secret'] ?? ''); ?>" placeholder="LINE Login Channel Secret" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="line_msg_channel_secret" class="form-label">Messaging API Channel Secret（Webhook 簽章） line_msg_channel_secret</label>
+                      <label for="line_msg_channel_secret" class="form-label">Messaging API Channel Secret（Webhook 簽章）</label>
                       <input type="text" class="form-control" id="line_msg_channel_secret" name="line_msg_channel_secret" value="<?php echo htmlspecialchars($cr['line_msg_channel_secret'] ?? ''); ?>" placeholder="Messaging API Channel Secret" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-0">
-                      <label for="line_msg_access_token" class="form-label">Messaging API Access Token（Long-lived） line_msg_access_token</label>
+                      <label for="line_msg_access_token" class="form-label">Messaging API Access Token（Long-lived） </label>
                       <input type="text" class="form-control" id="line_msg_access_token" name="line_msg_access_token" value="<?php echo htmlspecialchars($cr['line_msg_access_token'] ?? ''); ?>" placeholder="貼上長期有效的 Channel Access Token" <?php echo NreadOnly; ?>>
                     </div>
                   </div>
@@ -485,27 +509,27 @@ foreach ($secretConstKeys as $sk) {
                   </div>
                   <div class="card-body">
                     <div class="mb-3">
-                      <label for="sys_version" class="form-label">系統版本 sys_version</label>
+                      <label for="sys_version" class="form-label">系統版本</label>
                       <input type="text" class="form-control" id="sys_version" name="sys_version" value="<?php echo $cr['sys_version'] ?? ''; ?>">
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="sys_lang" class="form-label">主顯示語言 sys_lang</label>
+                        <label for="sys_lang" class="form-label">主顯示語言</label>
                         <select class="form-select" id="sys_lang" name="sys_lang">
                           <option value="zh-tw" selected>繁體中文</option>
                         </select>
                       </div>
                       <div class="col-sm-6">
-                        <label for="sys_idleout" class="form-label">閒置登出時限 sys_idleout</label>
+                        <label for="sys_idleout" class="form-label">閒置登出時限</label>
                         <input type="text" class="form-control" id="sys_idleout" name="sys_idleout" value="<?php echo $cr['sys_idleout'] ?? ''; ?>" placeholder="閒置登出時限" required>
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label for="page_title" class="form-label">頁面抬頭 page_title</label>
+                      <label for="page_title" class="form-label">頁面抬頭</label>
                       <input type="text" class="form-control" id="page_title" name="page_title" value="<?php echo $cr['page_title'] ?? ''; ?>" placeholder="頁面抬頭" required>
                     </div>
                     <div class="mb-0">
-                      <label for="page_metades" class="form-label">頁面描述 page_metades</label>
+                      <label for="page_metades" class="form-label">頁面描述</label>
                       <textarea class="form-control" id="page_metades" name="page_metades" rows="3"><?php echo $cr['page_metades'] ?? ''; ?></textarea>
                     </div>
                   </div>
@@ -514,7 +538,7 @@ foreach ($secretConstKeys as $sk) {
                 <div class="card shadow-sm mb-3">
                   <div class="card-header text-bg-dark bg-gradient d-flex align-items-center justify-content-between">
                     <h5 class="card-title mb-0"><i class="bi bi-wallet2 me-2 text-warning"></i>SHOPLINE Payments 線上金流</h5>
-                    <span class="badge bg-warning text-dark">主力金流</span>
+                    <span class="badge bg-warning text-dark ms-auto">主力金流</span>
                   </div>
                   <div class="card-body">
                     <div class="d-flex align-items-center gap-3">
@@ -526,19 +550,19 @@ foreach ($secretConstKeys as $sk) {
                     </div>
                     <hr>
                     <div class="mb-3">
-                      <label for="slp_merchant_id" class="form-label">特店編號 (Merchant ID) slp_merchant_id</label>
+                      <label for="slp_merchant_id" class="form-label">特店編號 (Merchant ID)</label>
                       <input type="text" class="form-control" id="slp_merchant_id" name="slp_merchant_id" value="<?php echo htmlspecialchars($cr['slp_merchant_id'] ?? ''); ?>" placeholder="請填入 SHOPLINE Payments Merchant ID" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="slp_api_key" class="form-label">API 金鑰 (API Key) slp_api_key</label>
+                      <label for="slp_api_key" class="form-label">API 金鑰 (API Key)</label>
                       <input type="text" class="form-control" id="slp_api_key" name="slp_api_key" value="<?php echo htmlspecialchars($cr['slp_api_key'] ?? ''); ?>" placeholder="請填入 API Key" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="slp_client_key" class="form-label">前端用戶金鑰 (Client Key) slp_client_key</label>
+                      <label for="slp_client_key" class="form-label">前端用戶金鑰 (Client Key)</label>
                       <input type="text" class="form-control" id="slp_client_key" name="slp_client_key" value="<?php echo htmlspecialchars($cr['slp_client_key'] ?? ''); ?>" placeholder="請填入 Client Key" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="slp_sign_key" class="form-label">Webhook 簽章密鑰 (Sign Key) slp_sign_key</label>
+                      <label for="slp_sign_key" class="form-label">Webhook 簽章密鑰 (Sign Key)</label>
                       <input type="text" class="form-control" id="slp_sign_key" name="slp_sign_key" value="<?php echo htmlspecialchars($cr['slp_sign_key'] ?? ''); ?>" placeholder="請填入 Webhook Sign Key（用於驗證付款成功通知）" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="p-2 bg-light rounded border small text-muted">
@@ -563,47 +587,47 @@ foreach ($secretConstKeys as $sk) {
                     </div>
                     <hr>
                     <div class="mb-3">
-                      <label for="qpay_url" class="form-label">正式API網址 qpay_url</label>
+                      <label for="qpay_url" class="form-label">正式API網址</label>
                       <input type="text" class="form-control" id="qpay_url" name="qpay_url" value="<?php echo $cr['qpay_url'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="qpay_testurl" class="form-label">測試API網址 qpay_testurl</label>
+                      <label for="qpay_testurl" class="form-label">測試API網址</label>
                       <input type="text" class="form-control" id="qpay_testurl" name="qpay_testurl" value="<?php echo $cr['qpay_testurl'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="qpay_shopno" class="form-label">商店代號 qpay_shopno</label>
+                      <label for="qpay_shopno" class="form-label">商店代號</label>
                       <input type="text" class="form-control" id="qpay_shopno" name="qpay_shopno" value="<?php echo $cr['qpay_shopno'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="qpay_authcode" class="form-label">授權認證金鑰 qpay_authcode</label>
+                      <label for="qpay_authcode" class="form-label">授權認證金鑰</label>
                       <input type="text" class="form-control" id="qpay_authcode" name="qpay_authcode" value="<?php echo $cr['qpay_authcode'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="qpay_hashA1" class="form-label">雜湊值A1 qpay_hashA1</label>
+                        <label for="qpay_hashA1" class="form-label">雜湊值A1</label>
                         <input type="text" class="form-control" id="qpay_hashA1" name="qpay_hashA1" value="<?php echo $cr['qpay_hashA1'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="qpay_hashA2" class="form-label">雜湊值A2 qpay_hashA2</label>
+                        <label for="qpay_hashA2" class="form-label">雜湊值A2</label>
                         <input type="text" class="form-control" id="qpay_hashA2" name="qpay_hashA2" value="<?php echo $cr['qpay_hashA2'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="qpay_hashB1" class="form-label">雜湊值B1 qpay_hashB1</label>
+                        <label for="qpay_hashB1" class="form-label">雜湊值B1</label>
                         <input type="text" class="form-control" id="qpay_hashB1" name="qpay_hashB1" value="<?php echo $cr['qpay_hashB1'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="qpay_hashB2" class="form-label">雜湊值B2 qpay_hashB2</label>
+                        <label for="qpay_hashB2" class="form-label">雜湊值B2</label>
                         <input type="text" class="form-control" id="qpay_hashB2" name="qpay_hashB2" value="<?php echo $cr['qpay_hashB2'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label for="qpay_returnurl" class="form-label">回傳值接收器URL(即時) qpay_returnurl</label>
+                      <label for="qpay_returnurl" class="form-label">回傳值接收器URL(即時)</label>
                       <input type="text" class="form-control" id="qpay_returnurl" name="qpay_returnurl" value="<?php echo $cr['qpay_returnurl'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-0">
-                      <label for="qpay_backendurl" class="form-label">回傳值接收器URL(排程) qpay_backendurl</label>
+                      <label for="qpay_backendurl" class="form-label">回傳值接收器URL(排程)</label>
                       <input type="text" class="form-control" id="qpay_backendurl" name="qpay_backendurl" value="<?php echo $cr['qpay_backendurl'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                   </div>
@@ -633,40 +657,40 @@ foreach ($secretConstKeys as $sk) {
                     </div>
                     <hr>
                     <div class="mb-3">
-                      <label for="inv_url" class="form-label">正式API網址 inv_url</label>
+                      <label for="inv_url" class="form-label">正式API網址</label>
                       <input type="text" class="form-control" id="inv_url" name="inv_url" value="<?php echo $cr['inv_url'] ?? ''; ?>" placeholder="正式API網址" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="inv_testurl" class="form-label">測試API網址 inv_testurl</label>
+                      <label for="inv_testurl" class="form-label">測試API網址</label>
                       <input type="text" class="form-control" id="inv_testurl" name="inv_testurl" value="<?php echo $cr['inv_testurl'] ?? ''; ?>" placeholder="測試API網址" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="inv_taxid" class="form-label">營業人統一編號 inv_taxid</label>
+                        <label for="inv_taxid" class="form-label">營業人統一編號</label>
                         <input type="text" class="form-control" id="inv_taxid" name="inv_taxid" value="<?php echo $cr['inv_taxid'] ?? ''; ?>" placeholder="營業人統一編號" required<?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
-                        <label for="inv_seed" class="form-label">編碼鹽值 inv_seed</label>
+                        <label for="inv_seed" class="form-label">編碼鹽值</label>
                         <input type="text" class="form-control" id="inv_seed" name="inv_seed" value="<?php echo $cr['inv_seed'] ?? ''; ?>" placeholder="編碼鹽值" required<?php echo NreadOnly; ?>>
                       </div>
                     </div>
                     <div class="mb-3">
-                      <label for="inv_akey" class="form-label">啟動序號 inv_akey</label>
+                      <label for="inv_akey" class="form-label">啟動序號</label>
                       <input type="text" class="form-control" id="inv_akey" name="inv_akey" value="<?php echo $cr['inv_akey'] ?? ''; ?>" placeholder="啟動序號" required<?php echo NreadOnly; ?>>
                     </div>
                     <div class="mb-3">
-                      <label for="inv_auth" class="form-label">驗證編碼 inv_auth</label>
+                      <label for="inv_auth" class="form-label">驗證編碼</label>
                       <input type="text" class="form-control" id="inv_auth" name="inv_auth" value="<?php echo $cr['inv_auth'] ?? ''; ?>" placeholder="驗證編碼" required readonly>
                     </div>
                     <div class="mb-3">
-                      <label for="inv_token" class="form-label">用戶認證碼 inv_token</label>
+                      <label for="inv_token" class="form-label">用戶認證碼</label>
                       <div class="input-group">
                         <input type="text" class="form-control" id="inv_token" name="inv_token" value="<?php echo $cr['inv_token'] ?? ''; ?>" placeholder="用戶認證碼" required>
                         <button type="button" id="getNewToken" name="getNewToken" class="btn btn-success">重新取得認證碼</button>
                       </div>
                     </div>
                     <div class="mb-0">
-                      <label for="inv_tokendate" class="form-label">認證碼取得日期時間 inv_tokendate</label>
+                      <label for="inv_tokendate" class="form-label">認證碼取得日期時間</label>
                       <input type="text" class="form-control" id="inv_tokendate" name="inv_tokendate" value="<?php echo $cr['inv_tokendate'] ?? ''; ?>" placeholder="認證碼取得日期時間" required readonly>
                     </div>
                   </div>
@@ -680,25 +704,25 @@ foreach ($secretConstKeys as $sk) {
                   <div class="card-body">
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="image_title" class="form-label">主顯示語言 image_title</label>
+                        <label for="image_title" class="form-label">主顯示語言</label>
                         <input type="text" class="form-control" id="image_title" name="image_title" value="<?php echo $cr['image_title'] ?? ''; ?>">
                       </div>
                       <div class="col-sm-6">
-                        <label for="web_title" class="form-label">備用標題 web_title</label>
+                        <label for="web_title" class="form-label">備用標題</label>
                         <input type="text" class="form-control" id="web_title" name="web_title" value="<?php echo $cr['web_title'] ?? ''; ?>">
                       </div>
                     </div>
 
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="md_photoW" class="form-label">課程商品圖像尺寸：寬 md_photoW</label>
+                        <label for="md_photoW" class="form-label">課程商品圖像尺寸：寬</label>
                         <div class="input-group">
                           <input type="text" class="form-control" id="md_photoW" name="md_photoW" value="<?php echo $cr['md_photoW'] ?? ''; ?>">
                           <span class="input-group-text">px</span>
                         </div>
                       </div>
                       <div class="col-sm-6">
-                        <label for="md_photoH" class="form-label">高 md_photoH</label>
+                        <label for="md_photoH" class="form-label">高</label>
                         <div class="input-group">
                           <input type="text" class="form-control" id="md_photoH" name="md_photoH" value="<?php echo $cr['md_photoH'] ?? ''; ?>">
                           <span class="input-group-text">px</span>
@@ -708,14 +732,14 @@ foreach ($secretConstKeys as $sk) {
 
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="md_thumbMW" class="form-label">課程商品中縮圖尺寸：寬 md_thumbMW</label>
+                        <label for="md_thumbMW" class="form-label">課程商品中縮圖尺寸：寬</label>
                         <div class="input-group">
                           <input type="text" class="form-control" id="md_thumbMW" name="md_thumbMW" value="<?php echo $cr['md_thumbMW'] ?? ''; ?>">
                           <span class="input-group-text">px</span>
                         </div>
                       </div>
                       <div class="col-sm-6">
-                        <label for="md_thumbMH" class="form-label">高 md_thumbMH</label>
+                        <label for="md_thumbMH" class="form-label">高</label>
                         <div class="input-group">
                           <input type="text" class="form-control" id="md_thumbMH" name="md_thumbMH" value="<?php echo $cr['md_thumbMH'] ?? ''; ?>">
                           <span class="input-group-text">px</span>
@@ -725,14 +749,14 @@ foreach ($secretConstKeys as $sk) {
 
                     <div class="row g-2 mb-0">
                       <div class="col-sm-6">
-                        <label for="md_thumbSW" class="form-label">課程商品小縮圖尺寸：寬 md_thumbSW</label>
+                        <label for="md_thumbSW" class="form-label">課程商品小縮圖尺寸：寬</label>
                         <div class="input-group">
                           <input type="text" class="form-control" id="md_thumbSW" name="md_thumbSW" value="<?php echo $cr['md_thumbSW'] ?? ''; ?>">
                           <span class="input-group-text">px</span>
                         </div>
                       </div>
                       <div class="col-sm-6">
-                        <label for="md_thumbSH" class="form-label">高 md_thumbSH</label>
+                        <label for="md_thumbSH" class="form-label">高</label>
                         <div class="input-group">
                           <input type="text" class="form-control" id="md_thumbSH" name="md_thumbSH" value="<?php echo $cr['md_thumbSH'] ?? ''; ?>">
                           <span class="input-group-text">px</span>
@@ -864,9 +888,9 @@ foreach ($secretConstKeys as $sk) {
             doSerialize();
           } else if (typeof CHGform !== 'undefined') {
             ORGForm = CHGform.serialize();
-            if (window.parent && window.parent.$) {
-              window.parent.$('#topBut_save').removeClass('active');
-            }
+          }
+          if (window.parent && window.parent.$) {
+            window.parent.$('#topBut_save').removeClass('active');
           }
           sendNotify(data['msgType'] || 'success', data['msgStr'] || '系統參數已更新！');
         },
@@ -993,6 +1017,7 @@ foreach ($secretConstKeys as $sk) {
 
       //自動把 smtp_pass、zoom_clientsecret、inv_auth、qpay_hash* 等機密欄位轉成密碼遮罩並附上「👁️ 顯示/隱藏」按鈕
       const secretIds = [
+        'secure_crypto_key', 'secure_hmac_key',
         'db_host', 'db_port', 'db_name', 'db_user', 'db_password', 'smtp_pass',
         'zoom_accountid', 'zoom_clientid', 'zoom_clientsecret', 'zoom_secrettoken',
         'google_client_id', 'google_client_secret',

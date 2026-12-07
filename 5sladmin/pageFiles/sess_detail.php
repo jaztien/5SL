@@ -127,6 +127,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
   <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css">
   <link rel="stylesheet" href="../pluginFiles/flatpickr/flatpickr.min.css">
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
+  <link rel="stylesheet" href="../pluginFiles/suneditor3.4.3/suneditor.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
@@ -266,13 +267,13 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
 
                 <div class="card-body bg-opacity-50">
                   <div class="tab-content">
-                 <!-- Tab 1: 梯次基本排程、Zoom 會議間建立與安全設定 -->
-                 <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
-                   <?php
-                     $isModalSessForm = false;
-                     include('include_sess_form.php');
-                   ?>
-                 </div>
+                    <!-- Tab 1: 梯次基本排程、Zoom 會議間建立與安全設定 -->
+                    <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
+                      <?php
+                      $isModalSessForm = false;
+                      include('include_sess_form.php');
+                      ?>
+                    </div>
 
                     <?php if ($sessID > 0): ?>
                       <!-- Tab 2: 單堂課次排程與 Zoom 終結報告列表 -->
@@ -457,7 +458,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                             </div>
                             <div class="col-md-12">
                               <label class="form-label small fw-bold">梯次課後總結重點摘要與作業提醒 (sess_brief)</label>
-                              <textarea class="form-control" name="sess_brief" rows="2" placeholder="輸入本梯次課後複習指引或作業說明（點擊上方「儲存」按鈕可單獨更新此摘要）..."><?php echo htmlspecialchars($res['sess_brief'] ?? ''); ?></textarea>
+                              <textarea class="form-control" id="sess_brief" name="sess_brief" rows="2" placeholder="輸入本梯次課後複習指引或作業說明（點擊上方「儲存」按鈕可單獨更新此摘要）..."><?php echo htmlspecialchars($res['sess_brief'] ?? ''); ?></textarea>
                             </div>
                           </div>
                         </form>
@@ -691,12 +692,21 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
   <script src="../pluginFiles/datatables3/datatables.min.js"></script>
   <script src="../pluginFiles/flatpickr/flatpickr.min.js"></script>
   <script src="../pluginFiles/flatpickr/location/zh_tw.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_tw.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
+    let sessBrief = null;
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function syncOnWeekHidden() {
       const vals = [];
       $('.chk-onweek:checked').each(function() {
@@ -719,7 +729,15 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
 
     function doButSave() {
       syncOnWeekHidden();
-      var frm = $('#form_' + $('.tab-pane.active').prop("id"));
+      //【關鍵修正】將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
+      let postFix = $('.tab-pane.active').prop("id");
+      if(postFix === 'tabMenu4'){
+        if (typeof sessBrief !== 'undefined' && sessBrief && sessBrief.$) {
+          $('#sess_brief').val(sessBrief.$.html.get());
+        }
+      }
+      var frm = $('#form_' + postFix);
+
       if (!frm.length) return false;
       if (!validateBS5Form(frm)) {
         window.parent.toastr['warning']('請檢查標示紅框的必填或格式錯誤欄位！');
@@ -752,7 +770,13 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       var $frm = frm || $('#form_tabMenu1');
       var accE = (0 == parseInt('<?php echo $sessID; ?>')) ? 'func_sess_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
-
+      //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
+          Object.keys(datA).forEach(function(key) {
+            if (key.indexOf('suneditor') === 0) {
+              delete datA[key];
+            }
+          });
+      //---------------------------------------------------------
       $.ajax({
         type: 'post',
         url: '../funcFiles/sess_act_func.php',
@@ -784,7 +808,14 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       });
     }
 
+    //**************************** ********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //**************************** ********************************//
     $(document).ready(function() {
+
+      //--------------------- Suneditor -------------------------------//
+      sessBrief = suneditorCreate('#sess_brief', 'fontbasic', '100%', '120', undefined);
+
       if (typeof flatpickr !== 'undefined') {
         flatpickr($('input[type="date"]'), {
           locale: 'zh_tw',
@@ -879,7 +910,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         if (!confirm('確定要為此單堂課次呼叫 Zoom API 建立專屬線上會議室嗎？')) return;
 
         const $btn = $(this).prop('disabled', true);
-        const lid  = $btn.data('lid');
+        const lid = $btn.data('lid');
         $.post('../funcFiles/sess_act_func.php', {
           'formAcce': 'func_sess_lessonCreateZoom',
           'token': getTokenVal(),
@@ -1110,8 +1141,8 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       $('li.prevLink').on('click', function() {
         window.location.replace(getCurrentURI('', 'sess_list.php'));
       });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

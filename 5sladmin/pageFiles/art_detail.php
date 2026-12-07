@@ -165,129 +165,130 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                 </div>
 
                 <div class="card-body bg-opacity-50">
-                  <form id="form_artMaster" action="../funcFiles/art_act_func.php" method="post" data-func="func_art_infoUpdate" novalidate>
-                    <input type="hidden" name="mainimgchk" id="mainimgchk" class="notSubmit" value="<?php echo $mainimgchk; ?>">
                     <div class="tab-content">
                       <!-- Tab 1: 基本規格、調用代碼、關聯推薦與權限排程 -->
                       <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
-                        <div class="row g-3">
-                          <div class="col-md-4">
-                            <label class="form-label small fw-bold">內容定位模式</label>
-                            <select class="form-select" id="arti_mode" name="arti_mode">
-                              <option value="1" <?php echo ((int)($res['arti_mode'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 知識專欄文章</option>
-                              <option value="2" <?php echo ((int)($res['arti_mode'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 系統通知與推播模板</option>
-                              <option value="3" <?php echo ((int)($res['arti_mode'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - Email / EDM 郵件模板</option>
-                              <option value="4" <?php echo ((int)($res['arti_mode'] ?? 1) === 4) ? 'selected' : ''; ?>>4 - 法律條款與靜態頁面</option>
-                            </select>
-                          </div>
-                          <div class="col-md-4">
-                            <label class="form-label small fw-bold">唯一調用代碼</label>
-                            <input type="text" class="form-control text-uppercase" id="arti_keycode" name="arti_keycode"
-                              value="<?php echo htmlspecialchars($res['arti_keycode'] ?? ''); ?>" placeholder="如：MAIL_WELCOME / PRIVACY_POLICY">
-                          </div>
-                          <div class="col-md-4">
-                            <label class="form-label small fw-bold">所屬分類</label>
-                            <select class="form-select" name="arti_cate">
-                              <option value="mindset" <?php echo (($res['arti_cate'] ?? 'mindset') === 'mindset') ? 'selected' : ''; ?>>mindset - 心靈與生命整理</option>
-                              <option value="healing" <?php echo (($res['arti_cate'] ?? '') === 'healing') ? 'selected' : ''; ?>>healing - 自然療癒與實作</option>
-                              <option value="notice" <?php echo (($res['arti_cate'] ?? '') === 'notice') ? 'selected' : ''; ?>>notice - 官方公告與快訊</option>
-                              <option value="tpl" <?php echo (($res['arti_cate'] ?? '') === 'tpl') ? 'selected' : ''; ?>>tpl - 系統動態變數模板</option>
-                              <option value="legal" <?php echo (($res['arti_cate'] ?? '') === 'legal') ? 'selected' : ''; ?>>legal - 服務條款與隱私權</option>
-                            </select>
-                          </div>
+                        <form id="form_mainSubmit" action="../funcFiles/art_act_func.php" method="post" data-func="func_art_infoUpdate" novalidate>
+                          <input type="hidden" name="mainimgchk" id="mainimgchk" class="notSubmit" value="<?php echo $mainimgchk; ?>">
+                          <div class="row g-3">
+                            <div class="col-md-4">
+                              <label class="form-label small fw-bold">內容定位模式</label>
+                              <select class="form-select" id="arti_mode" name="arti_mode">
+                                <option value="1" <?php echo ((int)($res['arti_mode'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 知識專欄文章</option>
+                                <option value="2" <?php echo ((int)($res['arti_mode'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 系統通知與推播模板</option>
+                                <option value="3" <?php echo ((int)($res['arti_mode'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - Email / EDM 郵件模板</option>
+                                <option value="4" <?php echo ((int)($res['arti_mode'] ?? 1) === 4) ? 'selected' : ''; ?>>4 - 法律條款與靜態頁面</option>
+                              </select>
+                            </div>
+                            <div class="col-md-4">
+                              <label class="form-label small fw-bold">唯一調用代碼</label>
+                              <input type="text" class="form-control text-uppercase" id="arti_keycode" name="arti_keycode"
+                                value="<?php echo htmlspecialchars($res['arti_keycode'] ?? ''); ?>" placeholder="如：MAIL_WELCOME / PRIVACY_POLICY">
+                            </div>
+                            <div class="col-md-4">
+                              <label class="form-label small fw-bold">所屬分類</label>
+                              <select class="form-select" name="arti_cate">
+                                <option value="mindset" <?php echo (($res['arti_cate'] ?? 'mindset') === 'mindset') ? 'selected' : ''; ?>>mindset - 心靈與生命整理</option>
+                                <option value="healing" <?php echo (($res['arti_cate'] ?? '') === 'healing') ? 'selected' : ''; ?>>healing - 自然療癒與實作</option>
+                                <option value="notice" <?php echo (($res['arti_cate'] ?? '') === 'notice') ? 'selected' : ''; ?>>notice - 官方公告與快訊</option>
+                                <option value="tpl" <?php echo (($res['arti_cate'] ?? '') === 'tpl') ? 'selected' : ''; ?>>tpl - 系統動態變數模板</option>
+                                <option value="legal" <?php echo (($res['arti_cate'] ?? '') === 'legal') ? 'selected' : ''; ?>>legal - 服務條款與隱私權</option>
+                              </select>
+                            </div>
 
-                          <div class="col-md-7">
-                            <label class="form-label small fw-bold">文章標題/郵件主旨 (支援變數如 {{member_name}}) <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="arti_title" name="arti_title" required
-                              value="<?php echo htmlspecialchars($res['arti_title'] ?? ''); ?>" placeholder="輸入專欄標題或通知/郵件主旨...">
-                          </div>
-                          <div class="col-md-5">
-                            <label class="form-label small fw-bold">副標題/郵件摘要前言</label>
-                            <input type="text" class="form-control" name="arti_subscript"
-                              value="<?php echo htmlspecialchars($res['arti_subscript'] ?? ''); ?>" placeholder="顯示於文章標題下方或郵件預覽摘要">
-                          </div>
+                            <div class="col-md-7">
+                              <label class="form-label small fw-bold">文章標題/郵件主旨 (支援變數如 {{member_name}}) <span class="text-danger">*</span></label>
+                              <input type="text" class="form-control" id="arti_title" name="arti_title" required
+                                value="<?php echo htmlspecialchars($res['arti_title'] ?? ''); ?>" placeholder="輸入專欄標題或通知/郵件主旨...">
+                            </div>
+                            <div class="col-md-5">
+                              <label class="form-label small fw-bold">副標題/郵件摘要前言</label>
+                              <input type="text" class="form-control" name="arti_subscript"
+                                value="<?php echo htmlspecialchars($res['arti_subscript'] ?? ''); ?>" placeholder="顯示於文章標題下方或郵件預覽摘要">
+                            </div>
 
-                          <div class="col-md-6">
-                            <label class="form-label small fw-bold">標籤關鍵字(逗號分隔)</label>
-                            <input type="text" class="form-control" name="arti_tag"
-                              value="<?php echo htmlspecialchars($res['arti_tag'] ?? ''); ?>" placeholder="如：生命整理,色彩心理,第五季">
-                          </div>
-                          <div class="col-md-6">
-                            <label class="form-label small fw-bold">支援動態變數清單說明</label>
-                            <input type="text" class="form-control" id="arti_tpl_vars" name="arti_tpl_vars"
-                              value="<?php echo htmlspecialchars($res['arti_tpl_vars'] ?? ''); ?>" placeholder="如：member_name,order_no,course_title,date,url">
-                          </div>
+                            <div class="col-md-6">
+                              <label class="form-label small fw-bold">標籤關鍵字(逗號分隔)</label>
+                              <input type="text" class="form-control" name="arti_tag"
+                                value="<?php echo htmlspecialchars($res['arti_tag'] ?? ''); ?>" placeholder="如：生命整理,色彩心理,第五季">
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label small fw-bold">支援動態變數清單說明</label>
+                              <input type="text" class="form-control" id="arti_tpl_vars" name="arti_tpl_vars"
+                                value="<?php echo htmlspecialchars($res['arti_tpl_vars'] ?? ''); ?>" placeholder="如：member_name,order_no,course_title,date,url">
+                            </div>
 
-                          <div class="col-12">
-                            <label class="form-label small fw-bold">內容摘要說明</label>
-                            <textarea class="form-control" id="arti_brief" name="arti_brief" rows="2" maxlength="500"><?php echo htmlspecialchars($res['arti_brief'] ?? ''); ?></textarea>
-                          </div>
+                            <div class="col-12">
+                              <label class="form-label small fw-bold">內容摘要說明</label>
+                              <textarea class="form-control" id="arti_brief" name="arti_brief" rows="2" maxlength="500"><?php echo htmlspecialchars($res['arti_brief'] ?? ''); ?></textarea>
+                            </div>
 
-                          <div class="col-12">
-                            <div class="hr-more">閱讀解鎖權限、上下架排程與關聯推薦</div>
-                            <hr class="my-1">
-                          </div>
+                            <div class="col-12">
+                              <div class="hr-more">閱讀解鎖權限、上下架排程與關聯推薦</div>
+                              <hr class="my-1">
+                            </div>
 
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">閱讀權限控管</label>
-                            <select class="form-select" id="arti_guestbrowse" name="arti_guestbrowse">
-                              <option value="1" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 公開所有人可讀</option>
-                              <option value="2" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 僅限登入會員</option>
-                              <option value="3" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 需消耗 PTS 解鎖</option>
-                            </select>
-                          </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">解鎖消耗 PTS 點數</label>
-                            <input type="number" class="form-control" name="arti_cost_pts" min="0" step="1"
-                              value="<?php echo (int)($res['arti_cost_pts'] ?? 0); ?>">
-                          </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">精選置頂設定</label>
-                            <select class="form-select" name="arti_is_featured">
-                              <option value="0" <?php echo ((int)($res['arti_is_featured'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 一般排序</option>
-                              <option value="1" <?php echo ((int)($res['arti_is_featured'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 精選置頂曝光</option>
-                            </select>
-                          </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">上下架狀態</label>
-                            <select class="form-select" id="arti_status" name="arti_status">
-                              <option value="1" <?php echo ((int)($res['arti_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 上架啟用</option>
-                              <option value="2" <?php echo ((int)($res['arti_status'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 草稿待審</option>
-                              <option value="0" <?php echo ((int)($res['arti_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 下架停用</option>
-                            </select>
-                          </div>
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">閱讀權限控管</label>
+                              <select class="form-select" id="arti_guestbrowse" name="arti_guestbrowse">
+                                <option value="1" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 公開所有人可讀</option>
+                                <option value="2" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 僅限登入會員</option>
+                                <option value="3" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 需消耗 PTS 解鎖</option>
+                              </select>
+                            </div>
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">解鎖消耗 PTS 點數</label>
+                              <input type="number" class="form-control" name="arti_cost_pts" min="0" step="1"
+                                value="<?php echo (int)($res['arti_cost_pts'] ?? 0); ?>">
+                            </div>
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">精選置頂設定</label>
+                              <select class="form-select" name="arti_is_featured">
+                                <option value="0" <?php echo ((int)($res['arti_is_featured'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 一般排序</option>
+                                <option value="1" <?php echo ((int)($res['arti_is_featured'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 精選置頂曝光</option>
+                              </select>
+                            </div>
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">上下架狀態</label>
+                              <select class="form-select" id="arti_status" name="arti_status">
+                                <option value="1" <?php echo ((int)($res['arti_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 上架啟用</option>
+                                <option value="2" <?php echo ((int)($res['arti_status'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 草稿待審</option>
+                                <option value="0" <?php echo ((int)($res['arti_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 下架停用</option>
+                              </select>
+                            </div>
 
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">上架日期(留空=立即)</label>
-                            <input type="date" class="form-control" name="arti_dateopen" value="<?php echo htmlspecialchars($res['arti_dateopen'] ?? ''); ?>">
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">上架日期(留空=立即)</label>
+                              <input type="date" class="form-control" name="arti_dateopen" value="<?php echo htmlspecialchars($res['arti_dateopen'] ?? ''); ?>">
+                            </div>
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">下架日期(留空=永久)</label>
+                              <input type="date" class="form-control" name="arti_dateclose" value="<?php echo htmlspecialchars($res['arti_dateclose'] ?? ''); ?>">
+                            </div>
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">關聯推薦課程(選填)</label>
+                              <select class="form-select" name="course_id">
+                                <option value="">-- 不關聯課程 --</option>
+                                <?php foreach ($courseOptions as $co): ?>
+                                  <option value="<?php echo (int)$co['course_id']; ?>" <?php echo ((int)($res['course_id'] ?? 0) === (int)$co['course_id']) ? 'selected' : ''; ?>>
+                                    #<?php echo (int)$co['course_id']; ?> - <?php echo htmlspecialchars($co['course_title']); ?>
+                                  </option>
+                                <?php endforeach; ?>
+                              </select>
+                            </div>
+                            <div class="col-md-3">
+                              <label class="form-label small fw-bold">關聯推薦商品(選填)</label>
+                              <select class="form-select" name="merch_id">
+                                <option value="">-- 不關聯商品 --</option>
+                                <?php foreach ($merchOptions as $mo): ?>
+                                  <option value="<?php echo (int)$mo['merch_id']; ?>" <?php echo ((int)($res['merch_id'] ?? 0) === (int)$mo['merch_id']) ? 'selected' : ''; ?>>
+                                    #<?php echo (int)$mo['merch_id']; ?> - <?php echo htmlspecialchars($mo['merch_title']); ?>
+                                  </option>
+                                <?php endforeach; ?>
+                              </select>
+                            </div>
                           </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">下架日期(留空=永久)</label>
-                            <input type="date" class="form-control" name="arti_dateclose" value="<?php echo htmlspecialchars($res['arti_dateclose'] ?? ''); ?>">
-                          </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">關聯推薦課程(選填)</label>
-                            <select class="form-select" name="course_id">
-                              <option value="">-- 不關聯課程 --</option>
-                              <?php foreach ($courseOptions as $co): ?>
-                                <option value="<?php echo (int)$co['course_id']; ?>" <?php echo ((int)($res['course_id'] ?? 0) === (int)$co['course_id']) ? 'selected' : ''; ?>>
-                                  #<?php echo (int)$co['course_id']; ?> - <?php echo htmlspecialchars($co['course_title']); ?>
-                                </option>
-                              <?php endforeach; ?>
-                            </select>
-                          </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">關聯推薦商品(選填)</label>
-                            <select class="form-select" name="merch_id">
-                              <option value="">-- 不關聯商品 --</option>
-                              <?php foreach ($merchOptions as $mo): ?>
-                                <option value="<?php echo (int)$mo['merch_id']; ?>" <?php echo ((int)($res['merch_id'] ?? 0) === (int)$mo['merch_id']) ? 'selected' : ''; ?>>
-                                  #<?php echo (int)$mo['merch_id']; ?> - <?php echo htmlspecialchars($mo['merch_title']); ?>
-                                </option>
-                              <?php endforeach; ?>
-                            </select>
-                          </div>
-                        </div>
+                        </form>
                       </div>
 
                       <!-- Tab 2: SunEditor 圖文編輯器與動態變數插入預覽 -->
@@ -308,11 +309,10 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                           </button>
                         </div>
 
-                        <textarea id="arti_body" name="arti_body" class="form-control" rows="16"><?php echo htmlspecialchars($res['arti_body'] ?? ''); ?></textarea>
+                        <textarea id="arti_body" name="arti_body" class="form-control" rows="16" form="form_mainSubmit"><?php echo htmlspecialchars($res['arti_body'] ?? ''); ?></textarea>
                       </div>
                       <!-- /Tab 2 End -->
                     </div>
-                  </form>
                 </div>
               </div>
             </div>
@@ -331,7 +331,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         </div>
         <div class="modal-body">
           <div class="p-2 px-3 bg-light border rounded-2 mb-3 small">
-            <span class="text-muted">模擬標題 / 郵件主旨：</span>
+            <span class="text-muted">模擬標題/郵件主旨：</span>
             <strong class="fs-6 text-primary d-block mt-1" id="previewRenderedTitle"></strong>
           </div>
           <div class="p-3 border rounded-2 bg-white" id="previewRenderedBody" style="min-height: 220px;"></div>
@@ -350,7 +350,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
   <script src="../pluginFiles/flatpickr/location/zh_tw.js"></script>
   <script src="../pluginFiles/cropper/cropper.js"></script>
   <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
-  <script src="../pluginFiles/suneditor3.4.3/zh_cn.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_tw.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
@@ -379,16 +379,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
     }
 
     function doButSave() {
-      // 1. 【關鍵修正】將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
+      //【關鍵修正】將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
       if (typeof artiBody !== 'undefined' && artiBody && artiBody.$) {
         $('#arti_body').val(artiBody.$.html.get());
       }
       if (typeof artiBrief !== 'undefined' && artiBrief && artiBrief.$) {
         $('#arti_brief').val(artiBrief.$.html.get());
       }
-
-
-      var frm = $('#form_artMaster');
+      var frm = $('#form_mainSubmit');
       if (!validateBS5Form(frm)) {
         const tab1El = document.querySelector('a[href="#tabMenu1"]');
         if (tab1El) bootstrap.Tab.getOrCreateInstance(tab1El).show();
@@ -419,10 +417,9 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
     }
 
     function ajaxPOST(frm) {
-      var $frm = frm || $('#form_artMaster');
+      var $frm = frm || $('#form_mainSubmit');
       var accE = (0 == parseInt('<?php echo $artiID; ?>')) ? 'func_art_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
-      
       //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
       Object.keys(datA).forEach(function(key) {
         if (key.indexOf('suneditor') === 0) {

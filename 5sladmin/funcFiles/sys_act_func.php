@@ -50,11 +50,13 @@ switch ($formAcce) {
 
         // 定義應寫入 secrets.inc.php 的機密常數清單（小寫表單欄位名 => [分組代號, 分組標題]）
         $secretFieldMeta = [
-            'db_host'                 => ['db',       '資料庫設置參數'],
-            'db_port'                 => ['db',       '資料庫設置參數'],
-            'db_name'                 => ['db',       '資料庫設置參數'],
-            'db_user'                 => ['db',       '資料庫設置參數'],
-            'db_password'             => ['db',       '資料庫設置參數'],
+            'secure_crypto_key'       => ['secure',       '資料庫設置參數'],
+            'secure_hmac_key'         => ['secure',       '資料庫設置參數'],
+            'db_host'                 => ['database',       '資料庫設置參數'],
+            'db_port'                 => ['database',       '資料庫設置參數'],
+            'db_name'                 => ['database',       '資料庫設置參數'],
+            'db_user'                 => ['database',       '資料庫設置參數'],
+            'db_password'             => ['database',       '資料庫設置參數'],
             'zoom_accountid'          => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
             'zoom_clientid'           => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
             'zoom_clientsecret'       => ['zoom',       'Zoom Pro Server-to-Server OAuth 憑證'],
@@ -142,18 +144,20 @@ switch ($formAcce) {
 
         // 欄位前綴對應預設群組（供新增如 image_title / md_photoW 等新欄位自動歸類）
         $prefixGroupMap = [
-            'comp_'  => 'comp',
+            'comp_'  => 'company',
             'mail_'  => 'mailserver',
-            'db_'    => 'db',
+            'mess_'  => 'message',
+            'db_'    => 'database',
             'smtp_'  => 'mailserver',
-            'sys_'   => 'sys',
+            'sys_'   => 'system',
             'page_'  => 'webpage',
             'web_'   => 'webpage',
             'qpay_'  => 'qpay',
             'inv_'   => 'invoice',
             'image_' => 'image',
-            'md_'    => 'image',
-            'line_'  => 'oauth',
+            'line_'  => 'line',
+            'zoom_'  => 'zoom',
+            'google_'=> 'google',
             'slp_'   => 'slp'
         ];
 

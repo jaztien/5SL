@@ -56,6 +56,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
   <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../pluginFiles/flatpickr/flatpickr.min.css">
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
+  <link rel="stylesheet" href="../pluginFiles/suneditor3.4.3/suneditor.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
@@ -171,7 +172,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                   <i class="bi bi-sliders me-1 text-primary"></i>多媒體基本資訊、檔案來源與權限關聯配置
                 </div>
                 <div class="card-body">
-                  <form id="form_mediaMaster" action="../funcFiles/media_act_func.php" method="post" enctype="multipart/form-data" novalidate>
+                  <form id="form_mainSubmit" action="../funcFiles/media_act_func.php" method="post" enctype="multipart/form-data" novalidate>
                     <input type="hidden" name="medID" value="<?php echo $medID; ?>">
                     <input type="hidden" name="formAcce" value="<?php echo ($medID > 0) ? 'func_media_update' : 'func_media_addnew'; ?>">
 
@@ -228,8 +229,11 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
                       <!-- 雲端連結/YouTube 網址輸入欄位 -->
                       <div class="col-md-9" id="boxCloudUrl">
                         <label class="form-label small fw-bold">檔案路徑或雲端/YouTube 連結</label>
-                        <input type="text" class="form-control" id="med_url" name="med_url"
-                          value="<?php echo htmlspecialchars($rawUrl); ?>" placeholder="貼上 YouTube 網址（自動轉 Embed 預覽）或雲端檔案連結">
+                        <div class="input-group">
+                          <span class="input-group-text text-muted">/5sladmin/uploadFiles/</span>
+                          <input type="text" class="form-control" id="med_url" name="med_url"
+                            value="<?php echo htmlspecialchars($rawUrl); ?>" placeholder="貼上 YouTube 網址（自動轉 Embed 預覽）或雲端檔案連結">
+                        </div>
                       </div>
                       <div class="col-md-3">
                         <label class="form-label small fw-bold">影音長度標示</label>
@@ -322,7 +326,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
 
                       <div class="col-12">
                         <label class="form-label small fw-bold">媒體簡述說明（含活動地點、場次紀實或素材使用指引）</label>
-                        <textarea class="form-control" name="med_brief" rows="3" maxlength="500"><?php echo htmlspecialchars($res['med_brief'] ?? ''); ?></textarea>
+                        <textarea class="form-control" id="med_brief" name="med_brief" rows="3" maxlength="500"><?php echo htmlspecialchars($res['med_brief'] ?? ''); ?></textarea>
                       </div>
                     </div>
                   </form>
@@ -339,12 +343,22 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
   <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
   <script src="../pluginFiles/flatpickr/flatpickr.min.js"></script>
   <script src="../pluginFiles/flatpickr/location/zh_tw.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/suneditor.min.js"></script>
+  <script src="../pluginFiles/suneditor3.4.3/zh_tw.js"></script>
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
+    let medBrief = null;
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function extractYoutubeId(url) {
       if (!url) return '';
       const reg = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
@@ -379,14 +393,19 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
     }
 
     function doButSave() {
-      const frm = document.getElementById('form_mediaMaster');
-      if (!frm.checkValidity()) {
-        frm.classList.add('was-validated');
+      //【關鍵修正】將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
+      if (typeof medBrief !== 'undefined' && medBrief && medBrief.$) {
+        $('#med_brief').val(medBrief.$.html.get());
+      }
+      const frm = $('#form_mainSubmit');
+    
+      if (!frm[0].checkValidity()) {
+        frm[0].classList.add('was-validated');
         window.parent.toastr['warning']('請填寫必填欄位（媒體標題與活動日期）！');
         return false;
       }
 
-      const fd = new FormData(frm);
+      const fd = new FormData(frm[0]);
       fd.append('token', getTokenVal());
 
       $.ajax({
@@ -433,6 +452,9 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
     }
 
     $(document).ready(function() {
+      //--------------------- Suneditor -------------------------------//
+      medBrief = suneditorCreate('#med_brief', 'fontbasic', '100%', '120', undefined);
+
       if (typeof flatpickr !== 'undefined') {
         flatpickr($('input[type="date"]'), {
           locale: 'zh_tw',
