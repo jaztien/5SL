@@ -7,7 +7,17 @@ header('Content-Type: application/json; charset=utf-8');
 $action     = trim((string)($_POST['action'] ?? $_GET['action'] ?? ''));
 $assessCode = trim((string)($_POST['assess_code'] ?? $_GET['assess_code'] ?? 'DIAGNOSING_RUT'));
 $sessUuid   = trim((string)($_POST['sess_uuid'] ?? ''));
-$mbId       = !empty($_SESSION['mbID']) ? (int)$_SESSION['mbID'] : null;
+$mbId       = !empty($_SESSION['mbID']) ? (int)$_SESSION['mbID'] : 0;
+
+if ($mbId <= 0) {
+    echo json_encode([
+        'ok'         => false,
+        'need_login' => true,
+        'msg'        => '請先登入前台會員帳號後再進行探索',
+        'login_url'  => BASE_URL . 'login.php' // 請依貴站實際前台登入頁路徑調整
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 $assess = DB->row("SELECT * FROM fsl_assessments WHERE assess_code = ? AND assess_status = 1", [$assessCode]);
 if (!$assess) {
@@ -266,13 +276,10 @@ function buildPayload(array $sess, array $assess, array $stages, array $qMap, ar
 
 // --- API 路由分派 ---
 if ($action === 'init') {
-    $sess = null;
-    if ($sessUuid !== '') {
-        $sess = DB->row("SELECT * FROM fsl_assess_sessions WHERE sess_uuid = ? AND assess_id = ?", [$sessUuid, $assessId]);
-    }
-    if (!$sess && $mbId) {
-        $sess = DB->row("SELECT * FROM fsl_assess_sessions WHERE mb_id = ? AND assess_id = ? AND sess_status = 1 ORDER BY updated_at DESC LIMIT 1", [$mbId, $assessId]);
-    }
+    $sess = DB->row(
+        "SELECT * FROM fsl_assess_sessions WHERE mb_id = ? AND assess_id = ? AND sess_status = 1 ORDER BY updated_at DESC, sess_id DESC LIMIT 1",
+        [$mbId, $assessId]
+    );
     if (!$sess) {
         $uuid = sprintf(
             '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
@@ -297,11 +304,26 @@ if ($action === 'init') {
     exit;
 }
 
-$sess = DB->row("SELECT * FROM fsl_assess_sessions WHERE sess_uuid = ? AND assess_id = ?", [$sessUuid, $assessId]);
-if (!$sess) {
-    echo json_encode(['ok' => false, 'msg' => '作答工作階段已失效，請重新整理']);
-    exit;
+$sess = null;
+if ($action !== 'restart') {
+    if ($sessUuid !== '') {
+        $sess = DB->row(
+            "SELECT * FROM fsl_assess_sessions WHERE sess_uuid = ? AND mb_id = ? AND assess_id = ?",
+            [$sessUuid, $mbId, $assessId]
+        );
+    }
+    if (!$sess) {
+        $sess = DB->row(
+            "SELECT * FROM fsl_assess_sessions WHERE mb_id = ? AND assess_id = ? ORDER BY updated_at DESC, sess_id DESC LIMIT 1",
+            [$mbId, $assessId]
+        );
+    }
+    if (!$sess) {
+        echo json_encode(['ok' => false, 'msg' => '找不到您的探索紀錄，請重新開始探索']);
+        exit;
+    }
 }
+
 
 if ($action === 'set_mode') {
     $newMode = trim((string)($_POST['mode'] ?? 'explore'));
@@ -438,6 +460,12 @@ if ($action === 'rewind') {
 }
 
 if ($action === 'restart') {
+    // 將該會員先前進行中的紀錄標記為已結束 (sess_status = 0)，確保每位會員同時只有一筆進行中紀錄
+    DB->query(
+        "UPDATE fsl_assess_sessions SET sess_status = 0 WHERE mb_id = ? AND assess_id = ? AND sess_status = 1",
+        [$mbId, $assessId]
+    );
+
     $uuid = sprintf(
         '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
         mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff),

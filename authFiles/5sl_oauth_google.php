@@ -1,6 +1,6 @@
 <?php
-require_once(ADMIN_PATH . 'includeFiles/cli.init.inc.php');
-require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
+require_once dirname(__DIR__) . '/5sladmin/includeFiles/cli.init.inc.php';
+require_once ADMIN_PATH . 'includeFiles/db.inc.php';
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 require_once(ADMIN_PATH . 'includeFiles/oauth_config.inc.php');
 

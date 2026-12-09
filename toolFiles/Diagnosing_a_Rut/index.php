@@ -140,19 +140,34 @@ let primaryOptId = null;
 
 function callApi(payload) {
   return $.post(API_URL, payload, null, 'json').fail(() => {
-    alert('網路或伺服器連線異常，請稍後再試');
+    alert('伺服器連線異常，請稍後再試');
   });
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, s => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[s]));
+}
+
+function toggleBox(selector, text) {
+  if (text && String(text).trim() !== '') {
+    $(selector).text(text).removeClass('d-none');
+  } else {
+    $(selector).addClass('d-none').empty();
+  }
 }
 
 function renderAll(res) {
   if (!res) return;
 
-  // 若後端判定未登入，導向會員登入頁
   if (res.need_login) {
-    alert(res.msg || '請先登入會員後再進行探索');
-    if (res.login_url) {
-      window.location.href = res.login_url;
-    }
+    alert(res.msg || '請先登入前台會員帳號');
+    if (res.login_url) window.location.href = res.login_url;
     return;
   }
 
@@ -163,26 +178,24 @@ function renderAll(res) {
 
   state = res;
 
-  // 隱藏所有視圖
   $('#viewWelcome, #viewStageIntro, #viewExplore, #viewPaused, #viewComplete').addClass('d-none');
   $('#btnPause, #stageProgressBar').addClass('d-none');
 
-  // 渲染五階進度條
   if (['stage-intro', 'explore', 'complete'].includes(res.mode)) {
     $('#stageProgressBar').removeClass('d-none').empty();
-    res.stages.forEach((st, idx) => {
+    (res.stages || []).forEach((st, idx) => {
       const isAct = (idx === res.stage_idx || res.mode === 'complete');
       const bg = isAct ? `style="background:${st.stage_color || '#e6c875'};"` : '';
-      $('#stageProgressBar').append(`<span class="stage-pill ${isAct ? 'active' : ''}" ${bg}>${idx + 1}. ${st.stage_title}</span>`);
+      $('#stageProgressBar').append(`<span class="stage-pill ${isAct ? 'active' : ''}" ${bg}>${idx + 1}. ${escapeHtml(st.stage_title)}</span>`);
     });
   }
 
   if (res.mode === 'welcome') {
-    $('#wSubtitle').text(res.assess.subtitle);
-    $('#wTitle').text(res.assess.title);
-    $('#wQuote').text(res.assess.quote);
-    $('#wIntro').text(res.assess.intro);
-    if (res.has_unfinished) {
+    $('#wSubtitle').text(res.assess.subtitle || '');
+    $('#wTitle').text(res.assess.title || '');
+    $('#wQuote').text(res.assess.quote || '');
+    $('#wIntro').text(res.assess.intro || '');
+    if (res.history && res.history.length > 1) {
       $('#btnResume').removeClass('d-none');
     } else {
       $('#btnResume').addClass('d-none');
@@ -207,38 +220,37 @@ function renderAll(res) {
 
   if (res.mode === 'explore') {
     const q = res.question;
-    const st = res.stages[res.stage_idx];
     $('#btnPause').removeClass('d-none');
     $('#engineErrorBox').addClass('d-none').empty();
 
-    $('#qStageLabel').text(`第 ${res.stage_idx + 1} 階・${st.stage_title}`);
+    $('#qStageLabel').text(`第 ${q.stage_index + 1} 階・${q.stage_title}`);
     $('#qCodeLabel').text(q.q_code);
 
     toggleBox('#qIntroBox', q.intro_text);
-    toggleBox('#qContextBox', q.context_text);
     toggleBox('#qReminderBox', q.reminder_text);
-    toggleBox('#qNoteBox', q.note_text);
-    toggleBox('#qStatusTextBox', q.status_text);
+    toggleBox('#qNoteBox', q.note);
+    toggleBox('#qStatusTextBox', q.answer_status_text);
+
+    if (Array.isArray(q.contexts) && q.contexts.length > 0) {
+      const ctxHtml = q.contexts.map(c => `<div><span class="text-muted">${escapeHtml(c.label)}：</span><strong>${escapeHtml(c.value)}</strong></div>`).join('');
+      $('#qContextBox').html(ctxHtml).removeClass('d-none');
+    } else {
+      $('#qContextBox').addClass('d-none').empty();
+    }
 
     $('#qText').text(q.q_text);
-    const isMulti = (q.select_mode === 'multi');
-    const maxSel = parseInt(q.max_select || 1, 10);
-    $('#qHint').text(isMulti ? `可複選（最多選 ${maxSel} 項，將依點選先後順序記錄）` : '請選擇最貼近妳現在感受的一個選項');
+    const isMulti = (q.q_type === 'multi');
+    $('#qHint').text(isMulti ? '可複選（將嚴格依您點選的先後順序記錄）' : '請選擇最貼近您現在感受的一個選項');
 
-    selectedOrder = Array.isArray(res.saved_answer?.selected) ? [...res.saved_answer.selected] : [];
-    primaryOptId = res.saved_answer?.primary || null;
+    selectedOrder = Array.isArray(res.answer?.optionIds) ? [...res.answer.optionIds] : [];
+    primaryOptId = res.answer?.primaryOptionId || null;
 
     renderOptions(q);
     renderHistory(res.history || []);
 
-    if (q.allow_skip == 1) {
-      $('#btnSkip').removeClass('d-none');
-    } else {
-      $('#btnSkip').addClass('d-none');
-    }
-
-    if (q.has_opp_skip == 1) {
-      $('#btnOppSkip').text(q.opp_skip_label || '暫時沒有特別感覺，先跳過').removeClass('d-none');
+    q.allow_skip ? $('#btnSkip').removeClass('d-none') : $('#btnSkip').addClass('d-none');
+    if (q.opp_skip_enabled) {
+      $('#btnOppSkip').text(q.opp_skip_label || '跳過對方視角').removeClass('d-none');
     } else {
       $('#btnOppSkip').addClass('d-none');
     }
@@ -254,11 +266,21 @@ function renderAll(res) {
 
   if (res.mode === 'complete') {
     const body = $('#actionCardBody').empty();
-    (res.summary_cards || []).forEach(item => {
+    const ac = res.action_card || {};
+    const rows = [
+      { label: '看見的視角轉換', val: ac.perspective },
+      { label: '向光行動方向', val: ac.actionCategory },
+      { label: '具體小行動', val: ac.action },
+      { label: '行動時機', val: ac.timing },
+      { label: '支持資源', val: ac.support },
+      { label: '給自己的提醒', val: ac.reminder }
+    ];
+    rows.forEach(r => {
+      if (!r.val) return;
       body.append(`
         <div class="p-3 bg-white rounded-3 border">
-          <div class="small text-muted mb-1">${escapeHtml(item.stage_title)}・${escapeHtml(item.q_label || item.q_code)}</div>
-          <div class="fw-bold">${escapeHtml(item.answer_text)}</div>
+          <div class="small text-muted mb-1">${escapeHtml(r.label)}</div>
+          <div class="fw-bold">${escapeHtml(r.val)}</div>
         </div>
       `);
     });
@@ -266,31 +288,14 @@ function renderAll(res) {
   }
 }
 
-function toggleBox(selector, text) {
-  if (text && String(text).trim() !== '') {
-    $(selector).text(text).removeClass('d-none');
-  } else {
-    $(selector).addClass('d-none').empty();
-  }
-}
-
-function escapeHtml(str) {
-  return String(str ?? '').replace(/[&<>"']/g, s => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[s]));
-}
-
 function renderOptions(q) {
   const list = $('#qOptionsList').empty();
-  const isMulti = (q.select_mode === 'multi');
-  const maxSel = parseInt(q.max_select || 1, 10);
+  const isMulti = (q.q_type === 'multi');
+  const exclusives = Array.isArray(q.exclusive_options) ? q.exclusive_options : [];
 
   (q.options || []).forEach(opt => {
-    const orderIdx = selectedOrder.indexOf(opt.opt_id);
+    const code = opt.opt_code;
+    const orderIdx = selectedOrder.indexOf(code);
     const isSel = orderIdx !== -1;
     const badge = (isMulti && isSel)
       ? `<span class="badge bg-warning text-dark ms-2">第 ${orderIdx + 1} 順位</span>`
@@ -299,8 +304,8 @@ function renderOptions(q) {
     const card = $(`
       <div class="opt-card rounded-3 p-3 d-flex justify-content-between align-items-center ${isSel ? 'selected' : ''}">
         <div>
-          <span class="fw-semibold">${escapeHtml(opt.opt_label)}</span>
-          ${opt.opt_sub ? `<div class="small opacity-75 mt-1">${escapeHtml(opt.opt_sub)}</div>` : ''}
+          <span class="fw-semibold">${escapeHtml(opt.opt_text)}</span>
+          ${opt.opt_subtext ? `<div class="small opacity-75 mt-1">${escapeHtml(opt.opt_subtext)}</div>` : ''}
         </div>
         <div>${badge}</div>
       </div>
@@ -308,19 +313,20 @@ function renderOptions(q) {
 
     card.on('click', () => {
       if (!isMulti) {
-        selectedOrder = [opt.opt_id];
-        primaryOptId = opt.opt_id;
+        selectedOrder = [code];
+        primaryOptId = code;
       } else {
-        const idx = selectedOrder.indexOf(opt.opt_id);
+        const idx = selectedOrder.indexOf(code);
         if (idx !== -1) {
           selectedOrder.splice(idx, 1);
-          if (primaryOptId === opt.opt_id) primaryOptId = null;
+          if (primaryOptId === code) primaryOptId = null;
         } else {
-          if (selectedOrder.length >= maxSel) {
-            alert(`這題最多只能選擇 ${maxSel} 項喔！`);
-            return;
+          if (exclusives.includes(code)) {
+            selectedOrder = [code];
+          } else {
+            selectedOrder = selectedOrder.filter(id => !exclusives.includes(id));
+            selectedOrder.push(code);
           }
-          selectedOrder.push(opt.opt_id);
         }
         if (selectedOrder.length === 1) {
           primaryOptId = selectedOrder[0];
@@ -334,15 +340,16 @@ function renderOptions(q) {
     list.append(card);
   });
 
-  if (isMulti && selectedOrder.length >= 2 && q.require_primary == 1) {
+  const needPrimary = (isMulti && selectedOrder.length >= 2 && q.primary_selection === 'required');
+  if (needPrimary) {
     const pList = $('#primaryOptionsList').empty();
-    selectedOrder.forEach(oid => {
-      const optObj = (q.options || []).find(o => o.opt_id === oid);
+    selectedOrder.forEach(code => {
+      const optObj = (q.options || []).find(o => o.opt_code === code);
       if (!optObj) return;
-      const isP = (primaryOptId === oid);
-      const btn = $(`<button type="button" class="btn btn-sm ${isP ? 'btn-dark' : 'btn-outline-dark'} rounded-pill">${escapeHtml(optObj.opt_label)}</button>`);
+      const isP = (primaryOptId === code);
+      const btn = $(`<button type="button" class="btn btn-sm ${isP ? 'btn-dark' : 'btn-outline-dark'} rounded-pill">${escapeHtml(optObj.opt_text)}</button>`);
       btn.on('click', () => {
-        primaryOptId = oid;
+        primaryOptId = code;
         renderOptions(q);
       });
       pList.append(btn);
@@ -353,7 +360,6 @@ function renderOptions(q) {
   }
 
   const hasSelection = selectedOrder.length > 0;
-  const needPrimary = (isMulti && selectedOrder.length >= 2 && q.require_primary == 1);
   $('#btnNext').prop('disabled', !hasSelection || (needPrimary && !primaryOptId));
 }
 
@@ -362,7 +368,7 @@ function renderHistory(history) {
   const ol = $('#historyList').empty();
   history.forEach(item => {
     const li = $(`<li class="text-muted"></li>`);
-    const link = $(`<a href="javascript:void(0)" class="text-decoration-none">${escapeHtml(item.q_code)}：${escapeHtml(item.summary || '前往修改')}</a>`);
+    const link = $(`<a href="javascript:void(0)" class="text-decoration-none">${escapeHtml(item.q_code)}：${escapeHtml(item.ans_text || '')}</a>`);
     link.on('click', () => {
       callApi({ action: 'rewind', sess_uuid: state.sess_uuid, target_q_code: item.q_code }).then(renderAll);
     });
@@ -371,33 +377,39 @@ function renderHistory(history) {
   });
 }
 
-// 事件綁定（完全以會員登入狀態向後端初始化）
 $(function () {
   callApi({ action: 'init' }).then(renderAll);
 
   $('#btnResume').on('click', () => {
-    callApi({ action: 'resume', sess_uuid: state?.sess_uuid || '' }).then(renderAll);
+    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'explore' }).then(renderAll);
   });
 
   $('#btnStartNew, #btnRestartComplete').on('click', () => {
-    callApi({ action: 'start_new' }).then(renderAll);
+    callApi({ action: 'restart' }).then(renderAll);
   });
 
   $('#btnStageGo').on('click', () => {
-    callApi({ action: 'enter_stage', sess_uuid: state.sess_uuid }).then(renderAll);
+    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'explore' }).then(renderAll);
   });
 
   $('#btnStageBack').on('click', () => {
-    callApi({ action: 'back', sess_uuid: state.sess_uuid }).then(renderAll);
+    const hist = state.history || [];
+    if (hist.length >= 2) {
+      const prevQ = hist[hist.length - 2].q_code;
+      callApi({ action: 'rewind', sess_uuid: state.sess_uuid, target_q_code: prevQ }).then(renderAll);
+    } else {
+      callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'welcome' }).then(renderAll);
+    }
   });
 
   $('#btnNext').on('click', () => {
     callApi({
-      action: 'answer',
+      action: 'submit_step',
       sess_uuid: state.sess_uuid,
+      step_type: 'answer',
       q_code: state.question.q_code,
-      selected: selectedOrder,
-      primary: primaryOptId
+      option_ids: selectedOrder,
+      primary_option_id: primaryOptId || ''
     }).then(res => {
       if (!res.ok) {
         $('#engineErrorBox').text(res.msg || '送出失敗').removeClass('d-none');
@@ -409,32 +421,36 @@ $(function () {
 
   $('#btnSkip').on('click', () => {
     callApi({
-      action: 'skip',
+      action: 'submit_step',
       sess_uuid: state.sess_uuid,
-      q_code: state.question.q_code,
-      skip_type: 'normal'
+      step_type: 'skip',
+      q_code: state.question.q_code
     }).then(renderAll);
   });
 
   $('#btnOppSkip').on('click', () => {
     callApi({
-      action: 'skip',
+      action: 'submit_step',
       sess_uuid: state.sess_uuid,
-      q_code: state.question.q_code,
-      skip_type: 'opp'
+      step_type: 'opp_skip',
+      q_code: state.question.q_code
     }).then(renderAll);
   });
 
   $('#btnPause').on('click', () => {
-    callApi({ action: 'pause', sess_uuid: state.sess_uuid }).then(renderAll);
+    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'paused' }).then(renderAll);
   });
 
   $('#btnResumeFromPause').on('click', () => {
-    callApi({ action: 'resume', sess_uuid: state.sess_uuid }).then(renderAll);
+    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'explore' }).then(renderAll);
   });
 
   $('#btnReviewBack').on('click', () => {
-    callApi({ action: 'back', sess_uuid: state.sess_uuid }).then(renderAll);
+    const hist = state.history || [];
+    if (hist.length > 0) {
+      const lastQ = hist[hist.length - 1].q_code;
+      callApi({ action: 'rewind', sess_uuid: state.sess_uuid, target_q_code: lastQ }).then(renderAll);
+    }
   });
 });
 </script>

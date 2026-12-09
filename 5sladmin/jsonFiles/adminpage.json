@@ -226,6 +226,14 @@
           "badgeClass": "",
           "badgeNum": "",
           "default": "1000"
+        },
+        {
+          "title": "評測與課程輔具",
+          "pagecode": "PG_ASSESS",
+          "url": "assess_list.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
         }
       ]
     },
