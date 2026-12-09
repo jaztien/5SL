@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">步步向光｜生命卡點探照燈標記</title>
+  <desc id="desc">淡紫、湖綠與暖金色的三道向上光束</desc>
+  <rect width="256" height="256" rx="58" fill="#F8F7FC"/>
+  <path d="M58 177V86c0-12 10-22 22-22s22 10 22 22v91c0 12-10 22-22 22s-22-10-22-22Z" fill="#927CCD"/>
+  <path d="M112 177v-62c0-12 10-22 22-22s22 10 22 22v62c0 12-10 22-22 22s-22-10-22-22Z" fill="#6BBBAE"/>
+  <path d="M166 177v-88c0-12 10-22 22-22s22 10 22 22v88c0 12-10 22-22 22s-22-10-22-22Z" fill="#E6BD7E"/>
+  <path d="M52 204h152" stroke="#DCD5EA" stroke-width="9" stroke-linecap="round"/>
+</svg>

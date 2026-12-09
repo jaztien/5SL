@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "version": "2026-11-02-approved-test-overrides-1.0",
+    "source": "使用者於 2026-11-02 的正式決定",
+    "scope": "只適用於私密測試版；原始題庫保留不變"
+  },
+  "questionPatches": [
+    {
+      "id": "L3-R04-D03",
+      "set": {
+        "text": "當時，妳最擔心會發生什麼情況？"
+      },
+      "reason": "題意一致性修正；原選項與下一題 L3-E01 均維持不變"
+    },
+    {
+      "id": "L4-O03",
+      "set": {
+        "reminder": "請只選擇妳目前能確認的情況，不需要推測他人的動機。"
+      },
+      "reason": "五個原有選項固定全部顯示；選答僅為個人探索紀錄，不宣稱客觀證實"
+    }
+  ],
+  "displayRules": {
+    "L4-O03": {
+      "suppressSourceNote": true,
+      "answerStatusText": "妳選出的答案只是個人的探索紀錄，不代表已獲客觀證實。",
+      "reason": "來源題庫 note 說明需依 L1-Q05 篩選，與使用者確認的五項全顯示規則衝突；原文仍保留於 source JSON。"
+    }
+  },
+  "conditionalRoutes": [
+    {
+      "questionId": "L4-P01",
+      "whenAnswer": {
+        "questionId": "L4-P00",
+        "optionId": "A01"
+      },
+      "next": "L4-P02",
+      "reason": "L4-P00 選願意試試看"
+    },
+    {
+      "questionId": "L4-P01",
+      "whenAnswer": {
+        "questionId": "L4-P00",
+        "optionId": "A02"
+      },
+      "next": "L4-PCHK",
+      "reason": "L4-P00 選想先試一點"
+    }
+  ],
+  "systemNodes": {
+    "L3-ENTRY": "router",
+    "L5-END": "complete"
+  },
+  "systemControls": {
+    "opponentPerspectiveSkip": {
+      "questionIds": ["L4-P00", "L4-P01", "L4-PCHK", "L4-P02", "L4-P03"],
+      "label": "跳過對方視角",
+      "next": "L4-END",
+      "reason": "使用者明確要求保留對方視角跳過選擇；不得因傷害、威脅或安全顧慮而強迫換位。"
+    }
+  }
+}
