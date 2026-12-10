@@ -106,9 +106,11 @@ $subnavi_items = [
 
     <!-- 六大功能導航清單 + 最後一列安全登出 -->
     <div class="py-3">
+        <!--
         <div class="px-4 mb-2 text-uppercase text-white-50 fw-bold" style="font-size: 0.7rem; letter-spacing: 1.5px;">
             Member Console
         </div>
+         -->
         <nav class="nav flex-column fsl-left-nav-list">
             <?php foreach ($subnavi_items as $item): 
                 $is_active = ($current_page === $item['key']);
