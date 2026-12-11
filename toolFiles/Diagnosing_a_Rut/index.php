@@ -23,6 +23,7 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
     html, body {
       min-height: 100%;
       margin: 0;
+      overflow-x: hidden;
       background-color: #121110;
       color: #24221f;
       font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
@@ -63,7 +64,7 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
     }
 
     .fsl-welcome-bg.is-loaded {
-      opacity: 0.58;
+      opacity: 0.58; /* 0.58 */
       transform: scale(1);
     }
 
@@ -72,8 +73,8 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at center, rgba(16, 14, 12, 0.28) 0%, rgba(12, 11, 10, 0.86) 100%),
-        linear-gradient(to bottom, rgba(12, 11, 10, 0.65) 0%, rgba(12, 11, 10, 0.25) 45%, rgba(12, 11, 10, 0.88) 100%);
+        radial-gradient(circle at center, rgba(16, 14, 12, 0.12) 0%, rgba(12, 11, 10, 0.62) 100%),/* rgba(16, 14, 12, 0.28) rgba(12, 11, 10, 0.86) */
+        linear-gradient(to bottom, rgba(12, 11, 10, 0.65) 0%, rgba(12, 11, 10, 0.25) 45%, rgba(12, 11, 10, 0.88) 100%);/* rgba(12, 11, 10, 0.65) rgba(12, 11, 10, 0.25) rgba(12, 11, 10, 0.88)*/
       z-index: 1;
     }
 
@@ -344,6 +345,198 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
       background: rgba(232, 201, 122, 0.14);
     }
 
+        /* ========================================================================
+       全站主要按鈕呼吸光暈效果 (套用於首頁、說明頁、準備頁與情境起始頁)
+       ======================================================================== */
+    @keyframes fslBtnBreathe {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 26px rgba(232, 201, 122, 0.32), 0 0 0 0 rgba(232, 201, 122, 0.35);
+      }
+      50% {
+        transform: scale(1.028);
+        box-shadow: 0 12px 36px rgba(232, 201, 122, 0.58), 0 0 0 10px rgba(232, 201, 122, 0);
+      }
+    }
+
+    .btn-fsl-glow {
+      animation: fslBtnBreathe 3.8s ease-in-out infinite;
+    }
+
+    .btn-fsl-glow:hover {
+      animation-play-state: paused;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 38px rgba(232, 201, 122, 0.65);
+    }
+
+    /* ========================================================================
+       4. 情境起始頁 (Stage Intro) 雲霧溶解夢幻進場 & 頂部等寬下粗線進度軌
+       ======================================================================== */
+    .fsl-mist-stage {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #2a241d 0%, #13110f 75%, #0a0908 100%);
+      color: #f7f4ee;
+      opacity: 0;
+      filter: blur(18px);
+      transition: opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 1.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fsl-mist-stage.is-entered {
+      opacity: 1;
+      filter: blur(0);
+    }
+
+    .fsl-mist-stage .mist-reveal {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(18px);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fsl-mist-stage.is-entered .mist-reveal {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+
+    /* 5 個 Stages 平均寬度橫向排列、無圓形底框、下加粗線 */
+    .fsl-stage-track {
+      display: flex;
+      width: 100%;
+      gap: 0.75rem;
+    }
+
+    .fsl-stage-seg {
+      flex: 1 1 0;
+      min-width: 0;
+      text-align: center;
+      padding: 0.45rem 0.25rem 0.65rem;
+      border-bottom: 4px solid rgba(255, 255, 255, 0.18);
+      color: rgba(247, 244, 238, 0.48);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.6s ease, color 0.6s ease, text-shadow 0.6s ease;
+    }
+
+    .fsl-stage-seg.is-done-or-current {
+      color: #ffffff;
+      font-weight: 700;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 淺色工作區（問答頁 / 暫停頁 / 行動卡）的右上角單色按鈕樣式 */
+    .btn-icon-hover-label.is-light-theme {
+      color: #57524b;
+      border-color: rgba(36, 34, 31, 0.22);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .btn-icon-hover-label.is-light-theme:hover {
+      color: #1b1917;
+      border-color: #1b1917;
+      background: #ffffff;
+    }
+
+    .btn-icon-hover-label.is-light-theme.is-music-on {
+      color: #8c6814;
+      border-color: #cfa546;
+      background: rgba(232, 201, 122, 0.22);
+    }
+
+    /* ========================================================================
+       強化全站主按鈕呼吸效果（幅度更大、頻率更快：2.4s 循環）
+       ======================================================================== */
+    @keyframes fslBtnBreathe {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 24px rgba(232, 201, 122, 0.35), 0 0 0 0 rgba(232, 201, 122, 0.45);
+      }
+      50% {
+        transform: scale(1.055);
+        box-shadow: 0 14px 40px rgba(232, 201, 122, 0.72), 0 0 0 14px rgba(232, 201, 122, 0);
+      }
+    }
+
+    .btn-fsl-glow {
+      animation: fslBtnBreathe 2.4s ease-in-out infinite;
+    }
+
+    .btn-fsl-glow:disabled {
+      animation: none;
+      opacity: 0.45;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ========================================================================
+       5. 全螢幕沉浸式問答探索頁 (Explore View) - 半透明毛玻璃框 & 依序滑入動畫
+       ======================================================================== */
+    .fsl-explore-glass-panel {
+      background: rgba(20, 18, 16, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(232, 201, 122, 0.28);
+      border-radius: 1.35rem;
+      padding: 1.75rem 2rem;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+      color: #f7f4ee;
+    }
+
+    /* 問答框與選項依序滑入動畫 (Slide-In Reveal) */
+    .slide-in-item {
+      opacity: 0;
+      transform: translateX(28px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fsl-welcome-stage.is-entered .slide-in-item {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* 選項卡片（半透明毛玻璃，選中時轉為暖金亮框與深金底） */
+    .opt-card-glass {
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #f7f4ee;
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.2s ease;
+    }
+
+    .opt-card-glass:hover {
+      background: rgba(232, 201, 122, 0.14);
+      border-color: rgba(232, 201, 122, 0.58);
+      transform: translateX(4px);
+    }
+
+    .opt-card-glass.selected {
+      background: rgba(232, 201, 122, 0.26);
+      border-color: var(--fsl-gold);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(232, 201, 122, 0.22);
+    }
+
+    .fsl-sub-glass-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 0.85rem;
+      color: rgba(247, 244, 238, 0.92);
+    }
+
+
   </style>
 </head>
 <body>
@@ -482,7 +675,7 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
   <div id="prepBgLayer" class="fsl-welcome-bg"></div>
   <div class="fsl-welcome-vignette"></div>
 
-  <!-- 頂部品牌與右上角三顆單色圖標按鈕（音樂開/閉、回到首頁、暫停休息一下） -->
+  <!-- 頂部品牌與右上角三顆單色圖標按鈕（音樂開/閉、回到首頁、暫停休息） -->
   <header class="fsl-welcome-topbar container py-4 d-flex justify-content-between align-items-center">
     <div class="d-flex align-items-center gap-2">
       <span class="fw-bold text-white" style="letter-spacing: 0.14em;">FIFTH SEASON LIFE</span>
@@ -500,9 +693,9 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
         <span class="hover-txt">回到首頁</span>
       </button>
 
-      <button type="button" class="btn-icon-hover-label btn-go-pause" title="暫停休息一下" aria-label="暫停休息一下">
+      <button type="button" class="btn-icon-hover-label btn-go-pause" title="暫停休息" aria-label="暫停休息">
         <i class="bi bi-pause-circle fs-6"></i>
-        <span class="hover-txt">暫停休息一下</span>
+        <span class="hover-txt">暫停休息</span>
       </button>
     </div>
   </header>
@@ -534,6 +727,160 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
 
   <div class="py-2"></div>
 </section>
+<!-- ==========================================================================
+     4. 全螢幕夢幻情境起始頁 (Stage Intro - 雲霧溶解進場 & 專屬情境背景)
+     ========================================================================== -->
+<section id="viewStageIntro" class="fsl-mist-stage d-none">
+  <div id="stageIntroBgLayer" class="fsl-welcome-bg"></div>
+  <div class="fsl-welcome-vignette"></div>
+
+  <!-- 頂部：品牌與四顆單色控制按鈕 + 5 個 Stages 等寬無框下粗線進度軌 -->
+  <header class="fsl-welcome-topbar container pt-4 pb-2">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="fw-bold text-white" style="letter-spacing: 0.14em;">FIFTH SEASON LIFE</span>
+        <span class="text-white-50 small d-none d-sm-inline">｜生命卡點探照燈</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn-icon-hover-label btn-toggle-music" title="音樂開/閉" aria-label="音樂開/閉">
+          <i class="bi bi-volume-mute fs-6 music-icon"></i>
+          <span class="hover-txt music-label">音樂開啟</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label btn-go-welcome" title="回到首頁" aria-label="回到首頁">
+          <i class="bi bi-house fs-6"></i>
+          <span class="hover-txt">回到首頁</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label btn-go-pause" title="暫停休息" aria-label="暫停休息">
+          <i class="bi bi-pause-circle fs-6"></i>
+          <span class="hover-txt">暫停休息</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label btn-go-back" title="返回上一步" aria-label="返回上一步">
+          <i class="bi bi-arrow-left fs-6"></i>
+          <span class="hover-txt">返回上一步</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 個 Stages 平均寬度排列、無圓形底框、下加粗線 -->
+    <div id="siStageTrack" class="fsl-stage-track"></div>
+  </header>
+
+  <!-- 中央情境引言與描述區 -->
+  <main class="fsl-welcome-center container text-center px-4 my-auto py-4" style="max-width: 700px;">
+    <div class="mist-reveal delay-1 mb-3">
+      <span id="siBadge" class="fsl-subtitle-pill"></span>
+    </div>
+
+    <h1 id="siOpening" class="fsl-main-title mist-reveal delay-2 mb-4" style="font-size: clamp(1.35rem, 2.6vw, 1.95rem); letter-spacing: 0.08em; line-height: 1.55;"></h1>
+
+    <p id="siDesc" class="fsl-intro-text mist-reveal delay-3 mb-4"></p>
+
+    <div id="siQuoteWrap" class="mist-reveal delay-4 mb-5 d-none">
+      <blockquote id="siQuote" class="fsl-quote-box fst-italic mb-0"></blockquote>
+    </div>
+
+    <!-- 下方呼吸效果主按鈕（已移除底部返回上一步） -->
+    <div class="mist-reveal delay-5 d-flex justify-content-center">
+      <button type="button" id="btnStageGo" class="btn btn-fsl-glow rounded-pill"></button>
+    </div>
+  </main>
+
+  <div class="py-2"></div>
+</section>
+
+<!-- ==========================================================================
+     5. 全螢幕沉浸式問答探索頁 (Explore View - 延續情境背景、半透明框 & 依序滑入)
+     ========================================================================== -->
+<section id="viewExplore" class="fsl-welcome-stage d-none">
+  <div id="exploreBgLayer" class="fsl-welcome-bg"></div>
+  <div class="fsl-welcome-vignette"></div>
+
+  <!-- 頂部：品牌與四顆單色控制按鈕 + 5 個 Stages 等寬無框下粗線進度軌 -->
+  <header class="fsl-welcome-topbar container pt-4 pb-2">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="fw-bold text-white" style="letter-spacing: 0.14em;">FIFTH SEASON LIFE</span>
+        <span class="text-white-50 small d-none d-sm-inline">｜生命卡點探照燈</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn-icon-hover-label btn-toggle-music" title="音樂開/閉" aria-label="音樂開/閉">
+          <i class="bi bi-volume-mute fs-6 music-icon"></i>
+          <span class="hover-txt music-label">音樂開啟</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label btn-go-welcome" title="回到首頁" aria-label="回到首頁">
+          <i class="bi bi-house fs-6"></i>
+          <span class="hover-txt">回到首頁</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label btn-go-pause" title="暫停休息一下" aria-label="暫停休息一下">
+          <i class="bi bi-pause-circle fs-6"></i>
+          <span class="hover-txt">暫停休息一下</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label btn-go-back" title="返回上一步" aria-label="返回上一步">
+          <i class="bi bi-arrow-left fs-6"></i>
+          <span class="hover-txt">返回上一步</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 個 Stages 平均寬度排列、無圓形底框、下加粗線 -->
+    <div id="exStageTrack" class="fsl-stage-track"></div>
+  </header>
+
+  <!-- 中央問答容器（半透明毛玻璃框 + 依序滑入動畫） -->
+  <main class="fsl-welcome-center container px-3 my-auto py-3" style="max-width: 760px;">
+    <div class="fsl-explore-glass-panel">
+      <!-- 階段小標與題號 -->
+      <div class="d-flex justify-content-between align-items-center small mb-2 slide-in-item" style="transition-delay: 0.05s; color: var(--fsl-gold);">
+        <span id="qStageLabel" class="fw-semibold"></span>
+        <span id="qCodeLabel" class="font-monospace opacity-75"></span>
+      </div>
+
+      <!-- 前導引文 / 前答脈絡 / 提醒 / 備註（半透明小框） -->
+      <div id="qIntroBox" class="fsl-sub-glass-box p-3 small mb-3 slide-in-item d-none" style="transition-delay: 0.12s;"></div>
+      <div id="qContextBox" class="fsl-sub-glass-box p-3 small mb-3 slide-in-item d-none" style="transition-delay: 0.16s;"></div>
+      <div id="qReminderBox" class="p-2 px-3 rounded-3 small mb-3 slide-in-item d-none" style="transition-delay: 0.20s; background: rgba(232, 201, 122, 0.18); border: 1px solid rgba(232, 201, 122, 0.45); color: var(--fsl-gold-light);"></div>
+      <div id="qNoteBox" class="text-white-50 small mb-2 slide-in-item d-none" style="transition-delay: 0.22s;"></div>
+
+      <!-- 題目主文與作答提示 -->
+      <h2 class="h4 fw-bold text-white mb-2 slide-in-item" id="qText" style="transition-delay: 0.24s; line-height: 1.6;"></h2>
+      <p class="text-white-50 small mb-3 slide-in-item" id="qHint" style="transition-delay: 0.28s;"></p>
+
+      <!-- 選項列表容器（每張選項依序滑入） -->
+      <div id="qOptionsList" class="d-grid gap-2 mb-3"></div>
+      <div id="qStatusTextBox" class="text-white-50 small mb-3 d-none"></div>
+
+      <!-- 複選指定主要反應區塊 -->
+      <div id="primarySelectBox" class="fsl-sub-glass-box p-3 mb-3 d-none">
+        <div class="fw-bold small mb-1" style="color: var(--fsl-gold-light);">請選擇一個作為「主要反應」（用於帶出下一階探索）：</div>
+        <div id="primaryOptionsList" class="d-flex flex-wrap gap-2 mt-2"></div>
+      </div>
+
+      <div id="engineErrorBox" class="alert alert-danger py-2 small d-none"></div>
+
+      <!-- 底部操作列：僅保留跳過輔助（若有啟用）與呼吸效果主按鈕「選擇並繼續」 -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 mt-2 border-top border-white border-opacity-10 slide-in-item" style="transition-delay: 0.45s;">
+        <div class="d-flex gap-2">
+          <button type="button" id="btnSkip" class="btn btn-sm btn-outline-light rounded-pill px-3 d-none" style="border-color: rgba(255,255,255,0.28);">這題先跳過</button>
+          <button type="button" id="btnOppSkip" class="btn btn-sm btn-outline-warning rounded-pill px-3 d-none"></button>
+        </div>
+        <button type="button" id="btnNext" class="btn btn-fsl-glow rounded-pill ms-auto" disabled>
+          <i class="bi bi-brightness-high-fill me-2"></i>選擇並繼續
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div class="py-2"></div>
+</section>
+
 
 <!-- 全域背景音樂播放器 -->
 <audio id="fslBgAudio" loop preload="auto"></audio>
@@ -545,18 +892,31 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
 <div id="innerWorkspace" class="fsl-inner-workspace d-none">
   <div class="container rut-container py-4 py-md-5">
 
-    <!-- 頂部品牌與暫停控制 -->
+    <!-- 頂部品牌與四顆單色控制按鈕（比照情境起始頁） -->
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <span class="fw-bold tracking-wide">Fifth Season Life</span>
         <span class="text-muted small ms-2">課程輔具・情境探索</span>
       </div>
-      <div class="d-flex gap-2">
-        <button type="button" id="btnBackToCover" class="btn btn-sm btn-outline-secondary">
-          <i class="bi bi-house me-1"></i>首頁
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn-icon-hover-label is-light-theme btn-toggle-music" title="音樂開/閉" aria-label="音樂開/閉">
+          <i class="bi bi-volume-mute fs-6 music-icon"></i>
+          <span class="hover-txt music-label">音樂開啟</span>
         </button>
-        <button type="button" id="btnPause" class="btn btn-sm btn-outline-secondary d-none">
-          <i class="bi bi-pause-circle me-1"></i>暫停保存
+
+        <button type="button" class="btn-icon-hover-label is-light-theme btn-go-welcome" title="回到首頁" aria-label="回到首頁">
+          <i class="bi bi-house fs-6"></i>
+          <span class="hover-txt">回到首頁</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label is-light-theme btn-go-pause" id="btnPause" title="暫停休息" aria-label="暫停休息">
+          <i class="bi bi-pause-circle fs-6"></i>
+          <span class="hover-txt">暫停休息</span>
+        </button>
+
+        <button type="button" class="btn-icon-hover-label is-light-theme btn-go-back" title="返回上一步" aria-label="返回上一步">
+          <i class="bi bi-arrow-left fs-6"></i>
+          <span class="hover-txt">返回上一步</span>
         </button>
       </div>
     </div>
@@ -564,61 +924,6 @@ require_once dirname(__DIR__) . '/assess_guard.inc.php';
     <!-- 五階進度列 -->
     <div id="stageProgressBar" class="d-flex flex-wrap gap-2 mb-4 d-none"></div>
 
-
-    <!-- 3. 階段引導頁 (Stage Intro / 情境首頁) -->
-    <div id="viewStageIntro" class="card border-0 shadow-sm rounded-4 p-4 p-md-5 d-none">
-      <span class="badge rounded-pill text-dark mb-3 align-self-start px-3 py-2" id="siBadge"></span>
-      <h2 class="h4 fw-bold mb-3" id="siOpening"></h2>
-      <p class="text-muted lh-lg mb-3" id="siDesc"></p>
-      <p class="fw-semibold text-secondary mb-4" id="siQuote"></p>
-      <div class="d-flex justify-content-between">
-        <button type="button" id="btnStageBack" class="btn btn-link text-secondary text-decoration-none px-0">← 返回上一步</button>
-        <button type="button" id="btnStageGo" class="btn btn-dark px-4 rounded-pill"></button>
-      </div>
-    </div>
-
-    <!-- 4. 問答探索頁 (Explore) -->
-    <div id="viewExplore" class="card border-0 shadow-sm rounded-4 p-4 p-md-5 d-none">
-      <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
-        <span id="qStageLabel"></span>
-        <span id="qCodeLabel" class="font-monospace"></span>
-      </div>
-
-      <div id="qIntroBox" class="alert alert-light border small mb-3 d-none"></div>
-      <div id="qContextBox" class="p-3 bg-light rounded-3 small mb-3 d-none"></div>
-      <div id="qReminderBox" class="alert alert-warning py-2 px-3 small mb-3 d-none"></div>
-      <div id="qNoteBox" class="text-muted small mb-2 d-none"></div>
-
-      <h2 class="h4 fw-bold mb-2" id="qText"></h2>
-      <p class="text-muted small mb-3" id="qHint"></p>
-
-      <!-- 選項容器 -->
-      <div id="qOptionsList" class="d-grid gap-2 mb-3"></div>
-      <div id="qStatusTextBox" class="text-muted small mb-3 d-none"></div>
-
-      <!-- 複選指定主要反應區塊 -->
-      <div id="primarySelectBox" class="p-3 border rounded-3 bg-light mb-3 d-none">
-        <div class="fw-bold small mb-1">請選擇一個作為「主要反應」（用於帶出下一階探索）：</div>
-        <div id="primaryOptionsList" class="d-flex flex-wrap gap-2 mt-2"></div>
-      </div>
-
-      <div id="engineErrorBox" class="alert alert-danger py-2 small d-none"></div>
-
-      <!-- 操作列 -->
-      <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-        <div class="d-flex gap-2">
-          <button type="button" id="btnSkip" class="btn btn-sm btn-outline-secondary d-none">這題先跳過</button>
-          <button type="button" id="btnOppSkip" class="btn btn-sm btn-outline-warning text-dark d-none"></button>
-        </div>
-        <button type="button" id="btnNext" class="btn btn-dark px-4 rounded-pill" disabled>繼續</button>
-      </div>
-
-      <!-- 歷史路徑回推 -->
-      <details class="mt-4 pt-3 border-top small">
-        <summary class="text-muted" style="cursor:pointer;">查看或回推修改已回答的題目 (<span id="histCount">0</span>)</summary>
-        <ol id="historyList" class="mt-2 ps-3 mb-0 d-grid gap-1"></ol>
-      </details>
-    </div>
 
     <!-- 5. 暫停頁 (Paused) -->
     <div id="viewPaused" class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center d-none">
@@ -655,16 +960,20 @@ const API_URL        = 'toolFiles/api_engine.php';
 const ASSESS_CODE    = <?php echo json_encode($assessCode, JSON_UNESCAPED_UNICODE); ?>;
 const INIT_SESS_UUID = <?php echo json_encode($activeSession['sess_uuid'] ?? '', JSON_UNESCAPED_UNICODE); ?>;
 
-let state = null;
-let selectedOrder = [];
-let primaryOptId = null;
+let state             = null;
+let selectedOrder     = [];
+let primaryOptId      = null;
+let prepTimerInterval = null;
+let prepRemainSeconds = 15;
+let isMusicPlaying    = false;
 
 function callApi(payload) {
   const req = Object.assign({ assess_code: ASSESS_CODE }, payload);
   if (!req.sess_uuid && (state?.sess_uuid || INIT_SESS_UUID)) {
     req.sess_uuid = state?.sess_uuid || INIT_SESS_UUID;
   }
-  return $.post(API_URL, req, null, 'json').fail(() => {
+  return $.post(API_URL, req, null, 'json').fail((xhr) => {
+    console.error('API Error:', xhr.status, xhr.responseText);
     alert('伺服器連線異常，請稍後再試');
   });
 }
@@ -686,85 +995,6 @@ function toggleBox(selector, text) {
     $(selector).addClass('d-none').empty();
   }
 }
-
-function showWelcomeScreen(res) {
-  const a = res.assess || {};
-  $('#viewGuide').addClass('d-none').removeClass('is-entered');
-  $('#innerWorkspace').addClass('d-none');
-
-  if (a.subtitle) {
-    $('#wSubtitle').text(a.subtitle).removeClass('d-none');
-  } else {
-    $('#wSubtitle').text('FIFTH SEASON LIFE ASSESSMENT').removeClass('d-none');
-  }
-  $('#wTitle').text(a.title || '');
-
-  if (a.quote && String(a.quote).trim() !== '') {
-    $('#wQuote').text(`「${a.quote}」`);
-    $('#wQuoteWrap').removeClass('d-none');
-  } else {
-    $('#wQuoteWrap').addClass('d-none');
-  }
-  $('#wIntro').text(a.intro || '');
-
-  const hasProgress = (res.history && res.history.length > 1);
-  if (hasProgress) {
-    $('#btnResume').removeClass('d-none');
-    $('#btnEnterPrep').addClass('d-none');
-    $('#btnStartNew').removeClass('d-none');
-  } else {
-    $('#btnResume').addClass('d-none');
-    $('#btnEnterPrep').removeClass('d-none');
-    $('#btnStartNew').addClass('d-none');
-  }
-
-  const $stage = $('#viewWelcome');
-  const bgEl   = $('#welcomeBgLayer');
-
-  $stage.removeClass('is-entered').removeClass('d-none');
-  bgEl.removeClass('is-loaded');
-
-  // 確保瀏覽器先繪製 opacity: 0 初始影格，再觸發整頁與文字 Fade-In
-  setTimeout(() => {
-    $stage.addClass('is-entered');
-    if (a.bg_url) {
-      const imgLoader = new Image();
-      imgLoader.onload = function () {
-        bgEl.css('background-image', `url("${a.bg_url}")`).addClass('is-loaded');
-      };
-      imgLoader.src = a.bg_url;
-    }
-  }, 30);
-}
-
-function showGuideScreen(res) {
-  const a = res.assess || {};
-  $('#viewWelcome').addClass('d-none').removeClass('is-entered');
-  $('#innerWorkspace').addClass('d-none');
-
-  const $stage = $('#viewGuide');
-  const bgEl   = $('#guideBgLayer');
-
-  // 先重置為隱藏透明狀態並解除 d-none
-  $stage.removeClass('is-entered').removeClass('d-none');
-  bgEl.removeClass('is-loaded');
-
-  // 延遲 30ms 讓瀏覽器完成首次繪製後，再觸發整頁與三張半透明圖框的 Fade-In
-  setTimeout(() => {
-    $stage.addClass('is-entered');
-    if (a.bg_url) {
-      const imgLoader = new Image();
-      imgLoader.onload = function () {
-        bgEl.css('background-image', `url("${a.bg_url}")`).addClass('is-loaded');
-      };
-      imgLoader.src = a.bg_url;
-    }
-  }, 30);
-}
-
-let prepTimerInterval = null;
-let prepRemainSeconds = 15;
-let isMusicPlaying    = false;
 
 function stopPrepCountdown() {
   if (prepTimerInterval) {
@@ -813,34 +1043,228 @@ function syncMusicUi() {
   }
 }
 
+function syncStageAudio(res) {
+  const audioEl = document.getElementById('fslBgAudio');
+  if (!audioEl) return;
+
+  const a  = res.assess || {};
+  const st = (res.stages || [])[res.stage_idx] || {};
+
+  // 在情境起始頁、問答探索頁優先取用當前 stage 的音樂，否則回退至評測主體音樂
+  const inStageFlow = ['stage-intro', 'explore'].includes(res.mode);
+  const targetAudio = (inStageFlow && st.audio_url) ? st.audio_url : (a.audio_url || '');
+
+  if (targetAudio && audioEl.getAttribute('src') !== targetAudio) {
+    const wasPlaying = isMusicPlaying;
+    audioEl.setAttribute('src', targetAudio);
+    if (wasPlaying) {
+      audioEl.play().catch(() => {
+        isMusicPlaying = false;
+        syncMusicUi();
+      });
+    }
+  }
+}
+
+
+function loadStageBg(bgEl, bgUrl) {
+  if (!bgUrl) return;
+  const imgLoader = new Image();
+  imgLoader.onload = function () {
+    bgEl.css('background-image', `url("${bgUrl}")`).addClass('is-loaded');
+  };
+  imgLoader.src = bgUrl;
+}
+
+
+function hideAllStages() {
+  $('#viewWelcome, #viewGuide, #viewPrep, #viewStageIntro, #viewExplore')
+    .addClass('d-none')
+    .removeClass('is-entered');
+  $('#innerWorkspace').addClass('d-none');
+}
+
+function playStageEntrance($stage, bgEl, bgUrl, onAfterStart) {
+  hideAllStages();
+  window.scrollTo(0, 0);
+
+  const $animItems = $stage.find('.fade-in-step, .mist-reveal');
+
+  // 1. 暫停過渡動畫並徹底重置為初始狀態
+  $stage.css('transition', 'none').removeClass('is-entered').removeClass('d-none');
+  $animItems.css('transition', 'none');
+  bgEl.css('transition', 'none').removeClass('is-loaded').css('background-image', '');
+
+  // 2. 強制瀏覽器同步計算初始影格
+  void $stage[0].offsetWidth;
+
+  // 3. 恢復 CSS 過渡設定並在下一繪製幀啟動進場動畫
+  $stage.css('transition', '');
+  $animItems.css('transition', '');
+  bgEl.css('transition', '');
+
+  requestAnimationFrame(() => {
+    $stage.addClass('is-entered');
+    loadStageBg(bgEl, bgUrl);
+    if (typeof onAfterStart === 'function') {
+      onAfterStart();
+    }
+  });
+}
+
+function showWelcomeScreen(res) {
+  const a = res.assess || {};
+
+  $('#wSubtitle').text(a.subtitle || 'FIFTH SEASON LIFE ASSESSMENT').removeClass('d-none');
+  $('#wTitle').text(a.title || '');
+
+  if (a.quote && String(a.quote).trim() !== '') {
+    $('#wQuote').text(`「${a.quote}」`);
+    $('#wQuoteWrap').removeClass('d-none');
+  } else {
+    $('#wQuoteWrap').addClass('d-none');
+  }
+  $('#wIntro').text(a.intro || '');
+
+  const hasProgress = (res.history && res.history.length > 1);
+  if (hasProgress) {
+    $('#btnResume').removeClass('d-none');
+    $('#btnEnterPrep').addClass('d-none');
+    $('#btnStartNew').removeClass('d-none');
+  } else {
+    $('#btnResume').addClass('d-none');
+    $('#btnEnterPrep').removeClass('d-none');
+    $('#btnStartNew').addClass('d-none');
+  }
+
+  playStageEntrance($('#viewWelcome'), $('#welcomeBgLayer'), a.bg_url);
+}
+
+function showGuideScreen(res) {
+  const a = res.assess || {};
+  playStageEntrance($('#viewGuide'), $('#guideBgLayer'), a.bg_url);
+}
+
 function showPrepScreen(res) {
   const a = res.assess || {};
-  $('#viewWelcome, #viewGuide').addClass('d-none').removeClass('is-entered');
-  $('#innerWorkspace').addClass('d-none');
 
   const audioEl = document.getElementById('fslBgAudio');
   if (audioEl && a.audio_url && audioEl.getAttribute('src') !== a.audio_url) {
     audioEl.setAttribute('src', a.audio_url);
   }
 
-  const $stage = $('#viewPrep');
-  const bgEl   = $('#prepBgLayer');
-
-  $stage.removeClass('is-entered').removeClass('d-none');
-  bgEl.removeClass('is-loaded');
-
-  setTimeout(() => {
-    $stage.addClass('is-entered');
-    if (a.bg_url) {
-      const imgLoader = new Image();
-      imgLoader.onload = function () {
-        bgEl.css('background-image', `url("${a.bg_url}")`).addClass('is-loaded');
-      };
-      imgLoader.src = a.bg_url;
-    }
+  playStageEntrance($('#viewPrep'), $('#prepBgLayer'), a.bg_url, () => {
     startPrepCountdown(15);
-  }, 30);
+  });
 }
+
+function showStageIntroScreen(res) {
+  const a  = res.assess || {};
+  const st = (res.stages || [])[res.stage_idx] || {};
+
+  // 1. 渲染頂部 5 個 Stages 等寬下粗線進度軌
+  const $track = $('#siStageTrack').empty();
+  (res.stages || []).forEach((item, idx) => {
+    const isReached = (idx <= res.stage_idx);
+    const segColor  = item.stage_color || '#e8c97a';
+    const borderCss = isReached ? `style="border-bottom-color: ${segColor};"` : '';
+    $track.append(`
+      <div class="fsl-stage-seg ${isReached ? 'is-done-or-current' : ''}" ${borderCss}>
+        ${idx + 1}. ${escapeHtml(item.stage_title)}
+      </div>
+    `);
+  });
+
+function renderStageTrack($trackEl, stages, activeIdx) {
+  $trackEl.empty();
+  (stages || []).forEach((item, idx) => {
+    const isReached = (idx <= activeIdx);
+    const segColor  = item.stage_color || '#e8c97a';
+    const borderCss = isReached ? `style="border-bottom-color: ${segColor};"` : '';
+    $trackEl.append(`
+      <div class="fsl-stage-seg ${isReached ? 'is-done-or-current' : ''}" ${borderCss}>
+        ${idx + 1}. ${escapeHtml(item.stage_title)}
+      </div>
+    `);
+  });
+}
+
+function showExploreScreen(res) {
+  const a  = res.assess || {};
+  const st = (res.stages || [])[res.stage_idx] || {};
+  const q  = res.question;
+
+  // 1. 渲染頂部 5 階段下粗線進度軌
+  renderStageTrack($('#exStageTrack'), res.stages, res.stage_idx);
+
+  // 2. 填入題目與情境資訊
+  $('#engineErrorBox').addClass('d-none').empty();
+  $('#qStageLabel').text(`第 ${q.stage_index + 1} 階・${q.stage_title}`).css('color', st.stage_color || '#e8c97a');
+  $('#qCodeLabel').text(q.q_code);
+
+  toggleBox('#qIntroBox', q.intro_text);
+  toggleBox('#qReminderBox', q.reminder_text);
+  toggleBox('#qNoteBox', q.note);
+  toggleBox('#qStatusTextBox', q.answer_status_text);
+
+  if (Array.isArray(q.contexts) && q.contexts.length > 0) {
+    const ctxHtml = q.contexts.map(c => `<div><span class="text-white-50">${escapeHtml(c.label)}：</span><strong class="text-white">${escapeHtml(c.value)}</strong></div>`).join('');
+    $('#qContextBox').html(ctxHtml).removeClass('d-none');
+  } else {
+    $('#qContextBox').addClass('d-none').empty();
+  }
+
+  $('#qText').text(q.q_text);
+  const isMulti = (q.q_type === 'multi');
+  $('#qHint').text(isMulti ? '可複選（將嚴格依您點選的先後順序記錄）' : '請選擇最貼近您現在感受的一個選項');
+
+  selectedOrder = Array.isArray(res.answer?.optionIds) ? [...res.answer.optionIds] : [];
+  primaryOptId  = res.answer?.primaryOptionId || null;
+
+  // 渲染選項卡片（首次進場帶入滑入動畫，點選選項時不重複觸發滑入）
+  renderOptions(q, true);
+
+  q.allow_skip ? $('#btnSkip').removeClass('d-none') : $('#btnSkip').addClass('d-none');
+  if (q.opp_skip_enabled) {
+    $('#btnOppSkip').text(q.opp_skip_label || '跳過對方視角').removeClass('d-none');
+  } else {
+    $('#btnOppSkip').addClass('d-none');
+  }
+
+  // 3. 觸發整頁 Fade-In 與文字框依序滑入（延續本情境背景圖）
+  const targetBg = st.bg_url || a.bg_url || '';
+  playStageEntrance($('#viewExplore'), $('#exploreBgLayer'), targetBg);
+}
+
+
+
+
+
+  // 2. 填入本情境文字內容
+  const stageColor = st.stage_color || '#e8c97a';
+  $('#siBadge')
+    .text(`第 ${res.stage_idx + 1} 階：${st.stage_title || ''}`)
+    .css({ 'border-color': stageColor, 'color': stageColor });
+  $('#siOpening').text(st.stage_opening || st.opening_line || '');
+  $('#siDesc').text(st.stage_desc || '');
+
+  const quoteTxt = (st.stage_quote || '').trim();
+  if (quoteTxt !== '') {
+    $('#siQuote').text(quoteTxt).css({ 'border-left-color': stageColor, 'border-right-color': stageColor });
+    $('#siQuoteWrap').removeClass('d-none');
+  } else {
+    $('#siQuoteWrap').addClass('d-none');
+  }
+
+  $('#btnStageGo').html(`<i class="bi bi-brightness-high-fill me-2"></i>${escapeHtml(st.stage_cta || st.cta_text || '開始這一階')}`);
+
+  // 3. 觸發雲霧溶解進場
+  const targetBg = st.bg_url || a.bg_url || '';
+  playStageEntrance($('#viewStageIntro'), $('#stageIntroBgLayer'), targetBg);
+}
+
+
+
 
 function renderAll(res) {
   if (!res) return;
@@ -856,27 +1280,32 @@ function renderAll(res) {
     return;
   }
 
+  stopPrepCountdown();
   state = res;
+  syncStageAudio(res);
 
-  // 若為 welcome 模式，顯示全螢幕沉浸式首頁
   if (res.mode === 'welcome') {
     showWelcomeScreen(res);
     return;
   }
-
   if (res.mode === 'guide') {
     showGuideScreen(res);
     return;
   }
-
   if (res.mode === 'prep') {
     showPrepScreen(res);
     return;
   }
-  // 其餘模式切換至內頁工作區
-$('#viewWelcome, #viewGuide, #viewPrep').addClass('d-none').removeClass('is-entered');
+
+  if (res.mode === 'stage-intro') {
+    showStageIntroScreen(res);
+    return;
+}
+
+  // 切換至內頁工作區
+  $('#viewWelcome, #viewGuide, #viewPrep, #viewStageIntro').addClass('d-none').removeClass('is-entered');
   $('#innerWorkspace').removeClass('d-none');
-  $('#viewGuide, #viewPrep, #viewStageIntro, #viewExplore, #viewPaused, #viewComplete').addClass('d-none');
+  $('#viewStageIntro, #viewExplore, #viewPaused, #viewComplete').addClass('d-none');
   $('#btnPause, #stageProgressBar').addClass('d-none');
 
   if (['stage-intro', 'explore', 'complete'].includes(res.mode)) {
@@ -886,16 +1315,6 @@ $('#viewWelcome, #viewGuide, #viewPrep').addClass('d-none').removeClass('is-ente
       const bg = isAct ? `style="background:${st.stage_color || '#e6c875'};"` : '';
       $('#stageProgressBar').append(`<span class="stage-pill ${isAct ? 'active' : ''}" ${bg}>${idx + 1}. ${escapeHtml(st.stage_title)}</span>`);
     });
-  }
-
-  if (res.mode === 'guide') {
-    $('#viewGuide').removeClass('d-none');
-    return;
-  }
-
-  if (res.mode === 'prep') {
-    $('#viewPrep').removeClass('d-none');
-    return;
   }
 
   if (res.mode === 'stage-intro') {
@@ -911,7 +1330,7 @@ $('#viewWelcome, #viewGuide, #viewPrep').addClass('d-none').removeClass('is-ente
     $('#viewStageIntro').removeClass('d-none');
     return;
   }
-
+/*
   if (res.mode === 'explore') {
     const q = res.question;
     $('#btnPause').removeClass('d-none');
@@ -937,7 +1356,7 @@ $('#viewWelcome, #viewGuide, #viewPrep').addClass('d-none').removeClass('is-ente
     $('#qHint').text(isMulti ? '可複選（將嚴格依您點選的先後順序記錄）' : '請選擇最貼近您現在感受的一個選項');
 
     selectedOrder = Array.isArray(res.answer?.optionIds) ? [...res.answer.optionIds] : [];
-    primaryOptId = res.answer?.primaryOptionId || null;
+    primaryOptId  = res.answer?.primaryOptionId || null;
 
     renderOptions(q);
     renderHistory(res.history || []);
@@ -950,6 +1369,11 @@ $('#viewWelcome, #viewGuide, #viewPrep').addClass('d-none').removeClass('is-ente
     }
 
     $('#viewExplore').removeClass('d-none');
+    return;
+  }
+*/
+  if (res.mode === 'explore') {
+    showExploreScreen(res);
     return;
   }
 
@@ -982,12 +1406,12 @@ $('#viewWelcome, #viewGuide, #viewPrep').addClass('d-none').removeClass('is-ente
   }
 }
 
-function renderOptions(q) {
+function renderOptions(q, animateSlide = false) {
   const list = $('#qOptionsList').empty();
   const isMulti = (q.q_type === 'multi');
   const exclusives = Array.isArray(q.exclusive_options) ? q.exclusive_options : [];
 
-  (q.options || []).forEach(opt => {
+  (q.options || []).forEach((opt, idx) => {
     const code = opt.opt_code;
     const orderIdx = selectedOrder.indexOf(code);
     const isSel = orderIdx !== -1;
@@ -995,8 +1419,11 @@ function renderOptions(q) {
       ? `<span class="badge bg-warning text-dark ms-2">第 ${orderIdx + 1} 順位</span>`
       : '';
 
+    const slideCls   = animateSlide ? 'slide-in-item' : '';
+    const slideStyle = animateSlide ? `style="transition-delay: ${0.30 + idx * 0.06}s;"` : '';
+
     const card = $(`
-      <div class="opt-card rounded-3 p-3 d-flex justify-content-between align-items-center ${isSel ? 'selected' : ''}">
+      <div class="opt-card-glass rounded-3 p-3 d-flex justify-content-between align-items-center ${isSel ? 'selected' : ''} ${slideCls}" ${slideStyle}>
         <div>
           <span class="fw-semibold">${escapeHtml(opt.opt_text)}</span>
           ${opt.opt_subtext ? `<div class="small opacity-75 mt-1">${escapeHtml(opt.opt_subtext)}</div>` : ''}
@@ -1010,9 +1437,9 @@ function renderOptions(q) {
         selectedOrder = [code];
         primaryOptId = code;
       } else {
-        const idx = selectedOrder.indexOf(code);
-        if (idx !== -1) {
-          selectedOrder.splice(idx, 1);
+        const i = selectedOrder.indexOf(code);
+        if (i !== -1) {
+          selectedOrder.splice(i, 1);
           if (primaryOptId === code) primaryOptId = null;
         } else {
           if (exclusives.includes(code)) {
@@ -1028,7 +1455,7 @@ function renderOptions(q) {
           primaryOptId = selectedOrder[0] || null;
         }
       }
-      renderOptions(q);
+      renderOptions(q, false);
     });
 
     list.append(card);
@@ -1041,10 +1468,10 @@ function renderOptions(q) {
       const optObj = (q.options || []).find(o => o.opt_code === code);
       if (!optObj) return;
       const isP = (primaryOptId === code);
-      const btn = $(`<button type="button" class="btn btn-sm ${isP ? 'btn-dark' : 'btn-outline-dark'} rounded-pill">${escapeHtml(optObj.opt_text)}</button>`);
+      const btn = $(`<button type="button" class="btn btn-sm ${isP ? 'btn-warning text-dark fw-bold' : 'btn-outline-light'} rounded-pill">${escapeHtml(optObj.opt_text)}</button>`);
       btn.on('click', () => {
         primaryOptId = code;
-        renderOptions(q);
+        renderOptions(q, false);
       });
       pList.append(btn);
     });
@@ -1056,6 +1483,7 @@ function renderOptions(q) {
   const hasSelection = selectedOrder.length > 0;
   $('#btnNext').prop('disabled', !hasSelection || (needPrimary && !primaryOptId));
 }
+
 
 function renderHistory(history) {
   $('#histCount').text(history.length);
@@ -1071,37 +1499,29 @@ function renderHistory(history) {
   });
 }
 
-//**************************** ********************************//
-//***************** jQuery FUNCTIONs 區域調用 ******************//
-//**************************** ********************************//
+// ============================================================================
+// 事件綁定初始化（單一來源，無重複綁定）
+// ============================================================================
 $(function () {
-
   callApi({ action: 'init' }).then(renderAll);
 
-  // 首頁 -> 進入「說明頁 (guide)」
+  // 首頁 -> 說明頁
   $('#btnEnterPrep').on('click', () => {
     callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'guide', stage_idx: 0 }).then(renderAll);
   });
 
-  // 說明頁 -> 返回首頁 或 進入「準備頁 (prep)」
-  $('#btnGuideBack, #btnBackToCover').on('click', () => {
-    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'welcome' }).then(renderAll);
-  });
-
+  // 說明頁 -> 準備頁
   $('#btnGuideNext').on('click', () => {
     callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'prep', stage_idx: 0 }).then(renderAll);
   });
 
-  // 準備頁 -> 返回說明頁 或 進入第一階段「情境首頁 (stage-intro)」
-  $('#btnPrepBack').on('click', () => {
-    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'guide', stage_idx: 0 }).then(renderAll);
-  });
-
-  $('#btnPrepNext').on('click', () => {
+  // 準備頁 -> 立即進入情境首頁
+  $('#btnPrepStartNow').on('click', () => {
+    stopPrepCountdown();
     callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'stage-intro', stage_idx: 0 }).then(renderAll);
   });
 
-
+  // 繼續上次進度 / 重新開始
   $('#btnResume').on('click', () => {
     callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'explore' }).then(renderAll);
   });
@@ -1110,20 +1530,53 @@ $(function () {
     callApi({ action: 'restart' }).then(renderAll);
   });
 
+  // 情境首頁 -> 開始作答 / 返回上一步
   $('#btnStageGo').on('click', () => {
     callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'explore' }).then(renderAll);
   });
 
-  $('#btnStageBack').on('click', () => {
+  // 共用單色圖標（第 4 顆）：返回上一步（適用於情境起始頁、問答頁、暫停頁與行動卡）
+  $(document).on('click', '.btn-go-back', () => {
+    stopPrepCountdown();
+    if (!state) return;
+
     const hist = state.history || [];
-    if (hist.length >= 2) {
-      const prevQ = hist[hist.length - 2].q_code;
-      callApi({ action: 'rewind', sess_uuid: state.sess_uuid, target_q_code: prevQ }).then(renderAll);
-    } else {
-      callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'prep', stage_idx: 0 }).then(renderAll);
+
+    if (state.mode === 'paused') {
+      callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'explore' }).then(renderAll);
+      return;
+    }
+
+    if (state.mode === 'complete') {
+      if (hist.length > 0) {
+        const lastQ = hist[hist.length - 1].q_code;
+        callApi({ action: 'rewind', sess_uuid: state.sess_uuid, target_q_code: lastQ }).then(renderAll);
+      }
+      return;
+    }
+
+    if (state.mode === 'stage-intro') {
+      if (hist.length >= 2) {
+        const prevQ = hist[hist.length - 2].q_code;
+        callApi({ action: 'rewind', sess_uuid: state.sess_uuid, target_q_code: prevQ }).then(renderAll);
+      } else {
+        callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'prep', stage_idx: 0 }).then(renderAll);
+      }
+      return;
+    }
+
+    if (state.mode === 'explore') {
+      if (hist.length >= 2) {
+        const prevQ = hist[hist.length - 2].q_code;
+        callApi({ action: 'rewind', sess_uuid: state.sess_uuid, target_q_code: prevQ }).then(renderAll);
+      } else {
+        callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'stage-intro', stage_idx: state.stage_idx || 0 }).then(renderAll);
+      }
     }
   });
 
+
+  // 問答送出 / 跳過
   $('#btnNext').on('click', () => {
     callApi({
       action: 'submit_step',
@@ -1159,10 +1612,7 @@ $(function () {
     }).then(renderAll);
   });
 
-  $('#btnPause').on('click', () => {
-    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'paused' }).then(renderAll);
-  });
-
+  // 暫停與恢復
   $('#btnResumeFromPause').on('click', () => {
     callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'explore' }).then(renderAll);
   });
@@ -1175,141 +1625,38 @@ $(function () {
     }
   });
 
-  // 右上角單色圖標 -> 回首頁
-  $('#btnGuideHomeIcon, #btnBackToCover').on('click', () => {
+  // 共用單色圖標：音樂開/閉
+  $(document).on('click', '.btn-toggle-music', () => {
+    const audioEl = document.getElementById('fslBgAudio');
+    if (!audioEl || !audioEl.getAttribute('src')) {
+      alert('本課程輔具尚未設定背景音樂檔');
+      return;
+    }
+    if (audioEl.paused) {
+      audioEl.play().then(() => {
+        isMusicPlaying = true;
+        syncMusicUi();
+      }).catch(() => {
+        alert('請點擊畫面後再開啟背景音樂');
+      });
+    } else {
+      audioEl.pause();
+      isMusicPlaying = false;
+      syncMusicUi();
+    }
+  });
+
+  // 共用單色圖標：回到首頁
+  $(document).on('click', '.btn-go-welcome, #btnGuideHomeIcon, #btnBackToCover', () => {
+    stopPrepCountdown();
     callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'welcome' }).then(renderAll);
   });
 
-  // 說明頁 -> 進入「準備頁 (prep)」
-  $('#btnGuideNext').on('click', () => {
-    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'prep', stage_idx: 0 }).then(renderAll);
+  // 共用單色圖標：暫停休息
+  $(document).on('click', '.btn-go-pause, #btnPause', () => {
+    stopPrepCountdown();
+    callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'paused' }).then(renderAll);
   });
-
-  let prepTimerInterval = null;
-let prepRemainSeconds = 15; // 預設倒數秒數（可依需求調整）
-let isMusicPlaying    = false;
-
-function stopPrepCountdown() {
-  if (prepTimerInterval) {
-    clearInterval(prepTimerInterval);
-    prepTimerInterval = null;
-  }
-}
-
-function startPrepCountdown(seconds = 15) {
-  stopPrepCountdown();
-  prepRemainSeconds = seconds;
-  const $display = $('#prepFlipTimer');
-  $display.text(prepRemainSeconds);
-
-  // 若專案的 fliptimer 外掛已載入且支援初始化，同步嘗試調用
-  if (typeof $.fn.flipTimer === 'function') {
-    try {
-      const targetTime = new Date(Date.now() + seconds * 1000);
-      $display.flipTimer({ direction: 'down', date: targetTime, days: false, hours: false, minutes: false, seconds: true });
-    } catch (e) {}
-  }
-
-  prepTimerInterval = setInterval(() => {
-    prepRemainSeconds--;
-    if (prepRemainSeconds > 0) {
-      $display.text(prepRemainSeconds);
-    } else {
-      $display.text('0');
-      stopPrepCountdown();
-      // 倒數結束自動進入第一階段「情境首頁」
-      callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'stage-intro', stage_idx: 0 }).then(renderAll);
-    }
-  }, 1000);
-}
-
-function syncMusicUi() {
-  const $btns  = $('.btn-toggle-music');
-  const $icons = $('.music-icon');
-  const $txts  = $('.music-label');
-  if (isMusicPlaying) {
-    $btns.addClass('is-music-on');
-    $icons.removeClass('bi-volume-mute').addClass('bi-volume-up-fill');
-    $txts.text('音樂關閉');
-  } else {
-    $btns.removeClass('is-music-on');
-    $icons.removeClass('bi-volume-up-fill').addClass('bi-volume-mute');
-    $txts.text('音樂開啟');
-  }
-}
-
-function showPrepScreen(res) {
-  const a = res.assess || {};
-  $('#viewWelcome, #viewGuide').addClass('d-none').removeClass('is-entered');
-  $('#innerWorkspace').addClass('d-none');
-
-  // 載入本評測背景音樂網址（若有上傳 MP3）
-  const audioEl = document.getElementById('fslBgAudio');
-  if (audioEl && a.audio_url && audioEl.getAttribute('src') !== a.audio_url) {
-    audioEl.setAttribute('src', a.audio_url);
-  }
-
-  const $stage = $('#viewPrep');
-  const bgEl   = $('#prepBgLayer');
-
-  $stage.removeClass('is-entered').removeClass('d-none');
-  bgEl.removeClass('is-loaded');
-
-// 準備頁 -> 「準備好了，馬上開始」立即進入情境首頁
-$('#btnPrepStartNow').on('click', () => {
-  stopPrepCountdown();
-  callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'stage-intro', stage_idx: 0 }).then(renderAll);
-});
-
-// 共用：右上角單色按鈕「音樂開/閉」
-$(document).on('click', '.btn-toggle-music', () => {
-  const audioEl = document.getElementById('fslBgAudio');
-  if (!audioEl || !audioEl.getAttribute('src')) {
-    alert('本課程輔具尚未設定背景音樂檔');
-    return;
-  }
-  if (audioEl.paused) {
-    audioEl.play().then(() => {
-      isMusicPlaying = true;
-      syncMusicUi();
-    }).catch(() => {
-      alert('請點擊畫面後再開啟背景音樂');
-    });
-  } else {
-    audioEl.pause();
-    isMusicPlaying = false;
-    syncMusicUi();
-  }
-});
-
-// 共用：右上角單色按鈕「回到首頁」
-$(document).on('click', '.btn-go-welcome, #btnGuideHomeIcon, #btnBackToCover', () => {
-  stopPrepCountdown();
-  callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'welcome' }).then(renderAll);
-});
-
-// 共用：右上角單色按鈕「暫停休息一下」
-$(document).on('click', '.btn-go-pause, #btnPause', () => {
-  stopPrepCountdown();
-  callApi({ action: 'set_mode', sess_uuid: state.sess_uuid, mode: 'paused' }).then(renderAll);
-});
-
-
-  
-  setTimeout(() => {
-    $stage.addClass('is-entered');
-    if (a.bg_url) {
-      const imgLoader = new Image();
-      imgLoader.onload = function () {
-        bgEl.css('background-image', `url("${a.bg_url}")`).addClass('is-loaded');
-      };
-      imgLoader.src = a.bg_url;
-    }
-    startPrepCountdown(60);
-  }, 30);
-}
-
-
 });
 </script>
 </body>

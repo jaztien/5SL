@@ -470,12 +470,22 @@ function buildPayload(array $sess, array $assess, array $stages, array $qMap, ar
 
     // 2. 為每個階段附上專屬全螢幕背景圖網址 (/5sladmin/uploadFiles/asse/assestg_{stage_id}_.jpg)
     foreach ($stages as &$stItem) {
-        $stgDiskBg = ADMIN_PATH . 'uploadFiles/asse/assestg_' . (int)$stItem['stage_id'] . '_.jpg';
+        $stgId = (int)$stItem['stage_id'];
+
+        // 情境專屬背景圖
+        $stgDiskBg = ADMIN_PATH . 'uploadFiles/asse/assestg_' . $stgId . '_.jpg';
         $stItem['bg_url'] = file_exists($stgDiskBg)
-            ? (ADMIN_URL . 'uploadFiles/asse/assestg_' . (int)$stItem['stage_id'] . '_.jpg?v=' . filemtime($stgDiskBg))
+            ? (ADMIN_URL . 'uploadFiles/asse/assestg_' . $stgId . '_.jpg?v=' . filemtime($stgDiskBg))
+            : '';
+
+        // 情境專屬背景音樂
+        $stgDiskAudio = ADMIN_PATH . 'uploadFiles/asse/assestg_' . $stgId . '_.mp3';
+        $stItem['audio_url'] = file_exists($stgDiskAudio)
+            ? (ADMIN_URL . 'uploadFiles/asse/assestg_' . $stgId . '_.mp3?v=' . filemtime($stgDiskAudio))
             : '';
     }
     unset($stItem);
+
 
     return [
         'ok'          => true,
