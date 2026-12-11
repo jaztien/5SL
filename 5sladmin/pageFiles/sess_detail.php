@@ -39,6 +39,8 @@ $onWeekArr = (!empty($res['sess_onweek'])) ? array_map('trim', explode(',', $res
 $lessonRows  = array();
 $enrollRows  = array();
 $mediaRows   = array();
+$courseAssessOpts = array();
+$courseAssessMap  = array();
 $checkinCnt  = 0;
 $checkoutCnt = 0;
 $linkSentCnt = 0;
@@ -94,6 +96,21 @@ if ($sessID > 0) {
     ", array($sessID));
   }
   if (!is_array($mediaRows)) $mediaRows = array();
+
+  // 4. 查詢所屬課程 ($courseID) 綁定的課程輔具清單
+  if ($courseID > 0) {
+    $courseAssessOpts = DB->query("
+      SELECT assess_id, assess_code, assess_title
+      FROM fsl_assessments
+      WHERE course_id = ? AND assess_status = 1
+      ORDER BY assess_id ASC
+    ", array($courseID));
+    if (!is_array($courseAssessOpts)) $courseAssessOpts = array();
+    foreach ($courseAssessOpts as $ca) {
+      $courseAssessMap[(int)$ca['assess_id']] = $ca;
+    }
+  }
+
 }
 
 // 建立課堂 ID 對應堂次名稱的查詢表（供 Tab 4 顯示歸屬堂次）
@@ -328,6 +345,14 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                                       <?php else: ?>
                                         <span class="text-warning-emphasis"><i class="bi bi-exclamation-circle"></i> 尚未建立 Zoom 會議室</span>
                                       <?php endif; ?>
+                                      <?php
+                                        $lAssessId = (int)($lr['assess_id'] ?? 0);
+                                        if ($lAssessId > 0 && isset($courseAssessMap[$lAssessId])) {
+                                          echo '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-2">';
+                                          echo '<i class="bi bi-compass-fill me-1"></i>搭配輔具：' . htmlspecialchars($courseAssessMap[$lAssessId]['assess_title']);
+                                          echo '</span>';
+                                        }
+                                      ?>
                                     </div>
                                     <?php if (!empty($lr['less_note'])): ?>
                                       <div class="text-secondary fst-italic mt-1" style="font-size: 0.74rem;" id="lessNote_<?php echo $lid; ?>">備註：<?php echo htmlspecialchars($lr['less_note']); ?></div>
@@ -644,6 +669,49 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                 <label class="form-label small fw-bold">課堂講師備註 / 調課說明 (less_note)</label>
                 <textarea class="form-control form-control-sm" id="edit_less_note" rows="2" placeholder="例如：因國定假日順延一週..."></textarea>
               </div>
+              <div class="col-12">
+                <hr class="my-1">
+                <div class="p-3 bg-warning-subtle border border-warning rounded-3">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-dark"><i class="bi bi-compass-fill text-danger me-1"></i>本堂課專屬課程輔具設定與一鍵解鎖</span>
+                    <span class="badge bg-dark text-warning">單堂進度控管</span>
+                  </div>
+                  <?php if (empty($courseAssessOpts)): ?>
+                    <div class="small text-muted">本課程尚未綁定任何輔具，請先至「評測與課程輔具管理 (PG_ASSESS)」設定關聯本課程。</div>
+                  <?php else: ?>
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-5">
+                        <label class="form-label small fw-bold mb-1">搭配課程輔具</label>
+                        <select class="form-select form-select-sm" id="edit_less_assess_id">
+                          <option value="0">-- 本堂課不搭配輔具 --</option>
+                          <?php foreach ($courseAssessOpts as $ca): ?>
+                            <option value="<?php echo (int)$ca['assess_id']; ?>">
+                              [<?php echo htmlspecialchars($ca['assess_code']); ?>] <?php echo htmlspecialchars($ca['assess_title']); ?>
+                            </option>
+                          <?php endforeach; ?>
+                        </select>
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label small fw-bold mb-1">最高次數(0=無限次)</label>
+                        <input type="number" class="form-control form-control-sm" id="edit_less_assess_max" min="0" max="999" value="0">
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label small fw-bold mb-1">開通對象範圍</label>
+                        <select class="form-select form-select-sm" id="edit_less_grant_scope">
+                          <option value="all">本梯次全員學員開通</option>
+                          <option value="attended">僅已簽到/完課學員開通</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2 d-grid">
+                        <button type="button" class="btn btn-dark text-warning btn-sm fw-bold" id="btnLessonGrantAssess">
+                          <i class="bi bi-unlock-fill me-1"></i>一鍵開通
+                        </button>
+                      </div>
+                    </div>
+                  <?php endif; ?>
+                </div>
+              </div>
+
             </div>
           </div>
           <div class="modal-footer py-2">
@@ -901,6 +969,8 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         $('#edit_less_zoom_pass').val(item.less_zoom_pass || '');
         $('#edit_less_zoom_url').val(item.less_zoom_url || '');
         $('#edit_less_note').val(item.less_note || '');
+        $('#edit_less_assess_id').val(item.assess_id || 0);
+        $('#edit_less_assess_max').val(item.assess_max_attempts !== undefined ? item.assess_max_attempts : 0);
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditLesson')).show();
       });
 
@@ -954,12 +1024,49 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
             'less_zoom_id': $.trim($('#edit_less_zoom_id').val()),
             'less_zoom_pass': $.trim($('#edit_less_zoom_pass').val()),
             'less_zoom_url': $.trim($('#edit_less_zoom_url').val()),
-            'less_note': $.trim($('#edit_less_note').val())
+            'less_note': $.trim($('#edit_less_note').val()),
+            'assess_id': $('#edit_less_assess_id').val() || 0,
+            'assess_max_attempts': $('#edit_less_assess_max').val() || 0
+
           }
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
         }, 'json');
+      });
+
+      $('#btnLessonGrantAssess').on('click', function() {
+        const lessId   = $('#edit_less_id').val();
+        const lessNo   = $('#edit_less_no').val();
+        const assessId = parseInt($('#edit_less_assess_id').val(), 10) || 0;
+        const maxAtt   = parseInt($('#edit_less_assess_max').val(), 10);
+        const scope    = $('#edit_less_grant_scope').val();
+        const assessTx = $('#edit_less_assess_id option:selected').text().trim();
+
+        if (assessId <= 0) {
+          window.parent.toastr['warning']('請先選擇本堂課要搭配的課程輔具！');
+          return;
+        }
+        const scopeLabel = (scope === 'attended') ? '本梯次已簽到/完課學員' : '本梯次全員學員';
+        if (!confirm(`確定要為第 ${lessNo} 堂課綁定「${assessTx}」，並針對「${scopeLabel}」一鍵開通（最高 ${maxAtt === 0 ? '無限' : maxAtt} 次）嗎？`)) return;
+
+        const $btn = $(this).prop('disabled', true);
+        $.post('../funcFiles/assess_act_func.php', {
+          'formAcce': 'func_assess_lesson_grant',
+          'token': getTokenVal(),
+          'assessID': assessId,
+          'courseSessID': '<?php echo $sessID; ?>',
+          'lessID': lessId,
+          'scope': scope,
+          'maxAttempts': maxAtt
+        }, function(data) {
+          $btn.prop('disabled', false);
+          window.parent.toastr[data['msgType']](data['msgStr']);
+          if (data['RTN'] == 1) location.reload(true);
+        }, 'json').fail(function() {
+          $btn.prop('disabled', false);
+          window.parent.toastr['error']('開通請求發生異常，請稍後再試！');
+        });
       });
 
       // 5. 開啟「Zoom 終結報告」互動彈窗 (#modalZoomReport)

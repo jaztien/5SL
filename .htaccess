@@ -22,6 +22,7 @@
     RewriteRule ^member/console/?$  5sl_myConsole.php [L,QSA]
     RewriteRule ^member/account/?$  5sl_myAccount.php [L,QSA]
     RewriteRule ^member/products/?$ 5sl_myProducts.php [L,QSA]
+    RewriteRule ^member/devices/?$  5sl_myDevices.php [L,QSA]
     RewriteRule ^member/gifts/?$    5sl_myGifts.php [L,QSA]
     RewriteRule ^member/orders/?$   5sl_myOrders.php [L,QSA]
     RewriteRule ^member/quests/?$   5sl_myQuests.php [L,QSA]

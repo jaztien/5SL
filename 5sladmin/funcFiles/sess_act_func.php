@@ -197,7 +197,7 @@ switch ($formAcce) {
   break;
 
   // =========================================================================
-  // 4. 儲存單堂課次編輯並連動順延課前提醒排程 + 同步更新單堂 Zoom (func_sess_lessonSave)
+  // 4. 儲存單堂課次編輯並連動順延課前提醒排程 + 同步更新單堂 Zoom + 綁定本堂輔具 (func_sess_lessonSave)
   // =========================================================================
   case 'func_sess_lessonSave':
     $lessID  = (int)($formData['less_id'] ?? 0);
@@ -216,19 +216,23 @@ switch ($formAcce) {
       exit();
     }
 
-    $lessStatus = (int)($formData['less_status'] ?? 0);
-    $lessZoomId = preg_replace('/\s+/', '', trim((string)($formData['less_zoom_id'] ?? '')));
+    $lessStatus    = (int)($formData['less_status'] ?? 0);
+    $lessZoomId    = preg_replace('/\s+/', '', trim((string)($formData['less_zoom_id'] ?? '')));
+    $lessAssessId  = (int)($formData['assess_id'] ?? 0);
+    $lessAssessMax = (int)($formData['assess_max_attempts'] ?? 1);
 
     $updLesson  = array(
-      'less_title'     => $title,
-      'less_start_at'  => $startAt,
-      'less_end_at'    => $endAt,
-      'less_location'  => trim((string)($formData['less_location'] ?? '')),
-      'less_status'    => $lessStatus,
-      'less_zoom_id'   => $lessZoomId,
-      'less_zoom_pass' => trim((string)($formData['less_zoom_pass'] ?? '')),
-      'less_zoom_url'  => trim((string)($formData['less_zoom_url'] ?? '')),
-      'less_note'      => trim((string)($formData['less_note'] ?? ''))
+      'less_title'          => $title,
+      'less_start_at'       => $startAt,
+      'less_end_at'         => $endAt,
+      'less_location'       => trim((string)($formData['less_location'] ?? '')),
+      'less_status'         => $lessStatus,
+      'less_zoom_id'        => $lessZoomId,
+      'less_zoom_pass'      => trim((string)($formData['less_zoom_pass'] ?? '')),
+      'less_zoom_url'       => trim((string)($formData['less_zoom_url'] ?? '')),
+      'assess_id'           => ($lessAssessId > 0) ? $lessAssessId : null,
+      'assess_max_attempts' => $lessAssessMax,
+      'less_note'           => trim((string)($formData['less_note'] ?? ''))
     );
     DB->update('fsl_course_lessons', $updLesson, ['less_id' => $lessID, 'sess_id' => $sessID]);
 

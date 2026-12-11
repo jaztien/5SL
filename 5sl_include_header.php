@@ -216,6 +216,7 @@ function _fn_getResourceCover($res_id, $is_thumb = false, $res_type = 1, $media_
                     </li>
                     <li><a class="dropdown-item <?php echo ($current_page == 'myAccount') ? 'active' : ''; ?>" href="member/account"><i class="bi bi-person-badge me-2"></i>帳號身份</a></li>
                     <li><a class="dropdown-item <?php echo ($current_page == 'myProducts') ? 'active' : ''; ?>" href="member/products"><i class="bi bi-journal-bookmark me-2"></i>課程與服務</a></li>
+                    <li><a class="dropdown-item <?php echo ($current_page == 'myDevices') ? 'active' : ''; ?>" href="member/devices"><i class="bi bi-compass me-2"></i>課程輔具</a></li>
                     <li>
                         <a class="dropdown-item d-flex justify-content-between align-items-center <?php echo ($current_page == 'myGifts') ? 'active' : ''; ?>" href="member/gifts">
                             <span><i class="bi bi-gift me-2"></i>禮物與點券</span>

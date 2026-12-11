@@ -16,6 +16,29 @@ $assessID = currID;
 $res      = ($assessID > 0) ? DB->row("SELECT * FROM fsl_assessments WHERE assess_id = ?", array($assessID)) : array();
 if (!is_array($res)) $res = array();
 
+// 撈取所有啟用中的課程供關聯選擇 (fsl_courses)
+$courseOpts = DB->query("SELECT course_id, course_title FROM fsl_courses WHERE course_status != 0 ORDER BY course_id DESC");
+if (!is_array($courseOpts)) $courseOpts = array();
+
+// 若有綁定關聯課程，撈取該課程的所有梯次與學員人數統計 (fsl_course_sessions + fsl_course_enrolls)
+$linkedCourseID = (int)($res['course_id'] ?? 0);
+$courseBatches  = array();
+if ($assessID > 0 && $linkedCourseID > 0) {
+  $courseBatches = DB->query("
+    SELECT 
+      s.sess_id, s.sess_batch, s.sess_altname, s.sess_startdate, COALESCE(s.sess_lesson, 1) AS sess_lesson,
+      COUNT(DISTINCT e.mb_id) AS total_students,
+      COUNT(DISTINCT CASE WHEN e.enr_done_lessons >= COALESCE(s.sess_lesson, 1) THEN e.mb_id END) AS completed_students
+    FROM fsl_course_sessions s
+    LEFT JOIN fsl_course_enrolls e ON s.sess_id = e.sess_id AND e.enr_pay_status IN (1, 2) AND e.enr_status != 0
+    WHERE s.course_id = ?
+    GROUP BY s.sess_id
+    ORDER BY s.sess_startdate DESC, s.sess_id DESC
+  ", array($linkedCourseID));
+  if (!is_array($courseBatches)) $courseBatches = array();
+}
+
+
 // 主檔展示圖設定 (/5sladmin/uploadFiles/asse/asseimg_{id}_.jpg)
 if (!empty($assessID) && file_exists(ADMIN_PATH . "uploadFiles/asse/asseimg_" . $assessID . "_.jpg")) {
   $cropImgDisplay = 'show';
@@ -68,6 +91,11 @@ if ($assessID > 0) {
     }
   }
 
+  foreach ($qRows as &$qrItem) {
+    $qrItem['options'] = $optByQid[(int)$qrItem['q_id']] ?? array();
+  }
+  unset($qrItem);
+
   $sessionRows = DB->query("
     SELECT ss.*, m.mb_name, m.mb_email
     FROM fsl_assess_sessions ss
@@ -81,6 +109,19 @@ if ($assessID > 0) {
   foreach ($sessionRows as $sr) {
     if ((int)$sr['sess_status'] === 2) $doneSessCnt++;
   }
+  // 撈取有效會員供後台手動開通輔具授權選擇
+  $memberOpts = array();
+  $mList = DB->query("SELECT mb_id, mb_name, mb_email FROM fsl_members WHERE mb_status = 1 ORDER BY mb_id DESC LIMIT 300");
+  if (is_array($mList)) {
+    foreach ($mList as $ml) {
+      $memberOpts[] = array(
+        'mb_id' => (int)$ml['mb_id'],
+        'label' => '#' . $ml['mb_id'] . ' - ' . _fn_safe_dec_name($ml['mb_name']) . ' (' . _fn_safe_dec_name($ml['mb_email']) . ')'
+      );
+    }
+  }
+
+
 }
 
 $catLabels = array(
@@ -334,6 +375,18 @@ $catLabels = array(
                             <input type="text" class="form-control" name="assess_purpose"
                               value="<?php echo htmlspecialchars($res['assess_purpose'] ?? ''); ?>" placeholder="如：心理輔具、職能評測">
                           </div>
+                          <div class="col-md-4">
+                            <label class="form-label small fw-bold">關聯所屬課程 (course_id)</label>
+                            <select class="form-select" id="course_id" name="course_id">
+                              <option value="">-- 不綁定特定課程 --</option>
+                              <?php foreach ($courseOpts as $co): ?>
+                                <option value="<?php echo (int)$co['course_id']; ?>" <?php echo ((int)($res['course_id'] ?? 0) === (int)$co['course_id']) ? 'selected' : ''; ?>>
+                                  #<?php echo (int)$co['course_id']; ?> - <?php echo htmlspecialchars($co['course_title']); ?>
+                                </option>
+                              <?php endforeach; ?>
+                            </select>
+                          </div>
+                          
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">起始題號 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="entry_q_code" required
@@ -492,6 +545,9 @@ $catLabels = array(
                           <button type="button" class="btn btn-danger btn-sm fw-bold" id="btnOpenNewQuestion" <?php echo empty($stageRows) ? 'disabled title="請先建立情境階段"' : ''; ?>>
                             <i class="bi bi-plus-circle me-1"></i>新增題目與選項
                           </button>
+                          <button type="button" class="btn btn-outline-dark btn-sm fw-bold me-2" data-bs-toggle="modal" data-bs-target="#modalJsonAudit">
+                            <i class="bi bi-braces-asterisk text-danger me-1"></i>JSON 結構與路徑健檢
+                          </button>
                         </div>
 
                         <div class="table-responsive">
@@ -568,8 +624,92 @@ $catLabels = array(
                         </div>
                       </div>
 
-                      <!-- Tab 4: 受測者作答場次紀錄 (fsl_assess_sessions) -->
+                      <!-- Tab 4: 手動開通會員授權與受測者作答場次 (fsl_assess_sessions) -->
                       <div class="tab-pane fade" id="tabMenu4" role="tabpanel">
+                        <!-- 課程講師一鍵批次開通（綁定 course_id 時顯示） -->
+                        <div class="p-3 bg-warning-subtle border border-warning rounded-3 mb-3">
+                          <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small text-dark">
+                              <i class="bi bi-mortarboard-fill text-danger me-1"></i>課程講師一鍵批次開通輔具權限
+                            </span>
+                            <?php if ($linkedCourseID > 0): ?>
+                              <span class="badge bg-dark text-warning">關聯課程 ID: #<?php echo $linkedCourseID; ?></span>
+                            <?php else: ?>
+                              <span class="badge bg-secondary">尚未於 Tab 1 綁定關聯課程</span>
+                            <?php endif; ?>
+                          </div>
+
+                          <?php if ($linkedCourseID <= 0): ?>
+                            <div class="small text-muted">
+                              請先至「Tab 1 評測基本設定」選擇<strong>關聯所屬課程 (course_id)</strong> 並儲存，即可在此依課程梯次一鍵全員開通或篩選完課學員開通。
+                            </div>
+                          <?php elseif (empty($courseBatches)): ?>
+                            <div class="small text-muted">此關聯課程目前尚無建立任何開課梯次。</div>
+                          <?php else: ?>
+                            <form id="form_batch_grant_course" class="row g-2 align-items-end">
+                              <div class="col-md-4">
+                                <label class="form-label small fw-bold">選擇開課梯次 <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-sm" id="batchSessId" required>
+                                  <option value="">-- 請選擇課程梯次 --</option>
+                                  <?php foreach ($courseBatches as $cb):
+                                    $bTitle = "第 {$cb['sess_batch']} 梯" . (!empty($cb['sess_altname']) ? " ({$cb['sess_altname']})" : '');
+                                    $bDate  = !empty($cb['sess_startdate']) ? date('Y/m/d', strtotime($cb['sess_startdate'])) : '';
+                                  ?>
+                                    <option value="<?php echo (int)$cb['sess_id']; ?>">
+                                      <?php echo htmlspecialchars("{$bTitle} {$bDate} [全員 {$cb['total_students']} 人 / 完課 {$cb['completed_students']} 人]"); ?>
+                                    </option>
+                                  <?php endforeach; ?>
+                                </select>
+                              </div>
+                              <div class="col-md-3">
+                                <label class="form-label small fw-bold">開通學員範圍</label>
+                                <select class="form-select form-select-sm" id="batchTargetScope">
+                                  <option value="all">該梯次全員開通（課程中/結束）</option>
+                                  <option value="completed">僅限正常完課學員開通</option>
+                                </select>
+                              </div>
+                              <div class="col-md-2">
+                                <label class="form-label small fw-bold">最高使用次數(0=無限次)</label>
+                                <input type="number" class="form-control form-control-sm" id="batchMaxAttempts" min="0" max="999" value="0" required>
+                              </div>
+                              <div class="col-md-3 d-grid">
+                                <button type="submit" class="btn btn-dark text-warning btn-sm fw-bold">
+                                  <i class="bi bi-people-fill me-1"></i>一鍵批次開通
+                                </button>
+                              </div>
+                            </form>
+                          <?php endif; ?>
+                        </div>
+
+                        <!-- 手動為會員開通輔具授權與最高使用次數 -->
+                        <form id="form_grant_assess" class="row g-2 align-items-end p-3 bg-light border rounded-3 mb-4">
+                          <div class="col-md-5">
+                            <label class="form-label small fw-bold">選擇開通對象會員 <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-sm" id="grantMbId" required>
+                              <option value="">-- 請選擇有效會員 --</option>
+                              <?php foreach ($memberOpts as $mo): ?>
+                                <option value="<?php echo $mo['mb_id']; ?>"><?php echo htmlspecialchars($mo['label']); ?></option>
+                              <?php endforeach; ?>
+                            </select>
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label small fw-bold">最高使用次數 (max_attempts)</label>
+                            <input type="number" class="form-control form-control-sm" id="grantMaxAttempts" min="0" max="999" value="0" required>
+                            <div class="form-text mt-0" style="font-size: 0.68rem;">0 = 無限次</div>
+                          </div>
+                          <div class="col-md-2">
+                            <div class="form-check mb-1">
+                              <input class="form-check-input" type="checkbox" id="grantSendNotify" checked>
+                              <label class="form-check-label small fw-bold" for="grantSendNotify">發送會員通知</label>
+                            </div>
+                          </div>
+                          <div class="col-md-2 d-grid">
+                            <button type="submit" class="btn btn-danger btn-sm fw-bold">
+                              <i class="bi bi-unlock-fill me-1"></i>開通授權
+                            </button>
+                          </div>
+                        </form>
+
                         <div class="table-responsive">
                           <table id="dataTable_assesssess" class="table table-striped table-sm table-bordered table-hover align-middle w-100 small" data-search="1">
                             <thead class="table-light text-nowrap">
@@ -578,20 +718,24 @@ $catLabels = array(
                                 <th>受測會員 / 訪客</th>
                                 <th class="text-center">畫面階段</th>
                                 <th>目前停留題號</th>
-                                <th class="text-center">狀態</th>
+                                <th style="width: 155px;">最高使用次數</th>
+                                <th class="text-center">狀態與操作</th>
                                 <th>開始 / 完成時間</th>
                               </tr>
                             </thead>
                             <tbody>
                               <?php foreach ($sessionRows as $sr):
+                                $sid     = (int)$sr['sess_id'];
                                 $mbLabel = !empty($sr['mb_id'])
-                                  ? ('#' . $sr['mb_id'] . ' ' . htmlspecialchars(_fn_safe_dec_name($sr['mb_name'] ?? '')))
+                                  ? ('<a href="mb_detail.php?currID=' . (int)$sr['mb_id'] . '" class="fw-bold text-decoration-none">#' . $sr['mb_id'] . ' ' . htmlspecialchars(_fn_safe_dec_name($sr['mb_name'] ?? '')) . '</a>')
                                   : '<span class="text-muted">未登入訪客</span>';
                                 $pathArr = json_decode($sr['path_json'] ?? '[]', true);
                                 $stepCnt = is_array($pathArr) ? count($pathArr) : 0;
+                                $maxAtt  = (int)($sr['max_attempts'] ?? 1);
+                                $sSta    = (int)($sr['sess_status'] ?? 1);
                               ?>
                                 <tr>
-                                  <td class="fw-bold">#<?php echo (int)$sr['sess_id']; ?>
+                                  <td class="fw-bold">#<?php echo $sid; ?>
                                     <div class="text-muted" style="font-size: 0.68rem;"><?php echo htmlspecialchars(substr($sr['sess_uuid'], 0, 8)); ?>...</div>
                                   </td>
                                   <td><?php echo $mbLabel; ?></td>
@@ -600,8 +744,33 @@ $catLabels = array(
                                     <code class="text-primary"><?php echo htmlspecialchars($sr['current_q_code']); ?></code>
                                     <span class="text-muted ms-1" style="font-size: 0.72rem;">(已走訪 <?php echo $stepCnt; ?> 步)</span>
                                   </td>
-                                  <td class="text-center">
-                                    <?php echo ((int)$sr['sess_status'] === 2) ? '<span class="badge text-bg-success">2 - 已完成</span>' : '<span class="badge text-bg-warning">1 - 進行中</span>'; ?>
+                                  <td>
+                                    <div class="input-group input-group-sm">
+                                      <input type="number" class="form-control text-center" id="maxAtt_<?php echo $sid; ?>" min="0" max="999" value="<?php echo $maxAtt; ?>" title="0代表無限次">
+                                      <button type="button" class="btn btn-outline-primary btn-save-max-att" data-sid="<?php echo $sid; ?>" title="儲存次數上限">
+                                        <i class="bi bi-check-lg"></i>
+                                      </button>
+                                    </div>
+                                  </td>
+                                  <td class="text-center text-nowrap">
+                                    <?php
+                                    if ($sSta === 0) {
+                                      echo '<span class="badge text-bg-danger">0 - 已撤銷鎖定</span>';
+                                    } elseif ($sSta === 2) {
+                                      echo '<span class="badge text-bg-success">2 - 已完成</span>';
+                                    } else {
+                                      echo '<span class="badge text-bg-warning">1 - 進行中</span>';
+                                    }
+                                    ?>
+                                    <?php if ($sSta !== 0 && !empty($sr['mb_id'])): ?>
+                                      <button type="button"
+                                        class="btn btn-outline-danger btn-xs py-0 px-2 ms-1 btn-revoke-assess"
+                                        data-sid="<?php echo $sid; ?>"
+                                        data-mbid="<?php echo (int)$sr['mb_id']; ?>"
+                                        title="撤銷此學員的輔具使用權限">
+                                        <i class="bi bi-lock-fill"></i> 撤銷
+                                      </button>
+                                    <?php endif; ?>
                                   </td>
                                   <td style="font-size: 0.74rem;">
                                     <div>開始：<?php echo substr($sr['started_at'], 0, 16); ?></div>
@@ -612,7 +781,9 @@ $catLabels = array(
                             </tbody>
                           </table>
                         </div>
+
                       </div>
+
                     <?php endif; ?>
                   </div>
                 </div>
@@ -816,6 +987,31 @@ $catLabels = array(
                   <label class="form-label small fw-bold">命題設計備註 (note)</label>
                   <textarea class="form-control form-control-sm" name="note" id="q_note" rows="2" placeholder="內部命題備註..."></textarea>
                 </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">複選主選擇模式 (primary_selection)</label>
+                  <select class="form-select form-select-sm" name="primary_selection" id="q_primary_selection">
+                    <option value="">無（一般單選或普通複選）</option>
+                    <option value="required_when_multiple">required_when_multiple（複選超過1項時必選主軸）</option>
+                    <option value="always">always（一律需指定一項主軸）</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">前答變數脈絡 JSON (context_keys)</label>
+                  <textarea class="form-control form-control-sm code-json-box" name="context_keys" id="q_context_keys" rows="1" placeholder='["primary_emotion","primary_behavior"]'></textarea>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">引用上游題號 JSON (context_from)</label>
+                  <textarea class="form-control form-control-sm code-json-box" name="context_from" id="q_context_from" rows="1" placeholder='["L1-Q01","L2-Q03"]'></textarea>
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label small fw-bold">題目標籤 JSON (tags)</label>
+                  <textarea class="form-control form-control-sm code-json-box" name="tags" id="q_tags" rows="1" placeholder='["emotion_check","stage_2"]'></textarea>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">迴圈最大嘗試次數 (max_loop_attempts)</label>
+                  <input type="number" class="form-control form-control-sm" name="max_loop_attempts" id="q_max_loop_attempts" min="0" max="99" value="0" title="0 = 不限制迴圈次數">
+                  <div class="form-text mt-0" style="font-size: 0.68rem;">0 = 不限制，>0 = 達上限強制跳出</div>
+                </div>
               </div>
 
               <div class="d-flex justify-content-between align-items-center mb-2 pt-2 border-top">
@@ -850,6 +1046,192 @@ $catLabels = array(
         </div>
       </div>
     </div>
+    <!-- Modal 3: 題庫 JSON 結構與跳題路徑健檢視窗 (#modalJsonAudit) -->
+    <div class="modal fade" id="modalJsonAudit" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header bg-dark text-white py-2">
+            <h6 class="modal-title fw-bold text-warning">
+              <i class="bi bi-braces-asterisk me-2"></i>題庫 JSON 結構與跳題路徑健檢（<?php echo htmlspecialchars($res['assess_title'] ?? ''); ?>）
+            </h6>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body bg-light">
+            <?php
+            // 收集所有合法題號與虛擬/結束節點
+            $validNodes = array();
+            if (!empty($res['complete_node'])) {
+              $validNodes[$res['complete_node']] = true;
+            }
+            $transArr = json_decode((string)($res['transition_rules'] ?? ''), true);
+            if (is_array($transArr)) {
+              foreach ($transArr as $tk => $tv) {
+                if (preg_match('/->\s*([A-Za-z0-9_-]+)$/', (string)$tk, $m)) {
+                  $validNodes[$m[1]] = true;
+                } else {
+                  $validNodes[(string)$tk] = true;
+                }
+              }
+            }
+            foreach ($qRows as $qr) {
+              $validNodes[trim((string)$qr['q_code'])] = true;
+            }
+
+            // 檢查主檔 JSON 與題目 JSON 錯誤 / 斷鏈
+            $auditIssues = array();
+            $mainJsonFields = array(
+              'transition_rules'   => '跨階分流規則 (transition_rules)',
+              'conditional_routes' => '上游條件跳題 (conditional_routes)',
+              'system_controls'    => '特殊控制項 (system_controls)'
+            );
+            foreach ($mainJsonFields as $fKey => $fLabel) {
+              $rawVal = trim((string)($res[$fKey] ?? ''));
+              if ($rawVal !== '') {
+                json_decode($rawVal);
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                  $auditIssues[] = "【主檔錯誤】{$fLabel} 不是合法的 JSON 格式！";
+                }
+              }
+            }
+
+            $qJsonFields = array(
+              'next_rules'        => '條件式下一題 (next_rules)',
+              'exclusive_options' => '互斥選項 (exclusive_options)',
+              'exclude_options'   => '排除選項 (exclude_options)',
+              'context_keys'      => '前答變數脈絡 (context_keys)',
+              'context_from'      => '引用上游題號 (context_from)',
+              'tags' => '題目標籤 (tags)'
+            );
+
+            foreach ($qRows as $qr) {
+              $qc = trim((string)$qr['q_code']);
+              foreach ($qJsonFields as $qk => $qLabel) {
+                $rawQ = trim((string)($qr[$qk] ?? ''));
+                if ($rawQ !== '') {
+                  json_decode($rawQ);
+                  if (json_last_error() !== JSON_ERROR_NONE) {
+                    $auditIssues[] = "【題目 {$qc}】{$qLabel} JSON 語法錯誤！";
+                  }
+                }
+              }
+
+              // 檢查題目預設下一題是否存在
+              $nq = trim((string)($qr['next_q_code'] ?? ''));
+              if ($nq !== '' && !isset($validNodes[$nq])) {
+                $auditIssues[] = "【題目 {$qc}】預設下一題 <code>{$nq}</code> 不存在於本評測題庫中！";
+              }
+
+              // 檢查選項跳題與 cond_rules JSON
+              foreach (($qr['options'] ?? array()) as $op) {
+                $oc  = trim((string)$op['opt_code']);
+                $onq = trim((string)($op['next_q_code'] ?? ''));
+                if ($onq !== '' && !isset($validNodes[$onq])) {
+                  $auditIssues[] = "【題目 {$qc} 選項 {$oc}】優先跳題 <code>{$onq}</code> 不存在！";
+                }
+                $ocr = trim((string)($op['cond_rules'] ?? ''));
+                if ($ocr !== '') {
+                  json_decode($ocr);
+                  if (json_last_error() !== JSON_ERROR_NONE) {
+                    $auditIssues[] = "【題目 {$qc} 選項 {$oc}】條件式 JSON (cond_rules) 語法錯誤！";
+                  }
+                }
+              }
+            }
+            ?>
+
+            <!-- 1. 自動健檢結果橫幅 -->
+            <?php if (empty($auditIssues)): ?>
+              <div class="alert alert-success border-success small py-2 mb-3">
+                <i class="bi bi-check-circle-fill me-1"></i>
+                <strong>健檢通過！</strong>全評測共 <?php echo count($qRows); ?> 道題目，所有 JSON 欄位語法合法且跳題節點皆完整連通。
+              </div>
+            <?php else: ?>
+              <div class="alert alert-danger border-danger small py-2 mb-3">
+                <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>偵測到 <?php echo count($auditIssues); ?> 項結構或路徑異常：</div>
+                <ul class="mb-0 ps-3">
+                  <?php foreach ($auditIssues as $iss): ?>
+                    <li><?php echo $iss; ?></li>
+                  <?php endforeach; ?>
+                </ul>
+              </div>
+            <?php endif; ?>
+
+            <!-- 2. 主檔規則 JSON 格式化檢視 -->
+            <div class="card border mb-3">
+              <div class="card-header bg-white py-2 px-3 fw-bold small text-primary">
+                <i class="bi bi-gear-wide-connected me-1"></i>主檔全域規則 JSON 檢視
+              </div>
+              <div class="card-body p-3">
+                <div class="row g-2">
+                  <?php foreach ($mainJsonFields as $fKey => $fLabel):
+                    $raw = trim((string)($res[$fKey] ?? ''));
+                    $dec = ($raw !== '') ? json_decode($raw, true) : null;
+                    $pretty = is_array($dec) ? json_encode($dec, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ($raw !== '' ? $raw : '(未設定)');
+                  ?>
+                    <div class="col-md-4">
+                      <div class="small fw-bold text-muted mb-1"><?php echo $fLabel; ?></div>
+                      <pre class="p-2 rounded bg-dark text-warning mb-0" style="font-size: 0.72rem; max-height: 180px; overflow: auto;"><?php echo htmlspecialchars($pretty); ?></pre>
+                    </div>
+                  <?php endforeach; ?>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 逐題 JSON 結構展開檢視 -->
+            <div class="card border">
+              <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center">
+                <span class="fw-bold small text-dark"><i class="bi bi-list-check me-1 text-danger"></i>各題完整結構與選項 JSON 明細</span>
+                <input type="text" id="auditFilterInput" class="form-control form-control-sm" style="max-width: 220px;" placeholder="輸入題號過濾（如 L2-Q02）...">
+              </div>
+              <div class="card-body p-2" style="max-height: 420px; overflow-y: auto;" id="auditQuestionList">
+                <?php foreach ($qRows as $qr):
+                  $qc = htmlspecialchars($qr['q_code'] ?? '');
+                  $cleanObj = array(
+                    'q_code'            => $qr['q_code'],
+                    'q_type'            => $qr['q_type'],
+                    'next_q_code'       => $qr['next_q_code'],
+                    'options_from'      => $qr['options_from'],
+                    'if_none_next'      => $qr['if_none_next'],
+                    'save_as'           => $qr['save_as'],
+                    'save_single_as'    => $qr['save_single_as'],
+                    'primary_selection' => $qr['primary_selection'],
+                    'next_rules'        => json_decode((string)($qr['next_rules'] ?? ''), true),
+                    'exclusive_options' => json_decode((string)($qr['exclusive_options'] ?? ''), true),
+                    'exclude_options'   => json_decode((string)($qr['exclude_options'] ?? ''), true),
+                    'tags'              => json_decode((string)($qr['tags'] ?? ''), true),
+                    'max_loop_attempts' => (int)($qr['max_loop_attempts'] ?? 0),
+                    'context_keys'      => json_decode((string)($qr['context_keys'] ?? ''), true),
+                    'context_from'      => json_decode((string)($qr['context_from'] ?? ''), true),
+                    'options'           => array_map(function($o) {
+                      return array(
+                        'opt_code'    => $o['opt_code'],
+                        'opt_letter'  => $o['opt_letter'],
+                        'opt_text'    => $o['opt_text'],
+                        'next_q_code' => $o['next_q_code'],
+                        'cond_rules'  => json_decode((string)($o['cond_rules'] ?? ''), true)
+                      );
+                    }, $qr['options'] ?? array())
+                  );
+                  $qPretty = json_encode($cleanObj, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                ?>
+                  <div class="border rounded bg-white p-2 mb-2 audit-q-item" data-qcode="<?php echo strtolower($qc); ?>">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-bold small"><code class="text-danger">[<?php echo $qc; ?>]</code> <?php echo htmlspecialchars($qr['q_text'] ?? ''); ?></span>
+                      <span class="badge bg-light text-dark border"><?php echo htmlspecialchars($qr['q_type']); ?></span>
+                    </div>
+                    <pre class="p-2 rounded bg-body-tertiary border mb-0 text-dark" style="font-size: 0.72rem; max-height: 200px; overflow: auto;"><?php echo htmlspecialchars($qPretty); ?></pre>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">關閉</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
   <?php endif; ?>
 
   <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
@@ -1184,7 +1566,11 @@ $catLabels = array(
         $('#q_exclusive_options').val(q.exclusive_options || '');
         $('#q_exclude_options').val(q.exclude_options || '');
         $('#q_note').val(q.note || '');
-
+        $('#q_primary_selection').val(q.primary_selection || '');
+        $('#q_context_keys').val(q.context_keys || '');
+        $('#q_context_from').val(q.context_from || '');
+        $('#q_tags').val(q.tags || '');
+        $('#q_max_loop_attempts').val(q.max_loop_attempts !== undefined && q.max_loop_attempts !== null ? q.max_loop_attempts : 0);
         $('#optRowsTbody').empty();
         if (Array.isArray(q.options) && q.options.length > 0) {
           q.options.forEach(op => $('#optRowsTbody').append(buildOptionRowHtml(op)));
@@ -1233,6 +1619,104 @@ $catLabels = array(
           if (data['RTN'] == 1) location.reload(true);
         }, 'json');
       });
+
+      // 手動為會員開通課程輔具權限並設定 max_attempts
+      $('#form_grant_assess').on('submit', function(e) {
+        e.preventDefault();
+        const mbId = $('#grantMbId').val();
+        const maxAtt = parseInt($('#grantMaxAttempts').val(), 10);
+        const sendNotify = $('#grantSendNotify').is(':checked') ? 1 : 0;
+
+        if (!mbId) {
+          window.parent.toastr['warning']('請先選擇要開通的會員！');
+          return;
+        }
+        if (isNaN(maxAtt) || maxAtt < -1) {
+          window.parent.toastr['warning']('請輸入有效的最高使用次數（-1 代表無限次）！');
+          return;
+        }
+
+        $.post('../funcFiles/assess_act_func.php', {
+          'formAcce': 'func_assess_grant_member',
+          'token': getTokenVal(),
+          'assessID': '<?php echo $assessID; ?>',
+          'mbID': mbId,
+          'maxAttempts': maxAtt,
+          'sendNotify': sendNotify
+        }, function(data) {
+          window.parent.toastr[data['msgType']](data['msgStr']);
+          if (data['RTN'] == 1) location.reload(true);
+        }, 'json');
+      });
+
+      // 即時修改單筆場次的最高使用次數 (max_attempts)
+      $(document).on('click', '.btn-save-max-att', function() {
+        const sid = $(this).data('sid');
+        const maxAtt = parseInt($('#maxAtt_' + sid).val(), 10);
+        if (isNaN(maxAtt) || maxAtt < -1) {
+          window.parent.toastr['warning']('次數上限格式不正確！');
+          return;
+        }
+        $.post('../funcFiles/assess_act_func.php', {
+          'formAcce': 'func_assess_update_max_attempts',
+          'token': getTokenVal(),
+          'sessID': sid,
+          'maxAttempts': maxAtt
+        }, function(data) {
+          window.parent.toastr[data['msgType']](data['msgStr']);
+        }, 'json');
+      });
+      // 課程講師一鍵批次開通輔具權限
+      $('#form_batch_grant_course').on('submit', function(e) {
+        e.preventDefault();
+        const sessId = $('#batchSessId').val();
+        const scope  = $('#batchTargetScope').val();
+        const maxAtt = parseInt($('#batchMaxAttempts').val(), 10);
+
+        if (!sessId) {
+          window.parent.toastr['warning']('請先選擇要開通的課程梯次！');
+          return;
+        }
+        const scopeText = (scope === 'completed') ? '僅限正常完課學員' : '該梯次全員學員';
+        if (!confirm(`確定要針對「${scopeText}」一鍵開通此課程輔具（最高使用 ${maxAtt < 0 ? '無限' : maxAtt} 次）並發送通知嗎？`)) return;
+
+        $.post('../funcFiles/assess_act_func.php', {
+          'formAcce': 'func_assess_batch_grant_course',
+          'token': getTokenVal(),
+          'assessID': '<?php echo $assessID; ?>',
+          'courseSessID': sessId,
+          'scope': scope,
+          'maxAttempts': maxAtt
+        }, function(data) {
+          window.parent.toastr[data['msgType']](data['msgStr']);
+          if (data['RTN'] == 1) location.reload(true);
+        }, 'json');
+      });
+      // 撤銷 / 鎖定特定學員的輔具使用權限
+      $(document).on('click', '.btn-revoke-assess', function() {
+        const sid  = $(this).data('sid');
+        const mbId = $(this).data('mbid');
+        if (!confirm(`確定要撤銷會員 #${mbId} 的此項輔具使用權限嗎？（撤銷後前台卡片將立即恢復為未解鎖狀態）`)) return;
+
+        $.post('../funcFiles/assess_act_func.php', {
+          'formAcce': 'func_assess_revoke_member',
+          'token': getTokenVal(),
+          'assessID': '<?php echo $assessID; ?>',
+          'sessID': sid,
+          'mbID': mbId
+        }, function(data) {
+          window.parent.toastr[data['msgType']](data['msgStr']);
+          if (data['RTN'] == 1) location.reload(true);
+        }, 'json');
+      });
+      $('#auditFilterInput').on('keyup input', function() {
+        const kw = $(this).val().trim().toLowerCase();
+        $('.audit-q-item').each(function() {
+          const code = String($(this).data('qcode') || '');
+          $(this).toggle(kw === '' || code.indexOf(kw) !== -1);
+        });
+      });
+
 
       //-------- 頁面內右上方小導航列中「返回列表」的連結 --------//
       $('li.prevLink').on('click', function() {

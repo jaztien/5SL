@@ -547,13 +547,13 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                       </div>
                     </div>
 
-                    <!-- Tab 4: 特惠資格與購買條件規則 (fsl_eligibility_rules) -->
-                    <div class="tab-pane fade" id="tabMenu4" role="tabpanel">
+                    <!-- Tab 5: 特惠資格與購買條件規則 (fsl_eligibility_rules) -->
+                    <div class="tab-pane fade" id="tabMenu5" role="tabpanel">
                       <form id="form_add_rule" class="row g-2 align-items-end p-3 bg-light border rounded-3 mb-4">
                         <div class="col-md-3">
                           <label class="form-label small fw-bold">條件判斷類型</label>
                           <select class="form-select form-select-sm" id="ruleType">
-                            <option value="gender">會員性別 (F / M)</option>
+                            <option value="gender">會員性別 (F/M)</option>
                             <option value="time_range">報名時間區間 (起,迄)</option>
                             <option value="birthday_month">當月壽星限定 (1)</option>
                             <option value="city">居住城市代碼 (如 01,02)</option>

@@ -5,6 +5,7 @@ require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 // 架構搜尋條件
 $searchText     = isset($_REQUEST['searchText']) ? trim(rawurldecode($_REQUEST['searchText'])) : '';
 $searchCategory = isset($_REQUEST['searchCategory']) ? trim($_REQUEST['searchCategory']) : '';
+$searchCourse   = isset($_REQUEST['searchCourse']) ? trim($_REQUEST['searchCourse']) : '';
 $searchStatus   = isset($_REQUEST['searchStatus']) ? trim($_REQUEST['searchStatus']) : '';
 
 $searchURI = "";
@@ -13,6 +14,9 @@ if ($searchText !== '') {
 }
 if ($searchCategory !== '') {
   $searchURI .= "&searchCategory=" . rawurlencode($searchCategory);
+}
+if ($searchCourse !== '') {
+  $searchURI .= "&searchCourse=" . rawurlencode($searchCourse);
 }
 if ($searchStatus !== '') {
   $searchURI .= "&searchStatus=" . rawurlencode($searchStatus);
@@ -34,32 +38,52 @@ define('bkRedir', 1);
 require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
+// 撈取課程清單供進階篩選使用
+$courseOpts = DB->query("SELECT course_id, course_title FROM fsl_courses WHERE course_status != 0 ORDER BY course_id DESC");
+if (!is_array($courseOpts)) $courseOpts = array();
+
 // 組合查詢條件
 $whereSql = " WHERE 1=1 ";
 $params   = array();
 
 if ($searchText !== '') {
-  $whereSql .= " AND (a.assess_title LIKE ? OR a.assess_subtitle LIKE ? OR a.assess_code LIKE ? OR a.assess_purpose LIKE ?) ";
+  $whereSql .= " AND (a.assess_title LIKE ? OR a.assess_subtitle LIKE ? OR a.assess_code LIKE ? OR a.assess_purpose LIKE ? OR c.course_title LIKE ?) ";
   $likeStr = '%' . $searchText . '%';
-  array_push($params, $likeStr, $likeStr, $likeStr, $likeStr);
+  array_push($params, $likeStr, $likeStr, $likeStr, $likeStr, $likeStr);
 }
 if ($searchCategory !== '') {
   $whereSql .= " AND a.assess_category = ? ";
   $params[] = $searchCategory;
+}
+if ($searchCourse !== '') {
+  if ($searchCourse === '0') {
+    $whereSql .= " AND (a.course_id IS NULL OR a.course_id = 0) ";
+  } else {
+    $whereSql .= " AND a.course_id = ? ";
+    $params[] = (int)$searchCourse;
+  }
 }
 if ($searchStatus !== '') {
   $whereSql .= " AND a.assess_status = ? ";
   $params[] = (int)$searchStatus;
 }
 
-$totalNum = (int)DB->single("SELECT COUNT(a.assess_id) FROM fsl_assessments a" . $whereSql, $params);
+$totalNum = (int)DB->single("
+  SELECT COUNT(a.assess_id)
+  FROM fsl_assessments a
+  LEFT JOIN fsl_courses c ON a.course_id = c.course_id
+  {$whereSql}
+", $params);
+
 $assessList = DB->query("
   SELECT a.*,
+         c.course_title,
          (SELECT COUNT(*) FROM fsl_assess_stages s WHERE s.assess_id = a.assess_id) AS stage_cnt,
          (SELECT COUNT(*) FROM fsl_assess_questions q WHERE q.assess_id = a.assess_id) AS q_cnt,
          (SELECT COUNT(*) FROM fsl_assess_sessions ss WHERE ss.assess_id = a.assess_id AND ss.sess_status = 2) AS done_cnt,
          (SELECT COUNT(*) FROM fsl_assess_sessions ss WHERE ss.assess_id = a.assess_id) AS total_sess_cnt
   FROM fsl_assessments a
+  LEFT JOIN fsl_courses c ON a.course_id = c.course_id
   {$whereSql}
   ORDER BY a.assess_id DESC
   LIMIT {$maxResult}
@@ -147,6 +171,7 @@ $statusMap = array(
                           <th class="text-center" style="width: 55px;">ID</th>
                           <th class="text-center" style="width: 72px;">主圖 / 音檔</th>
                           <th>評測代碼 / 輔具名稱</th>
+                          <th>關聯所屬課程</th>
                           <th class="text-center">類別 / 用途</th>
                           <th class="text-center">情境與題庫規模</th>
                           <th>起訖節點設定</th>
@@ -156,13 +181,15 @@ $statusMap = array(
                       </thead>
                       <tbody>
                         <?php foreach ($assessList as $row):
-                          $aid      = (int)$row['assess_id'];
-                          $imgFile  = "../uploadFiles/asse/asseimg_" . $aid . "_thumb.jpg";
-                          $imgSrc   = file_exists($imgFile) ? ($imgFile . "?t=" . filemtime($imgFile)) : "../imageFiles/nopic_user_200x200.jpg";
-                          $mp3File  = "../uploadFiles/asse/asseimg_" . $aid . "_.mp3";
-                          $hasMp3   = file_exists($mp3File);
-                          $catKey   = $row['assess_category'] ?? 'assessment';
-                          $sta      = (int)($row['assess_status'] ?? 1);
+                          $aid        = (int)$row['assess_id'];
+                          $cid        = (int)($row['course_id'] ?? 0);
+                          $imgFile    = "../uploadFiles/asse/asseimg_" . $aid . "_thumb.jpg";
+                          $imgSrc     = file_exists($imgFile) ? ($imgFile . "?t=" . filemtime($imgFile)) : "../imageFiles/nopic_user_200x200.jpg";
+                          $mp3File    = "../uploadFiles/asse/asseimg_" . $aid . "_.mp3";
+                          $hasMp3     = file_exists($mp3File);
+                          $catKey     = $row['assess_category'] ?? 'assessment';
+                          $sta        = (int)($row['assess_status'] ?? 1);
+                          $courseName = trim((string)($row['course_title'] ?? ''));
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='assess_detail.php?currID=<?php echo $aid; ?>';">
                             <td class="text-center fw-bold"><?php echo $aid; ?></td>
@@ -181,6 +208,17 @@ $statusMap = array(
                               </div>
                               <?php if (!empty($row['assess_subtitle'])): ?>
                                 <div class="text-muted" style="font-size: 0.78rem;"><?php echo htmlspecialchars($row['assess_subtitle']); ?></div>
+                              <?php endif; ?>
+                            </td>
+                            <td>
+                              <?php if ($cid > 0 && $courseName !== ''): ?>
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-semibold">
+                                  <i class="bi bi-journal-bookmark-fill me-1"></i>#<?php echo $cid; ?> <?php echo htmlspecialchars($courseName); ?>
+                                </span>
+                              <?php elseif ($cid > 0): ?>
+                                <span class="badge bg-light text-secondary border">課程 ID: #<?php echo $cid; ?></span>
+                              <?php else: ?>
+                                <span class="text-muted" style="font-size: 0.76rem;">全站通用 / 未綁定課程</span>
                               <?php endif; ?>
                             </td>
                             <td class="text-center">
@@ -224,8 +262,20 @@ $statusMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="assess_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（代碼 / 名稱 / 主標語 / 用途）</label>
+            <label class="form-label small text-white-50">關鍵字（代碼 / 名稱 / 主標語 / 關聯課程）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-white-50">關聯所屬課程</label>
+            <select class="form-select form-select-sm" name="searchCourse">
+              <option value="">-- 全部課程 --</option>
+              <option value="0" <?php echo ($searchCourse === '0') ? 'selected' : ''; ?>>未綁定特定課程</option>
+              <?php foreach ($courseOpts as $co): ?>
+                <option value="<?php echo (int)$co['course_id']; ?>" <?php echo ($searchCourse === (string)$co['course_id']) ? 'selected' : ''; ?>>
+                  #<?php echo (int)$co['course_id']; ?> - <?php echo htmlspecialchars($co['course_title']); ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
           </div>
           <div class="mb-3">
             <label class="form-label small text-white-50">評測類別</label>

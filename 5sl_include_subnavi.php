@@ -1,4 +1,5 @@
 <?php
+
 // 取得當前會員 Session 資訊（提供預設值防呆）
 $member_name  = $_SESSION['mbTitle'] ?? '新會員';
 $member_email = $_SESSION['mbEmail'] ?? '';
@@ -36,6 +37,14 @@ $subnavi_items = [
         'badge_id' => 'fslBadge_myProducts'
     ],
     [
+        'key'      => 'myDevices',
+        'url'      => 'member/devices',
+        'icon'     => 'bi-compass-fill',
+        'label'    => '課程輔具',
+        'sub'      => '互動探索與生命探照燈',
+        'badge_id' => 'fslBadge_myDevices'
+    ],
+    [
         'key'      => 'myGifts',
         'url'      => 'member/gifts',
         'icon'     => 'bi-gift-fill',
@@ -67,9 +76,9 @@ $subnavi_items = [
 ?>
 
 <!-- ==========================================================================
-     💻 電腦版：整片靠左黑金高奢側邊欄 (緊貼視窗最左側，正對上方 Header LOGO)
+     💻 電腦版：整片靠左黑金高奢側邊欄 (舒展平衡比例，高度再增高一格)
      ========================================================================== -->
-<aside class="fsl-member-sidebar-panel d-none d-lg-flex flex-column text-white shadow-lg" style="min-height: 788px;">
+<aside class="fsl-member-sidebar-panel d-none d-lg-flex flex-column text-white shadow-lg">
     <!-- 會員個人資料與 3D 發光 PTS 點數卡片 -->
     <div class="p-4 border-bottom border-secondary border-opacity-25">
         <div class="d-flex align-items-center gap-3 mb-3">
@@ -90,7 +99,7 @@ $subnavi_items = [
         <!-- 金黃色霓虹發光 PTS 點數面板 -->
         <div class="fsl-pts-glow-card p-3 rounded-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="text-white-50" style="font-size: 0.72rem; letter-spacing: 1px;">AVAILABLE POINTS</span>
+                <span class="text-white-50" style="font-size: 0.7rem; letter-spacing: 1px;">AVAILABLE POINTS</span>
                 <i class="bi bi-coin text-warning"></i>
             </div>
             <div class="d-flex align-items-baseline justify-content-between">
@@ -104,21 +113,16 @@ $subnavi_items = [
         </div>
     </div>
 
-    <!-- 六大功能導航清單 + 最後一列安全登出 -->
+    <!-- 功能導航清單 + 最後一列安全登出 -->
     <div class="py-3">
-        <!--
-        <div class="px-4 mb-2 text-uppercase text-white-50 fw-bold" style="font-size: 0.7rem; letter-spacing: 1.5px;">
-            Member Console
-        </div>
-         -->
         <nav class="nav flex-column fsl-left-nav-list">
             <?php foreach ($subnavi_items as $item): 
                 $is_active = ($current_page === $item['key']);
             ?>
-            <a href="<?php echo $item['url']; ?>" class="fsl-left-nav-link d-flex align-items-center justify-content-between px-4 py-3 text-decoration-none <?php echo $is_active ? 'active' : ''; ?>">
+            <a href="<?php echo $item['url']; ?>" class="fsl-left-nav-link d-flex align-items-center justify-content-between px-4 text-decoration-none <?php echo $is_active ? 'active' : ''; ?>" style="padding-top: 0.92rem; padding-bottom: 0.92rem;">
                 <div class="d-flex align-items-center gap-3">
                     <i class="bi <?php echo $item['icon']; ?> fs-5 nav-icon"></i>
-                    <div>
+                    <div style="line-height: 1.35;">
                         <div class="fw-bold small nav-title"><?php echo $item['label']; ?></div>
                         <div class="text-white-50" style="font-size: 0.72rem;"><?php echo $item['sub']; ?></div>
                     </div>
@@ -132,10 +136,10 @@ $subnavi_items = [
 
             <!-- 分隔線與最後一列：安全登出 -->
             <hr class="border-secondary border-opacity-25 my-2 mx-4">
-            <a href="javascript:void(0);" class="fsl-left-nav-link d-flex align-items-center justify-content-between px-4 py-3 text-decoration-none btn-ajax-logout">
+            <a href="javascript:void(0);" class="fsl-left-nav-link d-flex align-items-center justify-content-between px-4 text-decoration-none btn-ajax-logout" style="padding-top: 0.92rem; padding-bottom: 0.92rem;">
                 <div class="d-flex align-items-center gap-3">
                     <i class="bi bi-power fs-5 text-warning"></i>
-                    <div>
+                    <div style="line-height: 1.35;">
                         <div class="fw-bold small text-white">安全登出</div>
                         <div class="text-white-50" style="font-size: 0.72rem;">結束本次安全連線</div>
                     </div>
