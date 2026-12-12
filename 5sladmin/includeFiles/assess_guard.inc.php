@@ -70,7 +70,7 @@ if (!$activeSession) {
     'sess_uuid'         => $newUuid,
     'assess_id'         => $assessId,
     'mb_id'             => $mb_id,
-    'current_mode'      => 'stage-intro',
+    'current_mode'      => 'welcome',//stage-intro
     'current_stage_idx' => 0,
     'current_q_code'    => $entryQ,
     'path_json'         => json_encode(array(), JSON_UNESCAPED_UNICODE),

@@ -1266,14 +1266,56 @@ $logotitle = '
     }
 
 
-    function loadStageBg(bgEl, bgUrl) {
-      if (!bgUrl) return;
-      const imgLoader = new Image();
-      imgLoader.onload = function() {
-        bgEl.css('background-image', `url("${bgUrl}")`).addClass('is-loaded');
-      };
-      imgLoader.src = bgUrl;
-    }
+// 將 HEX 色碼轉換為 RGB 物件，供生成同色系色塊與漸層使用
+function hexToRgbObj(hex) {
+  let clean = String(hex || '').replace('#', '').trim();
+  if (clean.length === 3) {
+    clean = clean.split('').map(c => c + c).join('');
+  }
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return { r: 232, g: 201, b: 122 }; // 預設暖金色
+  }
+  return {
+    r: parseInt(clean.substring(0, 2), 16),
+    g: parseInt(clean.substring(2, 4), 16),
+    b: parseInt(clean.substring(4, 6), 16)
+  };
+}
+
+// 依階段代表色生成「同色系幾何色塊拼接 ＋ 柔光漸層」背景
+function buildColorBlockGradient(hexColor) {
+  const { r, g, b } = hexToRgbObj(hexColor);
+  // 計算提亮版與深沉版同色系色階
+  const lr = Math.min(255, r + 38), lg = Math.min(255, g + 38), lb = Math.min(255, b + 38);
+  const dr = Math.max(0, Math.round(r * 0.35)), dg = Math.max(0, Math.round(g * 0.35)), db = Math.max(0, Math.round(b * 0.35));
+
+  return [
+    // 1. 左上與右下主色柔光暈
+    `radial-gradient(circle at 18% 20%, rgba(${lr}, ${lg}, ${lb}, 0.52) 0%, transparent 52%)`,
+    `radial-gradient(circle at 84% 82%, rgba(${r}, ${g}, ${b}, 0.45) 0%, transparent 58%)`,
+    // 2. 斜向同色系半透明幾何色塊拼接（營造層次與空間感）
+    `linear-gradient(128deg, rgba(${r}, ${g}, ${b}, 0.34) 0%, rgba(${r}, ${g}, ${b}, 0.34) 36%, transparent 36.2%)`,
+    `linear-gradient(218deg, rgba(${lr}, ${lg}, ${lb}, 0.22) 0%, rgba(${lr}, ${lg}, ${lb}, 0.22) 44%, transparent 44.2%)`,
+    `linear-gradient(35deg, rgba(${dr}, ${dg}, ${db}, 0.85) 0%, rgba(${r}, ${g}, ${b}, 0.28) 55%, rgba(16, 14, 12, 0.95) 100%)`
+  ].join(', ');
+}
+
+function loadStageBg(bgEl, bgUrl, fallbackColor = '') {
+  if (bgUrl && String(bgUrl).trim() !== '') {
+    const imgLoader = new Image();
+    imgLoader.onload = function () {
+      bgEl.css('background-image', `url("${bgUrl}")`).addClass('is-loaded');
+    };
+    imgLoader.src = bgUrl;
+    return;
+  }
+
+  // 若無上傳背景圖，則以階段代表色生成同色系色塊拼接漸層背景
+  if (fallbackColor && String(fallbackColor).trim() !== '') {
+    const blockBg = buildColorBlockGradient(fallbackColor);
+    bgEl.css('background-image', blockBg).addClass('is-loaded');
+  }
+}
 
     function hideAllStages() {
       $('#viewWelcome, #viewGuide, #viewPrep, #viewStageIntro, #viewExplore, #viewPaused, #viewComplete')
@@ -1281,7 +1323,7 @@ $logotitle = '
         .removeClass('is-entered');
     }
 
-    function playStageEntrance($stage, bgEl, bgUrl, onAfterStart) {
+    function playStageEntrance($stage, bgEl, bgUrl, onAfterStart, fallbackColor = '') {
       hideAllStages();
       window.scrollTo(0, 0);
 
@@ -1303,7 +1345,7 @@ $logotitle = '
 
       requestAnimationFrame(() => {
         $stage.addClass('is-entered');
-        loadStageBg(bgEl, bgUrl);
+        loadStageBg(bgEl, bgUrl, fallbackColor);
         if (typeof onAfterStart === 'function') {
           onAfterStart();
         }
@@ -1401,9 +1443,8 @@ $logotitle = '
 
       $('#btnStageGo').html(`<i class="bi bi-brightness-high-fill me-2"></i>${escapeHtml(st.stage_cta || st.cta_text || '開始這一階')}`);
 
-      // 3. 觸發雲霧溶解進場
-      const targetBg = st.bg_url || a.bg_url || '';
-      playStageEntrance($('#viewStageIntro'), $('#stageIntroBgLayer'), targetBg);
+      // 3. 觸發雲霧溶解進場（無階段背景圖時自動啟用同色系色塊拼接漸層）
+      playStageEntrance($('#viewStageIntro'), $('#stageIntroBgLayer'), st.bg_url || '', null, stageColor);
     }
 
     function showExploreScreen(res) {
@@ -1448,9 +1489,10 @@ $logotitle = '
         $('#btnOppSkip').addClass('d-none');
       }
 
-      // 3. 觸發整頁 Fade-In 與文字框依序滑入（延續本情境背景圖）
-      const targetBg = st.bg_url || a.bg_url || '';
-      playStageEntrance($('#viewExplore'), $('#exploreBgLayer'), targetBg);
+      // 3. 觸發整頁 Fade-In 與文字框依序滑入（延續本情境背景圖或同色系色塊背景）
+      const stageColor = st.stage_color || '#e8c97a';
+      playStageEntrance($('#viewExplore'), $('#exploreBgLayer'), st.bg_url || '', null, stageColor);
+
     }
 
     function showPausedScreen(res) {

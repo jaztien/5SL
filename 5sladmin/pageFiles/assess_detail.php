@@ -38,7 +38,6 @@ if ($assessID > 0 && $linkedCourseID > 0) {
   if (!is_array($courseBatches)) $courseBatches = array();
 }
 
-
 // 主檔展示圖設定 (/5sladmin/uploadFiles/asse/asseimg_{id}_.jpg)
 if (!empty($assessID) && file_exists(ADMIN_PATH . "uploadFiles/asse/asseimg_" . $assessID . "_.jpg")) {
   $cropImgDisplay = 'show';
@@ -59,6 +58,7 @@ $stageRows   = array();
 $qRows       = array();
 $optByQid    = array();
 $sessionRows = array();
+$memberOpts  = array();
 $doneSessCnt = 0;
 
 if ($assessID > 0) {
@@ -110,7 +110,6 @@ if ($assessID > 0) {
     if ((int)$sr['sess_status'] === 2) $doneSessCnt++;
   }
   // 撈取有效會員供後台手動開通輔具授權選擇
-  $memberOpts = array();
   $mList = DB->query("SELECT mb_id, mb_name, mb_email FROM fsl_members WHERE mb_status = 1 ORDER BY mb_id DESC LIMIT 300");
   if (is_array($mList)) {
     foreach ($mList as $ml) {
@@ -198,7 +197,7 @@ $catLabels = array(
   </style>
 </head>
 
-<body class="bg-body-tertiary theme-red">
+<body class="bg-body-tertiary theme-plum">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
   <div class="app-wrapper">
     <main class="app-main">
@@ -347,7 +346,10 @@ $catLabels = array(
                         <input type="hidden" name="mainimgchk" id="mainimgchk" class="notSubmit" value="<?php echo $mainimgchk; ?>">
                         <div class="row g-3">
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">評測唯一代碼 (assess_code) <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="assess_code"></i>
+                              評測唯一代碼 <span class="text-danger">*</span>
+                            </label>
                             <input type="text" class="form-control text-uppercase" id="assess_code" name="assess_code" required
                               value="<?php echo htmlspecialchars($res['assess_code'] ?? ''); ?>" placeholder="如：DIAGNOSING_RUT">
                           </div>
@@ -365,7 +367,10 @@ $catLabels = array(
                           </div>
 
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">評測類別 (assess_category)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="assess_category"></i>
+                              評測類別
+                            </label>
                             <select class="form-select" id="assess_category" name="assess_category">
                               <option value="assessment" <?php echo (($res['assess_category'] ?? 'assessment') === 'assessment') ? 'selected' : ''; ?>>assessment - 評測題庫</option>
                               <option value="survey" <?php echo (($res['assess_category'] ?? '') === 'survey') ? 'selected' : ''; ?>>survey - 問卷調查</option>
@@ -373,12 +378,18 @@ $catLabels = array(
                             </select>
                           </div>
                           <div class="col-md-3">
-                            <label class="form-label small fw-bold">用途分類 (assess_purpose)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="assess_purpose"></i>
+                              用途分類
+                            </label>
                             <input type="text" class="form-control" name="assess_purpose"
                               value="<?php echo htmlspecialchars($res['assess_purpose'] ?? ''); ?>" placeholder="如：心理輔具、職能評測">
                           </div>
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">關聯所屬課程 (course_id)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="course_id"></i>
+                              關聯所屬課程
+                            </label>
                             <select class="form-select" id="course_id" name="course_id">
                               <option value="">-- 不綁定特定課程 --</option>
                               <?php foreach ($courseOpts as $co): ?>
@@ -401,18 +412,27 @@ $catLabels = array(
                           </div>
 
                           <div class="col-md-6">
-                            <label class="form-label small fw-bold">主標語 (assess_subtitle)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="assess_subtitle"></i>
+                              主標語
+                            </label>
                             <input type="text" class="form-control" name="assess_subtitle"
                               value="<?php echo htmlspecialchars($res['assess_subtitle'] ?? ''); ?>" placeholder="如：心，才是真正的探照燈。">
                           </div>
                           <div class="col-md-6">
-                            <label class="form-label small fw-bold">金句引導 (assess_quote)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="assess_quote"></i>
+                              金句引導
+                            </label>
                             <input type="text" class="form-control" name="assess_quote"
                               value="<?php echo htmlspecialchars($res['assess_quote'] ?? ''); ?>" placeholder="如：光，一直都在妳心裡。">
                           </div>
 
                           <div class="col-12">
-                            <label class="form-label small fw-bold">前導說明文案 (assess_intro)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="assess_intro"></i>
+                              前導說明文案
+                            </label>
                             <textarea class="form-control" name="assess_intro" rows="3" placeholder="進入評測前顯示給受測者的引導前言..."><?php echo htmlspecialchars($res['assess_intro'] ?? ''); ?></textarea>
                           </div>
 
@@ -422,15 +442,24 @@ $catLabels = array(
                           </div>
 
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">跨階分流規則 (transition_rules)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="transition_rules"></i>
+                              跨階分流規則
+                            </label>
                             <textarea class="form-control code-json-box" name="transition_rules" rows="4" placeholder='{"L2-Q06":"L3-ENTRY"}'><?php echo htmlspecialchars($res['transition_rules'] ?? ''); ?></textarea>
                           </div>
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">上游條件跳題 (conditional_routes)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="conditional_routes"></i>
+                              上游條件跳題
+                            </label>
                             <textarea class="form-control code-json-box" name="conditional_routes" rows="4" placeholder='{}'><?php echo htmlspecialchars($res['conditional_routes'] ?? ''); ?></textarea>
                           </div>
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">特殊控制項 (system_controls)</label>
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="system_controls"></i>
+                              特殊控制項
+                            </label>
                             <textarea class="form-control code-json-box" name="system_controls" rows="4" placeholder='{"opponentPerspectiveSkip":true}'><?php echo htmlspecialchars($res['system_controls'] ?? ''); ?></textarea>
                           </div>
                         </div>
@@ -671,7 +700,10 @@ $catLabels = array(
                                 </select>
                               </div>
                               <div class="col-md-2">
-                                <label class="form-label small fw-bold">最高使用次數(0=無限次)</label>
+                                <label class="form-label small fw-bold">
+                                  <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="0=無限次"></i>
+                                  最高使用次數
+                                </label>
                                 <input type="number" class="form-control form-control-sm" id="batchMaxAttempts" min="0" max="999" value="0" required>
                               </div>
                               <div class="col-md-2 d-grid">

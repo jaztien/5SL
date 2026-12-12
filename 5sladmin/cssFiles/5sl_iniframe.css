@@ -76,6 +76,9 @@ body {
 .theme-purple .modern-card-tabs .card-header                   { background-color: #6f42c1 !important; }
 .theme-purple .modern-card-tabs .nav-tabs .nav-link.active    { color: #512d91 !important; }
 
+.theme-plum .modern-card-tabs .card-header                   { background-color: #784082 !important; }
+.theme-plum .modern-card-tabs .nav-tabs .nav-link.active    { color: #562e5e !important; }
+
 .theme-orange .modern-card-tabs .card-header                   { background-color: #DF8233 !important; }
 .theme-orange .modern-card-tabs .nav-tabs .nav-link.active    { color: #b5621d !important; }
 

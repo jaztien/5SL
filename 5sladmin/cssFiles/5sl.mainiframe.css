@@ -1,6 +1,6 @@
 @charset "UTF-8";
 
-/* ==================== 1. 閒置倒數計時器 ==================== */
+/* ==================== 1. 閒置倒數計時器 ==================== #77C69E*/
 .timer-block {
   width: 100%;
   text-align: center;
@@ -10,7 +10,7 @@
   font-size: 30px;
   font-weight: 100;
   line-height: 1;
-  color: #77C69E;
+  color: #d8c4fc;
   text-align: center;
 }
 
@@ -70,7 +70,6 @@
   cursor: not-allowed !important;
   border: 1px solid transparent !important;
 }
-
 
 /* 2-4. 權限指示燈 (已授權狀態) */
 .nav-item.nav-authpanel i.active {
@@ -193,9 +192,9 @@
 }
 
 /* ==================== 3. AdminLTE 4 側邊欄選單樣式 ==================== */
-/* 第一層展開主分類高亮 (綠色) */
+/* 第一層展開主分類高亮 (綠色) #44a273*/
 #sidebarL > ul > li.menu-open > a.nav-link {
-  background-color: #44a273 !important;
+  background-color: #562e5e !important;
   color: #ffffff !important;
 }
 
@@ -264,10 +263,6 @@
 .badgeHide {
   visibility: hidden;
 }
-
-
-
-
 
 /* AdminLTE 4 sidebar-mini 收合為小圖示模式時的視覺適配（突破 AdminLTE 預設 overflow:hidden 與 opacity:0 限制） */
 /* AdminLTE 4 sidebar-mini 展開靠右對齊與收合小圖示角標完整適配 */
@@ -371,9 +366,6 @@ body.sidebar-collapse:not(.sidebar-open) .app-sidebar:not(:hover) #sidebarL > ul
 body.sidebar-collapse:not(.sidebar-open) .app-sidebar:not(:hover) #sidebarL .nav-treeview span.badge {
   display: none !important;
 }
-
-
-
 
 /* ==================== 4. WebSocket 連線狀態指示燈 ==================== */
 #ind_websocket {

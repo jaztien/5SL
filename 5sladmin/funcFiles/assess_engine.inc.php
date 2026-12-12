@@ -847,7 +847,7 @@ if ($action === 'restart') {
             'sess_uuid'         => $uuid,
             'assess_id'         => $assessId,
             'mb_id'             => $mbId,
-            'current_mode'      => 'stage-intro',
+            'current_mode'      => 'welcome',//stage-intro
             'current_stage_idx' => 0,
             'current_q_code'    => $assess['entry_q_code'],
             'path_json'         => json_encode([$assess['entry_q_code']], JSON_UNESCAPED_UNICODE),

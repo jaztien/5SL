@@ -644,7 +644,7 @@ switch ($formAcce) {
       'sess_uuid'         => $sessUuid,
       'assess_id'         => $assessID,
       'mb_id'             => $mbID,
-      'current_mode'      => 'stage-intro',
+      'current_mode'      => 'welcome',//stage-intro
       'current_stage_idx' => 0,
       'current_q_code'    => $entryCode,
       'path_json'         => json_encode(array(), JSON_UNESCAPED_UNICODE),
@@ -779,7 +779,7 @@ switch ($formAcce) {
           'sess_uuid'         => $uuid,
           'assess_id'         => $assessID,
           'mb_id'             => $mId,
-          'current_mode'      => 'stage-intro',
+          'current_mode'      => 'welcome',//stage-intro
           'current_stage_idx' => 0,
           'current_q_code'    => $entryCode,
           'path_json'         => json_encode(array(), JSON_UNESCAPED_UNICODE),
@@ -885,7 +885,7 @@ switch ($formAcce) {
           'sess_uuid'         => $uuid,
           'assess_id'         => $assessID,
           'mb_id'             => $mId,
-          'current_mode'      => 'stage-intro',
+          'current_mode'      => 'welcome',//stage-intro
           'current_stage_idx' => 0,
           'current_q_code'    => $entryCode,
           'path_json'         => json_encode(array(), JSON_UNESCAPED_UNICODE),
