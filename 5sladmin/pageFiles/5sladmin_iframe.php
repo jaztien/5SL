@@ -98,14 +98,14 @@ $topYellowNotiTotal = $pendingConsultCount + $unreadAdminNotiCount + $pendingArt
 
 // 左側樹狀選單子項目 Badge 定義（工作預約/雙向訊息=紅、指定管理=綠、通知類=黃）
 $leafBadges = array(
-  'PG_SYS_DB'      => array('num' => $fragTableCount,       'cls' => 'text-bg-danger',  'prio' => 3),
-  'PG_MSG'         => array('num' => $pendingMsgCount,      'cls' => 'text-bg-danger',  'prio' => 3),
-  'PG_ROBOT'       => array('num' => $pendingRobotCount,    'cls' => 'text-bg-danger',  'prio' => 3),
-  'PG_NOTIFY'      => array('num' => $unreadAdminNotiCount, 'cls' => 'text-bg-success', 'prio' => 2),
-  'PG_SCH_CONSULT' => array('num' => $pendingConsultCount,  'cls' => 'text-bg-danger',  'prio' => 3),
-  'PG_SRV_TICKET'  => array('num' => $pendingTicketCount,   'cls' => 'text-bg-danger',  'prio' => 3),
-  'PG_ORDER'       => array('num' => $pendingOrderCount,    'cls' => 'text-bg-danger',  'prio' => 3),
-  'PG_ARTI'        => array('num' => $pendingArtiCount,     'cls' => 'text-bg-warning', 'prio' => 1)
+  'PG_SYS_DB'      => array('num' => $fragTableCount,       'cls' => 'text-bg-fsl-terracotta',  'prio' => 3),
+  'PG_MSG'         => array('num' => $pendingMsgCount,      'cls' => 'text-bg-fsl-terracotta',  'prio' => 3),
+  'PG_ROBOT'       => array('num' => $pendingRobotCount,    'cls' => 'text-bg-fsl-terracotta',  'prio' => 3),
+  'PG_NOTIFY'      => array('num' => $unreadAdminNotiCount, 'cls' => 'text-bg-fsl-olive', 'prio' => 2),
+  'PG_SCH_CONSULT' => array('num' => $pendingConsultCount,  'cls' => 'text-bg-fsl-terracotta',  'prio' => 3),
+  'PG_SRV_TICKET'  => array('num' => $pendingTicketCount,   'cls' => 'text-bg-fsl-terracotta',  'prio' => 3),
+  'PG_ORDER'       => array('num' => $pendingOrderCount,    'cls' => 'text-bg-fsl-terracotta',  'prio' => 3),
+  'PG_ARTI'        => array('num' => $pendingArtiCount,     'cls' => 'text-bg-fsl-gold', 'prio' => 1)
 );
 
 
@@ -204,6 +204,21 @@ unset($lv1);
       display: block;
       flex: 1 1 auto;
     }
+    .text-bg-fsl-terracotta {
+        background-color: #8c533e !important; /* 暖陶土棕 */
+        color: #ffffff !important;
+    }
+
+    .text-bg-fsl-olive {
+        background-color: #7f9553 !important; /* 橄欖苔綠 */
+        color: #ffffff !important;
+    }
+    .text-bg-fsl-gold {
+        background: linear-gradient(135deg, #23262b 0%, #343942 100%) !important;
+        color: #d5c081 !important;
+        border: 1px solid rgba(242, 207, 102, 0.55) !important;
+    }
+
   </style>
 </head>
 

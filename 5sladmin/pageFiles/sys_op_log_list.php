@@ -65,7 +65,7 @@ $qsBase = http_build_query($queryWithoutPage);
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-cyan p-2">
+<body class="bg-body-tertiary theme-gray p-2">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
     <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
   </div>
@@ -73,8 +73,8 @@ $qsBase = http_build_query($queryWithoutPage);
   <div class="container-fluid py-2">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h5 class="mb-0 fw-bold"><i class="bi bi-journal-check text-primary me-2"></i>全站操作紀錄與爭議查證稽核中心</h5>
-        <small class="text-muted">採用純數字代碼與雙層快取 JSON 樣板字典即時還原（目前篩選共 <strong><?php echo number_format($totalRows); ?></strong> 筆紀錄）</small>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-journal-check me-2"></i>全站操作紀錄與爭議查證稽核中心</h4>
+        <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2">採用純數字代碼與雙層快取 JSON 樣板字典即時還原（目前篩選共 <strong><?php echo number_format($totalRows); ?></strong> 筆紀錄）</h6>
       </div>
       <a href="sys_db_maint.php" class="btn btn-outline-danger btn-sm fw-bold">
         <i class="bi bi-database-fill-gear me-1"></i>前往資料庫維護與定期清理

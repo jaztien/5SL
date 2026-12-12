@@ -87,7 +87,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
 </head>
 <!-- [變更1] 移除舊版 layout-navbar-fixed hold-transition sidebar-mini，改用 bg-body-tertiary -->
 
-<body class="bg-body-tertiary theme-green">
+<body class="bg-body-tertiary theme-gray">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
   <!-- 全頁框：[變更2] .wrapper 改為 .app-wrapper -->
   <div class="app-wrapper">

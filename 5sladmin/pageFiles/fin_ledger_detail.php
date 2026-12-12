@@ -69,7 +69,7 @@ $recentOrders = DB->query("
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-cyan p-2">
+<body class="bg-body-tertiary theme-gray p-2">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
     <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
   </div>

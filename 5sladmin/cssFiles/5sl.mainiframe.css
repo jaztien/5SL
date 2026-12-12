@@ -197,6 +197,12 @@
   background-color: #562e5e !important;
   color: #ffffff !important;
 }
+/* 確保收合中的第一層主分類在非 Hover 狀態下底色完全透明（修正跳開後殘留淡灰底色 BUG） */
+#sidebarL > ul > li.nav-item:not(.menu-open) > a.nav-link:not(:hover),
+#sidebarL > ul > li.nav-item:not(.menu-open) > a.nav-link:focus:not(:hover) {
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
 
 /* 第二層展開、以及第二/三層選中項目高亮 (淺灰底深字) */
 #sidebarL > ul > li > ul > li.menu-open > a.nav-link,
@@ -389,4 +395,28 @@ body.sidebar-collapse:not(.sidebar-open) .app-sidebar:not(:hover) #sidebarL .nav
     background-color: #e33100;
     box-shadow: 0 0 8px #e33100;
   }
+}
+/* ==================== 5. 左側導航列 Badge 正圓形樣式優化 ==================== */
+/* 展開狀態下的側邊欄 Badge */
+#sidebarL .nav-link > p > span.badge {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem !important;
+  border-radius: 999px !important;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+/* 收合為小圖示模式（sidebar-mini）下的主分類加總角標 */
+body.sidebar-collapse:not(.sidebar-open) .app-sidebar:not(:hover) #sidebarL > ul > li > a.nav-link > p > span.badge {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem !important;
+  height: 1.15rem !important;
+  padding: 0 0.25rem !important;
+  border-radius: 999px !important;
 }

@@ -53,7 +53,7 @@ $adJS=_fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 <!-- -------------------------- /CSS Link -------------------------- -->
 </head>
-<body class="bg-body-tertiary">
+<body class="bg-body-tertiary theme-gray">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
   <div class="app-wrapper">
     

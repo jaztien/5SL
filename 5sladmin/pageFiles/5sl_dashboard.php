@@ -326,8 +326,8 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
         <!-- 頂部標題與即時在線指示器 -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-                <h5 class="mb-0 fw-bold"><i class="bi bi-speedometer2 text-primary me-2"></i>營運數據與訊息指揮儀表板</h5>
-                <small class="text-muted">即時監控在線人數、LINE 推播額度、資料庫健康度、近兩月排程與最新客服動態</small>
+                <h4 class="mb-0 fw-bold"><i class="bi bi-speedometer2 me-2"></i>營運數據與訊息指揮儀表板</h4>
+                <h6 class="m-0 fw-light text-muted fs-7 lh-ms">即時監控在線人數、LINE 推播額度、資料庫健康度、近兩月排程與最新客服動態</h6>
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span class="badge bg-white text-dark border px-3 py-2 shadow-xs">

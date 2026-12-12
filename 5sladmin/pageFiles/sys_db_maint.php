@@ -259,7 +259,7 @@ function _fn_fmt_bytes($bytes) {
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-cyan p-2">
+<body class="bg-body-tertiary theme-gray p-2">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
     <i class="bi bi-shield-lock-fill text-danger"></i> <?php echo basename(__FILE__); ?>
   </div>
@@ -268,15 +268,15 @@ function _fn_fmt_bytes($bytes) {
     <!-- 頂部最高權限標題與全局操作列 -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h5 class="mb-0 fw-bold">
-          <i class="bi bi-database-fill-gear text-danger me-2"></i>MySQL 資料庫最高級維護保養中心
-          <span class="badge text-bg-danger ms-1">SUPER ADMIN ONLY</span>
-        </h5>
-        <small class="text-muted">
+        <h4 class="mb-0 fw-bold">
+          <i class="bi bi-database-fill-gear me-2"></i>MySQL 資料庫最高級維護保養中心
+          <span class="badge text-bg-danger" style="font-size:0.35em;margin-bottom:4px;">SUPER ADMIN ONLY</span>
+        </h4>
+        <h6 class="m-0 fw-light text-muted fs-7 lh-ms">
           目標資料庫：<strong class="font-monospace text-primary"><?php echo htmlspecialchars($dbName); ?></strong> ｜
           引擎版本：<span class="font-monospace"><?php echo htmlspecialchars($dbVersion); ?></span> ｜
           運行時間：<?php echo $uptimeDays; ?> 天 ｜ 當前連線數：<?php echo (int)($statusVars['Threads_connected'] ?? 1); ?>
-        </small>
+        </h6>
       </div>
 
       <div class="d-flex flex-wrap gap-2">

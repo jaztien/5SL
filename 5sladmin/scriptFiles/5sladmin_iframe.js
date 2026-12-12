@@ -190,8 +190,9 @@ function treeviewCheck(itemCode, markCode, subItemCode) {
     const $sidebar = $('#sidebarL');
     if (!$sidebar.length) return;
 
-    $sidebar.find('.nav-link').removeClass('active');
-    $sidebar.find('.nav-item').removeClass('menu-open');
+    // 徹底清除所有層級的 active、menu-open 與 AdminLTE 殘留的 menu-is-opening
+    $sidebar.find('.nav-link').removeClass('active').blur();
+    $sidebar.find('.nav-item').removeClass('menu-open menu-is-opening');
     $sidebar.find('.nav-treeview').hide();
     // 重置所有主分類加總 Badge 為可見
     $sidebar.find('> ul > li > a span.badge').css('visibility', 'visible');
@@ -400,25 +401,35 @@ $(document).ready(function() {
         window.location.replace("../login");
     });
 
-    // 點擊側邊欄連結時即時切換 Active 樣式
+
+    // 點擊側邊欄子連結時即時切換 Active 樣式並清除舊主分類狀態
     $('.sidebar-menu .nav-treeview .nav-link').on('click', function() {
-        $('.sidebar-menu .nav-link').removeClass('active');
+        $('#sidebarL .nav-link').removeClass('active').blur();
+        $('#sidebarL .nav-item').not($(this).parents('li.nav-item')).removeClass('menu-open menu-is-opening');
         $(this).addClass('active');
-        $(this).closest('.nav-item').parent().closest('.nav-item').children('.nav-link').addClass('active');
+        $(this).parents('li.nav-item').children('a.nav-link').addClass('active');
     });
 
-    // 左側樹狀目錄首層數值標註顯示控制
-    $('#sidebarL > ul > li > a').click(function() {
-        var parentLI = $(this).parent();
-        var bedgeSPAN = parentLI.find('> a span.badge');
-        var allLIspan = parentLI.parent().find('> li > a span.badge');
-        if (parentLI.hasClass('menu-open')) {
-            bedgeSPAN.css("visibility", "visible");
+    // 左側樹狀目錄首層數值標註與殘留狀態清理
+    $('#sidebarL > ul > li > a').on('click', function() {
+        var $parentLI = $(this).parent();
+        var $bedgeSPAN = $parentLI.find('> a span.badge');
+        var $allLIspan = $parentLI.parent().find('> li > a span.badge');
+
+        // 清除其他非當前展開主分類的 menu-is-opening 與 active 殘留
+        $parentLI.siblings('li.nav-item').removeClass('menu-is-opening');
+        if (!$parentLI.find('.nav-link.active').length) {
+            $parentLI.siblings('li.nav-item:not(.menu-open)').children('a.nav-link').removeClass('active');
+        }
+
+        if ($parentLI.hasClass('menu-open')) {
+            $bedgeSPAN.css("visibility", "visible");
         } else {
-            allLIspan.css("visibility", "visible");
-            bedgeSPAN.css("visibility", "hidden");
+            $allLIspan.css("visibility", "visible");
+            $bedgeSPAN.css("visibility", "hidden");
         }
     });
+
 
     // 安全滯留倒數計時器（側邊欄收合時自動裁去小時只顯示 mm:ss）
     let countdownSec = (typeof window.SYS_IDLEOUT !== 'undefined') ? parseInt(window.SYS_IDLEOUT) : 600;

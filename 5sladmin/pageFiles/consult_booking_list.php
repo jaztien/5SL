@@ -87,7 +87,7 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-cyan p-2">
+<body class="bg-body-tertiary theme-gray p-2">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
     <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
   </div>
@@ -96,8 +96,8 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
     <!-- 頂部標題與快速操作列 -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h5 class="mb-0 fw-bold"><i class="bi bi-camera-video-fill text-primary me-2"></i>一對一顧問諮詢預約排程與 Zoom 審核中心</h5>
-        <small class="text-muted">開放時段在未核准確認歸屬前，前台仍開放符合資格之會員申請；核准確認後將自動建立 Zoom 會議室並登載入正式排程表</small>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-camera-video-fill me-2"></i>一對一顧問諮詢預約排程與 Zoom 審核中心</h4>
+        <h6 class="m-0 fw-light text-muted fs-7 lh-ms">開放時段在未核准確認歸屬前，前台仍開放符合資格之會員申請；核准確認後將自動建立 Zoom 會議室並登載入正式排程表</h6>
       </div>
 
       <div class="d-flex gap-2">

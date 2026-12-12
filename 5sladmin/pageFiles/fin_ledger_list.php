@@ -151,7 +151,7 @@ $qsBase = http_build_query($queryWithoutPage);
   </style>
 </head>
 
-<body class="bg-body-tertiary theme-cyan p-2">
+<body class="bg-body-tertiary theme-gray p-2">
   <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 no-print">
     <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
   </div>
@@ -160,7 +160,7 @@ $qsBase = http_build_query($queryWithoutPage);
     <!-- 頂部功能切換列 -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
       <div class="d-flex align-items-center gap-2">
-        <h5 class="mb-0 fw-bold"><i class="bi bi-cash-coin text-primary me-2"></i>財會總帳與進出帳結算中心</h5>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-cash-coin me-2"></i>財會總帳與進出帳結算中心</h4>
         <div class="btn-group btn-group-sm ms-2" role="group">
           <a href="fin_ledger_list.php" class="btn btn-primary active"><i class="bi bi-journal-text me-1"></i>進出帳總流水帳</a>
           <a href="fin_invoice_list.php" class="btn btn-outline-primary"><i class="bi bi-receipt-cutoff me-1"></i>電子發票與對帳管理</a>
