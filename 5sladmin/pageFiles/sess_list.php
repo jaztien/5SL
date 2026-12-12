@@ -310,13 +310,13 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
     function doButPrint() {
       $('.buttons-print').click();
     }
-
+    //*************************** *********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //*************************** *********************************//
     $(document).ready(function() {
-      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-      [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
 
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

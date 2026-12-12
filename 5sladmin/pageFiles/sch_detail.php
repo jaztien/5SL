@@ -582,9 +582,6 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
     $(document).ready(function() {
       //--------------------- Suneditor -------------------------------//
       schBrief = suneditorCreate('#sch_msg_body', 'fontbasic', '100%', '120', undefined);
-      //------------------------- Bootstrap 5 Tooltips 初始化 -----------------------------//
-      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-      [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
     
       if (typeof flatpickr !== 'undefined') {
         flatpickr($('.datetime-picker'), {

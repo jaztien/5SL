@@ -563,14 +563,13 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
     <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
     <!--suppress JSUnresolvedReference -->
     <script>
-        ////////////////////////////////////////////////////////////////
-        // ---------------- JAVASCRIPTS 全域調用參數設置 --------------- //
-        ////////////////////////////////////////////////////////////////
+        //***************************** *******************************//
+        //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+        //***************************** *******************************//
 
-        ////////////////////////////////////////////////////////////////
-        // -------------- JAVASCRIPTS FUNCTIONs 全域調用 -------------- //
-        // -------------- 可接收include檔案要求後自定義動作 -------------- //
-        ////////////////////////////////////////////////////////////////
+        //*************************** *********************************//
+        //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+        //*************************** *********************************//
         /** 頂部工具列「新增」按鈕：前往完整排程設定頁 */
         function doReDirect() {
             window.history.back();
@@ -609,10 +608,9 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
             if (offcanvasEl) bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl).toggle();
         }
 
-        ////////////////////////////////////////////////////////////////
-        // ---------------- jQuery FUNCTIONs 區域調用 ---------------- //
-        // ---------------------------------------------------------- //
-        ////////////////////////////////////////////////////////////////
+        //*************************** *********************************//
+        //***************** jQuery FUNCTIONs 區域調用 ******************//
+        //*************************** *********************************//
 
         $(document).ready(function() {
 
@@ -1529,11 +1527,7 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
                 return new Promise(resolve => setTimeout(resolve, ms));
             }
 
-            //---------------------------- 頁面必備基本函式 -------------------------------//
-            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-            [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
-
-                        //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
             $('body').on('keypress click', function() {
 
                 let timerElm = window.parent.$('#timer_on_exhausted');

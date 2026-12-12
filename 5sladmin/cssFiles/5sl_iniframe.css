@@ -575,3 +575,12 @@ html, body {
   color: #adb5bd !important; /* 經典淺灰色，若想更淡可改用 #ced4da */
   opacity: 1 !important;
 }
+
+/* Tool Tips */
+i[data-bs-toggle="tooltip"]{
+  color: #5F6E86;
+  cursor: help;
+}
+i[data-bs-toggle="tooltip"]:hover{
+  color: #236FB7;/*2C333E*/ 
+}

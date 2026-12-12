@@ -293,9 +293,10 @@ $statusMap = array(
       $('.buttons-print').click();
     }
 
+    //*************************** *********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //*************************** *********************************//
     $(document).ready(function() {
-      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-      [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
 
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {

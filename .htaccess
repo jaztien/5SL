@@ -29,5 +29,9 @@
     RewriteRule ^member/cart/?$     5sl_myCart.php [L,QSA]
     RewriteRule ^detail/?$ 5sl_detail.php [L,QSA]
     RewriteRule ^detail/([a-zA-Z0-9_-]+)/([0-9]+)/?$ 5sl_detail.php?t=$1&id=$2 [L,QSA]
+    
+    # 4. 課程輔具專屬乾淨網址（/device/...）
+    RewriteRule ^device/diagnosing-a-rut/?$ assess_diagnosing_a_rut.php [L,QSA]
+
 
 </IfModule>

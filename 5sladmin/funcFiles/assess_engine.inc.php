@@ -9,13 +9,8 @@
 • 自訂超限專屬出口：若希望強制跳出時前往特定安撫題或結算題（而非原本的預設下一題），只需在該題的 next_rules（JSON）中加入 "max_loop_next": "指定題號" 即可。
 
 */
-$rootDir = dirname(__DIR__);
-if (!file_exists($rootDir . '/5sladmin/includeFiles/cli.init.inc.php') && !file_exists($rootDir . '/includeFiles/cli.init.inc.php')) {
-    $rootDir = dirname(__DIR__, 2);
-}
-$frontInit = $rootDir . '/includeFiles/cli.init.inc.php';
-require_once file_exists($frontInit) ? $frontInit : ($rootDir . '/5sladmin/includeFiles/cli.init.inc.php');
-require_once ADMIN_PATH . 'includeFiles/db.inc.php';
+require_once dirname(__DIR__) . '/includeFiles/cli.init.inc.php';
+require_once dirname(__DIR__) . '/includeFiles/db.inc.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -708,7 +703,7 @@ if ($action === 'submit_step') {
         foreach ($ansObj['optionIds'] as $oid) {
             $orderedLetters .= ($letterMap[$oid] ?? $oid);
         }
-
+        /*
         $maxSeq = (int)DB->single("SELECT COALESCE(MAX(step_seq), 0) FROM fsl_assess_answers WHERE sess_id = ?", [$sess['sess_id']]);
         DB->insert('fsl_assess_answers', [
             'sess_id'              => $sess['sess_id'],
@@ -718,6 +713,18 @@ if ($action === 'submit_step') {
             'q_code'               => $qCode,
             'selected_order_str'   => ($orderedLetters !== '') ? $orderedLetters : null,
             'selected_codes_json'  => json_encode($ansObj['optionIds'], JSON_UNESCAPED_UNICODE),
+            'primary_opt_code'     => $primaryId,
+            'next_q_code_resolved' => $nextCode,
+            'is_superseded'        => 0
+        ]);
+        */
+        $maxSeq = (int)DB->single("SELECT COALESCE(MAX(step_seq), 0) FROM fsl_assess_answers WHERE sess_id = ?", [$sess['sess_id']]);
+        DB->insert('fsl_assess_answers', [
+            'sess_id'              => $sess['sess_id'],
+            'step_seq'             => $maxSeq + 1,
+            'action_type'          => ($stepType === 'answer') ? 1 : 2,
+            'q_code'               => $qCode,
+            'selected_codes'       => !empty($ansObj['optionIds']) ? implode(',', $ansObj['optionIds']) : null,
             'primary_opt_code'     => $primaryId,
             'next_q_code_resolved' => $nextCode,
             'is_superseded'        => 0
@@ -887,7 +894,7 @@ if ($action === 'save_action_card') {
         exit;
     }
 
-    $downloadUrl = BASE_URL . 'toolFiles/api_engine.php?action=download_action_card&assess_code=' . rawurlencode($assessCode) . '&sess_uuid=' . rawurlencode($safeUuid) . '&t=' . time();
+    $downloadUrl = BASE_URL . '5sladmin/funcFiles/assess_engine.inc.php?action=download_action_card&assess_code=' . rawurlencode($assessCode) . '&sess_uuid=' . rawurlencode($safeUuid) . '&t=' . time();
 
     echo json_encode([
         'ok'           => true,

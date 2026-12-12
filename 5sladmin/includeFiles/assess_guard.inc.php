@@ -1,8 +1,7 @@
 <?php
 // toolFiles/assess_guard.inc.php - 課程輔具進場權限與使用次數守衛
-$frontInit = dirname(__DIR__) . '/includeFiles/cli.init.inc.php';
-require_once file_exists($frontInit) ? $frontInit : (dirname(__DIR__) . '/5sladmin/includeFiles/cli.init.inc.php');
-require_once ADMIN_PATH . 'includeFiles/db.inc.php';
+require_once __DIR__ . '/cli.init.inc.php';
+require_once __DIR__ . '/db.inc.php';
 
 $mb_id      = (int)($_SESSION['mbID'] ?? $_SESSION['user_id'] ?? 0);
 $assessCode = strtoupper(trim((string)($_GET['assess_code'] ?? $DEFAULT_ASSESS_CODE ?? 'DIAGNOSING_RUT')));

@@ -84,7 +84,7 @@ if (defined('DB')) {
 
 // 4. 針對每個課程整理其專屬輔具（不足 12 項自動補齊預留槽位，確保每門課都有 12 格完整陣列）
 $placeholderStyles = [
-    ['icon' => 'bi-brightness-high-fill', 'accent' => '#F2D990', 'url' => 'toolFiles/Diagnosing_a_Rut/'],
+    ['icon' => 'bi-brightness-high-fill', 'accent' => '#F2D990', 'url' => 'device/diagnosing-a-rut'],
     ['icon' => 'bi-compass-fill',         'accent' => '#90CAF9', 'url' => '#'],
     ['icon' => 'bi-heart-pulse-fill',     'accent' => '#F48FB1', 'url' => '#'],
     ['icon' => 'bi-people-fill',          'accent' => '#CE93D8', 'url' => '#'],
@@ -134,7 +134,7 @@ foreach ($groupedDevicesByCourse as $cid => $dbItems) {
                 ? mb_strimwidth(strip_tags($dbAssess['assess_intro']), 0, 86, '...')
                 : '透過引導式情境探索與深度自我對話，照見內在狀態並開啟下一步向光行動。';
             $tag      = !empty($dbAssess['assess_purpose']) ? $dbAssess['assess_purpose'] : '專屬課程輔具';
-            $url      = ($code === 'DIAGNOSING_RUT' || $i === 0) ? 'toolFiles/Diagnosing_a_Rut/' : '#';
+            $url = ($code === 'DIAGNOSING_RUT' || $i === 0) ? 'device/diagnosing-a-rut' : '#';
 
             // 封面圖：優先讀取 /5sladmin/uploadFiles/asse/asseimg_{id}_thumb.jpg
             $coverUrl  = '';
@@ -154,7 +154,7 @@ foreach ($groupedDevicesByCourse as $cid => $dbItems) {
                 ? '透過五階段情境深度對話，照見內在情緒困局、梳理盲點並點亮下一步向光行動。'
                 : '本課程配套之進階自我覺察與生命藝術練習輔具，將於課程對應單元開放。';
             $tag      = '即將開放';
-            $url      = ($i === 0) ? 'toolFiles/Diagnosing_a_Rut/' : '#';
+            $url      = ($i === 0) ? 'device/diagnosing-a-rut' : '#';
             $coverUrl = '';
         }
 
@@ -174,12 +174,16 @@ foreach ($groupedDevicesByCourse as $cid => $dbItems) {
 
         $launchUrl = $url;
         if ($isUnlocked && $launchUrl !== '#') {
+            if (strpos($launchUrl, 'http') !== 0 && defined('BASE_URL')) {
+                $launchUrl = rtrim(BASE_URL, '/') . '/' . ltrim($launchUrl, '/');
+            }
             $sep = (strpos($launchUrl, '?') !== false) ? '&' : '?';
             $launchUrl .= $sep . 'assess_code=' . rawurlencode($code);
             if ($activeUuid !== '') {
                 $launchUrl .= '&sess_uuid=' . rawurlencode($activeUuid);
             }
         }
+
 
         $slots[] = [
             'slot'          => $i + 1,

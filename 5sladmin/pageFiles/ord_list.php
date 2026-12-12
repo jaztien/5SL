@@ -329,10 +329,10 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
     function doButPrint() {
       $('.buttons-print').click();
     }
-
+    //*************************** *********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //*************************** *********************************//
     $(document).ready(function() {
-      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-      [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
 
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {

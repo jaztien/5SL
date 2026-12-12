@@ -297,9 +297,6 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
     //***************** jQuery FUNCTIONs 區域調用 ******************//
     //*************************** *********************************//
     $(document).ready(function() {
-      //------------------------- [變更14] Bootstrap 5 Tooltips 初始化 -----------------------------//
-      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-      [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
 
       // 動態顯示筆數
       $('#resultCount').html('<?php echo $totalNum > $maxResult ? $totalNum . "筆符合，表列" . $maxResult : $totalNum; ?>');

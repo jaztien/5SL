@@ -1,7 +1,7 @@
 <?php
 $DEFAULT_ASSESS_CODE = 'DIAGNOSING_RUT';
-//require_once dirname(__DIR__) . '/assess_guard.inc.php';
-require_once dirname(__DIR__) . '/assess_guard.inc.php';
+require_once __DIR__ . '/5sladmin/includeFiles/assess_guard.inc.php';
+
 $logotitle = '
         <img src="imageFiles/5slLOGO_W_100x100.png" alt="Fifth Season Life" style="width: 36px; height: 36px; margin-top: -12px; object-fit: contain;">
         <span class="brand-text-en fw-bold">
@@ -1139,8 +1139,8 @@ $logotitle = '
   <script src="5sladmin/scriptFiles/fliptimer/jquery.fliptimer.js" onerror="console.log('fliptimer fallback active')"></script>
 
   <script>
-    const API_URL = 'toolFiles/api_engine.php';
-    const ASSESS_CODE = <?php echo json_encode($assessCode, JSON_UNESCAPED_UNICODE); ?>;
+    const API_URL = '5sladmin/funcFiles/assess_engine.inc.php';
+    const ASSESS_CODE    = <?php echo json_encode($assessCode, JSON_UNESCAPED_UNICODE); ?>;
     const INIT_SESS_UUID = <?php echo json_encode($activeSession['sess_uuid'] ?? '', JSON_UNESCAPED_UNICODE); ?>;
 
     let state = null;

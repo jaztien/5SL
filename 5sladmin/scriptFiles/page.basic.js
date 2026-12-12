@@ -675,3 +675,10 @@ function _js_fn_getStars(stars, asHtml) {
         return '★'.repeat(fullStarsCount) + (hasHalfStar ? '🌓' : '') + '☆'.repeat(emptyStarsCount);
     }
 }
+
+$(document).ready(function() {
+  //------------------------- Bootstrap 5 Tooltips 初始化 -----------------------------//
+  const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+  [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+
+});

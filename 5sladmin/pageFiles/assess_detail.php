@@ -120,8 +120,6 @@ if ($assessID > 0) {
       );
     }
   }
-
-
 }
 
 $catLabels = array(
@@ -197,7 +195,6 @@ $catLabels = array(
     #modalQuestionEdit .modal-footer {
       flex-shrink: 0;
     }
-
   </style>
 </head>
 
@@ -291,12 +288,12 @@ $catLabels = array(
                       <code id="sideAssessCode"><?php echo !empty($res['assess_code']) ? htmlspecialchars($res['assess_code']) : '-'; ?></code>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>情境 / 題目數</b>
-                      <span class="fw-bold text-primary"><?php echo count($stageRows); ?> 情境 / <?php echo count($qRows); ?> 題</span>
+                      <b>情境/題目數</b>
+                      <span class="fw-bold text-primary"><?php echo count($stageRows); ?> 情境/<?php echo count($qRows); ?> 題</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>完成 / 總作答數</b>
-                      <span class="fw-bold text-success"><?php echo number_format($doneSessCnt); ?> / <?php echo number_format(count($sessionRows)); ?></span>
+                      <b>完成/總作答數</b>
+                      <span class="fw-bold text-success"><?php echo number_format($doneSessCnt); ?>/<?php echo number_format(count($sessionRows)); ?></span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>最後更新</b>
@@ -314,26 +311,31 @@ $catLabels = array(
                   <ul class="nav nav-tabs card-header-tabs" role="tablist">
                     <li class="nav-item" role="presentation">
                       <a class="nav-link active" href="#tabMenu1" data-index="1" data-bs-toggle="tab" data-topbut="1" role="tab">
-                        <i class="bi bi-sliders me-1"></i>評測基本設定與流程規則
+                        <i class="bi bi-sliders me-1"></i>基本設定
                       </a>
                     </li>
                     <?php if ($assessID > 0): ?>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu2" data-index="2" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-layers me-1"></i>情境階段與圖音檔 (<?php echo count($stageRows); ?>)
+                          <i class="bi bi-layers me-1"></i>情境階段設定(<?php echo count($stageRows); ?>)
                         </a>
                       </li>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu3" data-index="3" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-list-check me-1"></i>題庫與選項邏輯 (<?php echo count($qRows); ?>)
+                          <i class="bi bi-list-check me-1"></i>題庫與選項(<?php echo count($qRows); ?>)
                         </a>
                       </li>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu4" data-index="4" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-people me-1"></i>受測者作答場次 (<?php echo count($sessionRows); ?>)
+                          <i class="bi bi-people me-1"></i>作答場次(<?php echo count($sessionRows); ?>)
                         </a>
                       </li>
                     <?php endif; ?>
+                    <li class="nav-item" role="presentation">
+                      <a class="nav-link" href="#tabMenu5" data-index="5" data-bs-toggle="tab" data-topbut="0" role="tab">
+                        <i class="bi bi-book-half me-1 text-primary"></i>設定手冊
+                      </a>
+                    </li>
                   </ul>
                 </div>
 
@@ -350,7 +352,7 @@ $catLabels = array(
                               value="<?php echo htmlspecialchars($res['assess_code'] ?? ''); ?>" placeholder="如：DIAGNOSING_RUT">
                           </div>
                           <div class="col-md-5">
-                            <label class="form-label small fw-bold">輔具 / 評測名稱 <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold">輔具/評測名稱 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="assess_title" name="assess_title" required
                               value="<?php echo htmlspecialchars($res['assess_title'] ?? ''); ?>" placeholder="如：心靈探照燈：卡住診斷室">
                           </div>
@@ -386,7 +388,7 @@ $catLabels = array(
                               <?php endforeach; ?>
                             </select>
                           </div>
-                          
+
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">起始題號 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="entry_q_code" required
@@ -520,7 +522,7 @@ $catLabels = array(
                                             </button>
                                           <?php endif; ?>
                                           <button type="button" class="btn btn-outline-primary btn-xs btn-edit-stage" data-stage='<?php echo $stJson; ?>'>
-                                            <i class="bi bi-pencil-square"></i> 編輯 / 上傳媒體
+                                            <i class="bi bi-pencil-square"></i> 編輯/上傳媒體
                                           </button>
                                           <button type="button" class="btn btn-outline-danger btn-xs btn-del-stage" data-sid="<?php echo $sid; ?>" data-title="<?php echo htmlspecialchars($st['stage_title']); ?>">
                                             <i class="bi bi-trash3"></i> 刪除情境
@@ -598,7 +600,7 @@ $catLabels = array(
                                         <?php endforeach; ?>
                                       </div>
                                     <?php else: ?>
-                                      <span class="text-muted" style="font-size: 0.72rem;">（無固定選項 / 動態帶入）</span>
+                                      <span class="text-muted" style="font-size: 0.72rem;">（無固定選項/動態帶入）</span>
                                     <?php endif; ?>
                                   </td>
                                   <td class="text-center">
@@ -656,12 +658,12 @@ $catLabels = array(
                                     $bDate  = !empty($cb['sess_startdate']) ? date('Y/m/d', strtotime($cb['sess_startdate'])) : '';
                                   ?>
                                     <option value="<?php echo (int)$cb['sess_id']; ?>">
-                                      <?php echo htmlspecialchars("{$bTitle} {$bDate} [全員 {$cb['total_students']} 人 / 完課 {$cb['completed_students']} 人]"); ?>
+                                      <?php echo htmlspecialchars("{$bTitle} {$bDate} [全員 {$cb['total_students']} 人/完課 {$cb['completed_students']} 人]"); ?>
                                     </option>
                                   <?php endforeach; ?>
                                 </select>
                               </div>
-                              <div class="col-md-3">
+                              <div class="col-md-4">
                                 <label class="form-label small fw-bold">開通學員範圍</label>
                                 <select class="form-select form-select-sm" id="batchTargetScope">
                                   <option value="all">該梯次全員開通（課程中/結束）</option>
@@ -672,7 +674,7 @@ $catLabels = array(
                                 <label class="form-label small fw-bold">最高使用次數(0=無限次)</label>
                                 <input type="number" class="form-control form-control-sm" id="batchMaxAttempts" min="0" max="999" value="0" required>
                               </div>
-                              <div class="col-md-3 d-grid">
+                              <div class="col-md-2 d-grid">
                                 <button type="submit" class="btn btn-dark text-warning btn-sm fw-bold">
                                   <i class="bi bi-people-fill me-1"></i>一鍵批次開通
                                 </button>
@@ -683,7 +685,7 @@ $catLabels = array(
 
                         <!-- 手動為會員開通輔具授權與最高使用次數 -->
                         <form id="form_grant_assess" class="row g-2 align-items-end p-3 bg-light border rounded-3 mb-4">
-                          <div class="col-md-5">
+                          <div class="col-md-4">
                             <label class="form-label small fw-bold">選擇開通對象會員 <span class="text-danger">*</span></label>
                             <select class="form-select form-select-sm" id="grantMbId" required>
                               <option value="">-- 請選擇有效會員 --</option>
@@ -692,16 +694,19 @@ $catLabels = array(
                               <?php endforeach; ?>
                             </select>
                           </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">最高使用次數 (max_attempts)</label>
-                            <input type="number" class="form-control form-control-sm" id="grantMaxAttempts" min="0" max="999" value="0" required>
-                            <div class="form-text mt-0" style="font-size: 0.68rem;">0 = 無限次</div>
-                          </div>
-                          <div class="col-md-2">
+                          <div class="col-md-4">
                             <div class="form-check mb-1">
                               <input class="form-check-input" type="checkbox" id="grantSendNotify" checked>
                               <label class="form-check-label small fw-bold" for="grantSendNotify">發送會員通知</label>
                             </div>
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label small fw-bold">
+                              <i class="bi bi-question-circle-fill text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="0=無限次 (max_attempts)"></i>
+                              最高使用次數
+                            </label>
+                            <input type="number" class="form-control form-control-sm" id="grantMaxAttempts" min="0" max="999" value="0" required>
+                            <!-- <div class="form-text mt-0" style="font-size: 0.68rem;">0 = 無限次</div> -->
                           </div>
                           <div class="col-md-2 d-grid">
                             <button type="submit" class="btn btn-danger btn-sm fw-bold">
@@ -715,12 +720,12 @@ $catLabels = array(
                             <thead class="table-light text-nowrap">
                               <tr>
                                 <th>場次 ID</th>
-                                <th>受測會員 / 訪客</th>
+                                <th>受測會員/訪客</th>
                                 <th class="text-center">畫面階段</th>
                                 <th>目前停留題號</th>
                                 <th style="width: 155px;">最高使用次數</th>
                                 <th class="text-center">狀態與操作</th>
-                                <th>開始 / 完成時間</th>
+                                <th>開始/完成時間</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -781,10 +786,13 @@ $catLabels = array(
                             </tbody>
                           </table>
                         </div>
-
                       </div>
-
                     <?php endif; ?>
+                    <!-- Tab 5: 參數設定與操作手冊 -->
+                    <div class="tab-pane fade" id="tabMenu5" role="tabpanel">
+                      <?php include(__DIR__ . '/manual_assess.php'); ?>
+                    </div>
+
                   </div>
                 </div>
               </div>
@@ -794,7 +802,7 @@ $catLabels = array(
       </div>
     </main>
   </div>
-  <!-- Modal 1: 新增 / 編輯情境階段與圖音檔上傳 (fsl_assess_stages) -->
+  <!-- Modal 1: 新增/編輯情境階段與圖音檔上傳 (fsl_assess_stages) -->
   <?php if ($assessID > 0): ?>
     <div class="modal fade" id="modalStageEdit" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -853,10 +861,10 @@ $catLabels = array(
 
                 <div class="col-12">
                   <hr class="my-1">
-                  <div class="small fw-bold text-primary"><i class="bi bi-cloud-arrow-up me-1"></i>情境專屬媒體上傳（存為 <code>assestg_{stage_id}_.jpg</code> / <code>_thumb.jpg</code> / <code>_tiny.jpg</code> 與 <code>assestg_{stage_id}_.mp3</code>）</div>
+                  <div class="small fw-bold text-primary"><i class="bi bi-cloud-arrow-up me-1"></i>情境專屬媒體上傳（存為 <code>assestg_{stage_id}_.jpg</code>/<code>_thumb.jpg</code>/<code>_tiny.jpg</code> 與 <code>assestg_{stage_id}_.mp3</code>）</div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold">上傳情境圖片 (JPG / PNG / WebP)</label>
+                  <label class="form-label small fw-bold">上傳情境圖片 (JPG/PNG/WebP)</label>
                   <input type="file" class="form-control form-control-sm" name="stage_img_file" id="stg_img_file" accept="image/jpeg,image/png,image/webp">
                   <div class="form-text" style="font-size: 0.72rem;">上傳後自動產生原圖與 _thumb、_tiny 縮圖</div>
                 </div>
@@ -876,7 +884,7 @@ $catLabels = array(
       </div>
     </div>
 
-    <!-- Modal 2: 新增 / 編輯題目與選項 (fsl_assess_questions & fsl_assess_options) -->
+    <!-- Modal 2: 新增/編輯題目與選項 (fsl_assess_questions & fsl_assess_options) -->
     <div class="modal fade" id="modalQuestionEdit" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -939,14 +947,14 @@ $catLabels = array(
                   <input type="text" class="form-control form-control-sm" name="if_none_next" id="q_if_none_next" placeholder="選填">
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label small fw-bold">儲存變數 (save_as / single)</label>
+                  <label class="form-label small fw-bold">儲存變數 (save_as/single)</label>
                   <div class="input-group input-group-sm">
                     <input type="text" class="form-control" name="save_as" id="q_save_as" placeholder="save_as">
                     <input type="text" class="form-control" name="save_single_as" id="q_save_single_as" placeholder="save_single_as">
                   </div>
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label small fw-bold">行動卡分類 / 允許跳過</label>
+                  <label class="form-label small fw-bold">行動卡分類/允許跳過</label>
                   <div class="input-group input-group-sm">
                     <input type="text" class="form-control" name="action_category" id="q_action_category" placeholder="如：照顧心情">
                     <select class="form-select" name="allow_skip" id="q_allow_skip" style="max-width: 110px;">
@@ -961,7 +969,7 @@ $catLabels = array(
                   <textarea class="form-control form-control-sm" name="intro_template" id="q_intro_template" rows="2" placeholder="支援 {{last_selected_text}}"></textarea>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold">溫和提醒 / 作答狀態聲明</label>
+                  <label class="form-label small fw-bold">溫和提醒/作答狀態聲明</label>
                   <div class="row g-1">
                     <div class="col-6">
                       <textarea class="form-control form-control-sm" name="reminder_text" id="q_reminder_text" rows="2" placeholder="reminder_text"></textarea>
@@ -1077,7 +1085,7 @@ $catLabels = array(
               $validNodes[trim((string)$qr['q_code'])] = true;
             }
 
-            // 檢查主檔 JSON 與題目 JSON 錯誤 / 斷鏈
+            // 檢查主檔 JSON 與題目 JSON 錯誤/斷鏈
             $auditIssues = array();
             $mainJsonFields = array(
               'transition_rules'   => '跨階分流規則 (transition_rules)',
@@ -1202,7 +1210,7 @@ $catLabels = array(
                     'max_loop_attempts' => (int)($qr['max_loop_attempts'] ?? 0),
                     'context_keys'      => json_decode((string)($qr['context_keys'] ?? ''), true),
                     'context_from'      => json_decode((string)($qr['context_from'] ?? ''), true),
-                    'options'           => array_map(function($o) {
+                    'options'           => array_map(function ($o) {
                       return array(
                         'opt_code'    => $o['opt_code'],
                         'opt_letter'  => $o['opt_letter'],
@@ -1231,7 +1239,7 @@ $catLabels = array(
         </div>
       </div>
     </div>
-    
+
   <?php endif; ?>
 
   <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
@@ -1245,6 +1253,13 @@ $catLabels = array(
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
+
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function validateBS5Form($form) {
       if (!$form || $form.length === 0) return true;
       const formEl = $form[0];
@@ -1338,13 +1353,13 @@ $catLabels = array(
     // 動態產生選項列 HTML
     function buildOptionRowHtml(opt) {
       const o = opt || {};
-      const optId     = o.opt_id || 0;
-      const optCode   = (o.opt_code || '').replace(/"/g, '&quot;');
+      const optId = o.opt_id || 0;
+      const optCode = (o.opt_code || '').replace(/"/g, '&quot;');
       const optLetter = (o.opt_letter || '').replace(/"/g, '&quot;');
-      const optText   = (o.opt_text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const nextCode  = (o.next_q_code || '').replace(/"/g, '&quot;');
+      const optText = (o.opt_text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const nextCode = (o.next_q_code || '').replace(/"/g, '&quot;');
       const condRules = (o.cond_rules || '').replace(/"/g, '&quot;');
-      const optSort   = (o.opt_sort !== undefined) ? o.opt_sort : 10;
+      const optSort = (o.opt_sort !== undefined) ? o.opt_sort : 10;
       const optStatus = (o.opt_status !== undefined) ? parseInt(o.opt_status, 10) : 1;
 
       return `
@@ -1382,8 +1397,11 @@ $catLabels = array(
         </tr>
       `;
     }
-
+    //*************************** *********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //*************************** *********************************//
     $(document).ready(function() {
+
       if ($('#dataTable_assessq').length) datatableCreate('dataTable_assessq');
       if ($('#dataTable_assesssess').length) datatableCreate('dataTable_assesssess');
 
@@ -1578,7 +1596,7 @@ $catLabels = array(
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalQuestionEdit')).show();
       });
 
-      // 動態新增 / 移除選項列
+      // 動態新增/移除選項列
       $('#btnAddOptRow').on('click', function() {
         const cnt = $('#optRowsTbody tr').length;
         const nextLetter = String.fromCharCode(65 + (cnt % 26));
@@ -1670,7 +1688,7 @@ $catLabels = array(
       $('#form_batch_grant_course').on('submit', function(e) {
         e.preventDefault();
         const sessId = $('#batchSessId').val();
-        const scope  = $('#batchTargetScope').val();
+        const scope = $('#batchTargetScope').val();
         const maxAtt = parseInt($('#batchMaxAttempts').val(), 10);
 
         if (!sessId) {
@@ -1692,9 +1710,9 @@ $catLabels = array(
           if (data['RTN'] == 1) location.reload(true);
         }, 'json');
       });
-      // 撤銷 / 鎖定特定學員的輔具使用權限
+      // 撤銷/鎖定特定學員的輔具使用權限
       $(document).on('click', '.btn-revoke-assess', function() {
-        const sid  = $(this).data('sid');
+        const sid = $(this).data('sid');
         const mbId = $(this).data('mbid');
         if (!confirm(`確定要撤銷會員 #${mbId} 的此項輔具使用權限嗎？（撤銷後前台卡片將立即恢復為未解鎖狀態）`)) return;
 

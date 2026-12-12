@@ -859,11 +859,17 @@ foreach ($secretConstKeys as $sk) {
       }
       //電子郵件啟用開關未勾選時的 '0' 預設值
       if (!$("#mail_noti_enable").is(':checked')) {
-        datA.push({ name: 'mail_noti_enable', value: '0' });
+        datA.push({
+          name: 'mail_noti_enable',
+          value: '0'
+        });
       }
       //電子發票啟用開關未勾選時的 '0' 預設值
       if (!$("#inv_enable").is(':checked')) {
-        datA.push({ name: 'inv_enable', value: '0' });
+        datA.push({
+          name: 'inv_enable',
+          value: '0'
+        });
       }
 
       if (!$("#slp_test").is(':checked')) {
@@ -901,13 +907,10 @@ foreach ($secretConstKeys as $sk) {
       });
     }
 
-    ////////////////////////////////////////////////////////////////
-    // ---------------- jQuery FUNCTIONs 區域調用 ---------------- //
-    ////////////////////////////////////////////////////////////////
+    //*************************** *********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //*************************** *********************************//
     $(document).ready(function() {
-      // 初始化 Bootstrap 5 Tooltips
-      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-      [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
 
       //* iFrame 頁面中安全滯留倒數功能 scripts
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
@@ -948,7 +951,7 @@ foreach ($secretConstKeys as $sk) {
         });
       });
       //---------------- Google & LINE API Check ----------------
-      $("#btnOAuthPing").on('click', function() {//func_google_ping
+      $("#btnOAuthPing").on('click', function() { //func_google_ping
         const $btn = $(this);
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
         $.post('../funcFiles/sys_act_func.php', {
@@ -969,7 +972,7 @@ foreach ($secretConstKeys as $sk) {
         });
       });
 
-      $("#btnLinePing").on('click', function() {//func_google_ping
+      $("#btnLinePing").on('click', function() { //func_google_ping
         const $btn = $(this);
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
         $.post('../funcFiles/sys_act_func.php', {
@@ -989,7 +992,7 @@ foreach ($secretConstKeys as $sk) {
       });
 
 
-      $("#btnGooglePing").on('click', function() {//func_google_ping
+      $("#btnGooglePing").on('click', function() { //func_google_ping
         const $btn = $(this);
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>測試中...');
         $.post('../funcFiles/sys_act_func.php', {
@@ -1006,13 +1009,6 @@ foreach ($secretConstKeys as $sk) {
           sendNotify('error', '無法連線至伺服器執行 Google 測試！');
         });
       });
-
-
-
-
-
-
-
 
 
       //自動把 smtp_pass、zoom_clientsecret、inv_auth、qpay_hash* 等機密欄位轉成密碼遮罩並附上「👁️ 顯示/隱藏」按鈕
@@ -1040,7 +1036,7 @@ foreach ($secretConstKeys as $sk) {
           $inp.after($btn);
         }
       });
-            // 維修模式預覽網址即時同步與一鍵複製
+      // 維修模式預覽網址即時同步與一鍵複製
       function syncMaintPreviewUrl() {
         const isMaint = parseInt($('#sys_serverstatus').val(), 10) >= 2;
         const key = ($('#sys_maintkey').val() || '').trim();
@@ -1055,9 +1051,6 @@ foreach ($secretConstKeys as $sk) {
         const url = $('#maintPreviewUrlInput').val();
         navigator.clipboard.writeText(url).then(() => sendNotify('success', '已複製維修人員通行網址！'));
       });
-
-
-
 
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
