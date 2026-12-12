@@ -143,34 +143,40 @@ function collectNamedVars(array $qMap, array $answers): array {
         $exclOpts = $q['exclusive_options'] ?? [];
         $subIds   = array_values(array_filter($optIds, fn($id) => !in_array($id, $exclOpts, true)));
 
-        // 1. save_as：儲存完整選項代碼陣列
         if (!empty($q['save_as'])) {
             $vars[$q['save_as']] = $optIds;
         }
 
-        // 2. save_single_as：若有指定主選項 (primaryOptionId) 優先取用；否則當實質選項僅 1 項時自動存入
-        if (!empty($q['save_single_as'])) {
-            if (!empty($ans['primaryOptionId'])) {
-                $vars[$q['save_single_as']] = $ans['primaryOptionId'];
-            } elseif (count($subIds) === 1) {
-                $vars[$q['save_single_as']] = $subIds[0];
-            } elseif (count($optIds) === 1 && empty($exclOpts)) {
-                $vars[$q['save_single_as']] = $optIds[0];
+        // 決定本題的單一代表選項（優先取 primaryOptionId，其次取唯一實質選項）
+        $singleVal = null;
+        if (!empty($ans['primaryOptionId'])) {
+            $singleVal = $ans['primaryOptionId'];
+        } elseif (count($subIds) === 1) {
+            $singleVal = $subIds[0];
+        } elseif (count($optIds) === 1 && empty($exclOpts)) {
+            $singleVal = $optIds[0];
+        }
+
+        if ($singleVal !== null) {
+            if (!empty($q['save_single_as'])) {
+                $vars[$q['save_single_as']] = $singleVal;
             }
+            // 自動記錄每題單一代表選項，供跨階分流規則比對
+            $vars['_single_' . $code] = $singleVal;
         }
     }
     return $vars;
 }
 
 /**
- * 【通用化核心】解析跨階分流虛擬節點（如 L3-ENTRY 或任意定義於 transition_rules 的節點名稱）
+ * 【通用化核心】解析跨階分流虛擬節點（支援 "Q_CODE -> NODE" 與變數條件比對）
  */
 function resolveTransitionNode(string $node, array $qMap, array $answers, array $transitionRules, string $completeNode): ?string {
     if ($node === $completeNode || isset($qMap[$node])) {
         return $node;
     }
 
-    // 尋找 transition_rules 中符合該虛擬節點的規則（支援 "Q_CODE -> NODE" 或直接以 "NODE" 為鍵名）
+    // 1. 尋找 transition_rules 中符合該虛擬節點的規則
     $matchedRule = null;
     if (isset($transitionRules[$node])) {
         $matchedRule = $transitionRules[$node];
@@ -184,34 +190,65 @@ function resolveTransitionNode(string $node, array $qMap, array $answers, array 
     }
 
     if ($matchedRule === null) {
-        return $node;
+        return null;
     }
     if (is_string($matchedRule)) {
         return $matchedRule;
     }
 
-    // 若規則為物件陣列（如 {"primary_behavior:A01": "L3-A01", "varName:optCode": "NEXT-Q"}）
     if (is_array($matchedRule)) {
         $namedVars = collectNamedVars($qMap, $answers);
+
+        // 2. 優先比對明確指定的變數條件（如 "primary_behavior:A01": "L3-R01"）
         foreach ($matchedRule as $condExpr => $targetQ) {
             if (strpos((string)$condExpr, ':') !== false) {
-                [$varKey, $expectedOpt] = explode(':', (string)$condExpr, 2);
-                $actualVal = $namedVars[trim($varKey)] ?? null;
-                if (is_array($actualVal) && in_array(trim($expectedOpt), $actualVal, true)) {
-                    return $targetQ;
+                [$vKey, $expectedOpt] = explode(':', (string)$condExpr, 2);
+                $vKey        = trim($vKey);
+                $expectedOpt = trim($expectedOpt);
+                $actualVal   = $namedVars[$vKey] ?? null;
+                $destStr     = is_array($targetQ) ? ($targetQ['next'] ?? $targetQ['target'] ?? '') : (string)$targetQ;
+
+                if (is_array($actualVal) && in_array($expectedOpt, $actualVal, true) && $destStr !== '') {
+                    return $destStr;
                 }
-                if ((string)$actualVal === trim($expectedOpt)) {
-                    return $targetQ;
+                if (!is_array($actualVal) && (string)$actualVal === $expectedOpt && $destStr !== '') {
+                    return $destStr;
                 }
             }
         }
+
+        // 3. 自動比對上游題目選出的單一代表選項代碼（如 A01~A07）
+        foreach ($matchedRule as $condExpr => $targetQ) {
+            if (strpos((string)$condExpr, ':') !== false) {
+                [, $expectedOpt] = explode(':', (string)$condExpr, 2);
+                $expectedOpt = trim($expectedOpt);
+                $destStr     = is_array($targetQ) ? ($targetQ['next'] ?? $targetQ['target'] ?? '') : (string)$targetQ;
+                foreach ($namedVars as $k => $v) {
+                    if (strpos((string)$k, '_single_') === 0 && !is_array($v) && (string)$v === $expectedOpt && $destStr !== '') {
+                        return $destStr;
+                    }
+                }
+            }
+        }
+
+        // 4. 安全兜底處理（徹底避免 Array to string conversion）
         if (!empty($matchedRule['default'])) {
-            return $matchedRule['default'];
+            $def = $matchedRule['default'];
+            return is_array($def) ? ($def['next'] ?? $def['target'] ?? null) : (string)$def;
+        }
+        $lastTarget = end($matchedRule);
+        if (is_string($lastTarget) && $lastTarget !== '') {
+            return $lastTarget;
+        }
+        if (is_array($lastTarget)) {
+            return $lastTarget['next'] ?? $lastTarget['target'] ?? null;
         }
     }
 
     return null;
 }
+
+
 /**
  * 【迴圈防呆核心】計算題號在當前有效路徑中的出現次數，若達 max_loop_attempts 上限則回傳強制跳出目標題號
  */
@@ -489,6 +526,7 @@ function buildPayload(array $sess, array $assess, array $stages, array $qMap, ar
 
     return [
         'ok'          => true,
+        'sess_id'     => (int)$sess['sess_id'],
         'sess_uuid'   => $sess['sess_uuid'],
         'mode'        => $sess['current_mode'],
         'stage_idx'   => (int)$sess['current_stage_idx'],
@@ -626,90 +664,102 @@ if ($action === 'set_mode') {
 }
 
 if ($action === 'submit_step') {
-    $stepType  = trim((string)($_POST['step_type'] ?? 'answer')); // answer | skip | opp_skip
-    $qCode     = trim((string)($_POST['q_code'] ?? ''));
-    $optIds    = $_POST['option_ids'] ?? [];
-    if (!is_array($optIds)) $optIds = [];
-    $primaryId = trim((string)($_POST['primary_option_id'] ?? '')) ?: null;
+    try {
+        $stepType  = trim((string)($_POST['step_type'] ?? 'answer'));
+        $qCode     = trim((string)($_POST['q_code'] ?? ''));
+        $optIds    = $_POST['option_ids'] ?? [];
+        if (!is_array($optIds)) $optIds = [];
+        $primaryId = trim((string)($_POST['primary_option_id'] ?? '')) ?: null;
 
-    if (!isset($qMap[$qCode])) {
-        echo json_encode(['ok' => false, 'msg' => '題號不存在'], JSON_UNESCAPED_UNICODE);
+        if (!isset($qMap[$qCode])) {
+            echo json_encode(['ok' => false, 'msg' => '題號不存在：' . $qCode], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $q       = $qMap[$qCode];
+        $path    = json_decode((string)$sess['path_json'], true) ?: [$assess['entry_q_code']];
+        $answers = json_decode((string)$sess['answers_json'], true) ?: [];
+
+        if ($stepType === 'opp_skip') {
+            $ansObj   = ['optionIds' => [], 'skipped' => true];
+            $nextCode = $systemControls['opponentPerspectiveSkip']['next'] ?? $assess['complete_node'];
+        } elseif ($stepType === 'skip') {
+            $ansObj   = ['optionIds' => [], 'skipped' => true];
+            $nextCode = resolveNext($qMap, $qCode, $ansObj, $answers, $transitionRules, $conditionalRules, $assess['complete_node'], $path);
+        } else {
+            $ansObj   = ['optionIds' => array_values($optIds), 'primaryOptionId' => $primaryId];
+            $nextCode = resolveNext($qMap, $qCode, $ansObj, $answers, $transitionRules, $conditionalRules, $assess['complete_node'], $path);
+        }
+
+        if (!$nextCode || ($nextCode !== $assess['complete_node'] && !isset($qMap[$nextCode]))) {
+            echo json_encode([
+                'ok'  => false,
+                'msg' => '跨階分流目標題號無效（解析結果：' . ($nextCode ?: '空值') . '），請檢查 transition_rules 設定'
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $visOpts   = getVisibleOptions($qMap, $q, $answers);
+        $letterMap = [];
+        foreach ($visOpts as $vo) {
+            $letterMap[$vo['opt_code']] = $vo['opt_letter'];
+        }
+        $orderedLetters = '';
+        foreach ($ansObj['optionIds'] as $oid) {
+            $orderedLetters .= ($letterMap[$oid] ?? $oid);
+        }
+
+        $maxSeq = (int)DB->single("SELECT COALESCE(MAX(step_seq), 0) FROM fsl_assess_answers WHERE sess_id = ?", [$sess['sess_id']]);
+        DB->insert('fsl_assess_answers', [
+            'sess_id'              => $sess['sess_id'],
+            'step_seq'             => $maxSeq + 1,
+            'action_type'          => ($stepType === 'answer') ? 'answer' : 'skip',
+            'stage_code'           => $q['stage_code'],
+            'q_code'               => $qCode,
+            'selected_order_str'   => ($orderedLetters !== '') ? $orderedLetters : null,
+            'selected_codes_json'  => json_encode($ansObj['optionIds'], JSON_UNESCAPED_UNICODE),
+            'primary_opt_code'     => $primaryId,
+            'next_q_code_resolved' => $nextCode,
+            'is_superseded'        => 0
+        ]);
+
+        $answers[$qCode] = $ansObj;
+
+        if ($nextCode === $assess['complete_node']) {
+            DB->update('fsl_assess_sessions', [
+                'current_mode' => 'complete',
+                'answers_json' => json_encode($answers, JSON_UNESCAPED_UNICODE),
+                'sess_status'  => 2,
+                'completed_at' => date('Y-m-d H:i:s')
+            ], ['sess_id' => $sess['sess_id']]);
+        } else {
+            $nextQ       = $qMap[$nextCode];
+            $curStageIdx = (int)$q['stage_index'];
+            $nxtStageIdx = (int)$nextQ['stage_index'];
+            $path[]      = $nextCode;
+            $nextMode    = ($nxtStageIdx > $curStageIdx) ? 'stage-intro' : 'explore';
+
+            DB->update('fsl_assess_sessions', [
+                'current_mode'      => $nextMode,
+                'current_stage_idx' => $nxtStageIdx,
+                'current_q_code'    => $nextCode,
+                'path_json'         => json_encode($path, JSON_UNESCAPED_UNICODE),
+                'answers_json'      => json_encode($answers, JSON_UNESCAPED_UNICODE)
+            ], ['sess_id' => $sess['sess_id']]);
+        }
+
+        $sess = DB->row("SELECT * FROM fsl_assess_sessions WHERE sess_id = ?", [$sess['sess_id']]);
+        echo json_encode(buildPayload($sess, $assess, $stages, $qMap, $systemControls), JSON_UNESCAPED_UNICODE);
+        exit;
+    } catch (\Throwable $e) {
+        echo json_encode([
+            'ok'  => false,
+            'msg' => '系統執行異常 (Line ' . $e->getLine() . ')：' . $e->getMessage()
+        ], JSON_UNESCAPED_UNICODE);
         exit;
     }
-
-    $q       = $qMap[$qCode];
-    $path    = json_decode((string)$sess['path_json'], true) ?: [$assess['entry_q_code']];
-    $answers = json_decode((string)$sess['answers_json'], true) ?: [];
-
-    if ($stepType === 'opp_skip') {
-        $ansObj   = ['optionIds' => [], 'skipped' => true];
-        $nextCode = $systemControls['opponentPerspectiveSkip']['next'] ?? $assess['complete_node'];
-    } elseif ($stepType === 'skip') {
-        $ansObj   = ['optionIds' => [], 'skipped' => true];
-        $nextCode = resolveNext($qMap, $qCode, $ansObj, $answers, $transitionRules, $conditionalRules, $assess['complete_node'], $path);
-    } else {
-        $ansObj   = ['optionIds' => array_values($optIds), 'primaryOptionId' => $primaryId];
-        $nextCode = resolveNext($qMap, $qCode, $ansObj, $answers, $transitionRules, $conditionalRules, $assess['complete_node'], $path);
-    }
-
-    if (!$nextCode) {
-        echo json_encode(['ok' => false, 'msg' => '此分支尚未定義下一題路徑'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    $visOpts   = getVisibleOptions($qMap, $q, $answers);
-    $letterMap = [];
-    foreach ($visOpts as $vo) {
-        $letterMap[$vo['opt_code']] = $vo['opt_letter'];
-    }
-    $orderedLetters = '';
-    foreach ($ansObj['optionIds'] as $oid) {
-        $orderedLetters .= ($letterMap[$oid] ?? $oid);
-    }
-
-    $maxSeq = (int)DB->single("SELECT COALESCE(MAX(step_seq), 0) FROM fsl_assess_answers WHERE sess_id = ?", [$sess['sess_id']]);
-    DB->insert('fsl_assess_answers', [
-        'sess_id'              => $sess['sess_id'],
-        'step_seq'             => $maxSeq + 1,
-        'action_type'          => ($stepType === 'answer') ? 'answer' : 'skip',
-        'stage_code'           => $q['stage_code'],
-        'q_code'               => $qCode,
-        'selected_order_str'   => ($orderedLetters !== '') ? $orderedLetters : null,
-        'selected_codes_json'  => json_encode($ansObj['optionIds'], JSON_UNESCAPED_UNICODE),
-        'primary_opt_code'     => $primaryId,
-        'next_q_code_resolved' => $nextCode,
-        'is_superseded'        => 0
-    ]);
-
-    $answers[$qCode] = $ansObj;
-
-    if ($nextCode === $assess['complete_node']) {
-        DB->update('fsl_assess_sessions', [
-            'current_mode' => 'complete',
-            'answers_json' => json_encode($answers, JSON_UNESCAPED_UNICODE),
-            'sess_status'  => 2,
-            'completed_at' => date('Y-m-d H:i:s')
-        ], ['sess_id' => $sess['sess_id']]);
-    } else {
-        $nextQ       = $qMap[$nextCode];
-        $curStageIdx = (int)$q['stage_index'];
-        $nxtStageIdx = (int)$nextQ['stage_index'];
-        $path[]      = $nextCode;
-        $nextMode    = ($nxtStageIdx > $curStageIdx) ? 'stage-intro' : 'explore';
-
-        DB->update('fsl_assess_sessions', [
-            'current_mode'      => $nextMode,
-            'current_stage_idx' => $nxtStageIdx,
-            'current_q_code'    => $nextCode,
-            'path_json'         => json_encode($path, JSON_UNESCAPED_UNICODE),
-            'answers_json'      => json_encode($answers, JSON_UNESCAPED_UNICODE)
-        ], ['sess_id' => $sess['sess_id']]);
-    }
-
-    $sess = DB->row("SELECT * FROM fsl_assess_sessions WHERE sess_id = ?", [$sess['sess_id']]);
-    echo json_encode(buildPayload($sess, $assess, $stages, $qMap, $systemControls), JSON_UNESCAPED_UNICODE);
-    exit;
 }
+
 
 if ($action === 'rewind') {
     $targetQ = trim((string)($_POST['target_q_code'] ?? ''));
@@ -804,5 +854,78 @@ if ($action === 'restart') {
     echo json_encode(buildPayload($sess, $assess, $stages, $qMap, $systemControls), JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+if ($action === 'save_action_card') {
+    $imgData = trim((string)($_POST['image_base64'] ?? ''));
+    if ($imgData === '' || strpos($imgData, 'data:image/jpeg;base64,') !== 0) {
+        echo json_encode(['ok' => false, 'msg' => '無效的 JPEG 卡片圖檔資料'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // 還原傳輸過程中可能被轉為空格的 '+' 號，再進行嚴格 Base64 解碼
+    $rawBase64 = str_replace(' ', '+', substr($imgData, strlen('data:image/jpeg;base64,')));
+    $binData   = base64_decode($rawBase64, true);
+
+    // 驗證解碼後的二進位開頭確實為標準 JPEG 檔頭 (\xFF\xD8\xFF)
+    if ($binData === false || strncmp($binData, "\xFF\xD8\xFF", 3) !== 0) {
+        echo json_encode(['ok' => false, 'msg' => 'JPEG 圖檔編碼驗證失敗'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $uploadDir = ADMIN_PATH . 'uploadFiles/asse/';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0755, true);
+    }
+
+    $sid      = (int)$sess['sess_id'];
+    $safeUuid = preg_replace('/[^a-zA-Z0-9\-]/', '', (string)$sess['sess_uuid']);
+    $fileName = "assecard_{$assessId}_{$sid}_{$safeUuid}_.jpg";
+    $diskPath = $uploadDir . $fileName;
+
+    if (file_put_contents($diskPath, $binData) === false) {
+        echo json_encode(['ok' => false, 'msg' => '無法寫入圖檔至伺服器目錄，請檢查權限'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $downloadUrl = BASE_URL . 'toolFiles/api_engine.php?action=download_action_card&assess_code=' . rawurlencode($assessCode) . '&sess_uuid=' . rawurlencode($safeUuid) . '&t=' . time();
+
+    echo json_encode([
+        'ok'           => true,
+        'file_name'    => "我的向光小行動卡_{$sid}.jpg",
+        'download_url' => $downloadUrl
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'download_action_card') {
+    $uploadDir = ADMIN_PATH . 'uploadFiles/asse/';
+    $sid       = (int)$sess['sess_id'];
+    $safeUuid  = preg_replace('/[^a-zA-Z0-9\-]/', '', (string)$sess['sess_uuid']);
+    $diskPath  = $uploadDir . "assecard_{$assessId}_{$sid}_{$safeUuid}_.jpg";
+
+    if (!file_exists($diskPath) || filesize($diskPath) < 100) {
+        header('HTTP/1.1 404 Not Found');
+        echo '找不到對應的行動卡圖檔';
+        exit;
+    }
+
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    if (function_exists('header_remove')) {
+        header_remove();
+    }
+
+    $downloadName = "我的向光小行動卡_{$sid}.jpg";
+
+    header('Content-Type: image/jpeg');
+    header('Content-Transfer-Encoding: binary');
+    header('Content-Disposition: attachment; filename="action_card_' . $sid . '.jpg"; filename*=UTF-8\'\'' . rawurlencode($downloadName));
+    header('Content-Length: ' . filesize($diskPath));
+    header('Cache-Control: private, no-store, no-cache, must-revalidate');
+    readfile($diskPath);
+    exit;
+}
+
 
 echo json_encode(['ok' => false, 'msg' => '未知的操作指令'], JSON_UNESCAPED_UNICODE);
