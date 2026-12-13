@@ -4,7 +4,7 @@ require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
 // 定義本頁面代碼（對應左側樹狀導航列與頂部操作面板）
 define('PAGE_MARK', 'PG_ASSESS');
-define('PAGE_ITEM', 'ITEM_ACT');
+define('PAGE_ITEM', 'ITEM_COURSE');
 define('PAGE_TOPAUTH', true);
 define('FORMEDIT_TOPAUTH', true);
 define('bkRedir', 1);
@@ -198,7 +198,7 @@ $catLabels = array(
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+  
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -212,11 +212,11 @@ $catLabels = array(
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> 設定評測主視覺圖文音檔、情境階段 (Stage)、題庫選項與跳題分流邏輯</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
-                <li class="breadcrumb-item">互動活動管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('assess_list.php');">評測與課程輔具管理</li>
+                <li class="breadcrumb-item">課程管理系統</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('assess_list.php');">課程輔具評測管理</li>
                 <li class="breadcrumb-item active"><?php echo !empty($assessID) ? "評測專案詳情" : "新增評測"; ?></li>
               </ol>
             </div>
@@ -1772,7 +1772,13 @@ $catLabels = array(
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });
-      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

@@ -118,7 +118,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -132,8 +132,8 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 mb-n2"><i class="bi bi-arrow-return-right"></i> 會員帳號身份、點數調帳、修課與訂單全覽</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">會員管理系統</li>
                 <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('mb_list.php');">會員資料列表</li>
@@ -222,24 +222,28 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                     <?php if ($mbID > 0): ?>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu2" data-index="2" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-coin me-1"></i>PTS 點數調帳<!--  (<?php //echo number_format((int)($res['mb_points'] ?? 0)); ?>) -->
+                          <i class="bi bi-coin me-1"></i>PTS 點數調帳<!--  (<?php //echo number_format((int)($res['mb_points'] ?? 0)); 
+                                                                        ?>) -->
                         </a>
                       </li>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu3" data-index="3" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-journal-bookmark me-1"></i>修課紀錄<!--  (<?php //echo count($enrollRows); ?>) -->
+                          <i class="bi bi-journal-bookmark me-1"></i>修課紀錄<!--  (<?php //echo count($enrollRows); 
+                                                                                ?>) -->
                         </a>
                       </li>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu4" data-index="4" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-bag-check me-1"></i>訂單與優惠券<!--  (<?php //echo count($orderRows); ?>) -->
+                          <i class="bi bi-bag-check me-1"></i>訂單與優惠券<!--  (<?php //echo count($orderRows); 
+                                                                            ?>) -->
                         </a>
                       </li>
                       <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tabMenu5" data-index="5" data-bs-toggle="tab" data-topbut="0" role="tab">
-                          <i class="bi bi-clock-history me-1"></i>操作紀錄<!--  (<?php //echo count($opLogRows); ?>) -->
+                          <i class="bi bi-clock-history me-1"></i>操作紀錄<!--  (<?php //echo count($opLogRows); 
+                                                                              ?>) -->
                         </a>
-                      </li>                      
+                      </li>
                     <?php endif; ?>
                   </ul>
                 </div>
@@ -719,7 +723,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                           </tbody>
                         </table>
                       </div>
-                    </div>                    
+                    </div>
                   </div>
                 </div>
               </div>
@@ -917,13 +921,19 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
         }
       });
 
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

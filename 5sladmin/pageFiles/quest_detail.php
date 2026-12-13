@@ -86,7 +86,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -100,11 +100,11 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> 設定會員等級任務群、系統識別碼、目標門檻、關聯禮品包與人工補發進度</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動行銷管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('quest_list.php');">每日與成長任務系統</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('quest_list.php');">成長任務項目列表</li>
                 <li class="breadcrumb-item active"><?php echo !empty($questID) ? "任務詳情編輯" : "新增任務"; ?></li>
               </ol>
             </div>
@@ -597,6 +597,12 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

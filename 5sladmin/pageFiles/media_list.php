@@ -243,7 +243,7 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -252,15 +252,15 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
           <div class="row mb-2 align-items-center">
             <div class="col-sm-6">
               <h4 class="m-0">
-                系統檔案庫與活動花絮總管
+                系統檔案總管
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> File Manager</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">系統設定管理</li>
-                <li class="breadcrumb-item active">系統檔案庫管理</li>
+                <li class="breadcrumb-item active">系統檔案總管</li>
               </ol>
             </div>
           </div>
@@ -325,7 +325,7 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                     <div class="progress mb-1" style="height: 6px;">
                       <div class="progress-bar bg-primary" style="width: <?php echo $usedPct; ?>%;"></div>
                     </div>
-                    <div class="text-muted" style="font-size: 0.72rem;">已使用 <?php echo $usedLabel; ?> / 5.0 GB</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">已使用 <?php echo $usedLabel; ?>/5.0 GB</div>
                   </div>
                 </div>
               </div>
@@ -394,12 +394,12 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                         <div class="col fm-item-node" data-search="<?php echo htmlspecialchars($searchStr); ?>">
                           <div class="fm-file-card <?php echo ($sta === 0) ? 'opacity-50' : ''; ?>" onclick="window.location.href='media_detail.php?currID=<?php echo $mid; ?>';">
                             <div class="fm-thumb-box">
-                              <?php if ($mType === 1 && $url !== '')://圖檔
+                              <?php if ($mType === 1 && $url !== ''): //圖檔
                                 $imgSrc = (strpos($url, 'http') === 0) ? $url : ('../uploadFiles/' . ltrim($url, '/'));
                               ?>
                                 <span class="fm-type-pill bg-primary text-white"><i class="bi bi-image me-1"></i>圖檔</span>
                                 <img src="<?php echo htmlspecialchars($imgSrc); ?>" loading="lazy" alt="<?php echo htmlspecialchars($title); ?>">
-                              <?php elseif ($mType === 2)://Youtube影片連結
+                              <?php elseif ($mType === 2): //Youtube影片連結
                                 preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i', $url, $ytM);
                                 $ytId = $ytM[1] ?? '';
                               ?>
@@ -410,13 +410,15 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                                   <i class="bi bi-youtube fs-1 text-danger"></i>
                                 <?php endif; ?>
                                 <div class="fm-yt-play"><i class="bi bi-play-fill"></i></div>
-                              <?php elseif ($mType === 3)://聲音檔案 ?>
+                              <?php elseif ($mType === 3): //聲音檔案 
+                              ?>
                                 <span class="fm-type-pill bg-info text-dark"><i class="bi bi-music-note-beamed me-1"></i>音訊</span>
                                 <div class="text-center text-info">
                                   <i class="bi bi-soundwave fs-1 d-block"></i>
                                   <span class="badge bg-white text-dark border mt-1"><?php echo strtoupper(htmlspecialchars($row['med_ext'] ?: 'MP3')); ?></span>
                                 </div>
-                              <?php else://其他文件 ?>
+                              <?php else: //其他文件 
+                              ?>
                                 <span class="fm-type-pill bg-warning text-dark"><i class="bi bi-file-earmark-text me-1"></i>文件</span>
                                 <div class="text-center text-warning-emphasis">
                                   <i class="bi bi-file-earmark-pdf-fill fs-1 d-block"></i>
@@ -588,13 +590,19 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
         }
       });
 
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

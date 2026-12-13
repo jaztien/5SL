@@ -134,7 +134,7 @@ $statusMap = array(
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+  
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -147,8 +147,8 @@ $statusMap = array(
                 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="以預約報名學員為核心，統籌追蹤支付發票、課前通訊、修課進度、完課結業與課後關懷服務"></i>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">課程管理系統</li>
                 <li class="breadcrumb-item active">講座與課程報名紀錄</li>
@@ -386,7 +386,13 @@ $statusMap = array(
         }
       });
 
-      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

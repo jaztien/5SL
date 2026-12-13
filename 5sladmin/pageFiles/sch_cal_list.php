@@ -280,7 +280,7 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
 </head>
 
 <body class="bg-body-tertiary theme-gray p-1">
-    <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
     <div class="app-wrapper">
         <main class="app-main">
 
@@ -1533,7 +1533,13 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
                 let timerElm = window.parent.$('#timer_on_exhausted');
                 if (timerElm.length) timerElm.backward_timer('reset');
             });
-
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
             if (window.parent && typeof window.parent.treeviewCheck === 'function') {
                 window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
             }

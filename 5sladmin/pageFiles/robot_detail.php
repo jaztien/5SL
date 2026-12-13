@@ -51,7 +51,7 @@ if (empty($repliesArr)) {
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -65,12 +65,12 @@ if (empty($repliesArr)) {
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> 設定關鍵字觸發條件，並建立多組不同口吻與語氣的應答內容依權重隨機回覆</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
-                <li class="breadcrumb-item"><a href="msg_list.php">雙向訊息列表</a></li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('robot_list.php');">自動應答知識庫</li>
-                <li class="breadcrumb-item active"><?php echo ($robID > 0) ? '編輯規則' : '新增規則'; ?></li>
+                <li class="breadcrumb-item">訊息與分析管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('robot_list.php');">自動應答分析管理</li>
+                <li class="breadcrumb-item active"><?php echo ($robID > 0) ? '編輯應答規則' : '新增應答規則'; ?></li>
               </ol>
             </div>
           </div>
@@ -439,6 +439,12 @@ if (empty($repliesArr)) {
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

@@ -121,9 +121,7 @@ $qsBase = http_build_query($queryWithoutPage);
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-    <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
-        <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
-    </div>
+
 
     <div class="container-fluid py-2">
         <!-- 頂部標題與操作列 -->
@@ -248,80 +246,80 @@ $qsBase = http_build_query($queryWithoutPage);
                         </tr>
                     </thead>
                     <tbody>
-                            <?php foreach ($rows as $r):
-                                $tid     = (int)$r['tkt_id'];
-                                $sta     = (int)$r['tkt_status'];
-                                $prio    = (int)$r['tkt_priority'];
-                                //$catInfo = $catLabels[(int)$r['tkt_type']] ?? $catLabels[0];
+                        <?php foreach ($rows as $r):
+                            $tid     = (int)$r['tkt_id'];
+                            $sta     = (int)$r['tkt_status'];
+                            $prio    = (int)$r['tkt_priority'];
+                            //$catInfo = $catLabels[(int)$r['tkt_type']] ?? $catLabels[0];
 
-                            ?>
-                                <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
-                                    <td>
-                                        <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold font-monospace text-primary text-decoration-none">
-                                            <?php echo htmlspecialchars($r['tkt_no']); ?>
-                                        </a>
-                                        <div class="small text-muted"><?php echo substr($r['tkt_created'], 0, 16); ?></div>
-                                    </td>
-                                    <td>
-                                        <span class="badge <?php echo $geJS['svcate'][(int)$r['tkt_type']]['cls']; ?> mb-1"><?php echo $geJS['svcate'][(int)$r['tkt_type']]['text']; ?></span>
-                                        <div>
-                                            <?php if ($prio === 3): ?>
-                                                <span class="badge text-bg-danger"><i class="bi bi-fire"></i> 特急</span>
-                                            <?php elseif ($prio === 2): ?>
-                                                <span class="badge text-bg-warning text-dark">急件</span>
-                                            <?php else: ?>
-                                                <span class="badge text-bg-light border text-muted">一般</span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                    <td style="max-width: 320px;">
-                                        <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold text-dark text-decoration-none d-block text-truncate">
-                                            <?php echo htmlspecialchars($r['tkt_subject']); ?>
-                                        </a>
-                                        <small class="text-muted d-block text-truncate"><?php echo htmlspecialchars(mb_substr(strip_tags($r['tkt_content']), 0, 60)); ?></small>
-                                    </td>
-                                    <td>
-                                        <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['mb_name']) ?: ('會員 #' . $r['mb_id'])); ?></div>
-                                        <div class="small">
-                                            <?php if (!empty($r['ord_no'])): ?>
-                                                <span class="badge text-bg-light border text-dark">訂單：<?php echo htmlspecialchars($r['ord_no']); ?></span>
-                                            <?php endif; ?>
-                                            <?php if (!empty($r['thread_id'])): ?>
-                                                <span class="badge text-bg-info text-dark">來自客服對話 #<?php echo (int)$r['thread_id']; ?></span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <?php if (!empty($r['handler_name'])): ?>
-                                            <span class="badge text-bg-light border text-dark"><i class="bi bi-person-badge me-1 text-primary"></i><?php echo htmlspecialchars($r['handler_name']); ?></span>
+                        ?>
+                            <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
+                                <td>
+                                    <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold font-monospace text-primary text-decoration-none">
+                                        <?php echo htmlspecialchars($r['tkt_no']); ?>
+                                    </a>
+                                    <div class="small text-muted"><?php echo substr($r['tkt_created'], 0, 16); ?></div>
+                                </td>
+                                <td>
+                                    <span class="badge <?php echo $geJS['svcate'][(int)$r['tkt_type']]['cls']; ?> mb-1"><?php echo $geJS['svcate'][(int)$r['tkt_type']]['text']; ?></span>
+                                    <div>
+                                        <?php if ($prio === 3): ?>
+                                            <span class="badge text-bg-danger"><i class="bi bi-fire"></i> 特急</span>
+                                        <?php elseif ($prio === 2): ?>
+                                            <span class="badge text-bg-warning text-dark">急件</span>
                                         <?php else: ?>
-                                            <span class="badge text-bg-warning text-dark">尚未認領</span>
+                                            <span class="badge text-bg-light border text-muted">一般</span>
                                         <?php endif; ?>
-                                    </td>
-                                    <td class="text-center">
-                                        <?php if ($sta === 0): ?>
-                                            <span class="badge text-bg-danger">待受理</span>
-                                        <?php elseif ($sta === 1): ?>
-                                            <span class="badge text-bg-primary">處理中</span>
-                                        <?php elseif ($sta === 2): ?>
-                                            <span class="badge text-bg-warning text-dark">待會員回覆</span>
-                                        <?php elseif ($sta === 3): ?>
-                                            <span class="badge text-bg-success">已結案</span>
-                                        <?php else: ?>
-                                            <span class="badge text-bg-secondary">已取消作廢</span>
+                                    </div>
+                                </td>
+                                <td style="max-width: 320px;">
+                                    <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold text-dark text-decoration-none d-block text-truncate">
+                                        <?php echo htmlspecialchars($r['tkt_subject']); ?>
+                                    </a>
+                                    <small class="text-muted d-block text-truncate"><?php echo htmlspecialchars(mb_substr(strip_tags($r['tkt_content']), 0, 60)); ?></small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['mb_name']) ?: ('會員 #' . $r['mb_id'])); ?></div>
+                                    <div class="small">
+                                        <?php if (!empty($r['ord_no'])): ?>
+                                            <span class="badge text-bg-light border text-dark">訂單：<?php echo htmlspecialchars($r['ord_no']); ?></span>
                                         <?php endif; ?>
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        <?php if (empty($r['ad_id']) && $sta === 0): ?>
-                                            <button type="button" class="btn btn-outline-warning btn-xs btn-claim-tkt" data-id="<?php echo $tid; ?>">
-                                                <i class="bi bi-hand-index-thumb"></i> 認領接手
-                                            </button>
+                                        <?php if (!empty($r['thread_id'])): ?>
+                                            <span class="badge text-bg-info text-dark">來自客服對話 #<?php echo (int)$r['thread_id']; ?></span>
                                         <?php endif; ?>
-                                        <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="btn btn-primary btn-xs fw-bold">
-                                            <i class="bi bi-chat-square-text"></i> 進入處理
-                                        </a>
-                                    </td>
-                                </tr>
+                                    </div>
+                                </td>
+                                <td>
+                                    <?php if (!empty($r['handler_name'])): ?>
+                                        <span class="badge text-bg-light border text-dark"><i class="bi bi-person-badge me-1 text-primary"></i><?php echo htmlspecialchars($r['handler_name']); ?></span>
+                                    <?php else: ?>
+                                        <span class="badge text-bg-warning text-dark">尚未認領</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if ($sta === 0): ?>
+                                        <span class="badge text-bg-danger">待受理</span>
+                                    <?php elseif ($sta === 1): ?>
+                                        <span class="badge text-bg-primary">處理中</span>
+                                    <?php elseif ($sta === 2): ?>
+                                        <span class="badge text-bg-warning text-dark">待會員回覆</span>
+                                    <?php elseif ($sta === 3): ?>
+                                        <span class="badge text-bg-success">已結案</span>
+                                    <?php else: ?>
+                                        <span class="badge text-bg-secondary">已取消作廢</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <?php if (empty($r['ad_id']) && $sta === 0): ?>
+                                        <button type="button" class="btn btn-outline-warning btn-xs btn-claim-tkt" data-id="<?php echo $tid; ?>">
+                                            <i class="bi bi-hand-index-thumb"></i> 認領接手
+                                        </button>
+                                    <?php endif; ?>
+                                    <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="btn btn-primary btn-xs fw-bold">
+                                        <i class="bi bi-chat-square-text"></i> 進入處理
+                                    </a>
+                                </td>
+                            </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -457,7 +455,13 @@ $qsBase = http_build_query($queryWithoutPage);
                     }
                 }, 'json');
             });
-
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
             if (window.parent && typeof window.parent.treeviewCheck === 'function') {
                 window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
             }

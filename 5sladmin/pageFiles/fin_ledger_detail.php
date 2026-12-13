@@ -70,9 +70,6 @@ $recentOrders = DB->query("
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
-    <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
-  </div>
 
   <div class="container-fluid py-2">
     <nav aria-label="breadcrumb" class="mb-3">
@@ -335,7 +332,13 @@ $recentOrders = DB->query("
           $('#led_category').val('course_fee');
         }
       });
-
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

@@ -101,7 +101,7 @@ $statusMap = array(
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+  
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -114,11 +114,11 @@ $statusMap = array(
                 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="管理主課程、特惠子方案、開課梯次與報名學員名單"></i>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">課程管理系統</li>
-                <li class="breadcrumb-item active">課程與方案列表</li>
+                <li class="breadcrumb-item active">課程資料紀錄</li>
               </ol>
             </div>
           </div>
@@ -238,14 +238,14 @@ $statusMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="cs_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（課程名稱 / 副標題 / 徽章）</label>
+            <label class="form-label small text-white-50">關鍵字（課程名稱/副標題/徽章）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
             <label class="form-label small text-white-50">課程性質類型</label>
             <select class="form-select form-select-sm" name="searchType">
               <option value="">-- 全部類型 --</option>
-              <option value="1" <?php echo ($searchType === '1') ? 'selected' : ''; ?>>1 - 系列陪跑 / 團體工作坊</option>
+              <option value="1" <?php echo ($searchType === '1') ? 'selected' : ''; ?>>1 - 系列陪跑/團體工作坊</option>
               <option value="2" <?php echo ($searchType === '2') ? 'selected' : ''; ?>>2 - 一對一深度顧問預約</option>
             </select>
           </div>
@@ -330,7 +330,13 @@ $statusMap = array(
         }
       });
 
-      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

@@ -62,7 +62,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -76,11 +76,11 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> 支援本地上傳與雲端連結、YouTube Embed 預覽、下載權限與隱藏檔名下載</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">系統設定管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('media_list.php');">系統檔案庫管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('media_list.php');">系統檔案總管</li>
                 <li class="breadcrumb-item active"><?php echo !empty($medID) ? "檔案詳情編輯" : "新增檔案"; ?></li>
               </ol>
             </div>
@@ -495,6 +495,12 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

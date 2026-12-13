@@ -20,7 +20,7 @@ if (is_array($jsonCfg) && !empty($jsonCfg)) {
   }
 }
 
-// 2. 讀取 secrets.inc.php 內的機密常數（優先覆蓋同名鍵值，如 zoom_clientsecret / smtp_pass 等）
+// 2. 讀取 secrets.inc.php 內的機密常數（優先覆蓋同名鍵值，如 zoom_clientsecret/smtp_pass 等）
 $secretConstKeys = [
   'secure_crypto_key',
   'secure_hmac_key',
@@ -102,7 +102,7 @@ foreach ($secretConstKeys as $sk) {
 <!-- [變更1] 套用 AdminLTE 4 基礎背景與 theme-green 主題 -->
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <!-- 全頁框：[變更2] .wrapper 改為 .app-wrapper -->
   <div class="app-wrapper">
     <!-- 頁內全頁內容：[變更3] .content-wrapper 改為 .app-main -->
@@ -114,10 +114,9 @@ foreach ($secretConstKeys as $sk) {
             <div class="col-sm-6">
               <h4 class="m-0">系統參數設定</h4>
             </div>
-            <div class="col-sm-6">
-              <!-- [變更5] float-sm-right 改為 float-sm-end -->
-              <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item">首頁</li>
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">系統設定管理</li>
                 <li class="breadcrumb-item active">系統參數設定</li>
               </ol>
@@ -968,7 +967,7 @@ foreach ($secretConstKeys as $sk) {
           sendNotify(res.msgType || 'info', res.msgStr);
         }, 'json').fail(function() {
           $btn.prop('disabled', false).html('<i class="bi bi-plug-fill me-1"></i>測試連線');
-          sendNotify('error', '無法連線至伺服器執行 Google / LINE 測試！');
+          sendNotify('error', '無法連線至伺服器執行 Google/LINE 測試！');
         });
       });
 
@@ -1052,6 +1051,12 @@ foreach ($secretConstKeys as $sk) {
         navigator.clipboard.writeText(url).then(() => sendNotify('success', '已複製維修人員通行網址！'));
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

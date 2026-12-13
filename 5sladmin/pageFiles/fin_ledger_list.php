@@ -302,71 +302,71 @@ $qsBase = http_build_query($queryWithoutPage);
             </tr>
           </thead>
           <tbody>
-              <?php foreach ($rows as $r):
-                $lid     = (int)$r['led_id'];
-                $isIn    = ((int)$r['led_dir'] === 1);
-                $sta     = (int)$r['led_status'];
-                $srcInfo = $srcBadges[(int)$r['led_source']] ?? ['label' => '其他', 'cls' => 'text-bg-secondary'];
-                $catName = $catLabels[$r['led_category']] ?? $r['led_category'];
-                $rowMute = ($sta === 9) ? 'opacity-50 text-decoration-line-through' : '';
-              ?>
-                <tr class="<?php echo $rowMute; ?>">
-                  <td>
-                    <div class="fw-bold font-monospace text-primary"><?php echo htmlspecialchars($r['led_no']); ?></div>
-                    <small class="text-muted"><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($r['led_tx_date']); ?></small>
-                  </td>
-                  <td>
-                    <span class="badge <?php echo $srcInfo['cls']; ?> mb-1"><?php echo $srcInfo['label']; ?></span>
-                    <div class="small text-muted"><?php echo htmlspecialchars($catName); ?>（<?php echo htmlspecialchars($r['led_pay_channel']); ?>）</div>
-                  </td>
-                  <td>
-                    <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['led_counterparty']) ?: '—'); ?></div>
-                    <div class="small">
-                      <?php if (!empty($r['ord_no'])): ?>
-                        <span class="badge text-bg-light border text-dark">訂單：<?php echo htmlspecialchars($r['ord_no']); ?></span>
-                      <?php endif; ?>
-                      <?php if (!empty($r['inv_no'])): ?>
-                        <span class="badge text-bg-info text-dark">發票：<?php echo htmlspecialchars($r['inv_no']); ?></span>
-                      <?php endif; ?>
-                    </div>
-                  </td>
-                  <td>
-                    <div><?php echo htmlspecialchars($r['led_summary']); ?></div>
-                    <?php if (!empty($r['led_voucher_ref'])): ?>
-                      <small class="text-muted font-monospace"><i class="bi bi-hash"></i>憑證：<?php echo htmlspecialchars($r['led_voucher_ref']); ?></small>
+            <?php foreach ($rows as $r):
+              $lid     = (int)$r['led_id'];
+              $isIn    = ((int)$r['led_dir'] === 1);
+              $sta     = (int)$r['led_status'];
+              $srcInfo = $srcBadges[(int)$r['led_source']] ?? ['label' => '其他', 'cls' => 'text-bg-secondary'];
+              $catName = $catLabels[$r['led_category']] ?? $r['led_category'];
+              $rowMute = ($sta === 9) ? 'opacity-50 text-decoration-line-through' : '';
+            ?>
+              <tr class="<?php echo $rowMute; ?>">
+                <td>
+                  <div class="fw-bold font-monospace text-primary"><?php echo htmlspecialchars($r['led_no']); ?></div>
+                  <small class="text-muted"><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($r['led_tx_date']); ?></small>
+                </td>
+                <td>
+                  <span class="badge <?php echo $srcInfo['cls']; ?> mb-1"><?php echo $srcInfo['label']; ?></span>
+                  <div class="small text-muted"><?php echo htmlspecialchars($catName); ?>（<?php echo htmlspecialchars($r['led_pay_channel']); ?>）</div>
+                </td>
+                <td>
+                  <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['led_counterparty']) ?: '—'); ?></div>
+                  <div class="small">
+                    <?php if (!empty($r['ord_no'])): ?>
+                      <span class="badge text-bg-light border text-dark">訂單：<?php echo htmlspecialchars($r['ord_no']); ?></span>
                     <?php endif; ?>
-                  </td>
-                  <td class="text-end fw-bold text-success font-monospace">
-                    <?php echo $isIn ? ('+ ' . number_format((float)$r['led_amount'], 0)) : '—'; ?>
-                  </td>
-                  <td class="text-end fw-bold text-danger font-monospace">
-                    <?php echo !$isIn ? ('- ' . number_format((float)$r['led_amount'], 0)) : '—'; ?>
-                  </td>
-                  <td class="text-center">
-                    <?php if ($sta === 1): ?>
-                      <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>已核帳入帳</span>
-                    <?php elseif ($sta === 0): ?>
-                      <span class="badge text-bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>待核帳</span>
-                    <?php else: ?>
-                      <span class="badge text-bg-secondary">已作廢沖銷</span>
+                    <?php if (!empty($r['inv_no'])): ?>
+                      <span class="badge text-bg-info text-dark">發票：<?php echo htmlspecialchars($r['inv_no']); ?></span>
                     <?php endif; ?>
-                  </td>
-                  <td class="text-end text-nowrap no-print">
-                    <?php if ($sta === 0): ?>
-                      <button type="button" class="btn btn-outline-success btn-xs btn-verify-led" data-id="<?php echo $lid; ?>" title="核帳入帳">
-                        <i class="bi bi-check2-all"></i> 核帳
-                      </button>
-                    <?php endif; ?>
-                    <a href="fin_ledger_detail.php?currID=<?php echo $lid; ?>" class="btn btn-outline-primary btn-xs" title="編輯傳票">
-                      <i class="bi bi-pencil-square"></i>
-                    </a>
-                    <?php if ($sta !== 9): ?>
-                      <button type="button" class="btn btn-outline-danger btn-xs btn-void-led" data-id="<?php echo $lid; ?>" title="作廢沖銷">
-                        <i class="bi bi-trash"></i>
-                      </button>
-                    <?php endif; ?>
-                  </td>
-                </tr>
+                  </div>
+                </td>
+                <td>
+                  <div><?php echo htmlspecialchars($r['led_summary']); ?></div>
+                  <?php if (!empty($r['led_voucher_ref'])): ?>
+                    <small class="text-muted font-monospace"><i class="bi bi-hash"></i>憑證：<?php echo htmlspecialchars($r['led_voucher_ref']); ?></small>
+                  <?php endif; ?>
+                </td>
+                <td class="text-end fw-bold text-success font-monospace">
+                  <?php echo $isIn ? ('+ ' . number_format((float)$r['led_amount'], 0)) : '—'; ?>
+                </td>
+                <td class="text-end fw-bold text-danger font-monospace">
+                  <?php echo !$isIn ? ('- ' . number_format((float)$r['led_amount'], 0)) : '—'; ?>
+                </td>
+                <td class="text-center">
+                  <?php if ($sta === 1): ?>
+                    <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>已核帳入帳</span>
+                  <?php elseif ($sta === 0): ?>
+                    <span class="badge text-bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>待核帳</span>
+                  <?php else: ?>
+                    <span class="badge text-bg-secondary">已作廢沖銷</span>
+                  <?php endif; ?>
+                </td>
+                <td class="text-end text-nowrap no-print">
+                  <?php if ($sta === 0): ?>
+                    <button type="button" class="btn btn-outline-success btn-xs btn-verify-led" data-id="<?php echo $lid; ?>" title="核帳入帳">
+                      <i class="bi bi-check2-all"></i> 核帳
+                    </button>
+                  <?php endif; ?>
+                  <a href="fin_ledger_detail.php?currID=<?php echo $lid; ?>" class="btn btn-outline-primary btn-xs" title="編輯傳票">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <?php if ($sta !== 9): ?>
+                    <button type="button" class="btn btn-outline-danger btn-xs btn-void-led" data-id="<?php echo $lid; ?>" title="作廢沖銷">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  <?php endif; ?>
+                </td>
+              </tr>
             <?php endforeach; ?>
           </tbody>
         </table>
@@ -448,7 +448,13 @@ $qsBase = http_build_query($queryWithoutPage);
           if (res.RTN == 1) location.reload();
         }, 'json');
       });
-
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

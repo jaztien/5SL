@@ -99,7 +99,7 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -112,11 +112,11 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
                 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="管理開課梯次、Zoom 會議間建立與安全設定、學員授權連結派發、課間點名簽退與課後錄影"></i>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">課程管理系統</li>
-                <li class="breadcrumb-item active">課程梯次與課堂列表</li>
+                <li class="breadcrumb-item active">課程梯次列表</li>
               </ol>
             </div>
           </div>
@@ -146,11 +146,11 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
                       <thead class="table-light text-nowrap">
                         <tr>
                           <th class="text-center" style="width: 55px;">ID</th>
-                          <th>主課程 / 梯次名稱 / 代碼</th>
+                          <th>主課程/梯次名稱/代碼</th>
                           <th>開課排程與週期</th>
-                          <th>Zoom 會議室 ID / 密碼</th>
+                          <th>Zoom 會議室 ID/密碼</th>
                           <th class="text-center">課間即時狀態</th>
-                          <th class="text-center">報名 / 簽到人數</th>
+                          <th class="text-center">報名/簽到人數</th>
                           <th class="text-center">課後錄影</th>
                           <th class="text-center">報名開放</th>
                         </tr>
@@ -210,7 +210,7 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
                             </td>
                             <td class="text-center"><?php echo $liveMap[$liveSta] ?? $liveMap[0]; ?></td>
                             <td class="text-center">
-                              <span class="badge text-bg-primary"><?php echo $enrCnt; ?> / <?php echo $maxCap; ?> 人</span>
+                              <span class="badge text-bg-primary"><?php echo $enrCnt; ?>/<?php echo $maxCap; ?> 人</span>
                               <div class="text-success fw-semibold mt-1" style="font-size: 0.75rem;">已簽到：<?php echo $chkCnt; ?> 人</div>
                             </td>
                             <td class="text-center">
@@ -245,7 +245,7 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="sess_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（課程名稱 / 梯次代碼 / Zoom 會議號）</label>
+            <label class="form-label small text-white-50">關鍵字（課程名稱/梯次代碼/Zoom 會議號）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
@@ -339,6 +339,12 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
         }
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

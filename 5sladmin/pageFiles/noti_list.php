@@ -115,7 +115,7 @@ $lvlMap = array(
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -128,10 +128,10 @@ $lvlMap = array(
                 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="管理全站等級公告（mb_id=NULL）與指定會員通知（fsl_notifications）"></i>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
-                <li class="breadcrumb-item">訊息管理系統</li>
+                <li class="breadcrumb-item">訊息與分析管理</li>
                 <li class="breadcrumb-item active">站內通知管理</li>
               </ol>
             </div>
@@ -162,7 +162,7 @@ $lvlMap = array(
                 <div class="card border-start border-success border-4 shadow-sm h-100">
                   <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
                     <div>
-                      <div class="text-muted small">全站 / 等級公告 (mb_id = NULL)</div>
+                      <div class="text-muted small">全站/等級公告 (mb_id = NULL)</div>
                       <div class="fs-4 fw-bold text-success"><?php echo number_format($cntBroadcast); ?></div>
                     </div>
                     <i class="bi bi-broadcast fs-2 text-success opacity-50"></i>
@@ -206,8 +206,8 @@ $lvlMap = array(
                       <thead class="table-light text-nowrap">
                         <tr>
                           <th class="text-center" style="width: 65px;">ID</th>
-                          <th>接收對象 / 可見等級</th>
-                          <th>分類 / 通知標題與內文摘要</th>
+                          <th>接收對象/可見等級</th>
+                          <th>分類/通知標題與內文摘要</th>
                           <th class="text-center" style="width: 90px;">跳轉連結</th>
                           <th class="text-center" style="width: 145px;">發送時間</th>
                         </tr>
@@ -275,7 +275,7 @@ $lvlMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="noti_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（通知標題 / 內文 / 完整姓名或信箱）</label>
+            <label class="form-label small text-white-50">關鍵字（通知標題/內文/完整姓名或信箱）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
@@ -292,7 +292,7 @@ $lvlMap = array(
             <label class="form-label small text-white-50">通知範圍類型</label>
             <select class="form-select form-select-sm" name="searchScope">
               <option value="">-- 全部類型 --</option>
-              <option value="global" <?php echo ($searchScope === 'global') ? 'selected' : ''; ?>>全站 / 等級公告 (mb_id IS NULL)</option>
+              <option value="global" <?php echo ($searchScope === 'global') ? 'selected' : ''; ?>>全站/等級公告 (mb_id IS NULL)</option>
               <option value="personal" <?php echo ($searchScope === 'personal') ? 'selected' : ''; ?>>指定會員個人通知</option>
             </select>
           </div>
@@ -367,6 +367,12 @@ $lvlMap = array(
         }
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

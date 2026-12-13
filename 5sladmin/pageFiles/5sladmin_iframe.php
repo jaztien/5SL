@@ -218,7 +218,9 @@ unset($lv1);
         color: #d5c081 !important;
         border: 1px solid rgba(242, 207, 102, 0.55) !important;
     }
-
+    #copyBaseFile{
+      cursor: pointer;
+    }
   </style>
 </head>
 
@@ -533,17 +535,21 @@ unset($lv1);
     </main>
 
     <!-- ==================== 4. 頁尾 (.app-footer) ==================== -->
-    <footer class="app-footer small py-2">
+    <footer class="app-footer small py-1">
       <div class="float-end d-none d-sm-inline-flex align-items-center">
         <span style="font-size:0.85em;" class="fw-bold me-2">WebSocket:</span>
         <button type="button" id="ind_websocket" class="socketalert" title="WebSocket 連線狀態" aria-label="WebSocket Status"></button>
       </div>
 
-      <span style="font-size:0.85em;">
+      <span class="m-0 p-0" style="font-size:0.85em;">
         <b>Version</b>
         <span style="color:#C35050;"><?php $getVersion = DB->getConfigVal('sys_version'); echo $getVersion['config_value']; ?></span>
         &nbsp;&nbsp;&nbsp;&nbsp;Copyright &copy; 2023-<?php echo date('Y'); ?>
         <strong><?php $getENname = DB->getConfigVal('comp_enname'); echo $getENname['config_value']; ?></strong> All rights reserved.
+        <div class="small text-muted p-0" style="margin-top: -2px;">
+          <b>Base File</b> <span id="currBaseFile" style="color:#C35050;"></span>
+          <i id="copyBaseFile" class="bi bi-file-earmark-code"></i>
+        </div>
       </span>
     </footer>
 

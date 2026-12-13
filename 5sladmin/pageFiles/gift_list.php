@@ -101,7 +101,7 @@ $statusMap = array(
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -114,11 +114,11 @@ $statusMap = array(
                 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="管理紅利點數禮包、課程折價券、關聯實體/數位商品贈品、對象規則與會員領收物流追蹤"></i>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
-                <li class="breadcrumb-item">商品銷售管理</li>
-                <li class="breadcrumb-item active">禮品優惠券管理</li>
+                <li class="breadcrumb-item">互動行銷管理</li>
+                <li class="breadcrumb-item active">虛擬與實體禮品</li>
               </ol>
             </div>
           </div>
@@ -149,11 +149,11 @@ $statusMap = array(
                         <tr>
                           <th class="text-center" style="width: 55px;">ID</th>
                           <th class="text-center" style="width: 64px;">圖示</th>
-                          <th>禮品代碼 / 名稱</th>
+                          <th>禮品代碼/名稱</th>
                           <th class="text-center">禮品類型</th>
-                          <th>獎勵內容 (點數 / 折抵 / 關聯商品)</th>
+                          <th>獎勵內容 (點數/折抵/關聯商品)</th>
                           <th>領取對象與效期</th>
-                          <th class="text-center">已發放 / 名額上限</th>
+                          <th class="text-center">已發放/名額上限</th>
                           <th class="text-center">狀態</th>
                         </tr>
                       </thead>
@@ -202,7 +202,7 @@ $statusMap = array(
                             </td>
                             <td class="text-center">
                               <span class="fw-bold text-primary"><?php echo number_format($issued); ?></span>
-                              / <?php echo ($quota < 0) ? '無上限' : number_format($quota); ?>
+                              /<?php echo ($quota < 0) ? '無上限' : number_format($quota); ?>
                               <div class="text-success" style="font-size: 0.72rem;">已領取：<?php echo (int)$row['claimed_cnt']; ?> 份</div>
                             </td>
                             <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
@@ -228,7 +228,7 @@ $statusMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="gift_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（禮品名稱 / 副標 / 禮品代碼）</label>
+            <label class="form-label small text-white-50">關鍵字（禮品名稱/副標/禮品代碼）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
@@ -320,6 +320,12 @@ $statusMap = array(
         }
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

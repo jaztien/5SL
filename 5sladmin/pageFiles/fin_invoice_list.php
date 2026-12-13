@@ -91,9 +91,7 @@ $qsBase = http_build_query($queryWithoutPage);
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-    <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
-        <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
-    </div>
+
 
     <div class="container-fluid py-2">
         <!-- 頂部模組切換列 -->
@@ -118,7 +116,7 @@ $qsBase = http_build_query($queryWithoutPage);
             <div class="col-6 col-lg-3">
                 <div class="card border-0 shadow-sm border-start border-4 border-warning">
                     <div class="card-body py-2 px-3">
-                        <div class="small text-muted fw-semibold">待付款 / 尚未開立發票</div>
+                        <div class="small text-muted fw-semibold">待付款/尚未開立發票</div>
                         <div class="fs-4 fw-bold text-warning mt-1"><?php echo (int)$stat['unissued_cnt']; ?> 筆</div>
                     </div>
                 </div>
@@ -142,7 +140,7 @@ $qsBase = http_build_query($queryWithoutPage);
             <div class="col-6 col-lg-3">
                 <div class="card border-0 shadow-sm border-start border-4 border-danger">
                     <div class="card-body py-2 px-3">
-                        <div class="small text-muted fw-semibold">折讓單 / 已作廢發票</div>
+                        <div class="small text-muted fw-semibold">折讓單/已作廢發票</div>
                         <div class="fs-4 fw-bold text-danger mt-1"><?php echo (int)$stat['void_allow_cnt']; ?> 張</div>
                     </div>
                 </div>
@@ -172,7 +170,7 @@ $qsBase = http_build_query($queryWithoutPage);
                         </select>
                     </div>
                     <div class="col-12 col-md-5">
-                        <label class="form-label small mb-1 text-muted">關鍵字（發票字軌 / 金流序號 / 統編 / 公司抬頭 / 訂單 / 會員）</label>
+                        <label class="form-label small mb-1 text-muted">關鍵字（發票字軌/金流序號/統編/公司抬頭/訂單/會員）</label>
                         <div class="input-group input-group-sm">
                             <input type="text" name="kw" class="form-control" value="<?php echo htmlspecialchars($kw); ?>" placeholder="搜尋 EF-、統編、訂單編號...">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查詢</button>
@@ -189,9 +187,9 @@ $qsBase = http_build_query($queryWithoutPage);
                 <table id="dataTable_filist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                     <thead class="table-light">
                         <tr>
-                            <th>電子發票字軌 / 隨機碼</th>
-                            <th>發票類型 / 統編與載具</th>
-                            <th>關聯訂單 / 會員</th>
+                            <th>電子發票字軌/隨機碼</th>
+                            <th>發票類型/統編與載具</th>
+                            <th>關聯訂單/會員</th>
                             <th>金流交易憑證</th>
                             <th class="text-end">實付金額</th>
                             <th class="text-center">狀態</th>
@@ -232,7 +230,7 @@ $qsBase = http_build_query($queryWithoutPage);
                                         <small class="text-muted font-monospace">訂單：<?php echo htmlspecialchars($r['ord_no'] ?: ('#' . $r['ord_id'])); ?></small>
                                     </td>
                                     <td>
-                                        <div class="small fw-semibold"><?php echo htmlspecialchars($r['inv_pay_gateway']); ?> / <?php echo htmlspecialchars($r['inv_pay_method']); ?></div>
+                                        <div class="small fw-semibold"><?php echo htmlspecialchars($r['inv_pay_gateway']); ?>/<?php echo htmlspecialchars($r['inv_pay_method']); ?></div>
                                         <small class="text-muted font-monospace"><?php echo htmlspecialchars($r['inv_trade_no'] ?: '無金流序號'); ?></small>
                                         <?php if (!empty($r['inv_card_last4'])): ?>
                                             <span class="badge text-bg-light border text-dark">末四碼 <?php echo htmlspecialchars($r['inv_card_last4']); ?></span>
@@ -288,7 +286,7 @@ $qsBase = http_build_query($queryWithoutPage);
 
             <?php if ($totalPages > 1): ?>
                 <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
-                    <small class="text-muted">共 <?php echo $totalRows; ?> 筆發票紀錄，第 <?php echo $page; ?> / <?php echo $totalPages; ?> 頁</small>
+                    <small class="text-muted">共 <?php echo $totalRows; ?> 筆發票紀錄，第 <?php echo $page; ?>/<?php echo $totalPages; ?> 頁</small>
                     <ul class="pagination pagination-sm mb-0">
                         <?php for ($p = 1; $p <= $totalPages; $p++): ?>
                             <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
@@ -346,12 +344,12 @@ $qsBase = http_build_query($queryWithoutPage);
         </div>
     </div>
 
-    <!-- 折讓單 / 作廢退費 Modal -->
+    <!-- 折讓單/作廢退費 Modal -->
     <div class="modal fade" id="refundInvModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header py-2">
-                    <h6 class="modal-title fw-bold" id="refundModalTitle">發票折讓 / 作廢退費作業</h6>
+                    <h6 class="modal-title fw-bold" id="refundModalTitle">發票折讓/作廢退費作業</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -363,7 +361,7 @@ $qsBase = http_build_query($queryWithoutPage);
                         <div class="form-text" id="refundMaxHint"></div>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-bold">折讓 / 作廢退費原因說明 <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold">折讓/作廢退費原因說明 <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="refund_reason" placeholder="例如：學員開課前申請退費、課程取消全額退費...">
                     </div>
                 </div>
@@ -459,7 +457,13 @@ $qsBase = http_build_query($queryWithoutPage);
                     if (res.RTN == 1) location.reload();
                 }, 'json');
             });
-
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
             if (window.parent && typeof window.parent.treeviewCheck === 'function') {
                 window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
             }

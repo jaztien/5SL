@@ -19,7 +19,7 @@
         {
           "title": "數據分析控制台",
           "pagecode": "PG_CONSOLE",
-          "url": "#",
+          "url": "5sl_analysis.php",
           "badgeClass": "",
           "badgeNum": "",
           "default": "1000"
@@ -27,7 +27,7 @@
         {
           "title": "財會分析控制台",
           "pagecode": "PG_CONSOLE3",
-          "url": "#",
+          "url": "5sl_fanalysis.php",
           "badgeClass": "",
           "badgeNum": "",
           "icon": "bi-grid-3x3-gap",
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "title": "會員管理",
+      "title": "會員資料管理",
       "pagecode": "ITEM_MEM",
       "url": "#",
       "badgeClass": "",
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "title": "課程資料管理",
+      "title": "課程管理系統",
       "pagecode": "ITEM_COURSE",
       "url": "#",
       "badgeClass": "",
@@ -166,6 +166,14 @@
           "badgeClass": "",
           "badgeNum": "",
           "default": "1000"
+        },
+        {
+          "title": "課程輔具評測管理",
+          "pagecode": "PG_ASSESS",
+          "url": "assess_list.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
         }
       ]
     },
@@ -186,7 +194,7 @@
           "default": "1000"
         },
         {
-          "title": "訂單與售後管理",
+          "title": "訂單與售後紀錄",
           "pagecode": "PG_ORDER",
           "url": "ord_list.php",
           "badgeClass": "",
@@ -196,7 +204,7 @@
       ]
     },
     {
-      "title": "活動與事件管理",
+      "title": "互動行銷管理",
       "pagecode": "ITEM_ACT",
       "url": "#",
       "badgeClass": "",
@@ -212,7 +220,7 @@
           "default": "1000"
         },
         {
-          "title": "抽獎項目管理",
+          "title": "抽獎活動項目列表",
           "pagecode": "PG_LOTTERY",
           "url": "lot_list.php",
           "badgeClass": "",
@@ -220,17 +228,9 @@
           "default": "1000"
         },
         {
-          "title": "每日與成長任務系統",
+          "title": "成長任務項目列表",
           "pagecode": "PG_QUEST",
           "url": "quest_list.php",
-          "badgeClass": "",
-          "badgeNum": "",
-          "default": "1000"
-        },
-        {
-          "title": "評測與課程輔具",
-          "pagecode": "PG_ASSESS",
-          "url": "assess_list.php",
           "badgeClass": "",
           "badgeNum": "",
           "default": "1000"
@@ -264,7 +264,7 @@
       "icon": "bi-chat-dots",
       "subgroup": [
         {
-          "title": "留言紀錄列表",
+          "title": "雙向訊息紀錄列表",
           "pagecode": "PG_MSG",
           "url": "msg_list.php",
           "badgeClass": "",

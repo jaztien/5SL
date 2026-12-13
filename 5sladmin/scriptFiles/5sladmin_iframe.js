@@ -494,4 +494,24 @@ $(document).ready(function() {
             window.clearIframeCache();
         }
     });
+
+    $('#copyBaseFile').on('click', function(e) {
+        var target = $('#currBaseFile'); // 取得當前按鈕的 jQuery 物件
+        var targetTEXT = target.text().trim(); // 取得按鈕上的文字，並去除前後空白
+        navigator.clipboard.writeText(targetTEXT).then(function() {
+          var targetTd = target[0]; 
+          var range = document.createRange();
+          var selection = window.getSelection();
+          range.selectNodeContents(targetTd); // 鎖定該欄位內的所有文字
+          selection.removeAllRanges();         // 清除網頁上其他地方的反白
+          selection.addRange(range);           // 將該欄位文字一鍵反白
+            //alert('已成功複製到剪貼簿：' + targetTEXT);
+        }).catch(function(err) {
+            alert('複製失敗，您的瀏覽器可能不支援此功能。');
+        });
+
+    });
+
+
+
 });

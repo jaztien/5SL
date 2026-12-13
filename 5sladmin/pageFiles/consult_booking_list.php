@@ -17,10 +17,10 @@ $tabFilter = trim((string)($_GET['tab'] ?? 'pending')); // pending(待審/開放
 // 1. 讀取所有一對一顧問諮詢排程時段 (sch_source = 3)
 $slots = DB->query("
   SELECT s.*,
-         a.ad_name AS host_name,
-         (SELECT COUNT(*) FROM fsl_consult_bookings b WHERE b.sch_id = s.sch_id AND b.bkg_status = 0) AS pending_cnt,
-         (SELECT COUNT(*) FROM fsl_consult_bookings b WHERE b.sch_id = s.sch_id AND b.bkg_status = 1) AS approved_cnt,
-         (SELECT COUNT(*) FROM fsl_eligibility_rules r WHERE r.erule_target_type = 4 AND r.erule_target_id = s.sch_id AND r.erule_status = 1) AS rule_cnt
+    a.ad_name AS host_name,
+    (SELECT COUNT(*) FROM fsl_consult_bookings b WHERE b.sch_id = s.sch_id AND b.bkg_status = 0) AS pending_cnt,
+    (SELECT COUNT(*) FROM fsl_consult_bookings b WHERE b.sch_id = s.sch_id AND b.bkg_status = 1) AS approved_cnt,
+    (SELECT COUNT(*) FROM fsl_eligibility_rules r WHERE r.erule_target_type = 4 AND r.erule_target_id = s.sch_id AND r.erule_status = 1) AS rule_cnt
   FROM fsl_schedules s
   LEFT JOIN fsl_administrator a ON (s.sch_target_type = 4 AND CAST(s.sch_target_ids AS UNSIGNED) = a.ad_id)
   WHERE s.sch_source = 3 AND s.sch_exec_status != 9
@@ -88,9 +88,6 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
-    <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
-  </div>
 
   <div class="container-fluid py-2">
     <!-- 頂部標題與快速操作列 -->
@@ -227,10 +224,10 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
             <table class="table table-hover align-middle mb-0 small">
               <thead class="table-light">
                 <tr>
-                  <th>申請單號 / 提出時間</th>
-                  <th>申請會員 / 等級與消費</th>
+                  <th>申請單號/提出時間</th>
+                  <th>申請會員/等級與消費</th>
                   <th>諮詢主題與補充提問</th>
-                  <th>審核狀態 / Zoom 會議室資訊</th>
+                  <th>審核狀態/Zoom 會議室資訊</th>
                   <th class="text-end">決策與 Zoom 遠端管理</th>
                 </tr>
               </thead>
@@ -274,7 +271,7 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
                     <?php elseif ($bSta === 2): ?>
                       <span class="badge text-bg-secondary">未中選（已確認其他會員）</span>
                     <?php else: ?>
-                      <span class="badge text-bg-danger">已取消 / 婉拒</span>
+                      <span class="badge text-bg-danger">已取消/婉拒</span>
                     <?php endif; ?>
                   </td>
                   <td class="text-end text-nowrap">
@@ -348,7 +345,7 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label small fw-bold">負責諮詢顧問 / 管理員</label>
+            <label class="form-label small fw-bold">負責諮詢顧問/管理員</label>
             <select class="form-select" id="slot_host_ad">
               <?php foreach ($admins as $adm): ?>
               <option value="<?php echo (int)$adm['ad_id']; ?>" <?php echo (int)$adm['ad_id'] === $myAdId ? 'selected' : ''; ?>>
@@ -511,7 +508,13 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
           $('#zoomReportBody').html(html);
         }, 'json');
       });
-
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

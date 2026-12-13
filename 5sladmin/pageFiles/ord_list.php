@@ -93,7 +93,7 @@ $ordStatusMap = array(
   3 => '<span class="badge text-bg-primary">3 - 已出貨配送中</span>',
   4 => '<span class="badge text-bg-success">4 - 已完成</span>',
   5 => '<span class="badge text-bg-danger">5 - 售後退換申請中</span>',
-  6 => '<span class="badge text-bg-secondary">6 - 已退費 / 取消</span>'
+  6 => '<span class="badge text-bg-secondary">6 - 已退費/取消</span>'
 );
 $invStatusMap = array(
   0 => '<span class="badge bg-light text-secondary border">未開立</span>',
@@ -106,7 +106,7 @@ $refStatusMap = array(
   3 => '<span class="badge text-bg-success">已完成退款換貨</span>',
   4 => '<span class="badge text-bg-secondary">已駁回申請</span>'
 );
-// 統計尚未完成之訂單筆數（1-待付款 / 2-已付款處理中 / 3-已出貨配送中 / 5-售後退換申請中）
+// 統計尚未完成之訂單筆數（1-待付款/2-已付款處理中/3-已出貨配送中/5-售後退換申請中）
 $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_status IN (1, 2, 3, 5)");
 
 ?>
@@ -132,7 +132,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -149,11 +149,11 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
                 <?php endif; ?>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">商品銷售管理</li>
-                <li class="breadcrumb-item active">訂單與發票退換貨管理</li>
+                <li class="breadcrumb-item active">訂單與售後紀錄</li>
               </ol>
             </div>
           </div>
@@ -182,11 +182,11 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
                     <table id="dataTable_ordlist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                       <thead class="table-light text-nowrap">
                         <tr>
-                          <th>訂單編號 / 下單時間</th>
+                          <th>訂單編號/下單時間</th>
                           <th>訂購會員</th>
                           <th class="text-center">品項數</th>
-                          <th class="text-end">實付金額 / 點數折抵</th>
-                          <th>電子發票 / 金流</th>
+                          <th class="text-end">實付金額/點數折抵</th>
+                          <th>電子發票/金流</th>
                           <th class="text-center">訂單與物流狀態</th>
                           <th class="text-center">售後退換貨</th>
                         </tr>
@@ -261,7 +261,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="ord_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（訂單編號 / 發票號碼 / 物流單號 / 會員完整姓名或信箱）</label>
+            <label class="form-label small text-white-50">關鍵字（訂單編號/發票號碼/物流單號/會員完整姓名或信箱）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
@@ -273,7 +273,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
               <option value="3" <?php echo ($searchStatus === '3') ? 'selected' : ''; ?>>3 - 已出貨配送中</option>
               <option value="4" <?php echo ($searchStatus === '4') ? 'selected' : ''; ?>>4 - 已完成</option>
               <option value="5" <?php echo ($searchStatus === '5') ? 'selected' : ''; ?>>5 - 售後退換申請中</option>
-              <option value="6" <?php echo ($searchStatus === '6') ? 'selected' : ''; ?>>6 - 已退費 / 取消</option>
+              <option value="6" <?php echo ($searchStatus === '6') ? 'selected' : ''; ?>>6 - 已退費/取消</option>
             </select>
           </div>
           <div class="mb-3">
@@ -282,7 +282,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
               <option value="">-- 全部發票狀態 --</option>
               <option value="0" <?php echo ($searchInv === '0') ? 'selected' : ''; ?>>0 - 尚未開立</option>
               <option value="1" <?php echo ($searchInv === '1') ? 'selected' : ''; ?>>1 - 已開立</option>
-              <option value="2" <?php echo ($searchInv === '2') ? 'selected' : ''; ?>>2 - 已作廢 / 折讓</option>
+              <option value="2" <?php echo ($searchInv === '2') ? 'selected' : ''; ?>>2 - 已作廢/折讓</option>
             </select>
           </div>
           <div class="mb-4">
@@ -364,6 +364,12 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
         if ($b.length) {
           $b.text(cnt > 0 ? cnt : '');
         }
+      }
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
       }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {

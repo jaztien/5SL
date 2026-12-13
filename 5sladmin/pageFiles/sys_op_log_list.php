@@ -87,8 +87,6 @@ $qsBase = http_build_query($queryWithoutPage);
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
-
   <div class="app-wrapper">
     <main class="app-main">
       <div class="app-content-header">
@@ -101,9 +99,9 @@ $qsBase = http_build_query($queryWithoutPage);
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 mb-n2"><i class="bi bi-arrow-return-right"></i> 採用純數字代碼與雙層快取 JSON 樣板字典即時還原（目前篩選共 <strong><?php echo number_format($totalRows); ?></strong> 筆紀錄）</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item">首頁</li>
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">系統設定管理</li>
                 <li class="breadcrumb-item active">全系統操作紀錄</li>
               </ol>
@@ -295,6 +293,12 @@ $qsBase = http_build_query($queryWithoutPage);
       // 生成datatable表格
       var loglistTB = datatableCreate('dataTable_loglist');
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

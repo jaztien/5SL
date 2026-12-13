@@ -318,9 +318,6 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
 </head>
 
 <body class="bg-body-tertiary theme-cyan p-2">
-    <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
-        <i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?>
-    </div>
 
     <div class="container-fluid py-2">
         <!-- 頂部標題與即時在線指示器 -->
@@ -331,9 +328,9 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span class="badge bg-white text-dark border px-3 py-2 shadow-xs">
-                    <span class="pulse-dot me-2"></span>目前在線：<strong class="text-success"><?php echo $onlineTotal; ?></strong> 人（會員 <?php echo $onlineMembers; ?> / 管理員 <?php echo $onlineAdmins; ?>）
+                    <span class="pulse-dot me-2"></span>目前在線：<strong class="text-success"><?php echo $onlineTotal; ?></strong> 人（會員 <?php echo $onlineMembers; ?>/管理員 <?php echo $onlineAdmins; ?>）
                 </span>
-                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" onclick="location.reload();">
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" style="padding:2px;" onclick="location.reload();">
                     <i class="bi bi-arrow-clockwise me-1"></i>即時刷新
                 </button>
             </div>
@@ -385,7 +382,7 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
                     <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
                         <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="small text-muted fw-semibold">在線人數 / 有效會員總數</div>
+                                <div class="small text-muted fw-semibold">在線人數/有效會員總數</div>
                                 <div class="fs-4 fw-bold text-success mt-1"><?php echo $onlineTotal; ?> <span class="fs-6 fw-normal text-muted">/ <?php echo number_format($totalMembers); ?></span></div>
                             </div>
                             <i class="bi bi-people-fill fs-2 text-success opacity-25"></i>
@@ -485,7 +482,7 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
                                         <?php echo ($dbHealthScore >= 90) ? '運作極佳' : '建議執行最佳化'; ?>
                                     </span>
                                 </div>
-                                <div class="small text-muted mt-2">共 <strong><?php echo $dbTablesCount; ?></strong> 張表 / <strong><?php echo number_format($dbTotalRows); ?></strong> 筆資料</div>
+                                <div class="small text-muted mt-2">共 <strong><?php echo $dbTablesCount; ?></strong> 張表/<strong><?php echo number_format($dbTotalRows); ?></strong> 筆資料</div>
                             </div>
 
                             <div class="col-sm-8 small">
@@ -496,7 +493,7 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
                                 ?>
                                 <div class="d-flex justify-content-between mb-1">
                                     <span class="fw-bold text-dark">儲存空間結構分布</span>
-                                    <span class="text-muted">資料 <?php echo $dbDataMB; ?>MB / 索引 <?php echo $dbIndexMB; ?>MB / 碎片 <?php echo $dbFreeMB; ?>MB</span>
+                                    <span class="text-muted">資料 <?php echo $dbDataMB; ?>MB/索引 <?php echo $dbIndexMB; ?>MB/碎片 <?php echo $dbFreeMB; ?>MB</span>
                                 </div>
                                 <div class="progress mb-3" style="height: 12px;">
                                     <div class="progress-bar bg-primary" style="width: <?php echo $pData; ?>%" title="有效資料"></div>
@@ -543,7 +540,7 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
             </div>
         </div>
 
-        <!-- 4. 最新動態四聯面板（最新訂單 / 最新服務工單 / 最新雙向對話 / 最新站內通知） -->
+        <!-- 4. 最新動態四聯面板（最新訂單/最新服務工單/最新雙向對話/最新站內通知） -->
         <div class="row g-3">
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm h-100">
@@ -682,8 +679,12 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
         function doButReset() {
             location.reload(true);
         }
+        //*************************** *********************************//
+        //***************** jQuery FUNCTIONs 區域調用 ******************//
+        //*************************** *********************************//
+        $(document).ready(function() {
 
-        $(function() {
+
             $('.mini-cal-day.has-event').on('click', function() {
                 const dateStr = $(this).attr('data-date');
                 const list = SCHEDULES_MAP[dateStr] || [];
@@ -715,6 +716,12 @@ $pendingMsgCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_messages WHERE parent
                     timerElm.backward_timer('reset');
                 }
             });
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
             if (window.parent && typeof window.parent.treeviewCheck === 'function') {
                 window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

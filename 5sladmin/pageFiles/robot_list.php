@@ -19,7 +19,7 @@ if (!empty($searchURI)) {
 
 $maxResult = (!empty($searchURI)) ? 300 : 120;
 
-// 定義本頁面代碼（歸屬於訊息管理系統 ITEM_MSG / PG_MSG）
+// 定義本頁面代碼（歸屬於訊息管理系統 ITEM_MSG/PG_MSG）
 define('PAGE_MARK', 'PG_ROBOT');
 define('PAGE_ITEM', 'ITEM_MSG');
 define('PAGE_OPANEL', 1); // 1-新增
@@ -71,7 +71,6 @@ $matchMap = array(
 // 讀取全站自動應答總開關狀態（預設 1-啟用中）
 $sysRobotCfg     = DB->getConfigVal('mess_robot');
 $isRobotGlobalOn = (!is_array($sysRobotCfg) || !isset($sysRobotCfg['config_value']) || (string)$sysRobotCfg['config_value'] !== '0');
-echo $isRobotGlobalOn;
 
 ?>
 <!DOCTYPE html>
@@ -96,7 +95,7 @@ echo $isRobotGlobalOn;
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -105,15 +104,15 @@ echo $isRobotGlobalOn;
           <div class="row mb-2 align-items-center">
             <div class="col-sm-6">
               <h4 class="m-0">
-                自動應答知識庫管理
+                自動應答分析管理
                 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="設定關鍵字比對規則與多組不同口吻語氣變體，會員發問時自動依權重隨機挑選回覆"></i>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
-                <li class="breadcrumb-item"><a href="msg_list.php">雙向訊息列表</a></li>
-                <li class="breadcrumb-item active">自動應答知識庫</li>
+                <li class="breadcrumb-item">訊息與分析管理</li>
+                <li class="breadcrumb-item active">自動應答分析管理</li>
               </ol>
             </div>
           </div>
@@ -184,7 +183,7 @@ echo $isRobotGlobalOn;
                       <thead class="table-light text-nowrap">
                         <tr>
                           <th class="text-center" style="width: 65px;">優先度</th>
-                          <th>適用分類 / 問題主題</th>
+                          <th>適用分類/問題主題</th>
                           <th>觸發關鍵字與比對模式</th>
                           <th class="text-center">多口吻語氣變體</th>
                           <th class="text-center">覆核標記</th>
@@ -217,7 +216,7 @@ echo $isRobotGlobalOn;
                             <td class="text-center">
                               <span class="badge text-bg-primary"><?php echo count($replies); ?> 組變體</span>
                               <?php if (!empty($toneList)): ?>
-                                <div class="text-muted mt-1" style="font-size: 0.72rem;"><?php echo htmlspecialchars(implode(' / ', $toneList)); ?></div>
+                                <div class="text-muted mt-1" style="font-size: 0.72rem;"><?php echo htmlspecialchars(implode('/', $toneList)); ?></div>
                               <?php endif; ?>
                             </td>
                             <td class="text-center">
@@ -251,7 +250,7 @@ echo $isRobotGlobalOn;
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="robot_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（問題主題 / 觸發關鍵字）</label>
+            <label class="form-label small text-white-50">關鍵字（問題主題/觸發關鍵字）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-4">
@@ -399,6 +398,12 @@ echo $isRobotGlobalOn;
 
 
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

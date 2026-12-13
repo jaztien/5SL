@@ -110,7 +110,6 @@ if ($sessID > 0) {
       $courseAssessMap[(int)$ca['assess_id']] = $ca;
     }
   }
-
 }
 
 // 建立課堂 ID 對應堂次名稱的查詢表（供 Tab 4 顯示歸屬堂次）
@@ -150,7 +149,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -164,8 +163,8 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> Zoom 會議間建立與即時狀態、單堂課次排程與報告、學員授權連結派發與課後影音講義</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">課程管理系統</li>
                 <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('sess_list.php');">課程梯次列表</li>
@@ -346,12 +345,12 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                                         <span class="text-warning-emphasis"><i class="bi bi-exclamation-circle"></i> 尚未建立 Zoom 會議室</span>
                                       <?php endif; ?>
                                       <?php
-                                        $lAssessId = (int)($lr['assess_id'] ?? 0);
-                                        if ($lAssessId > 0 && isset($courseAssessMap[$lAssessId])) {
-                                          echo '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-2">';
-                                          echo '<i class="bi bi-compass-fill me-1"></i>搭配輔具：' . htmlspecialchars($courseAssessMap[$lAssessId]['assess_title']);
-                                          echo '</span>';
-                                        }
+                                      $lAssessId = (int)($lr['assess_id'] ?? 0);
+                                      if ($lAssessId > 0 && isset($courseAssessMap[$lAssessId])) {
+                                        echo '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-2">';
+                                        echo '<i class="bi bi-compass-fill me-1"></i>搭配輔具：' . htmlspecialchars($courseAssessMap[$lAssessId]['assess_title']);
+                                        echo '</span>';
+                                      }
                                       ?>
                                     </div>
                                     <?php if (!empty($lr['less_note'])): ?>
@@ -799,7 +798,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       syncOnWeekHidden();
       //【關鍵修正】將主內文與簡介的最新 HTML 同步寫回底層 <textarea>，確保必填驗證能抓到值
       let postFix = $('.tab-pane.active').prop("id");
-      if(postFix === 'tabMenu4'){
+      if (postFix === 'tabMenu4') {
         if (typeof sessBrief !== 'undefined' && sessBrief && sessBrief.$) {
           $('#sess_brief').val(sessBrief.$.html.get());
         }
@@ -839,11 +838,11 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       var accE = (0 == parseInt('<?php echo $sessID; ?>')) ? 'func_sess_addnew' : $frm.data('func');
       var datA = getFormObjects($frm);
       //移除 SunEditor 自動生成的輔助欄位，避免無效欄位寫入資料表--------
-          Object.keys(datA).forEach(function(key) {
-            if (key.indexOf('suneditor') === 0) {
-              delete datA[key];
-            }
-          });
+      Object.keys(datA).forEach(function(key) {
+        if (key.indexOf('suneditor') === 0) {
+          delete datA[key];
+        }
+      });
       //---------------------------------------------------------
       $.ajax({
         type: 'post',
@@ -1036,11 +1035,11 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       });
 
       $('#btnLessonGrantAssess').on('click', function() {
-        const lessId   = $('#edit_less_id').val();
-        const lessNo   = $('#edit_less_no').val();
+        const lessId = $('#edit_less_id').val();
+        const lessNo = $('#edit_less_no').val();
         const assessId = parseInt($('#edit_less_assess_id').val(), 10) || 0;
-        const maxAtt   = parseInt($('#edit_less_assess_max').val(), 10);
-        const scope    = $('#edit_less_grant_scope').val();
+        const maxAtt = parseInt($('#edit_less_assess_max').val(), 10);
+        const scope = $('#edit_less_grant_scope').val();
         const assessTx = $('#edit_less_assess_id option:selected').text().trim();
 
         if (assessId <= 0) {
@@ -1252,6 +1251,12 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

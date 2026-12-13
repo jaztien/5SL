@@ -104,7 +104,7 @@ $execMap = array(
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -113,15 +113,15 @@ $execMap = array(
           <div class="row mb-2 align-items-center">
             <div class="col-sm-6">
               <h4 class="m-0">
-                排程與自動化通知管理（列表）
+                排程與自動化通知列表
                 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="管理全站課程梯次排程、自動提取時間事件與 Cron Job 定時多通路通知發送"></i>
               </h4>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
-                <li class="breadcrumb-item">排程與通知管理</li>
-                <li class="breadcrumb-item active">排程事件列表</li>
+                <li class="breadcrumb-item">工作服務排程管理</li>
+                <li class="breadcrumb-item active">排程與自動化通知列表</li>
               </ol>
             </div>
           </div>
@@ -160,11 +160,11 @@ $execMap = array(
                       <thead class="table-light text-nowrap">
                         <tr>
                           <th class="text-center" style="width: 55px;">ID</th>
-                          <th>事件分類 / 排程標題</th>
+                          <th>事件分類/排程標題</th>
                           <th>事件起訖時間</th>
-                          <th>通知觸發時間 / 對象類型</th>
+                          <th>通知觸發時間/對象類型</th>
                           <th class="text-center">發送通路</th>
-                          <th class="text-center">執行狀態 / 結果</th>
+                          <th class="text-center">執行狀態/結果</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -245,7 +245,7 @@ $execMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="sch_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（排程標題 / 通知主旨 / 模板代碼）</label>
+            <label class="form-label small text-white-50">關鍵字（排程標題/通知主旨/模板代碼）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
@@ -361,6 +361,12 @@ $execMap = array(
         }, 'json');
       });
 
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

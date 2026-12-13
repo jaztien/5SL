@@ -61,7 +61,7 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
 <!-- [變更1] 移除舊版 hold-transition sidebar-mini 等多餘類別，改用 bg-body-tertiary -->
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+  
   <!-- 全頁框：[變更2] .wrapper 改為 .app-wrapper -->
   <div class="app-wrapper">
 
@@ -81,9 +81,9 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 mb-n2"><i class="bi bi-arrow-return-right"></i> 人生第五季管理人員操作系統</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item">首頁</li>
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">系統設定管理</li>
                 <li class="breadcrumb-item active">管理人員列表</li>
               </ol>
@@ -329,7 +329,13 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
         }
       });
 
-      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            if (window.parent.$('#currBaseFile').length) {
+                var path = window.location.pathname;
+                var fileName = path.split("/").pop();
+                window.parent.$('#currBaseFile').html(fileName + '.php');
+            }
+            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

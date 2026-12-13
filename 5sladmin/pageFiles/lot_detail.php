@@ -96,7 +96,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1 ms-2"><i class="bi bi-file-earmark-code"></i> <?php echo basename(__FILE__); ?></div>
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -110,11 +110,11 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> 活動呼叫代碼、消耗點數與次數週期、輪盤格位權重機率與資格規則</h6>
             </div>
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-end small mb-0">
+            <div class="col-sm-6 small">
+              <ol class="breadcrumb float-sm-end mb-0">
                 <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動行銷管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('lot_list.php');">幸運輪盤與抽獎管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('lot_list.php');">抽獎活動項目列表</li>
                 <li class="breadcrumb-item active"><?php echo !empty($lotID) ? "抽獎活動詳情" : "新增抽獎活動"; ?></li>
               </ol>
             </div>
@@ -351,17 +351,17 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                   $prob   = ($totalWeight > 0 && $qVal !== 0) ? round(($wVal / $totalWeight) * 100, 2) : 0;
                                   $bgHex  = !empty($ir['loti_color']) ? $ir['loti_color'] : '#6c757d';
                                 ?>
-                                <tr id="lotiRow_<?php echo $iid; ?>"
-                                      class="loti-edit-row"
-                                      style="cursor: pointer;"
-                                      title="點擊編輯此格位獎項"
-                                      data-iid="<?php echo $iid; ?>"
-                                      data-order="<?php echo (int)$ir['loti_slot_order']; ?>"
-                                      data-label="<?php echo htmlspecialchars($ir['loti_label'], ENT_QUOTES, 'UTF-8'); ?>"
-                                      data-gift="<?php echo (int)($ir['gift_id'] ?? 0); ?>"
-                                      data-color="<?php echo htmlspecialchars($bgHex, ENT_QUOTES, 'UTF-8'); ?>"
-                                      data-weight="<?php echo $wVal; ?>"
-                                      data-quota="<?php echo $qVal; ?>">
+                                  <tr id="lotiRow_<?php echo $iid; ?>"
+                                    class="loti-edit-row"
+                                    style="cursor: pointer;"
+                                    title="點擊編輯此格位獎項"
+                                    data-iid="<?php echo $iid; ?>"
+                                    data-order="<?php echo (int)$ir['loti_slot_order']; ?>"
+                                    data-label="<?php echo htmlspecialchars($ir['loti_label'], ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-gift="<?php echo (int)($ir['gift_id'] ?? 0); ?>"
+                                    data-color="<?php echo htmlspecialchars($bgHex, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-weight="<?php echo $wVal; ?>"
+                                    data-quota="<?php echo $qVal; ?>">
 
                                     <td class="text-center fw-bold">#<?php echo (int)$ir['loti_slot_order']; ?></td>
                                     <td>
@@ -387,7 +387,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                     </td>
                                     <td class="text-center">
                                       <span class="fw-bold text-success"><?php echo number_format((int)$ir['loti_won_count']); ?></span>
-                                     /<?php echo ($qVal < 0) ? '無上限' : number_format($qVal); ?>
+                                      /<?php echo ($qVal < 0) ? '無上限' : number_format($qVal); ?>
                                     </td>
                                     <td class="text-center">
                                       <button type="button" class="btn btn-outline-danger btn-xs py-0 px-2 btn-del-loti" data-iid="<?php echo $iid; ?>" onclick="event.stopPropagation();"><i class="bi bi-trash3"></i></button>
@@ -840,27 +840,28 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
       $('#form_edit_lotitem').on('submit', function(e) {
         e.preventDefault();
         $.post('../funcFiles/lot_act_func.php', {
-          'formAcce':        'func_lot_item_update',
-          'token':           getTokenVal(),
-          'lotID':           '<?php echo $lotID; ?>',
-          'lotiID':          $('#editLotiId').val(),
+          'formAcce': 'func_lot_item_update',
+          'token': getTokenVal(),
+          'lotID': '<?php echo $lotID; ?>',
+          'lotiID': $('#editLotiId').val(),
           'loti_slot_order': $('#editSlotOrder').val(),
-          'loti_label':      $('#editSlotLabel').val().trim(),
-          'gift_id':         $('#editSlotGift').val(),
-          'loti_color':      $('#editSlotColor').val(),
-          'loti_weight':     $('#editSlotWeight').val(),
-          'loti_quota':      $('#editSlotQuota').val()
+          'loti_label': $('#editSlotLabel').val().trim(),
+          'gift_id': $('#editSlotGift').val(),
+          'loti_color': $('#editSlotColor').val(),
+          'loti_weight': $('#editSlotWeight').val(),
+          'loti_quota': $('#editSlotQuota').val()
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
         }, 'json');
       });
 
-
-
-
-
-
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

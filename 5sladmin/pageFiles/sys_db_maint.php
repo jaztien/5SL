@@ -260,9 +260,6 @@ function _fn_fmt_bytes($bytes) {
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-  <div class="text-muted text-end fs-7 position-absolute top-0 end-0 pe-4 pt-1">
-    <i class="bi bi-shield-lock-fill text-danger"></i> <?php echo basename(__FILE__); ?>
-  </div>
 
   <div class="container-fluid py-2">
     <!-- 頂部最高權限標題與全局操作列 -->
@@ -627,7 +624,13 @@ function _fn_fmt_bytes($bytes) {
           if (res.RTN == 1) setTimeout(() => location.reload(), 900);
         }, 'json');
       });
-
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }
