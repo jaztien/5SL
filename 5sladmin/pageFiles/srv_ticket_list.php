@@ -248,13 +248,7 @@ $qsBase = http_build_query($queryWithoutPage);
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($rows)): ?>
-                            <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
-                                    <i class="bi bi-headset fs-2 d-block mb-2"></i>目前篩選條件下尚無服務工單紀錄
-                                </td>
-                            </tr>
-                            <?php else: foreach ($rows as $r):
+                            <?php foreach ($rows as $r):
                                 $tid     = (int)$r['tkt_id'];
                                 $sta     = (int)$r['tkt_status'];
                                 $prio    = (int)$r['tkt_priority'];
@@ -328,8 +322,7 @@ $qsBase = http_build_query($queryWithoutPage);
                                         </a>
                                     </td>
                                 </tr>
-                        <?php endforeach;
-                        endif; ?>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>

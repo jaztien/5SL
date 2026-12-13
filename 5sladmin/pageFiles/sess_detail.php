@@ -166,9 +166,9 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">課程管理系統</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">課程梯次列表</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('sess_list.php');">課程梯次列表</li>
                 <li class="breadcrumb-item active"><?php echo !empty($sessID) ? "課堂中控台" : "新增梯次"; ?></li>
               </ol>
             </div>
@@ -232,16 +232,16 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                       <span class="fw-bold"><?php echo count($lessonRows); ?> 堂</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>有效學員 / 上限</b>
-                      <span><?php echo count($enrollRows); ?> / <?php echo $courseMax; ?> 人</span>
+                      <b>有效學員/上限</b>
+                      <span><?php echo count($enrollRows); ?>/<?php echo $courseMax; ?> 人</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>已派發連結</b>
                       <span class="text-info fw-bold" id="sideSentCnt"><?php echo $linkSentCnt; ?> 人</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>已簽到 / 已簽退</b>
-                      <span class="text-success fw-bold" id="sideAttendCnt"><?php echo $checkinCnt; ?> / <?php echo $checkoutCnt; ?> 人</span>
+                      <b>已簽到/已簽退</b>
+                      <span class="text-success fw-bold" id="sideAttendCnt"><?php echo $checkinCnt; ?>/<?php echo $checkoutCnt; ?> 人</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>最後更新</b>
@@ -310,7 +310,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                             <thead class="table-light text-nowrap">
                               <tr>
                                 <th class="text-center" style="width: 65px;">堂次</th>
-                                <th>單堂主題 / 地點與 Zoom 資訊</th>
+                                <th>單堂主題/地點與 Zoom 資訊</th>
                                 <th>起訖時間</th>
                                 <th class="text-center" style="width: 135px;">上課狀態</th>
                                 <th class="text-center" style="width: 185px;">課堂與報告操作</th>
@@ -410,10 +410,10 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                             <thead class="table-light text-nowrap">
                               <tr>
                                 <th>ID</th>
-                                <th>學員姓名 / 信箱</th>
+                                <th>學員姓名/信箱</th>
                                 <th>聯絡手機</th>
                                 <th class="text-center">授權連結派發</th>
-                                <th class="text-center">課間點名簽到 / 簽退</th>
+                                <th class="text-center">課間點名簽到/簽退</th>
                                 <th>點名時間與備註</th>
                               </tr>
                             </thead>
@@ -512,18 +512,18 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                                 </select>
                               </div>
                               <div class="col-md-4">
-                                <label class="form-label small fw-bold mb-1">資源名稱 / 標題 <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-bold mb-1">資源名稱/標題 <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control form-control-sm" id="new_med_title" placeholder="例如：第1堂 完整回放錄影 (上集)">
                               </div>
                               <div class="col-md-3">
-                                <label class="form-label small fw-bold mb-1">排序 / 密碼或時長備註</label>
+                                <label class="form-label small fw-bold mb-1">排序/密碼或時長備註</label>
                                 <div class="input-group input-group-sm">
                                   <input type="number" class="form-control" id="new_med_sort" value="100" title="排序(越小越靠前)" style="max-width: 70px;">
                                   <input type="text" class="form-control" id="new_med_brief" placeholder="密碼或片長說明">
                                 </div>
                               </div>
                               <div class="col-md-9">
-                                <label class="form-label small fw-bold mb-1">雲端連結網址 (YouTube / Zoom Cloud / Google Drive) <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-bold mb-1">雲端連結網址 (YouTube/Zoom Cloud/Google Drive) <span class="text-danger">*</span></label>
                                 <input type="url" class="form-control form-control-sm" id="new_med_url" placeholder="https://...">
                               </div>
                               <div class="col-md-3 d-grid">
@@ -666,7 +666,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                 <input type="url" class="form-control form-control-sm" id="edit_less_zoom_url" placeholder="https://zoom.us...">
               </div>
               <div class="col-12">
-                <label class="form-label small fw-bold">課堂講師備註 / 調課說明 (less_note)</label>
+                <label class="form-label small fw-bold">課堂講師備註/調課說明 (less_note)</label>
                 <textarea class="form-control form-control-sm" id="edit_less_note" rows="2" placeholder="例如：因國定假日順延一週..."></textarea>
               </div>
               <div class="col-12">
@@ -742,7 +742,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
               </button>
             </div>
             <div class="mb-2">
-              <label class="form-label small fw-bold">會議終結報告內容 / 實際出席與課堂紀錄 (less_zoom_report)</label>
+              <label class="form-label small fw-bold">會議終結報告內容/實際出席與課堂紀錄 (less_zoom_report)</label>
               <textarea class="form-control form-control-sm font-monospace" id="rpt_less_zoom_report" rows="8" placeholder="可貼上 Zoom 後台匯出之與會者統計摘要、實際起訖時間、互動重點或課後觀察紀錄..."></textarea>
             </div>
           </div>
@@ -924,7 +924,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         window.parent.toastr['info']('已自動產生 Zoom 會議號與密碼，請記得點擊頂部「儲存」按鈕寫入！');
       });
 
-      // 2. 課間即時狀態切換 (0=未開課 / 1=LIVE課中 / 2=已結課)
+      // 2. 課間即時狀態切換 (0=未開課/1=LIVE課中/2=已結課)
       $('.btn-live-switch').on('click', function() {
         const liveVal = $(this).data('live');
         $.post('../funcFiles/sess_act_func.php', {
@@ -938,7 +938,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         }, 'json');
       });
 
-      // 3. 單堂課次狀態直接切換 (0=待上課 / 1=上課中 / 2=已完課 / 3=已延期)
+      // 3. 單堂課次狀態直接切換 (0=待上課/1=上課中/2=已完課/3=已延期)
       $(document).on('change', '.sel-lesson-status', function() {
         const lid = $(this).data('lid');
         const statusVal = $(this).val();
@@ -1124,7 +1124,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         }, 'json');
       });
 
-      // 6. Tab 4: 新增多筆課後錄影 / 講義至 fsl_media
+      // 6. Tab 4: 新增多筆課後錄影/講義至 fsl_media
       $('#btnAddSessMedia').on('click', function() {
         const title = $.trim($('#new_med_title').val());
         const url = $.trim($('#new_med_url').val());
@@ -1212,7 +1212,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         }, 'json');
       });
 
-      // 9. 學員課間點名簽到 / 簽退 / 請假 / 缺席
+      // 9. 學員課間點名簽到/簽退/請假/缺席
       $(document).on('click', '.btn-attend-act', function() {
         const eid = $(this).data('eid');
         const act = $(this).data('act');
@@ -1227,7 +1227,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
           if (data['RTN'] == 1) {
             $('#attBadge_' + eid).html(data['badgeHtml']);
             $('#attTimeCell_' + eid).html(`<div>簽到：${data['checkinShort']}</div><div>簽退：${data['checkoutShort']}</div>`);
-            $('#sideAttendCnt').text(`${data['checkinCnt']} / ${data['checkoutCnt']} 人`);
+            $('#sideAttendCnt').text(`${data['checkinCnt']}/${data['checkoutCnt']} 人`);
           }
         }, 'json');
       });
@@ -1245,9 +1245,6 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         }, 'json');
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'sess_list.php'));
-      });
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
 

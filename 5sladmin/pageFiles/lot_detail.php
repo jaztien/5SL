@@ -112,9 +112,9 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動行銷管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">幸運輪盤與抽獎管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('lot_list.php');">幸運輪盤與抽獎管理</li>
                 <li class="breadcrumb-item active"><?php echo !empty($lotID) ? "抽獎活動詳情" : "新增抽獎活動"; ?></li>
               </ol>
             </div>
@@ -296,12 +296,12 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">輪盤短標名稱 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control form-control-sm" id="newSlotLabel" placeholder="如：500 PTS / 銘謝惠顧" required>
+                            <input type="text" class="form-control form-control-sm" id="newSlotLabel" placeholder="如：500 PTS/銘謝惠顧" required>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">關聯禮品 (空=銘謝惠顧)</label>
                             <select class="form-select form-select-sm" id="newSlotGift">
-                              <option value="">-- 銘謝惠顧 / 再接再厲 --</option>
+                              <option value="">-- 銘謝惠顧/再接再厲 --</option>
                               <?php foreach ($giftOptions as $go): ?>
                                 <option value="<?php echo (int)$go['gift_id']; ?>">
                                   #<?php echo (int)$go['gift_id']; ?> - <?php echo htmlspecialchars($go['gift_title']); ?>
@@ -331,11 +331,11 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                             <thead class="table-light text-nowrap">
                               <tr>
                                 <th class="text-center">格位</th>
-                                <th>輪盤顯示短標 / 底色</th>
+                                <th>輪盤顯示短標/底色</th>
                                 <th>關聯禮品 (fsl_gifts)</th>
                                 <th class="text-center">權重比重</th>
                                 <th class="text-center">即時中獎機率</th>
-                                <th class="text-center">已抽出 / 名額上限</th>
+                                <th class="text-center">已抽出/名額上限</th>
                                 <th class="text-center" style="width: 65px;">刪除</th>
                               </tr>
                             </thead>
@@ -387,7 +387,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                     </td>
                                     <td class="text-center">
                                       <span class="fw-bold text-success"><?php echo number_format((int)$ir['loti_won_count']); ?></span>
-                                      / <?php echo ($qVal < 0) ? '無上限' : number_format($qVal); ?>
+                                     /<?php echo ($qVal < 0) ? '無上限' : number_format($qVal); ?>
                                     </td>
                                     <td class="text-center">
                                       <button type="button" class="btn btn-outline-danger btn-xs py-0 px-2 btn-del-loti" data-iid="<?php echo $iid; ?>" onclick="event.stopPropagation();"><i class="bi bi-trash3"></i></button>
@@ -516,9 +516,9 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                               <tr>
                                 <th>領收ID</th>
                                 <th>中獎會員</th>
-                                <th>獲得禮品 / 獎項</th>
+                                <th>獲得禮品/獎項</th>
                                 <th class="text-center">領取狀態</th>
-                                <th>派發 / 中獎時間</th>
+                                <th>派發/中獎時間</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -580,13 +580,13 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                 <input type="number" class="form-control form-control-sm" id="editSlotOrder" min="1" max="12" required>
               </div>
               <div class="col-md-8">
-                <label class="form-label fw-bold">輪盤 / 卡片顯示短標 <span class="text-danger">*</span></label>
+                <label class="form-label fw-bold">輪盤/卡片顯示短標 <span class="text-danger">*</span></label>
                 <input type="text" class="form-control form-control-sm" id="editSlotLabel" required>
               </div>
               <div class="col-md-12">
                 <label class="form-label fw-bold">關聯禮品 (`fsl_gifts`，留空代表銘謝惠顧)</label>
                 <select class="form-select form-select-sm" id="editSlotGift">
-                  <option value="">-- 銘謝惠顧 / 再接再厲 --</option>
+                  <option value="">-- 銘謝惠顧/再接再厲 --</option>
                   <?php foreach ($giftOptions as $go): ?>
                     <option value="<?php echo (int)$go['gift_id']; ?>">
                       #<?php echo (int)$go['gift_id']; ?> - <?php echo htmlspecialchars($go['gift_title']); ?>
@@ -720,7 +720,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
       }
       if ($('#dataTable_lotwins').length) datatableCreate('dataTable_lotwins');
 
-      // 新增 / 刪除獎項池格位
+      // 新增/刪除獎項池格位
       $('#form_add_lotitem').on('submit', function(e) {
         e.preventDefault();
         $.post('../funcFiles/lot_act_func.php', {
@@ -752,7 +752,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
         }, 'json');
       });
 
-      // 新增 / 刪除參加資格條件規則 (target_type=3)
+      // 新增/刪除參加資格條件規則 (target_type=3)
       $('#form_add_lot_rule').on('submit', function(e) {
         e.preventDefault();
         $.post('../funcFiles/lot_act_func.php', {
@@ -784,9 +784,6 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
         }, 'json');
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'lot_list.php'));
-      });
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
 

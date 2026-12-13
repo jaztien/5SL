@@ -158,9 +158,9 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">課程管理系統</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">課程與方案列表</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('cs_list.php');">課程與方案列表</li>
                 <li class="breadcrumb-item active"><?php echo !empty($csID) ? "課程詳情管理" : "新增課程方案"; ?></li>
               </ol>
             </div>
@@ -298,7 +298,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                           <div class="col-md-6">
                             <label class="form-label small fw-bold">頂部徽章文字</label>
                             <input type="text" class="form-control" name="course_badge_text"
-                              value="<?php echo htmlspecialchars($res['course_badge_text'] ?? ''); ?>" placeholder="如：★ 熱門首選 / ✦ 女性專屬特惠">
+                              value="<?php echo htmlspecialchars($res['course_badge_text'] ?? ''); ?>" placeholder="如：★ 熱門首選/✦ 女性專屬特惠">
                           </div>
                           <div class="col-md-6">
                             <label class="form-label small fw-bold">標題上方副標題</label>
@@ -353,7 +353,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">價格計費單位</label>
                             <input type="text" class="form-control" name="course_price_unit"
-                              value="<?php echo htmlspecialchars($res['course_price_unit'] ?? ''); ?>" placeholder="如：單次 / 完整系列 / 限時特惠價">
+                              value="<?php echo htmlspecialchars($res['course_price_unit'] ?? ''); ?>" placeholder="如：單次/完整系列/限時特惠價">
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">上下架狀態</label>
@@ -464,7 +464,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                                 <td><?php echo htmlspecialchars($sr['sess_startdate']) . ' ' . substr((string)$sr['sess_starttime'], 0, 5); ?></td>
                                 <td class="font-monospace"><?php echo !empty($sr['sess_meetingid']) ? htmlspecialchars($sr['sess_meetingid']) : '<span class="text-muted">尚未建立</span>'; ?></td>
                                 <td class="text-center">
-                                  <span class="badge text-bg-primary"><?php echo (int)$sr['sess_enrollee']; ?> / <?php echo $maxCap; ?> 人</span>
+                                  <span class="badge text-bg-primary"><?php echo (int)$sr['sess_enrollee']; ?>/<?php echo $maxCap; ?> 人</span>
                                 </td>
                                 <td class="text-center">
                                   <?php echo ($sst === 1) ? '<span class="badge text-bg-success">開放報名</span>' : '<span class="badge text-bg-secondary">已額滿/關閉</span>'; ?>
@@ -491,7 +491,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                           <thead class="table-light">
                             <tr>
                               <th>報名ID</th>
-                              <th>學員姓名 / 信箱</th>
+                              <th>學員姓名/信箱</th>
                               <th>聯絡手機</th>
                               <th>報名梯次</th>
                               <th>關聯訂單</th>
@@ -899,7 +899,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
         }, 'json');
       });
 
-      // 新增 / 刪除優惠資格條件規則
+      // 新增/刪除優惠資格條件規則
       $('#form_add_rule').on('submit', function(e) {
         e.preventDefault();
         $.post('../funcFiles/cs_act_func.php', {
@@ -931,9 +931,6 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
         }, 'json');
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'cs_list.php'));
-      });
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
         let timerElm = window.parent.$('#timer_on_exhausted');

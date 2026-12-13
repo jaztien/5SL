@@ -67,9 +67,8 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
 
     <!-- 頁內全頁內容：[變更3] .content-wrapper 改為 .app-main -->
     <main class="app-main">
-      <!-- [變更4] 使用 BS5 原生 visually-hidden 取代 inline style -->
-      <input type="text" id="searchURI" name="searchURI" class="visually-hidden" value="<?php //echo $searchURI; 
-                                                                                        ?>">
+      <!-- [變更4] 使用 BS5 原生 visually-hidden 取代 inline style
+      <input type="text" id="searchURI" name="searchURI" class="visually-hidden" value=""> -->
 
       <!-- 頁頭導覽條：[變更5] .content-header 改為 .app-content-header -->
       <div class="app-content-header">
@@ -116,7 +115,7 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
                 </div>
                 <!-- /.card-header -->
 
-                <div class="card-body theme-green">
+                <div class="card-body">
                   <table id="dataTable_adlist" class="table table-striped table-hover table-bordered align-middle w-100 small" but-excel but-print="人生第五季管理人員資料紀錄" data-search>
                     <thead class="table-light text-nowrap">
                       <tr>

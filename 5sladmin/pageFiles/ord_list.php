@@ -151,7 +151,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">商品銷售管理</li>
                 <li class="breadcrumb-item active">訂單與發票退換貨管理</li>
               </ol>

@@ -134,9 +134,9 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">會員管理系統</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">會員資料列表</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('mb_list.php');">會員資料列表</li>
                 <li class="breadcrumb-item active"><?php echo !empty($mbID) ? "會員檔案詳情" : "新增會員"; ?></li>
               </ol>
             </div>
@@ -372,7 +372,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                             </select>
                           </div>
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">通訊 / 宅配地址 (加密儲存)</label>
+                            <label class="form-label small fw-bold">通訊/宅配地址 (加密儲存)</label>
                             <input type="text" class="form-control" id="mb_add" name="mb_add"
                               value="<?php echo htmlspecialchars($decAddr); ?>">
                           </div>
@@ -510,7 +510,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                         </div>
                         <div class="col-md-4">
                           <label class="form-label small fw-bold">異動原因備註 <span class="text-danger">*</span></label>
-                          <input type="text" class="form-control" id="adjPtsMemo" placeholder="如：活動專案加贈 / 客服補償" required>
+                          <input type="text" class="form-control" id="adjPtsMemo" placeholder="如：活動專案加贈/客服補償" required>
                         </div>
                         <div class="col-md-2 d-grid">
                           <button type="submit" class="btn btn-warning btn-sm fw-bold"><i class="bi bi-plus-slash-minus me-1"></i>執行調帳</button>
@@ -571,7 +571,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                                   <?php if (!empty($er['sess_startdate'])): ?>
                                     第 <?php echo (int)$er['sess_batch']; ?> 梯 • <?php echo $er['sess_startdate'] . ' ' . substr($er['sess_starttime'], 0, 5); ?>
                                   <?php else: ?>
-                                    <span class="text-muted">隨報隨上 / 未指定梯次</span>
+                                    <span class="text-muted">隨報隨上/未指定梯次</span>
                                   <?php endif; ?>
                                 </td>
                                 <td class="text-center">
@@ -637,7 +637,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                           <thead class="table-light">
                             <tr>
                               <th>紀錄ID</th>
-                              <th>禮品 / 優惠券名稱</th>
+                              <th>禮品/優惠券名稱</th>
                               <th class="text-center">狀態</th>
                               <th>領取時間</th>
                             </tr>
@@ -905,9 +905,6 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
         }, 'json');
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'mb_list.php'));
-      });
 
       $('#togglePasswordBtn').on('click', function() {
         const passwordInput = document.getElementById('mb_password');

@@ -67,8 +67,8 @@ if (!is_array($artList)) $artList = array();
 $modeMap = array(
   1 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle"><i class="bi bi-journal-richtext me-1"></i>知識專欄文章</span>',
   2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="bi bi-bell me-1"></i>系統通知模板</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-envelope-paper me-1"></i>Email / EDM 模板</span>',
-  4 => '<span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle"><i class="bi bi-file-earmark-ruled me-1"></i>法律條款 / 靜態頁</span>'
+  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-envelope-paper me-1"></i>Email/EDM 模板</span>',
+  4 => '<span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle"><i class="bi bi-file-earmark-ruled me-1"></i>法律條款/靜態頁</span>'
 );
 $cateMap = array(
   'mindset' => '心靈與生命整理',
@@ -125,7 +125,7 @@ $statusMap = array(
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動行銷管理</li>
                 <li class="breadcrumb-item active">知識專欄與動態模板</li>
               </ol>
@@ -158,10 +158,10 @@ $statusMap = array(
                         <tr>
                           <th class="text-center" style="width: 55px;">ID</th>
                           <th class="text-center">內容定位模式</th>
-                          <th>調用代碼 / 標題與主旨</th>
-                          <th>分類 / 支援變數</th>
+                          <th>調用代碼/標題與主旨</th>
+                          <th>分類/支援變數</th>
                           <th class="text-center">閱讀權限</th>
-                          <th class="text-center">上架排程 / 瀏覽</th>
+                          <th class="text-center">上架排程/瀏覽</th>
                           <th class="text-center">狀態</th>
                         </tr>
                       </thead>
@@ -228,7 +228,7 @@ $statusMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="art_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（標題 / 郵件主旨 / 調用代碼 / 標籤）</label>
+            <label class="form-label small text-white-50">關鍵字（標題/郵件主旨/調用代碼/標籤）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
@@ -237,8 +237,8 @@ $statusMap = array(
               <option value="">-- 全部模式 --</option>
               <option value="1" <?php echo ($searchMode === '1') ? 'selected' : ''; ?>>1 - 知識專欄文章</option>
               <option value="2" <?php echo ($searchMode === '2') ? 'selected' : ''; ?>>2 - 系統通知與推播模板</option>
-              <option value="3" <?php echo ($searchMode === '3') ? 'selected' : ''; ?>>3 - Email / EDM 郵件模板</option>
-              <option value="4" <?php echo ($searchMode === '4') ? 'selected' : ''; ?>>4 - 法律條款 / 靜態頁面</option>
+              <option value="3" <?php echo ($searchMode === '3') ? 'selected' : ''; ?>>3 - Email/EDM 郵件模板</option>
+              <option value="4" <?php echo ($searchMode === '4') ? 'selected' : ''; ?>>4 - 法律條款/靜態頁面</option>
             </select>
           </div>
           <div class="mb-4">

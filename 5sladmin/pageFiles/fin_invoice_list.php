@@ -199,13 +199,7 @@ $qsBase = http_build_query($queryWithoutPage);
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($rows)): ?>
-                            <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
-                                    <i class="bi bi-receipt fs-2 d-block mb-2"></i>尚無符合條件的發票與交易紀錄
-                                </td>
-                            </tr>
-                            <?php else: foreach ($rows as $r):
+                            <?php foreach ($rows as $r):
                                 $iid = (int)$r['inv_id'];
                                 $sta = (int)$r['inv_status'];
                             ?>
@@ -287,8 +281,7 @@ $qsBase = http_build_query($queryWithoutPage);
                                         <?php endif; ?>
                                     </td>
                                 </tr>
-                        <?php endforeach;
-                        endif; ?>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>

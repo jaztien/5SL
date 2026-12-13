@@ -99,9 +99,9 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">訊息管理系統</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回站內通知列表">站內通知管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('noti_list.php');">站內通知管理</li>
                 <li class="breadcrumb-item active"><?php echo ($noID > 0) ? '通知明細' : '發送通知'; ?></li>
               </ol>
             </div>
@@ -129,7 +129,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                     <span class="fw-bold text-primary"><i class="bi bi-bell-fill me-1"></i>站內通知內容明細</span>
                     <div>
                       <?php echo $isGlobal
-                        ? '<span class="badge text-bg-success"><i class="bi bi-broadcast me-1"></i>全站 / 等級公告 (Lv.' . $minLvl . '+)</span>'
+                        ? '<span class="badge text-bg-success"><i class="bi bi-broadcast me-1"></i>全站/等級公告 (Lv.' . $minLvl . '+)</span>'
                         : '<span class="badge text-bg-info text-dark">指定會員通知</span>'; ?>
                     </div>
                   </div>
@@ -156,7 +156,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                       </div>
                       <div class="col-md-4">
                         <div class="p-2 bg-light border rounded">
-                          <span class="text-muted d-block">發送時間 / 分類</span>
+                          <span class="text-muted d-block">發送時間/分類</span>
                           <strong><?php echo $res['no_created']; ?></strong>
                           <div class="text-muted" style="font-size: 0.72rem;"><?php echo $catLabels[(int)$res['no_category']] ?? '系統公告'; ?></div>
                         </div>
@@ -202,16 +202,16 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         <div class="col-md-4">
                           <label for="target_mode" class="form-label small fw-bold">接收對象模式 <span class="text-danger">*</span></label>
                           <select class="form-select" id="target_mode" name="target_mode" required>
-                            <?php echo init_select_options($geJS['msgmode'],[1]); ?>
+                            <?php echo init_select_options($geJS['msgmode'], [1]); ?>
                           </select>
                         </div>
                         <div class="col-md-4">
                           <label for="noti_tpl_select" class="form-label small fw-bold">快速套用通知範本</label>
                           <select class="form-select" id="noti_tpl_select">
                             <option value="">-- 選擇常用範本 (選填) --</option>
-                            <option value="event">近期沙龍 / 講座活動開放報名通知</option>
+                            <option value="event">近期沙龍/講座活動開放報名通知</option>
                             <option value="course_remind">課程行前準備與系統操作提醒</option>
-                            <option value="points">專屬點數 / 任務獎勵發放通知</option>
+                            <option value="points">專屬點數/任務獎勵發放通知</option>
                             <option value="maintenance">系統維護與服務時間公告</option>
                           </select>
                         </div>
@@ -232,7 +232,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         <!-- 對象面板 2：多筆群組會員 -->
                         <div class="col-12 target-panel d-none" id="panel_multi">
                           <div class="p-3 bg-light border rounded-3">
-                            <label for="multi_mb_ids" class="form-label small fw-bold">按住 Ctrl / Command 複選多位群組會員 <span class="text-danger">*</span></label>
+                            <label for="multi_mb_ids" class="form-label small fw-bold">按住 Ctrl/Command 複選多位群組會員 <span class="text-danger">*</span></label>
                             <select class="form-select" id="multi_mb_ids" name="multi_mb_ids[]" multiple size="6">
                               <?php foreach ($memberOptions as $mo): ?>
                                 <option value="<?php echo $mo['mb_id']; ?>"><?php echo htmlspecialchars($mo['label']); ?></option>
@@ -288,7 +288,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                           </div>
                         </div>
 
-                        <!-- 對象面板 4：全站 / 等級廣播 -->
+                        <!-- 對象面板 4：全站/等級廣播 -->
                         <div class="col-12 target-panel d-none" id="panel_all">
                           <div class="p-3 bg-warning-subtle border border-warning-subtle rounded-3">
                             <label for="no_minlvl" class="form-label small fw-bold">設定全站公告最低可見會員等級 (no_minlvl)</label>
@@ -479,11 +479,8 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         }
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'noti_list.php'));
-      });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

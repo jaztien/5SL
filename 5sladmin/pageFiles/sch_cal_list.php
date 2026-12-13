@@ -261,7 +261,7 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
             color: var(--modal-text) !important;
         }
 
-        /* 1. 月檢視：滑鼠移過日期格子時柔和變色（自動相容 Light / Dark 模式） */
+        /* 1. 月檢視：滑鼠移過日期格子時柔和變色（自動相容 Light/Dark 模式） */
         #calendar td[data-month-date] {
             transition: background-color 0.15s ease-in-out;
         }
@@ -271,7 +271,7 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
             cursor: pointer;
         }
 
-        /* 2. 週 / 4日 / 日檢視：滑鼠移過單一小時格時柔和提示 */
+        /* 2. 週/4日/日檢視：滑鼠移過單一小時格時柔和提示 */
         #calendar .wc-day-view-time-slots [data-day-hour]:hover {
             background-color: color-mix(in srgb, var(--bs-primary) 10%, transparent) !important;
         }
@@ -877,7 +877,7 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
                                 }
                             }
 
-                            // 2. 綁定左側「移到今天 / 顯示方式」與右抽屜「搜尋 / 清除」事件
+                            // 2. 綁定左側「移到今天/顯示方式」與右抽屜「搜尋/清除」事件
                             $('#btnLeftCalToday').off('click').on('click', () => $calendar.bsCalendar('setToday'));
                             $('#selLeftCalView').off('change').on('change', function() {
                                 if ($(this).val()) $calendar.bsCalendar('setView', $(this).val());
@@ -1224,7 +1224,7 @@ $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['toke
                         };
                 }
             }
-            /** 初始化新增/編輯排程彈窗內的時間選擇器與「全天 / 任務 / 儲存」表單事件 */
+            /** 初始化新增/編輯排程彈窗內的時間選擇器與「全天/任務/儲存」表單事件 */
             function initAppointmentModal() {
                 initModalTimepickers();
 

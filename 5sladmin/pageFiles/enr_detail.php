@@ -123,9 +123,9 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">課程管理系統</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">講座與課程報名紀錄</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('enr_list.php');">講座與課程報名紀錄</li>
                 <li class="breadcrumb-item active"><?php echo ($enrID > 0) ? "報名服務中控" : "手動補登"; ?></li>
               </ol>
             </div>
@@ -156,7 +156,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                     <!-- 快速服務動作按鈕群 -->
                     <div class="d-grid gap-2 my-3">
                       <button type="button" class="btn btn-primary btn-sm fw-bold" id="btnQuickSendZoom">
-                        <i class="bi bi-send-check-fill me-1"></i>發送 / 補發 Zoom 上課連結
+                        <i class="bi bi-send-check-fill me-1"></i>發送/補發 Zoom 上課連結
                       </button>
                       <button type="button" class="btn btn-outline-success btn-sm fw-bold" id="btnQuickGraduate">
                         <i class="bi bi-award-fill me-1"></i>一鍵核發完課結業並通知
@@ -275,8 +275,8 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">預約計費類型</label>
                             <select class="form-select" name="enr_quota_type">
-                              <option value="1" <?php echo ((int)($res['enr_quota_type'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 付費購買 / 訂單結帳</option>
-                              <option value="2" <?php echo ((int)($res['enr_quota_type'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - VIP 免費額度 / 公關贈課</option>
+                              <option value="1" <?php echo ((int)($res['enr_quota_type'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 付費購買/訂單結帳</option>
+                              <option value="2" <?php echo ((int)($res['enr_quota_type'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - VIP 免費額度/公關贈課</option>
                             </select>
                           </div>
                           <div class="col-md-4">
@@ -300,7 +300,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                           </div>
 
                           <div class="col-md-4">
-                            <label class="form-label small fw-bold">已完成單元 / 堂數（本梯共 <?php echo $actualTotalLessons; ?> 堂）</label>
+                            <label class="form-label small fw-bold">已完成單元/堂數（本梯共 <?php echo $actualTotalLessons; ?> 堂）</label>
                             <input type="number" class="form-control" name="enr_done_lessons" min="0" max="<?php echo $actualTotalLessons; ?>"
                               value="<?php echo (int)($res['enr_done_lessons'] ?? 0); ?>">
                           </div>
@@ -332,7 +332,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                     <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
                       <?php if (empty($res['ord_no'])): ?>
                         <div class="alert alert-secondary small">
-                          <i class="bi bi-info-circle me-1"></i>本筆報名為「後台手動補登 / VIP 免費額度兌換」，無關聯前台消費訂單。
+                          <i class="bi bi-info-circle me-1"></i>本筆報名為「後台手動補登/VIP 免費額度兌換」，無關聯前台消費訂單。
                         </div>
                       <?php else: ?>
                         <div class="card border mb-3">
@@ -359,7 +359,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                           <div class="card-body small">
                             <div class="row g-3">
                               <div class="col-md-4"><span class="text-muted d-block">電子發票號碼</span><strong class="text-dark"><?php echo htmlspecialchars($res['inv_no'] ?? '尚未開立'); ?></strong></div>
-                              <div class="col-md-4"><span class="text-muted d-block">支付管道 / 入帳時間</span><strong><?php echo htmlspecialchars($res['inv_pay_gateway'] ?? '-'); ?> / <?php echo $res['inv_paid_at'] ?? '未付款'; ?></strong></div>
+                              <div class="col-md-4"><span class="text-muted d-block">支付管道/入帳時間</span><strong><?php echo htmlspecialchars($res['inv_pay_gateway'] ?? '-'); ?>/<?php echo $res['inv_paid_at'] ?? '未付款'; ?></strong></div>
                               <div class="col-md-4">
                                 <span class="text-muted d-block">發票類型與載具</span>
                                 <strong>
@@ -390,7 +390,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                             <select class="form-select form-select-sm" id="notiTemplate">
                               <option value="">-- 套用常用服務訊息範本 --</option>
                               <option value="remind">課前提醒與 Zoom 進入連結通知</option>
-                              <option value="reschedule">梯次改期 / 延梯完成確認通知</option>
+                              <option value="reschedule">梯次改期/延梯完成確認通知</option>
                               <option value="followup">課後關懷追蹤與複習影音提醒</option>
                               <option value="graduate">課程完課結業祝賀與後續服務邀請</option>
                             </select>
@@ -472,7 +472,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                                   <th>課程主題</th>
                                   <th>上課時段</th>
                                   <th class="text-center">上課狀態</th>
-                                  <th>單堂 Zoom / 地點</th>
+                                  <th>單堂 Zoom/地點</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -802,15 +802,8 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
         }, 'json');
       });
 
-
-
-
-
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'enr_list.php'));
-      });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

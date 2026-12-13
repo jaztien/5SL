@@ -207,9 +207,9 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">商品銷售管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">商品贈品管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('merch_list.php');">商品贈品管理</li>
                 <li class="breadcrumb-item active"><?php echo !empty($merchID) ? "商品詳情編輯" : "新增商品"; ?></li>
               </ol>
             </div>
@@ -256,7 +256,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>累計銷售 / 發放</b>
+                      <b>累計銷售/發放</b>
                       <span><?php echo number_format((int)($res['merch_sold'] ?? 0)); ?> 件</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -463,7 +463,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                               <?php endif; ?>
                               <img id="merchSlotImg_<?php echo $idx; ?>" src="<?php echo $slot['src']; ?>" alt="Slot <?php echo $idx; ?>">
                               <div class="merch-slot-caption">
-                                <i class="bi bi-camera me-1"></i>點擊上傳 / 裁切替換 (800×800)
+                                <i class="bi bi-camera me-1"></i>點擊上傳/裁切替換 (800×800)
                               </div>
                             </div>
                           </div>
@@ -840,9 +840,6 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
         }, 'json');
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'merch_list.php'));
-      });
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
 

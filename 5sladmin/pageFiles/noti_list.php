@@ -130,7 +130,7 @@ $lvlMap = array(
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">訊息管理系統</li>
                 <li class="breadcrumb-item active">站內通知管理</li>
               </ol>

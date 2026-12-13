@@ -113,7 +113,7 @@ $statusMap = array(
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動行銷管理</li>
                 <li class="breadcrumb-item active">幸運輪盤與抽獎管理</li>
               </ol>

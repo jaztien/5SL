@@ -72,7 +72,7 @@ $ordStatusLabels = array(
   3 => array('text' => '3 - 已出貨配送中', 'cls' => 'text-primary fw-bold'),
   4 => array('text' => '4 - 已完成', 'cls' => 'text-success fw-bold'),
   5 => array('text' => '5 - 售後退換申請中', 'cls' => 'text-danger fw-bold'),
-  6 => array('text' => '6 - 已退費 / 取消', 'cls' => 'text-secondary fw-bold')
+  6 => array('text' => '6 - 已退費/取消', 'cls' => 'text-secondary fw-bold')
 );
 $currOrdSta = (int)($res['ord_status'] ?? 1);
 ?>
@@ -114,9 +114,9 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">商品銷售管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">訂單與發票退換貨管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('ord_list.php');">訂單與發票退換貨管理</li>
                 <li class="breadcrumb-item active"><?php echo htmlspecialchars($res['ord_no']); ?></li>
               </ol>
             </div>
@@ -208,7 +208,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                           <thead class="table-light">
                             <tr>
                               <th class="text-center" style="width: 75px;">類型</th>
-                              <th>品項名稱 / 貨號</th>
+                              <th>品項名稱/貨號</th>
                               <th class="text-end">成交單價</th>
                               <th class="text-center">數量</th>
                               <th class="text-end">小計金額</th>
@@ -261,7 +261,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                               <option value="3" <?php echo ($currOrdSta === 3) ? 'selected' : ''; ?> <?php echo !$hasPhysicalMerch ? 'disabled' : ''; ?>>3 - 已出貨配送中<?php echo !$hasPhysicalMerch ? '（純課程免物流）' : ''; ?></option>
                               <option value="4" <?php echo ($currOrdSta === 4) ? 'selected' : ''; ?>>4 - 已完成</option>
                               <option value="5" <?php echo ($currOrdSta === 5) ? 'selected' : ''; ?>>5 - 售後退換申請中</option>
-                              <option value="6" <?php echo ($currOrdSta === 6) ? 'selected' : ''; ?>>6 - 已退費 / 取消</option>
+                              <option value="6" <?php echo ($currOrdSta === 6) ? 'selected' : ''; ?>>6 - 已退費/取消</option>
                             </select>
                           </div>
 
@@ -273,7 +273,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">物流配送業者</label>
                             <input type="text" class="form-control" id="ord_shipping_carrier" name="ord_shipping_carrier"
-                              value="<?php echo htmlspecialchars($res['ord_shipping_carrier'] ?? ''); ?>" placeholder="如：黑貓宅急便 / 郵局 / 7-11店到店">
+                              value="<?php echo htmlspecialchars($res['ord_shipping_carrier'] ?? ''); ?>" placeholder="如：黑貓宅急便/郵局/7-11店到店">
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">物流追蹤單號 (Tracking No.)</label>
@@ -316,7 +316,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                               </button>
                             <?php elseif ($iSta === 1): ?>
                               <button type="button" class="btn btn-outline-danger btn-sm fw-bold" id="btnVoidInvoice">
-                                <i class="bi bi-x-octagon me-1"></i>執行電子發票作廢 / 折讓
+                                <i class="bi bi-x-octagon me-1"></i>執行電子發票作廢/折讓
                               </button>
                             <?php endif; ?>
                           </div>
@@ -329,7 +329,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                               <strong class="fs-6">
                                 <?php
                                 if ($iSta === 1) echo '<span class="text-success">已正式開立</span>';
-                                elseif ($iSta === 2) echo '<span class="text-danger">已作廢 / 折讓</span>';
+                                elseif ($iSta === 2) echo '<span class="text-danger">已作廢/折讓</span>';
                                 else echo '<span class="text-warning-emphasis">待付款未開立</span>';
                                 ?>
                               </strong>
@@ -343,7 +343,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                           </div>
                           <div class="col-md-4">
                             <div class="p-3 border rounded-2 bg-white">
-                              <span class="text-muted d-block">發票開立 / 作廢時間</span>
+                              <span class="text-muted d-block">發票開立/作廢時間</span>
                               <strong><?php echo ($iSta === 2) ? ($res['inv_voided_at'] ?? '-') : ($res['inv_issued_at'] ?? '-'); ?></strong>
                             </div>
                           </div>
@@ -521,9 +521,9 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
         }, 'json');
       });
 
-      // 2. 執行電子發票作廢 / 折讓
+      // 2. 執行電子發票作廢/折讓
       $('#btnVoidInvoice').on('click', function() {
-        if (!confirm('警告：確定要將此張電子發票執行「作廢 / 折讓」嗎？此動作無法復原！')) return;
+        if (!confirm('警告：確定要將此張電子發票執行「作廢/折讓」嗎？此動作無法復原！')) return;
         $.post('../funcFiles/ord_act_func.php', {
           'formAcce': 'func_ord_voidInvoice',
           'token': getTokenVal(),
@@ -534,7 +534,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
         }, 'json');
       });
 
-      // 3. 售後退換貨審核處理 (approve / reject / complete)
+      // 3. 售後退換貨審核處理 (approve/reject/complete)
       $(document).on('click', '.btn-refund-act', function() {
         const rfId = $(this).data('rfid');
         const act = $(this).data('act');
@@ -559,9 +559,6 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
         }, 'json');
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'ord_list.php'));
-      });
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
 

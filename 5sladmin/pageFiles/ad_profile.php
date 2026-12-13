@@ -104,7 +104,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
             <div class="col-sm-6">
               <!-- [變更5] float-sm-right 改為 float-sm-end -->
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">系統設定管理</li>
                 <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('ad_list.php');">管理人員列表</li>
                 <li class="breadcrumb-item active"><?php echo (!empty($res['ad_id']) && $res['ad_id'] == $_SESSION['SESS_AD_ID']) ? "我的個人資料" : "管理人員資料"; ?></li>
@@ -820,10 +820,6 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
           $('#form_ruleupdate').attr('data-ruleid', '0');
           $('#rulesModal .rule-container').load('include_adrules.php');
         }
-      });
-
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'ad_list.php'));
       });
 
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//

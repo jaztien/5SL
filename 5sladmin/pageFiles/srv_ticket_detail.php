@@ -176,7 +176,7 @@ $ordStaMap = [
                     </div>
                 </div>
 
-                <!-- 3. 發送回覆 / 內部備註表單 -->
+                <!-- 3. 發送回覆/內部備註表單 -->
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
                         <span class="fw-bold"><i class="bi bi-reply-fill text-success me-1"></i>撰寫回覆或內部交接紀錄</span>
@@ -236,7 +236,7 @@ $ordStaMap = [
                             <div class="mb-2"><strong>電子發票：</strong><span class="font-monospace"><?php echo htmlspecialchars($tkt['inv_no'] ?: '尚未開立'); ?></span></div>
                             <div class="d-grid gap-1">
                                 <a href="fin_invoice_list.php?kw=<?php echo urlencode($tkt['ord_no']); ?>" class="btn btn-outline-danger btn-xs">
-                                    <i class="bi bi-receipt-cutoff me-1"></i>前往發票折讓 / 作廢退費
+                                    <i class="bi bi-receipt-cutoff me-1"></i>前往發票折讓/作廢退費
                                 </a>
                                 <a href="fin_ledger_detail.php?currID=0" class="btn btn-outline-secondary btn-xs">
                                     <i class="bi bi-journal-plus me-1"></i>前往登錄退款支出傳票
@@ -314,7 +314,7 @@ $ordStaMap = [
         }
 
         $(document).ready(function() {
-            // 切換公開回覆 / 內部備註時的按鈕文字提示
+            // 切換公開回覆/內部備註時的按鈕文字提示
             $('#chkInternalNote').on('change', function() {
                 const isInt = $(this).is(':checked');
                 $('#btnSendReply')
@@ -374,9 +374,6 @@ $ordStaMap = [
                 }, 'json');
             });
 
-            $('li.prevLink').on('click', function() {
-                window.location.replace('srv_ticket_list.php');
-            });
 
             if (window.parent && typeof window.parent.treeviewCheck === 'function') {
                 window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');

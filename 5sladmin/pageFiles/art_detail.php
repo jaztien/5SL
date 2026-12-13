@@ -36,8 +36,8 @@ if (!empty($artiID) && file_exists(ADMIN_PATH . "uploadFiles/art/aimg_" . $artiI
 $modeLabels = array(
   1 => '1 - 知識專欄文章',
   2 => '2 - 系統通知與推播模板',
-  3 => '3 - Email / EDM 郵件模板',
-  4 => '4 - 法律條款 / 靜態頁面'
+  3 => '3 - Email/EDM 郵件模板',
+  4 => '4 - 法律條款/靜態頁面'
 );
 $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待審');
 ?>
@@ -82,9 +82,9 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動行銷管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">知識專欄與動態模板</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('art_list.php');">圖文模板紀錄</li>
                 <li class="breadcrumb-item active"><?php echo !empty($artiID) ? "內容編輯" : "新增內容"; ?></li>
               </ol>
             </div>
@@ -176,14 +176,14 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                               <select class="form-select" id="arti_mode" name="arti_mode">
                                 <option value="1" <?php echo ((int)($res['arti_mode'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 知識專欄文章</option>
                                 <option value="2" <?php echo ((int)($res['arti_mode'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 系統通知與推播模板</option>
-                                <option value="3" <?php echo ((int)($res['arti_mode'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - Email / EDM 郵件模板</option>
+                                <option value="3" <?php echo ((int)($res['arti_mode'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - Email/EDM 郵件模板</option>
                                 <option value="4" <?php echo ((int)($res['arti_mode'] ?? 1) === 4) ? 'selected' : ''; ?>>4 - 法律條款與靜態頁面</option>
                               </select>
                             </div>
                             <div class="col-md-4">
                               <label class="form-label small fw-bold">唯一調用代碼</label>
                               <input type="text" class="form-control text-uppercase" id="arti_keycode" name="arti_keycode"
-                                value="<?php echo htmlspecialchars($res['arti_keycode'] ?? ''); ?>" placeholder="如：MAIL_WELCOME / PRIVACY_POLICY">
+                                value="<?php echo htmlspecialchars($res['arti_keycode'] ?? ''); ?>" placeholder="如：MAIL_WELCOME/PRIVACY_POLICY">
                             </div>
                             <div class="col-md-4">
                               <label class="form-label small fw-bold">所屬分類</label>
@@ -557,10 +557,6 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
         $('#previewRenderedTitle').text(renderedTitle);
         $('#previewRenderedBody').html(renderedBody);
         bootstrap.Modal.getOrCreateInstance(document.getElementById('tplPreviewModal')).show();
-      });
-      //------------------- 返回列表頁設置 ------------------//
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'art_list.php'));
       });
       //----------- 點擊頁面安全滯留倒數功能 scripts -----------//
       $('body').on('keypress click', function() {

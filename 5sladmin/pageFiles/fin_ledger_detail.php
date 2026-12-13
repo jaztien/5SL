@@ -77,8 +77,8 @@ $recentOrders = DB->query("
   <div class="container-fluid py-2">
     <nav aria-label="breadcrumb" class="mb-3">
       <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item prevLink" style="cursor:pointer;"><a href="fin_ledger_list.php">進出帳總流水帳</a></li>
-        <li class="breadcrumb-item active"><?php echo $ledID > 0 ? '編輯傳票：' . htmlspecialchars($row['led_no']) : '新增線下收支 / 訂單退款傳票'; ?></li>
+        <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('fin_ledger_list.php');">進出帳總流水帳</li>
+        <li class="breadcrumb-item active"><?php echo $ledID > 0 ? '編輯傳票：' . htmlspecialchars($row['led_no']) : '新增線下收支/訂單退款傳票'; ?></li>
       </ol>
     </nav>
 
@@ -105,7 +105,7 @@ $recentOrders = DB->query("
                   <label class="form-label fw-semibold" for="led_dir">收支方向 <span class="text-danger">*</span></label>
                   <select class="form-select" id="led_dir" name="led_dir" required>
                     <option value="1" <?php echo (int)$row['led_dir'] === 1  ? 'selected' : ''; ?>>收入 (+ 進帳)</option>
-                    <option value="-1" <?php echo (int)$row['led_dir'] === -1 ? 'selected' : ''; ?>>支出 / 退款 (- 出帳)</option>
+                    <option value="-1" <?php echo (int)$row['led_dir'] === -1 ? 'selected' : ''; ?>>支出/退款 (- 出帳)</option>
                   </select>
                 </div>
 
@@ -134,7 +134,7 @@ $recentOrders = DB->query("
                 <div class="col-md-6">
                   <label class="form-label fw-semibold" for="led_pay_channel">收付管道 <span class="text-danger">*</span></label>
                   <select class="form-select" id="led_pay_channel" name="led_pay_channel" required>
-                    <option value="BankTransfer" <?php echo $row['led_pay_channel'] === 'BankTransfer' ? 'selected' : ''; ?>>銀行匯款 / 轉帳</option>
+                    <option value="BankTransfer" <?php echo $row['led_pay_channel'] === 'BankTransfer' ? 'selected' : ''; ?>>銀行匯款/轉帳</option>
                     <option value="Cash" <?php echo $row['led_pay_channel'] === 'Cash'         ? 'selected' : ''; ?>>現金收付</option>
                     <option value="ECPay" <?php echo $row['led_pay_channel'] === 'ECPay'        ? 'selected' : ''; ?>>綠界 ECPay</option>
                     <option value="NewebPay" <?php echo $row['led_pay_channel'] === 'NewebPay'     ? 'selected' : ''; ?>>藍新 NewebPay</option>
@@ -199,12 +199,12 @@ $recentOrders = DB->query("
               </div>
 
               <div class="mb-3">
-                <label class="form-label fw-semibold" for="led_counterparty">交易對象 / 會員姓名 / 廠商抬頭</label>
+                <label class="form-label fw-semibold" for="led_counterparty">交易對象/會員姓名/廠商抬頭</label>
                 <input type="text" class="form-control" id="led_counterparty" name="led_counterparty" value="<?php echo htmlspecialchars(_fn_safe_dec_name($row['led_counterparty']) ?? ''); ?>" placeholder="輸入收付款對象姓名或公司名稱">
               </div>
 
               <div class="mb-3">
-                <label class="form-label fw-semibold" for="led_voucher_ref">外部憑證 / 匯款帳號後五碼 / 發票字軌</label>
+                <label class="form-label fw-semibold" for="led_voucher_ref">外部憑證/匯款帳號後五碼/發票字軌</label>
                 <input type="text" class="form-control font-monospace" id="led_voucher_ref" name="led_voucher_ref" value="<?php echo htmlspecialchars($row['led_voucher_ref'] ?? ''); ?>" placeholder="如：帳號後五碼 88321 或發票 EF-99887766">
               </div>
 
@@ -334,10 +334,6 @@ $recentOrders = DB->query("
           if ($('#led_source').val() === '4') $('#led_source').val('3');
           $('#led_category').val('course_fee');
         }
-      });
-
-      $('li.prevLink').on('click', function() {
-        window.location.replace('fin_ledger_list.php');
       });
 
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {

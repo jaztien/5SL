@@ -78,7 +78,7 @@ $ribbonMap = array(0 => '', 1 => '熱銷', 2 => '限量', 3 => '新品', 4 => '�
 $statusMap = array(
   0 => '<span class="badge text-bg-secondary">下架停用</span>',
   1 => '<span class="badge text-bg-success">上架啟用</span>',
-  2 => '<span class="badge text-bg-warning">預購 / 待審</span>'
+  2 => '<span class="badge text-bg-warning">預購/待審</span>'
 );
 ?>
 <!DOCTYPE html>
@@ -118,7 +118,7 @@ $statusMap = array(
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">商品銷售管理</li>
                 <li class="breadcrumb-item active">商品贈品管理</li>
               </ol>
@@ -151,10 +151,10 @@ $statusMap = array(
                         <tr>
                           <th class="text-center" style="width: 55px;">ID</th>
                           <th class="text-center" style="width: 68px;">主圖#1</th>
-                          <th>貨號 (SKU) / 商品名稱</th>
-                          <th class="text-center">型態 / 贈品屬性</th>
-                          <th class="text-end">定價 (TWD / USD)</th>
-                          <th class="text-center">庫存 / 已售</th>
+                          <th>貨號 (SKU)/商品名稱</th>
+                          <th class="text-center">型態/贈品屬性</th>
+                          <th class="text-end">定價 (TWD/USD)</th>
+                          <th class="text-center">庫存/已售</th>
                           <th class="text-center">狀態</th>
                         </tr>
                       </thead>
@@ -235,7 +235,7 @@ $statusMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="merch_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（商品名稱 / 貨號 SKU / 指定代碼）</label>
+            <label class="form-label small text-white-50">關鍵字（商品名稱/貨號 SKU/指定代碼）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">

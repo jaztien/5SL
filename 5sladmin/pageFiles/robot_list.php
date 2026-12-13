@@ -111,7 +111,7 @@ echo $isRobotGlobalOn;
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item"><a href="msg_list.php">雙向訊息列表</a></li>
                 <li class="breadcrumb-item active">自動應答知識庫</li>
               </ol>

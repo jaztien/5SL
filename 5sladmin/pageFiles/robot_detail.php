@@ -2,7 +2,7 @@
 require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 
-// 定義本頁面代碼（歸屬於訊息管理系統 ITEM_MSG / PG_MSG）
+// 定義本頁面代碼（歸屬於訊息管理系統 ITEM_MSG/PG_MSG）
 define('PAGE_MARK', 'PG_ROBOT');
 define('PAGE_ITEM', 'ITEM_MSG');
 define('PAGE_TOPAUTH', true);
@@ -67,9 +67,9 @@ if (empty($repliesArr)) {
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item"><a href="msg_list.php">雙向訊息列表</a></li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回知識庫列表">自動應答知識庫</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('robot_list.php');">自動應答知識庫</li>
                 <li class="breadcrumb-item active"><?php echo ($robID > 0) ? '編輯規則' : '新增規則'; ?></li>
               </ol>
             </div>
@@ -432,11 +432,8 @@ if (empty($repliesArr)) {
         notifyDirty();
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'robot_list.php'));
-      });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

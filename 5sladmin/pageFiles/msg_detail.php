@@ -144,9 +144,9 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">訊息管理系統</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">雙向訊息列表</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('msq_list.php');">雙向訊息列表</li>
                 <li class="breadcrumb-item active"><?php echo ($msgID > 0) ? '對話串詳情' : '發送新訊息'; ?></li>
               </ol>
             </div>
@@ -301,13 +301,13 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 
           <?php else: ?>
             <!-- =============================================================== -->
-            <!-- 模式 B：後台主動發送新訊息 / 分眾公告給前台 (currID = 0)          -->
+            <!-- 模式 B：後台主動發送新訊息/分眾公告給前台 (currID = 0)          -->
             <!-- =============================================================== -->
             <div class="row justify-content-center">
               <div class="col-lg-10">
                 <div class="card card-primary card-outline shadow-lg">
                   <div class="card-header bg-white py-2">
-                    <span class="fw-bold text-primary"><i class="bi bi-send-plus-fill me-1"></i>建立前台訊息 / 分眾公告推播</span>
+                    <span class="fw-bold text-primary"><i class="bi bi-send-plus-fill me-1"></i>建立前台訊息/分眾公告推播</span>
                   </div>
                   <div class="card-body">
                     <form id="form_tabMenu1" action="../funcFiles/msg_act_func.php" method="post" data-func="func_msg_addnew" novalidate>
@@ -347,7 +347,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         <!-- 對象面板 2：多筆指定會員 -->
                         <div class="col-12 target-panel d-none" id="panel_multi">
                           <div class="p-3 bg-light border rounded-3">
-                            <label for="multi_mb_ids" class="form-label small fw-bold">按住 Ctrl / Command 複選多位接收會員 <span class="text-danger">*</span></label>
+                            <label for="multi_mb_ids" class="form-label small fw-bold">按住 Ctrl/Command 複選多位接收會員 <span class="text-danger">*</span></label>
                             <select class="form-select" id="multi_mb_ids" name="multi_mb_ids[]" multiple size="6">
                               <?php foreach ($memberOptions as $mo): ?>
                                 <option value="<?php echo $mo['mb_id']; ?>"><?php echo htmlspecialchars($mo['label']); ?></option>
@@ -403,7 +403,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         </div>
 
                         <div class="col-12">
-                          <label for="msg_title" class="form-label small fw-bold">訊息主旨 / 標題 <span class="text-danger">*</span></label>
+                          <label for="msg_title" class="form-label small fw-bold">訊息主旨/標題 <span class="text-danger">*</span></label>
                           <input type="text" class="form-control" id="msg_title" name="msg_title" placeholder="輸入清楚明確的訊息標題..." required>
                         </div>
 
@@ -569,11 +569,8 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         }, 'json');
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'msg_list.php'));
-      });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

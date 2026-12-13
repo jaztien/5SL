@@ -95,9 +95,9 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">排程與通知管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回上一頁"><?php echo $fromCal ? '排程視覺日曆' : '排程事件列表'; ?></li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('<?php echo $fromCal ? "sch_cal_list.php" : "sch_list.php"; ?>');"><?php echo $fromCal ? '排程視覺日曆' : '排程事件列表'; ?></li>
                 <li class="breadcrumb-item active"><?php echo !empty($schID) ? "排程詳情" : "新增排程"; ?></li>
               </ol>
             </div>
@@ -331,7 +331,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
 
                           <!-- 對象模式 4: 關係管理者或講師發送 -->
                           <div class="col-12 target-box" id="targetBox_4" style="<?php echo ($currTargetType === 4) ? '' : 'display:none;'; ?>">
-                            <label class="form-label small fw-bold">勾選接收通知的管理者 / 講師（可複選）</label>
+                            <label class="form-label small fw-bold">勾選接收通知的管理者/講師（可複選）</label>
                             <div class="border rounded-2 p-2 bg-white" style="max-height: 160px; overflow-y: auto;">
                               <?php foreach ($adminOptions as $ao):
                                 $aidStr = (string)$ao['ad_id'];
@@ -349,7 +349,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
 
                           <input type="hidden" name="sch_target_ids" id="sch_target_ids" value="<?php echo htmlspecialchars($res['sch_target_ids'] ?? ''); ?>">
 
-                          <!-- 多通路勾選 (noti / email / sms / line) -->
+                          <!-- 多通路勾選 (noti/email/sms/line) -->
                           <div class="col-12">
                             <label class="form-label small fw-bold d-block">發送通路選擇 (可複選，預留簡訊與 LINE 串接介面)</label>
                             <div class="d-flex flex-wrap gap-3 p-2 px-3 bg-light border rounded-2 small">
@@ -413,7 +413,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                             <th>接收者 ID</th>
                             <th class="text-center">發送通路</th>
                             <th class="text-center">發送狀態</th>
-                            <th>回傳訊息 / 佇列備註</th>
+                            <th>回傳訊息/佇列備註</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -615,11 +615,6 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
           if (data['RTN'] == 1) location.reload(true);
         }, 'json');
       });
-
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', '<?php echo $fromCal ? "sch_cal_list.php" : "sch_list.php"; ?>'));
-      });
-
                   //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
             $('body').on('keypress click', function() {
 

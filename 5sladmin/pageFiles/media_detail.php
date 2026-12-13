@@ -78,9 +78,9 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">系統設定管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">系統檔案庫管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('media_list.php');">系統檔案庫管理</li>
                 <li class="breadcrumb-item active"><?php echo !empty($medID) ? "檔案詳情編輯" : "新增檔案"; ?></li>
               </ol>
             </div>
@@ -351,7 +351,6 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
-    
     //***************************** *******************************//
     //***************** JAVASCRIPTS 全域調用參數設置 *****************//
     //***************************** *******************************//
@@ -398,7 +397,7 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
         $('#med_brief').val(medBrief.$.html.get());
       }
       const frm = $('#form_mainSubmit');
-    
+
       if (!frm[0].checkValidity()) {
         frm[0].classList.add('was-validated');
         window.parent.toastr['warning']('請填寫必填欄位（媒體標題與活動日期）！');
@@ -489,11 +488,8 @@ $safeDlUrl = ($medID > 0) ? ("5sl_download.php?id=" . $medID) : "";
         window.parent.toastr['success']('已複製隱藏檔名安全下載網址：' + inp.value);
       });
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'media_list.php'));
-      });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

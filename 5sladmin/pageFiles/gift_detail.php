@@ -138,9 +138,9 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">商品銷售管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">禮品優惠券管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('gift_list.php');">禮品優惠券管理</li>
                 <li class="breadcrumb-item active"><?php echo !empty($giftID) ? "禮品方案詳情" : "新增禮品"; ?></li>
               </ol>
             </div>
@@ -190,7 +190,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                       <span class="fw-bold text-primary" id="sideIssuedCnt"><?php echo number_format((int)($res['gift_issued_count'] ?? 0)); ?> 份</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>已拆封 / 領取</b>
+                      <b>已拆封/領取</b>
                       <span class="fw-bold text-success"><?php echo number_format($claimedCnt); ?> 份</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -268,7 +268,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                           </div>
 
                           <div class="col-12">
-                            <div class="hr-more">獎勵內容配置（點數 / 折抵金 / 關聯商品多選）</div>
+                            <div class="hr-more">獎勵內容配置（點數/折抵金/關聯商品多選）</div>
                             <hr class="my-1">
                           </div>
 
@@ -397,7 +397,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                                 <th>領收會員</th>
                                 <th class="text-center">來源</th>
                                 <th class="text-center">領收狀態</th>
-                                <th>到期日 / 領取時間</th>
+                                <th>到期日/領取時間</th>
                                 <th>實體寄送物流備註 (grec_shipping_note)</th>
                               </tr>
                             </thead>
@@ -468,7 +468,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                           <div class="col-md-2">
                             <label class="form-label small fw-bold">條件判斷類型</label>
                             <select class="form-select form-select-sm" id="gRuleType">
-                              <option value="gender">會員性別 (F / M)</option>
+                              <option value="gender">會員性別 (F/M)</option>
                               <option value="time_range">領取時間區間 (起,迄)</option>
                               <option value="birthday_month">當月壽星限定 (1)</option>
                               <option value="city">居住城市代碼 (如 01,02)</option>
@@ -709,7 +709,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
         }, 'json');
       });
 
-      // 新增 / 刪除禮品領收資格規則
+      // 新增/刪除禮品領收資格規則
       $('#form_add_gift_rule').on('submit', function(e) {
         e.preventDefault();
         $.post('../funcFiles/gift_act_func.php', {
@@ -742,13 +742,8 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
       });
 
 
-
-
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'gift_list.php'));
-      });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

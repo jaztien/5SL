@@ -102,9 +102,9 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動行銷管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">每日與成長任務系統</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('quest_list.php');">每日與成長任務系統</li>
                 <li class="breadcrumb-item active"><?php echo !empty($questID) ? "任務詳情編輯" : "新增任務"; ?></li>
               </ol>
             </div>
@@ -148,8 +148,8 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                       <span><?php echo count($recRows); ?> 人</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                      <b>達成 / 已領獎</b>
-                      <span class="fw-bold text-success"><?php echo $doneCnt; ?> / <?php echo $claimedCnt; ?> 人</span>
+                      <b>達成/已領獎</b>
+                      <span class="fw-bold text-success"><?php echo $doneCnt; ?>/<?php echo $claimedCnt; ?> 人</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>最後更新</b>
@@ -238,7 +238,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">進度單位顯示</label>
                             <input type="text" class="form-control" name="quest_unit" maxlength="16"
-                              value="<?php echo htmlspecialchars($res['quest_unit'] ?? '次'); ?>" placeholder="次 / % / 堂 / 位">
+                              value="<?php echo htmlspecialchars($res['quest_unit'] ?? '次'); ?>" placeholder="次/%/堂/位">
                           </div>
                           <div class="col-md-6">
                             <label class="form-label small fw-bold">關聯獎品禮包 (fsl_gifts) <span class="text-danger">*</span></label>
@@ -255,7 +255,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                           <div class="col-12">
                             <label class="form-label small fw-bold">獎品徽章顯示短標 (quest_reward_label) <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="quest_reward_label" required
-                              value="<?php echo htmlspecialchars($res['quest_reward_label'] ?? ''); ?>" placeholder="例如：+150 PTS 紅利點數 / 限量黑金精裝筆記本(實物寄送)">
+                              value="<?php echo htmlspecialchars($res['quest_reward_label'] ?? ''); ?>" placeholder="例如：+150 PTS 紅利點數/限量黑金精裝筆記本(實物寄送)">
                           </div>
 
                           <div class="col-12">
@@ -283,7 +283,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                             <input type="number" class="form-control form-control-sm" id="grantCurrVal" min="1" value="<?php echo (int)($res['quest_target_val'] ?? 1); ?>" required>
                           </div>
                           <div class="col-md-3 d-grid">
-                            <button type="submit" class="btn btn-primary btn-sm fw-bold"><i class="bi bi-check2-circle me-1"></i>更新進度 / 核發達標</button>
+                            <button type="submit" class="btn btn-primary btn-sm fw-bold"><i class="bi bi-check2-circle me-1"></i>更新進度/核發達標</button>
                           </div>
                         </form>
 
@@ -293,9 +293,9 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                               <tr>
                                 <th>流水ID</th>
                                 <th>參與會員</th>
-                                <th class="text-center">目前進度 / 目標</th>
+                                <th class="text-center">目前進度/目標</th>
                                 <th class="text-center">任務狀態</th>
-                                <th>達成 / 領獎時間</th>
+                                <th>達成/領獎時間</th>
                                 <th>關聯禮品領收與寄送狀態</th>
                               </tr>
                             </thead>
@@ -329,7 +329,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                                     <div class="text-muted" style="font-size: 0.72rem;"><?php echo htmlspecialchars($decEmail); ?></div>
                                   </td>
                                   <td class="text-center">
-                                    <div class="fw-bold text-primary"><?php echo $curV . ' / ' . $targetV . ' ' . htmlspecialchars($unitStr); ?> (<?php echo $pct; ?>%)</div>
+                                    <div class="fw-bold text-primary"><?php echo $curV . '/' . $targetV . ' ' . htmlspecialchars($unitStr); ?> (<?php echo $pct; ?>%)</div>
                                     <div class="progress mt-1" style="height: 5px;">
                                       <div class="progress-bar bg-primary" style="width: <?php echo $pct; ?>%;"></div>
                                     </div>
@@ -362,7 +362,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">觸發條件類型</label>
                             <select class="form-select form-select-sm" id="qRuleType">
-                              <option value="gender">會員性別 (F / M)</option>
+                              <option value="gender">會員性別 (F/M)</option>
                               <option value="time_range">任務有效時間區間 (起,迄)</option>
                               <option value="birthday_month">當月壽星限定 (1)</option>
                               <option value="city">居住城市代碼 (如 01,02)</option>
@@ -557,7 +557,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
         }, 'json');
       });
 
-      // 新增 / 刪除任務觸發條件規則 (erule_target_type = 4)
+      // 新增/刪除任務觸發條件規則 (erule_target_type = 4)
       $('#form_add_quest_rule').on('submit', function(e) {
         e.preventDefault();
         $.post('../funcFiles/quest_act_func.php', {
@@ -590,11 +590,8 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
       });
 
 
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'quest_list.php'));
-      });
-                  //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
-            $('body').on('keypress click', function() {
+      //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+      $('body').on('keypress click', function() {
 
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');

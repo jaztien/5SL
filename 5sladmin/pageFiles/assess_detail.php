@@ -214,9 +214,9 @@ $catLabels = array(
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
                 <li class="breadcrumb-item">互動活動管理</li>
-                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表">評測與課程輔具管理</li>
+                <li class="breadcrumb-item prevLink" style="cursor:pointer;" title="返回列表" onClick="window.location.replace('assess_list.php');">評測與課程輔具管理</li>
                 <li class="breadcrumb-item active"><?php echo !empty($assessID) ? "評測專案詳情" : "新增評測"; ?></li>
               </ol>
             </div>
@@ -1767,11 +1767,6 @@ $catLabels = array(
         });
       });
 
-
-      //-------- 頁面內右上方小導航列中「返回列表」的連結 --------//
-      $('li.prevLink').on('click', function() {
-        window.location.replace(getCurrentURI('', 'assess_list.php'));
-      });
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
         let timerElm = window.parent.$('#timer_on_exhausted');

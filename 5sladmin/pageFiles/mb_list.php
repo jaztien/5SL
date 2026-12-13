@@ -105,7 +105,7 @@ $statusMap = array(
             </div>
             <div class="col-sm-6">
               <ol class="breadcrumb float-sm-end small mb-0">
-                <li class="breadcrumb-item"><a href="ad_home.php">首頁</a></li>
+                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁</li>
                 <li class="breadcrumb-item">會員管理系統</li>
                 <li class="breadcrumb-item active">會員資料列表</li>
               </ol>
@@ -205,7 +205,7 @@ $statusMap = array(
       <div class="offcanvas-body">
         <form id="form_search" method="get" action="mb_list.php">
           <div class="mb-3">
-            <label class="form-label small text-white-50">關鍵字（信箱 / 姓名 / 暱稱 / 手機）</label>
+            <label class="form-label small text-white-50">關鍵字（信箱/姓名/暱稱/手機）</label>
             <input type="text" class="form-control form-control-sm" name="searchText" value="<?php echo htmlspecialchars($searchText); ?>" placeholder="輸入搜尋關鍵字...">
           </div>
           <div class="mb-3">
