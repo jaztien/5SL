@@ -84,6 +84,7 @@ $qsBase = http_build_query($queryWithoutPage);
     <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css">
     <link rel="stylesheet" href="../cssFiles/adminlte.css">
     <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
     <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
@@ -185,7 +186,7 @@ $qsBase = http_build_query($queryWithoutPage);
         <!-- 發票清冊表格 -->
         <div class="card border-0 shadow-sm">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table id="dataTable_filist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                     <thead class="table-light">
                         <tr>
                             <th>電子發票字軌 / 隨機碼</th>
@@ -383,8 +384,11 @@ $qsBase = http_build_query($queryWithoutPage);
 
     <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
     <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
+    <script src="../pluginFiles/datatables3/datatables.min.js"></script>
+    <script src="../scriptFiles/adminlte.js"></script>
     <script src="../scriptFiles/page.basic.js"></script>
     <script src="../scriptFiles/iframe-state-keeper.js"></script>
+    <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
     <script>
         const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>';
@@ -398,6 +402,9 @@ $qsBase = http_build_query($queryWithoutPage);
         }
 
         $(document).ready(function() {
+
+            var filistTB = datatableCreate('dataTable_filist');
+
             $('.btn-open-issue').on('click', function() {
                 const $btn = $(this);
                 $('#issue_inv_id').val($btn.data('id'));

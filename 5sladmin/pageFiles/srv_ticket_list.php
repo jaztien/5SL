@@ -114,6 +114,7 @@ $qsBase = http_build_query($queryWithoutPage);
     <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css">
     <link rel="stylesheet" href="../cssFiles/adminlte.css">
     <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
     <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
@@ -208,7 +209,7 @@ $qsBase = http_build_query($queryWithoutPage);
                     <div class="col-6 col-md-2">
                         <label class="form-label small mb-1 text-muted">問題分類</label>
                         <select name="cat" class="form-select form-select-sm">
-                            <?php echo init_select_options($geJS['svcate'] ?? [],(string)$catFilter ?? 0) ; ?>
+                            <?php echo init_select_options($geJS['svcate'] ?? [], (string)$catFilter ?? 0); ?>
                         </select>
                     </div>
                     <div class="col-6 col-md-2">
@@ -221,7 +222,7 @@ $qsBase = http_build_query($queryWithoutPage);
                         </select>
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label small mb-1 text-muted">關鍵字（工單編號 / 主旨 / 會員姓名 / 訂單編號）</label>
+                        <label class="form-label small mb-1 text-muted">關鍵字（工單編號/主旨/會員姓名/訂單編號）</label>
                         <div class="input-group input-group-sm">
                             <input type="text" name="kw" class="form-control" value="<?php echo htmlspecialchars($kw); ?>" placeholder="搜尋 TK-、主旨、會員姓名...">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查詢</button>
@@ -234,13 +235,13 @@ $qsBase = http_build_query($queryWithoutPage);
 
         <div class="card border-0 shadow-sm">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table id="dataTable_stlist" class="table table-striped table-hover table-bordered align-middle w-100 small">
                     <thead class="table-light">
                         <tr>
-                            <th>工單編號 / 立案時間</th>
-                            <th>分類 / 優先度</th>
+                            <th>工單編號/立案時間</th>
+                            <th>分類/優先度</th>
                             <th>主旨與問題摘要</th>
-                            <th>申請會員 / 關聯單據</th>
+                            <th>申請會員/關聯單據</th>
                             <th>負責客服專員</th>
                             <th class="text-center">狀態</th>
                             <th class="text-end">處理操作</th>
@@ -335,7 +336,7 @@ $qsBase = http_build_query($queryWithoutPage);
 
             <?php if ($totalPages > 1): ?>
                 <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
-                    <small class="text-muted">共 <?php echo $totalRows; ?> 件服務工單，第 <?php echo $page; ?> / <?php echo $totalPages; ?> 頁</small>
+                    <small class="text-muted">共 <?php echo $totalRows; ?> 件服務工單，第 <?php echo $page; ?>/<?php echo $totalPages; ?> 頁</small>
                     <ul class="pagination pagination-sm mb-0">
                         <?php for ($p = 1; $p <= $totalPages; $p++): ?>
                             <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
@@ -407,6 +408,8 @@ $qsBase = http_build_query($queryWithoutPage);
 
     <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
     <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
+    <script src="../pluginFiles/datatables3/datatables.min.js"></script>
+    <script src="../scriptFiles/adminlte.js"></script>
     <script src="../scriptFiles/page.basic.js"></script>
     <script src="../scriptFiles/iframe-state-keeper.js"></script>
     <script>
@@ -425,6 +428,10 @@ $qsBase = http_build_query($queryWithoutPage);
         }
 
         $(document).ready(function() {
+
+            var stlistTB = datatableCreate('dataTable_stlist');
+
+
             $('#btnOpenNewTicket').on('click', doButAdd);
 
             // 一鍵認領接手

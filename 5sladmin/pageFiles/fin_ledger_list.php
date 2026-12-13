@@ -124,6 +124,7 @@ $qsBase = http_build_query($queryWithoutPage);
   <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css">
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
@@ -169,7 +170,7 @@ $qsBase = http_build_query($queryWithoutPage);
 
       <div class="d-flex flex-wrap gap-2">
         <a href="fin_ledger_detail.php?currID=0" class="btn btn-success btn-sm fw-bold">
-          <i class="bi bi-plus-circle me-1"></i>登錄線下收支 / 退款
+          <i class="bi bi-plus-circle me-1"></i>登錄線下收支/退款
         </a>
         <a href="../funcFiles/fin_act_func.php?formAcce=export_ledger_csv&<?php echo $qsBase; ?>" class="btn btn-outline-secondary btn-sm fw-bold">
           <i class="bi bi-file-earmark-excel text-success me-1"></i>匯出會計傳票 CSV
@@ -187,7 +188,7 @@ $qsBase = http_build_query($queryWithoutPage);
             <h4 class="fw-bold mb-1">人生第五季 Fifth Season Life — 會計收支結算總表</h4>
             <div class="small text-muted">結算期間：<?php echo htmlspecialchars($dateFrom ?: '期初'); ?> 至 <?php echo htmlspecialchars($dateTo ?: '至今'); ?> ｜ 製表時間：<?php echo date('Y-m-d H:i'); ?></div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i>立即列印 / 存成 PDF</button>
+          <button type="button" class="btn btn-primary btn-sm no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i>立即列印/存成 PDF</button>
         </div>
       </div>
     <?php endif; ?>
@@ -223,7 +224,7 @@ $qsBase = http_build_query($queryWithoutPage);
       <div class="col-6 col-lg-3">
         <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
           <div class="card-body py-2 px-3">
-            <div class="small text-muted fw-semibold">核帳進度（已入帳 / 待核帳）</div>
+            <div class="small text-muted fw-semibold">核帳進度（已入帳/待核帳）</div>
             <div class="fs-5 fw-bold mt-1">
               <span class="text-success"><?php echo (int)$kpi['verified_cnt']; ?> 筆已核</span> /
               <span class="text-warning"><?php echo (int)$kpi['pending_cnt']; ?> 筆待核</span>
@@ -287,15 +288,15 @@ $qsBase = http_build_query($queryWithoutPage);
 
     <div class="card border-0 shadow-sm">
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table id="dataTable_fllist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
           <thead class="table-light">
             <tr>
-              <th>傳票單號 / 入帳日</th>
-              <th>帳務來源 / 會計科目</th>
-              <th>交易對象 / 關聯單據</th>
-              <th>摘要說明 / 外部憑證</th>
+              <th>傳票單號/入帳日</th>
+              <th>帳務來源/會計科目</th>
+              <th>交易對象/關聯單據</th>
+              <th>摘要說明/外部憑證</th>
               <th class="text-end">收入 (+)</th>
-              <th class="text-end">支出 / 退款 (-)</th>
+              <th class="text-end">支出/退款 (-)</th>
               <th class="text-center">核帳狀態</th>
               <th class="text-end no-print">操作</th>
             </tr>
@@ -379,7 +380,7 @@ $qsBase = http_build_query($queryWithoutPage);
       </div>
       <?php if (!$printMode && $totalPages > 1): ?>
         <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2 no-print">
-          <small class="text-muted">共 <?php echo $totalRows; ?> 筆傳票紀錄，第 <?php echo $page; ?> / <?php echo $totalPages; ?> 頁</small>
+          <small class="text-muted">共 <?php echo $totalRows; ?> 筆傳票紀錄，第 <?php echo $page; ?>/<?php echo $totalPages; ?> 頁</small>
           <ul class="pagination pagination-sm mb-0">
             <?php for ($p = 1; $p <= $totalPages; $p++): ?>
               <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
@@ -406,7 +407,10 @@ $qsBase = http_build_query($queryWithoutPage);
   <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
   <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
   <script src="../scriptFiles/iframe-state-keeper.js"></script>
+  <script src="../pluginFiles/datatables3/datatables.min.js"></script>
+  <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
+  <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
   <script>
     const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>';
 
@@ -423,6 +427,9 @@ $qsBase = http_build_query($queryWithoutPage);
     }
 
     $(document).ready(function() {
+
+      var fllistTB = datatableCreate('dataTable_fllist');
+
       $('.btn-verify-led').on('click', function() {
         const id = $(this).data('id');
         if (!confirm('確認此筆傳票憑證無誤並核帳入帳？')) return;

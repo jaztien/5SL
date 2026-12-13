@@ -211,7 +211,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
             </div>
             <!-- 右側多分頁管理區 -->
             <div class="col-md-9">
-              <div class="card shadow-lg modern-card-tabs">
+              <div class="card shadow-sm modern-card-tabs">
                 <div class="card-header p-2">
                   <ul class="nav nav-tabs card-header-tabs" role="tablist">
                     <li class="nav-item" role="presentation">
