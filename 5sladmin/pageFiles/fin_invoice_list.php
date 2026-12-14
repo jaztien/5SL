@@ -3,7 +3,7 @@ require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 define('PAGE_MARK', 'PG_FIN_INVOICE');
 define('PAGE_ITEM', 'ITEM_FIN');
-define('PAGE_OPANEL', 0);
+define('PAGE_OPANEL', 1);
 define('DRAWER_OPANEL', 0);
 define('bkRedir', 1);
 
@@ -84,219 +84,237 @@ $qsBase = http_build_query($queryWithoutPage);
     <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css">
+    <!-- <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css"> -->
     <link rel="stylesheet" href="../cssFiles/adminlte.css">
     <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
     <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-
-
-    <div class="container-fluid py-2">
-        <!-- 頂部模組切換列 -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="d-flex align-items-center gap-2">
-                <h4 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff me-2"></i>電子發票與金流對帳管理</h4>
-                <div class="btn-group btn-group-sm ms-2" role="group">
-                    <a href="fin_ledger_list.php" class="btn btn-outline-primary"><i class="bi bi-journal-text me-1"></i>進出帳總流水帳</a>
-                    <a href="fin_invoice_list.php" class="btn btn-primary active"><i class="bi bi-receipt-cutoff me-1"></i>電子發票與對帳管理</a>
-                </div>
-            </div>
-
-            <div>
-                <a href="../funcFiles/fin_act_func.php?formAcce=export_invoice_csv&<?php echo $qsBase; ?>" class="btn btn-outline-secondary btn-sm fw-bold">
-                    <i class="bi bi-file-earmark-excel text-success me-1"></i>匯出電子發票報稅清冊 CSV
-                </a>
-            </div>
-        </div>
-
-        <!-- 發票統計 KPI -->
-        <div class="row g-3 mb-3">
-            <div class="col-6 col-lg-3">
-                <div class="card border-0 shadow-sm border-start border-4 border-warning">
-                    <div class="card-body py-2 px-3">
-                        <div class="small text-muted fw-semibold">待付款/尚未開立發票</div>
-                        <div class="fs-4 fw-bold text-warning mt-1"><?php echo (int)$stat['unissued_cnt']; ?> 筆</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="card border-0 shadow-sm border-start border-4 border-success">
-                    <div class="card-body py-2 px-3">
-                        <div class="small text-muted fw-semibold">已正式開立發票</div>
-                        <div class="fs-4 fw-bold text-success mt-1"><?php echo (int)$stat['issued_cnt']; ?> 張</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="card border-0 shadow-sm border-start border-4 border-primary">
-                    <div class="card-body py-2 px-3">
-                        <div class="small text-muted fw-semibold">有效發票總開立金額</div>
-                        <div class="fs-4 fw-bold text-primary mt-1">NT$ <?php echo number_format((float)$stat['issued_sum']); ?></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="card border-0 shadow-sm border-start border-4 border-danger">
-                    <div class="card-body py-2 px-3">
-                        <div class="small text-muted fw-semibold">折讓單/已作廢發票</div>
-                        <div class="fs-4 fw-bold text-danger mt-1"><?php echo (int)$stat['void_allow_cnt']; ?> 張</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 篩選列 -->
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body py-2 px-3">
-                <form method="get" class="row g-2 align-items-end">
-                    <div class="col-6 col-md-2">
-                        <label class="form-label small mb-1 text-muted">建立起日</label>
-                        <input type="date" name="dateFrom" class="form-control form-control-sm" value="<?php echo htmlspecialchars($dateFrom); ?>">
-                    </div>
-                    <div class="col-6 col-md-2">
-                        <label class="form-label small mb-1 text-muted">建立迄日</label>
-                        <input type="date" name="dateTo" class="form-control form-control-sm" value="<?php echo htmlspecialchars($dateTo); ?>">
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <label class="form-label small mb-1 text-muted">發票與收款狀態</label>
-                        <select name="invStatus" class="form-select form-select-sm">
-                            <option value="">全部狀態</option>
-                            <option value="0" <?php echo $invStatus === '0' ? 'selected' : ''; ?>>0 - 待付款未開立</option>
-                            <option value="1" <?php echo $invStatus === '1' ? 'selected' : ''; ?>>1 - 已付款並正式開立</option>
-                            <option value="2" <?php echo $invStatus === '2' ? 'selected' : ''; ?>>2 - 已開立折讓單 (部分退費)</option>
-                            <option value="9" <?php echo $invStatus === '9' ? 'selected' : ''; ?>>9 - 已作廢 (全額退費)</option>
-                        </select>
-                    </div>
-                    <div class="col-12 col-md-5">
-                        <label class="form-label small mb-1 text-muted">關鍵字（發票字軌/金流序號/統編/公司抬頭/訂單/會員）</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" name="kw" class="form-control" value="<?php echo htmlspecialchars($kw); ?>" placeholder="搜尋 EF-、統編、訂單編號...">
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查詢</button>
-                            <a href="fin_invoice_list.php" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i></a>
+    <div class="app-wrapper">
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <!-- 頂部模組切換列 -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <h4 class="mb-0 fw-bold">電子發票與金流對帳管理</h4>
+                            <div class="btn-group btn-group-sm ms-2" role="group">
+                                <a href="fin_ledger_list.php" class="btn btn-outline-primary"><i class="bi bi-journal-text me-1"></i>進出帳總流水帳</a>
+                                <a href="fin_invoice_list.php" class="btn btn-primary active"><i class="bi bi-receipt-cutoff me-1"></i>電子發票與對帳管理</a>
+                            </div>
+                        </div>
+                        <div>
+                            <a href="../funcFiles/fin_act_func.php?formAcce=export_invoice_csv&<?php echo $qsBase; ?>" class="btn btn-outline-secondary btn-sm fw-bold">
+                                <i class="bi bi-file-earmark-excel text-success me-1"></i>匯出電子發票報稅清冊 CSV
+                            </a>
                         </div>
                     </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- 發票清冊表格 -->
-        <div class="card border-0 shadow-sm">
-            <div class="table-responsive">
-                <table id="dataTable_filist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
-                    <thead class="table-light">
-                        <tr>
-                            <th>電子發票字軌/隨機碼</th>
-                            <th>發票類型/統編與載具</th>
-                            <th>關聯訂單/會員</th>
-                            <th>金流交易憑證</th>
-                            <th class="text-end">實付金額</th>
-                            <th class="text-center">狀態</th>
-                            <th class="text-end">發票作業</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                            <?php foreach ($rows as $r):
-                                $iid = (int)$r['inv_id'];
-                                $sta = (int)$r['inv_status'];
-                            ?>
-                                <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
-                                    <td>
-                                        <?php if (!empty($r['inv_no'])): ?>
-                                            <div class="fw-bold font-monospace text-primary fs-6"><?php echo htmlspecialchars($r['inv_no']); ?></div>
-                                            <small class="text-muted">隨機碼：<span class="font-monospace fw-bold"><?php echo htmlspecialchars($r['inv_random_code'] ?? '—'); ?></span></small>
-                                        <?php else: ?>
-                                            <span class="badge text-bg-light border text-muted">尚未開立字軌</span>
-                                        <?php endif; ?>
-                                        <?php if (!empty($r['inv_issued_at'])): ?>
-                                            <div class="small text-muted">開立：<?php echo substr($r['inv_issued_at'], 0, 16); ?></div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <span class="badge text-bg-secondary mb-1"><?php echo $typeMap[(int)$r['inv_type']] ?? '二聯式'; ?></span>
-                                        <?php if ((int)$r['inv_type'] === 2): ?>
-                                            <div class="small fw-semibold">統編：<?php echo htmlspecialchars($r['inv_tax_id'] ?? ''); ?></div>
-                                            <div class="small text-muted"><?php echo htmlspecialchars($r['inv_company_title'] ?? ''); ?></div>
-                                        <?php else: ?>
-                                            <div class="small text-muted">
-                                                <?php echo $carrierMap[(int)$r['inv_carrier_type']] ?? '會員載具'; ?>
-                                                <?php echo !empty($r['inv_carrier_code']) ? ('：' . htmlspecialchars($r['inv_carrier_code'])) : ''; ?>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['mb_name']) ?: ('會員 #' . $r['mb_id'])); ?></div>
-                                        <small class="text-muted font-monospace">訂單：<?php echo htmlspecialchars($r['ord_no'] ?: ('#' . $r['ord_id'])); ?></small>
-                                    </td>
-                                    <td>
-                                        <div class="small fw-semibold"><?php echo htmlspecialchars($r['inv_pay_gateway']); ?>/<?php echo htmlspecialchars($r['inv_pay_method']); ?></div>
-                                        <small class="text-muted font-monospace"><?php echo htmlspecialchars($r['inv_trade_no'] ?: '無金流序號'); ?></small>
-                                        <?php if (!empty($r['inv_card_last4'])): ?>
-                                            <span class="badge text-bg-light border text-dark">末四碼 <?php echo htmlspecialchars($r['inv_card_last4']); ?></span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="text-end fw-bold font-monospace">
-                                        <?php echo htmlspecialchars($r['ord_currency'] ?: 'TWD'); ?> <?php echo number_format((float)$r['inv_paid_amount'], 0); ?>
-                                    </td>
-                                    <td class="text-center">
-                                        <?php if ($sta === 0): ?>
-                                            <span class="badge text-bg-warning text-dark">待付款未開立</span>
-                                        <?php elseif ($sta === 1): ?>
-                                            <span class="badge text-bg-success">已正式開立</span>
-                                        <?php elseif ($sta === 2): ?>
-                                            <span class="badge text-bg-info text-dark">已開立折讓單</span>
-                                        <?php else: ?>
-                                            <span class="badge text-bg-danger">已作廢</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        <?php if ($sta === 0): ?>
-                                            <button type="button" class="btn btn-primary btn-xs btn-open-issue"
-                                                data-id="<?php echo $iid; ?>"
-                                                data-type="<?php echo (int)$r['inv_type']; ?>"
-                                                data-taxid="<?php echo htmlspecialchars($r['inv_tax_id'] ?? ''); ?>"
-                                                data-title="<?php echo htmlspecialchars($r['inv_company_title'] ?? ''); ?>">
-                                                <i class="bi bi-receipt"></i> 開立發票
-                                            </button>
-                                        <?php elseif ($sta === 1): ?>
-                                            <button type="button" class="btn btn-outline-warning btn-xs btn-open-refund"
-                                                data-mode="allowance"
-                                                data-id="<?php echo $iid; ?>"
-                                                data-invno="<?php echo htmlspecialchars($r['inv_no'] ?? ''); ?>"
-                                                data-max="<?php echo (float)$r['inv_paid_amount']; ?>">
-                                                開立折讓
-                                            </button>
-                                            <button type="button" class="btn btn-outline-danger btn-xs btn-open-refund"
-                                                data-mode="void"
-                                                data-id="<?php echo $iid; ?>"
-                                                data-invno="<?php echo htmlspecialchars($r['inv_no'] ?? ''); ?>"
-                                                data-max="<?php echo (float)$r['inv_paid_amount']; ?>">
-                                                作廢退費
-                                            </button>
-                                        <?php else: ?>
-                                            <span class="small text-muted">已完成結案</span>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <?php if ($totalPages > 1): ?>
-                <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
-                    <small class="text-muted">共 <?php echo $totalRows; ?> 筆發票紀錄，第 <?php echo $page; ?>/<?php echo $totalPages; ?> 頁</small>
-                    <ul class="pagination pagination-sm mb-0">
-                        <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                            <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
-                                <a class="page-link" href="?<?php echo $qsBase . '&page=' . $p; ?>"><?php echo $p; ?></a>
-                            </li>
-                        <?php endfor; ?>
-                    </ul>
                 </div>
-            <?php endif; ?>
-        </div>
+            </div>
+
+            <div class="container-fluid">
+                <!-- 發票統計 KPI -->
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm border-start border-4 border-warning">
+                            <div class="card-body py-2 px-3">
+                                <div class="small text-muted fw-semibold">待付款/尚未開立發票</div>
+                                <div class="fs-4 fw-bold text-warning mt-1"><?php echo (int)$stat['unissued_cnt']; ?> 筆</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm border-start border-4 border-success">
+                            <div class="card-body py-2 px-3">
+                                <div class="small text-muted fw-semibold">已正式開立發票</div>
+                                <div class="fs-4 fw-bold text-success mt-1"><?php echo (int)$stat['issued_cnt']; ?> 張</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm border-start border-4 border-primary">
+                            <div class="card-body py-2 px-3">
+                                <div class="small text-muted fw-semibold">有效發票總開立金額</div>
+                                <div class="fs-4 fw-bold text-primary mt-1">NT$ <?php echo number_format((float)$stat['issued_sum']); ?></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm border-start border-4 border-danger">
+                            <div class="card-body py-2 px-3">
+                                <div class="small text-muted fw-semibold">折讓單/已作廢發票</div>
+                                <div class="fs-4 fw-bold text-danger mt-1"><?php echo (int)$stat['void_allow_cnt']; ?> 張</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-fluid">
+                <!-- 篩選列 -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body py-2 px-3">
+                        <form method="get" class="row g-2 align-items-end">
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small mb-1 text-muted">建立起日</label>
+                                <input type="date" name="dateFrom" class="form-control form-control-sm" value="<?php echo htmlspecialchars($dateFrom); ?>">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small mb-1 text-muted">建立迄日</label>
+                                <input type="date" name="dateTo" class="form-control form-control-sm" value="<?php echo htmlspecialchars($dateTo); ?>">
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small mb-1 text-muted">發票與收款狀態</label>
+                                <select name="invStatus" class="form-select form-select-sm">
+                                    <option value="">全部狀態</option>
+                                    <option value="0" <?php echo $invStatus === '0' ? 'selected' : ''; ?>>0 - 待付款未開立</option>
+                                    <option value="1" <?php echo $invStatus === '1' ? 'selected' : ''; ?>>1 - 已付款並正式開立</option>
+                                    <option value="2" <?php echo $invStatus === '2' ? 'selected' : ''; ?>>2 - 已開立折讓單 (部分退費)</option>
+                                    <option value="9" <?php echo $invStatus === '9' ? 'selected' : ''; ?>>9 - 已作廢 (全額退費)</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-5">
+                                <label class="form-label small mb-1 text-muted">關鍵字（發票字軌/金流序號/統編/公司抬頭/訂單/會員）</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="kw" class="form-control" value="<?php echo htmlspecialchars($kw); ?>" placeholder="搜尋 EF-、統編、訂單編號...">
+                                    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查詢</button>
+                                    <a href="fin_invoice_list.php" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i></a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-fluid">
+                <!-- 發票清冊表格 -->
+                <div class="card card-outline shadow-sm">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="dataTable_filist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>電子發票字軌/隨機碼</th>
+                                        <th>發票類型/統編與載具</th>
+                                        <th>關聯訂單/會員</th>
+                                        <th>金流交易憑證</th>
+                                        <th class="text-end">實付金額</th>
+                                        <th class="text-center">狀態</th>
+                                        <th class="text-end">發票作業</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($rows)): ?>
+                                        <tr>
+                                            <td colspan="7" class="text-center py-5 text-muted">
+                                                <i class="bi bi-journal-x fs-2 d-block mb-2"></i>目前篩選條件下尚無操作紀錄
+                                            </td>
+                                        </tr>
+                                        <?php else: foreach ($rows as $r):
+                                            $iid = (int)$r['inv_id'];
+                                            $sta = (int)$r['inv_status'];
+                                        ?>
+                                            <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
+                                                <td>
+                                                    <?php if (!empty($r['inv_no'])): ?>
+                                                        <div class="fw-bold font-monospace text-primary fs-6"><?php echo htmlspecialchars($r['inv_no']); ?></div>
+                                                        <small class="text-muted">隨機碼：<span class="font-monospace fw-bold"><?php echo htmlspecialchars($r['inv_random_code'] ?? '—'); ?></span></small>
+                                                    <?php else: ?>
+                                                        <span class="badge text-bg-light border text-muted">尚未開立字軌</span>
+                                                    <?php endif; ?>
+                                                    <?php if (!empty($r['inv_issued_at'])): ?>
+                                                        <div class="small text-muted">開立：<?php echo substr($r['inv_issued_at'], 0, 16); ?></div>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <span class="badge text-bg-secondary mb-1"><?php echo $typeMap[(int)$r['inv_type']] ?? '二聯式'; ?></span>
+                                                    <?php if ((int)$r['inv_type'] === 2): ?>
+                                                        <div class="small fw-semibold">統編：<?php echo htmlspecialchars($r['inv_tax_id'] ?? ''); ?></div>
+                                                        <div class="small text-muted"><?php echo htmlspecialchars($r['inv_company_title'] ?? ''); ?></div>
+                                                    <?php else: ?>
+                                                        <div class="small text-muted">
+                                                            <?php echo $carrierMap[(int)$r['inv_carrier_type']] ?? '會員載具'; ?>
+                                                            <?php echo !empty($r['inv_carrier_code']) ? ('：' . htmlspecialchars($r['inv_carrier_code'])) : ''; ?>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['mb_name']) ?: ('會員 #' . $r['mb_id'])); ?></div>
+                                                    <small class="text-muted font-monospace">訂單：<?php echo htmlspecialchars($r['ord_no'] ?: ('#' . $r['ord_id'])); ?></small>
+                                                </td>
+                                                <td>
+                                                    <div class="small fw-semibold"><?php echo htmlspecialchars($r['inv_pay_gateway']); ?>/<?php echo htmlspecialchars($r['inv_pay_method']); ?></div>
+                                                    <small class="text-muted font-monospace"><?php echo htmlspecialchars($r['inv_trade_no'] ?: '無金流序號'); ?></small>
+                                                    <?php if (!empty($r['inv_card_last4'])): ?>
+                                                        <span class="badge text-bg-light border text-dark">末四碼 <?php echo htmlspecialchars($r['inv_card_last4']); ?></span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="text-end fw-bold font-monospace">
+                                                    <?php echo htmlspecialchars($r['ord_currency'] ?: 'TWD'); ?> <?php echo number_format((float)$r['inv_paid_amount'], 0); ?>
+                                                </td>
+                                                <td class="text-center">
+                                                    <?php if ($sta === 0): ?>
+                                                        <span class="badge text-bg-warning text-dark">待付款未開立</span>
+                                                    <?php elseif ($sta === 1): ?>
+                                                        <span class="badge text-bg-success">已正式開立</span>
+                                                    <?php elseif ($sta === 2): ?>
+                                                        <span class="badge text-bg-info text-dark">已開立折讓單</span>
+                                                    <?php else: ?>
+                                                        <span class="badge text-bg-danger">已作廢</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="text-end text-nowrap">
+                                                    <?php if ($sta === 0): ?>
+                                                        <button type="button" class="btn btn-primary btn-xs btn-open-issue"
+                                                            data-id="<?php echo $iid; ?>"
+                                                            data-type="<?php echo (int)$r['inv_type']; ?>"
+                                                            data-taxid="<?php echo htmlspecialchars($r['inv_tax_id'] ?? ''); ?>"
+                                                            data-title="<?php echo htmlspecialchars($r['inv_company_title'] ?? ''); ?>">
+                                                            <i class="bi bi-receipt"></i> 開立發票
+                                                        </button>
+                                                    <?php elseif ($sta === 1): ?>
+                                                        <button type="button" class="btn btn-outline-warning btn-xs btn-open-refund"
+                                                            data-mode="allowance"
+                                                            data-id="<?php echo $iid; ?>"
+                                                            data-invno="<?php echo htmlspecialchars($r['inv_no'] ?? ''); ?>"
+                                                            data-max="<?php echo (float)$r['inv_paid_amount']; ?>">
+                                                            開立折讓
+                                                        </button>
+                                                        <button type="button" class="btn btn-outline-danger btn-xs btn-open-refund"
+                                                            data-mode="void"
+                                                            data-id="<?php echo $iid; ?>"
+                                                            data-invno="<?php echo htmlspecialchars($r['inv_no'] ?? ''); ?>"
+                                                            data-max="<?php echo (float)$r['inv_paid_amount']; ?>">
+                                                            作廢退費
+                                                        </button>
+                                                    <?php else: ?>
+                                                        <span class="small text-muted">已完成結案</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                    <?php endforeach;
+                                    endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <?php if ($totalPages > 1): ?>
+                            <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
+                                <small class="text-muted">共 <?php echo $totalRows; ?> 筆發票紀錄，第 <?php echo $page; ?>/<?php echo $totalPages; ?> 頁</small>
+                                <ul class="pagination pagination-sm mb-0">
+                                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                                        <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
+                                            <a class="page-link" href="?<?php echo $qsBase . '&page=' . $p; ?>"><?php echo $p; ?></a>
+                                        </li>
+                                    <?php endfor; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 
     <!-- 開立電子發票 Modal -->
@@ -375,14 +393,21 @@ $qsBase = http_build_query($queryWithoutPage);
 
     <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
     <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
-    <script src="../pluginFiles/datatables3/datatables.min.js"></script>
+    <!-- <script src="../pluginFiles/datatables3/datatables.min.js"></script> -->
     <script src="../scriptFiles/adminlte.js"></script>
     <script src="../scriptFiles/page.basic.js"></script>
     <script src="../scriptFiles/iframe-state-keeper.js"></script>
     <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
     <script>
+        //*************************** *********************************//
+        //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+        //*************************** *********************************//
         const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>';
+        //*************************** *********************************//
+        //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+        //*************** 可接收include檔案要求後自定義動作 ***************//
+        //*************************** *********************************//
 
         function doReDirect() {
             window.history.back();
@@ -391,10 +416,16 @@ $qsBase = http_build_query($queryWithoutPage);
         function doButReset() {
             window.location.replace('fin_invoice_list.php');
         }
-
+        //*************************** *********************************//
+        //***************** jQuery FUNCTIONs 區域調用 ******************//
+        //*************************** *********************************//
         $(document).ready(function() {
-
-            var filistTB = datatableCreate('dataTable_filist');
+            //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
+            $('body').on('keypress click', function() {
+                let timerElm = window.parent.$('#timer_on_exhausted');
+                if (timerElm.length) timerElm.backward_timer('reset');
+            });
+            //var filistTB = datatableCreate('dataTable_filist');
 
             $('.btn-open-issue').on('click', function() {
                 const $btn = $(this);

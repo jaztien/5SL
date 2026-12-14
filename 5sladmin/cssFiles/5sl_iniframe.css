@@ -183,8 +183,8 @@ body {
   
   /* 改用實心純白圓底 + 鮮明紅色圖示 + 細邊框，任何背景下都清晰可見 */
   background-color: #ffffff !important;
-  color: #dc3545 !important;
-  border: 2px solid #dc3545;
+  color: #933139 !important;
+  border: 1px solid #933139;
   
   width: 34px;
   height: 34px;
@@ -198,7 +198,7 @@ body {
 }
 
 .image_area .cropImgTrash:hover {
-  background-color: #dc3545 !important;
+  background-color: #933139 !important;
   color: #ffffff !important;
   transform: scale(1.1);
 }

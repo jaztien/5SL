@@ -261,8 +261,8 @@ unset($lv1);
             <i id="topBut_upload" name="topBut_upload" class="bi bi-upload" title="上傳"></i>
             <i id="topBut_add" name="topBut_add" class="bi bi-plus-circle" title="新增"></i>
             <i id="topBut_save" name="topBut_save" class="bi bi-floppy" title="儲存"></i>
-            <i id="topBut_reset" name="topBut_reset" class="bi bi-arrow-repeat" title="重置"></i>
-            <i id="topBut_delete" name="topBut_delete" class="bi bi-trash3" title="刪除"></i>
+            <i id="topBut_reset" name="topBut_reset" class="bi bi-arrow-clockwise" title="重置"></i>
+            <i id="topBut_delete" name="topBut_delete" class="bi bi-trash3-fill" title="刪除"></i>
           </li>
 
           <!-- 雙向抽屜控制按鈕（自動偵測子頁面 #offcanvasLeft 與 #offcanvasSearch） -->

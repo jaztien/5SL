@@ -212,6 +212,17 @@ foreach ($groupedDevicesByCourse as $cid => $dbItems) {
 ?>
 
 <style>
+    body {
+        background-image: url("imageFiles/mainBG-3.jpg");
+        background-attachment: fixed;
+        /* 核心語句：固定背景圖不隨頁面滾動 */
+        background-size: cover;
+        /* 等比例縮放填滿整個視窗 */
+        background-position: center;
+        /* 背景圖置中對齊 */
+        background-repeat: no-repeat;
+        /* 防止圖片重複平鋪 */
+    }
     /* 課程選擇膠囊按鈕樣式 */
     .fsl-course-pill {
         border: 2px solid #dee2e6;

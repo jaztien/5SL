@@ -332,7 +332,7 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
             </div>
             <!-- 右側：檔案大圖網格 (Grid View) 與清單 (List View) 主區 -->
             <div class="col-md-9 col-lg-10">
-              <div class="card shadow-sm h-100">
+              <div class="card card-outline shadow-sm h-100">
                 <!-- 頂部工具列：目前資料夾路徑、即時搜尋框與視圖切換按鈕 -->
                 <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
                   <div class="d-flex align-items-center gap-2 small">

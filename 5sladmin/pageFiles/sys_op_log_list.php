@@ -79,8 +79,8 @@ $qsBase = http_build_query($queryWithoutPage);
   <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
-  <!-- DataTables 3 -->
-  <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css">
+  <!-- DataTables 3
+  <link rel="stylesheet" href="../pluginFiles/datatables3/datatables.min.css"> -->
   <link rel="stylesheet" href="../cssFiles/adminlte.css">
   <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
@@ -179,7 +179,13 @@ $qsBase = http_build_query($queryWithoutPage);
                         </tr>
                       </thead>
                       <tbody>
-                        <?php foreach ($rows as $r):
+                        <?php if (empty($rows)): ?>
+                        <tr>
+                          <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-journal-x fs-2 d-block mb-2"></i>目前篩選條件下尚無操作紀錄
+                          </td>
+                        </tr>
+                        <?php else: foreach ($rows as $r):
                           $role = (int)$r['op_role'];
                           $opId = (int)$r['op_id'];
                           if ($role === 1) {
@@ -223,7 +229,7 @@ $qsBase = http_build_query($queryWithoutPage);
                               <?php echo htmlspecialchars($r['log_ip'] ?: '—'); ?>
                             </td>
                           </tr>
-                        <?php endforeach; ?>
+                         <?php endforeach; endif; ?>
                       </tbody>
                     </table>
                   </div>
@@ -251,8 +257,8 @@ $qsBase = http_build_query($queryWithoutPage);
   </div>
   <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
   <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
-  <!-- DataTables 3 & Plugins -->
-  <script src="../pluginFiles/datatables3/datatables.min.js"></script>
+  <!-- DataTables 3 & Plugins
+  <script src="../pluginFiles/datatables3/datatables.min.js"></script> -->
   <!-- 5SeasonLife App -->
   <script src="../scriptFiles/adminlte.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
@@ -291,7 +297,7 @@ $qsBase = http_build_query($queryWithoutPage);
       });
 
       // 生成datatable表格
-      var loglistTB = datatableCreate('dataTable_loglist');
+      //var loglistTB = datatableCreate('dataTable_loglist');
 
       //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
       if (window.parent.$('#currBaseFile').length) {

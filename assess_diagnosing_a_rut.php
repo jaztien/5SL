@@ -673,10 +673,10 @@ $logotitle = '
       </div>
     </main>
 
-    <!-- 底部靜心提示 -->
+    <!-- 底部靜心提示
     <footer class="fsl-welcome-footer container py-3 text-center">
       <span class="text-white-50 small" style="letter-spacing: 0.12em;">請找一個安靜、不被打擾的角落，跟隨內在真實的聲音作答</span>
-    </footer>
+    </footer> -->
   </section>
   <!-- ==========================================================================
      2. 全螢幕沉浸式說明頁 (Guide View - 同首頁背景與 Fade-In 開場)

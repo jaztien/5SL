@@ -1180,10 +1180,10 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
     </script>
 <?php elseif (FSL_MAINT_BYPASS): ?>
     <!-- 維修人員預覽通行浮動提示（僅維修人員可見） -->
-    <div class="position-fixed bottom-0 start-0 m-3 px-3 py-2 rounded-pill bg-dark text-warning border border-warning shadow-lg small fw-bold" style="z-index: 1250;">
-        <i class="bi bi-shield-lock-fill me-1"></i>維修人員通行模式中
-        <a href="index.php?maint_key=off" class="text-white text-decoration-underline ms-2">退出預覽</a>
-    </div>
+        <div class="position-fixed m-3 px-3 py-2 rounded-pill bg-dark text-warning border border-warning shadow-lg small fw-bold" style="z-index: 1250;bottom:50px;right:80px;">
+            <i class="bi bi-shield-lock-fill me-1"></i>維修人員通行模式中
+            <a href="index.php?maint_key=off" class="text-white text-decoration-underline ms-2">退出預覽</a>
+        </div>
 <?php endif; ?>
 
 

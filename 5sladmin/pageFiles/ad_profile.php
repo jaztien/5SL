@@ -126,7 +126,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
                     <!-- Image Area -->
                     <div class="image_area">
                       <!-- [變更7] 圖示改為 Bootstrap Icons (bi-trash3) -->
-                      <i class="nav-icon bi bi-trash3 fs-4 cropImgTrash<?php echo " " . $cropImgDisplay; ?>" title="刪除圖像"></i>
+                      <i class="nav-icon bi bi-file-earmark-x-fill fs-4 cropImgTrash<?php echo " " . $cropImgDisplay; ?>" title="刪除圖像"></i>
                       <form method="post">
                         <label for="cropUploadImage">
                           <!-- [變更8] img-circle 改為 rounded-circle -->
@@ -148,7 +148,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
                   <!-- [變更9] list-group-unbordered 改用 BS5 原生 list-group-flush，float-right 改為 float-end -->
                   <ul class="list-group list-group-flush mb-3">
                     <li class="list-group-item px-0">
-                      <b>狀態</b> <a class="float-end text-decoration-none<?php echo (!empty($res['ad_status']) && $res['ad_status'] == 1) ? "" : " text-danger"; ?>"><?php echo get_json_value($adJS['status'] ?? '', $sr[$i]['ad_status'] ?? '', true) ?? "&nbsp;"; ?></a>
+                      <b>狀態</b> <a class="float-end text-decoration-none<?php echo (!empty($res['ad_status']) && $res['ad_status'] == 1) ? "" : " text-danger"; ?>"><?php echo get_json_value($adJS['status'] ?? '', $res['ad_status'] ?? '', true) ?? "&nbsp;"; ?></a>
                     </li>
                     <li class="list-group-item px-0">
                       <b>暱稱</b> <a class="float-end text-decoration-none"><?php echo !empty($res['ad_title']) ? $res['ad_title'] : "&nbsp;"; ?></a>

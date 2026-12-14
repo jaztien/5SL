@@ -33,7 +33,7 @@ if (!$admRow || !$isSuperAdmin) {
 }
 
 // =========================================================================
-// 同頁內建 Ajax 資料庫維護保養引擎（支援 OPTIMIZE / ANALYZE / CHECK / REPAIR / SQL 備份）
+// 同頁內建 Ajax 資料庫維護保養引擎（支援 OPTIMIZE/ANALYZE/CHECK/REPAIR/SQL 備份）
 // =========================================================================
 $ajaxAction = trim((string)($_REQUEST['ajaxAction'] ?? ''));
 if ($ajaxAction !== '') {
@@ -102,7 +102,7 @@ if ($ajaxAction !== '') {
 
   header('Content-Type: application/json; charset=utf-8');
 
-  // 2. 執行資料表維護指令（OPTIMIZE / ANALYZE / CHECK / REPAIR）
+  // 2. 執行資料表維護指令（OPTIMIZE/ANALYZE/CHECK/REPAIR）
   if (in_array($ajaxAction, ['optimize', 'analyze', 'check', 'repair'], true)) {
     @set_time_limit(180);
     $reqTables = (array)($_POST['tables'] ?? []);
@@ -265,8 +265,7 @@ function _fn_fmt_bytes($bytes) {
     <!-- 頂部最高權限標題與全局操作列 -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h4 class="mb-0 fw-bold">
-          <i class="bi bi-database-fill-gear me-2"></i>MySQL 資料庫最高級維護保養中心
+        <h4 class="mb-0 fw-bold">MySQL 資料庫最高級維護保養中心
           <span class="badge text-bg-danger" style="font-size:0.35em;margin-bottom:4px;">SUPER ADMIN ONLY</span>
         </h4>
         <h6 class="m-0 fw-light text-muted fs-7 lh-ms">
@@ -281,7 +280,7 @@ function _fn_fmt_bytes($bytes) {
           <i class="bi bi-calculator me-1"></i>計算全庫精準筆數
         </button>
         <button type="button" class="btn btn-outline-success btn-sm fw-bold" id="btnExportSelectedSql">
-          <i class="bi bi-download me-1"></i>匯出勾選 / 全庫 SQL 備份
+          <i class="bi bi-download me-1"></i>匯出勾選/全庫 SQL 備份
         </button>
       </div>
     </div>
@@ -320,8 +319,8 @@ function _fn_fmt_bytes($bytes) {
       <div class="col-6 col-lg-3">
         <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
           <div class="card-body py-2 px-3">
-            <div class="small text-muted fw-semibold">資料表總數 / 總資料筆數</div>
-            <div class="fs-4 fw-bold text-success mt-1"><?php echo count($tableStatuses); ?> 張 / <span id="kpiTotalRows"><?php echo number_format($totalEstRows); ?></span> 筆</div>
+            <div class="small text-muted fw-semibold">資料表總數/總資料筆數</div>
+            <div class="fs-4 fw-bold text-success mt-1"><?php echo count($tableStatuses); ?> 張/<span id="kpiTotalRows"><?php echo number_format($totalEstRows); ?></span> 筆</div>
             <div class="small text-muted" id="kpiRowModeHint">目前為引擎統計估值（可點右上計算精準值）</div>
           </div>
         </div>
@@ -340,7 +339,7 @@ function _fn_fmt_bytes($bytes) {
       <div class="col-6 col-lg-3">
         <div class="card border-0 shadow-sm border-start border-4 border-dark h-100">
           <div class="card-body py-2 px-3">
-            <div class="small text-muted fw-semibold">InnoDB 快取命中率 / 慢查詢</div>
+            <div class="small text-muted fw-semibold">InnoDB 快取命中率/慢查詢</div>
             <div class="fs-4 fw-bold text-dark mt-1"><?php echo $bpHitRate; ?>%</div>
             <div class="small text-muted">累計慢查詢次數：<?php echo number_format($statusVars['Slow_queries'] ?? 0); ?> 次</div>
           </div>
@@ -358,19 +357,19 @@ function _fn_fmt_bytes($bytes) {
           </div>
           <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
             <button type="button" class="btn btn-primary btn-sm fw-bold btn-db-cmd" data-cmd="optimize">
-              <i class="bi bi-stars me-1"></i>OPTIMIZE 最佳化重組（回收碎片）
+              <i class="bi bi-stars me-1"></i>最佳化重組(回收碎片)
             </button>
             <button type="button" class="btn btn-info btn-sm fw-bold text-dark btn-db-cmd" data-cmd="analyze">
-              <i class="bi bi-bar-chart-steps me-1"></i>ANALYZE 更新索引統計（加速查詢）
+              <i class="bi bi-bar-chart-steps me-1"></i>更新索引統計(加速查詢)
             </button>
             <button type="button" class="btn btn-outline-secondary btn-sm fw-bold btn-db-cmd" data-cmd="check">
-              <i class="bi bi-shield-check me-1"></i>CHECK 完整性檢查
+              <i class="bi bi-shield-check me-1"></i>完整性檢查
             </button>
             <button type="button" class="btn btn-outline-danger btn-sm fw-bold btn-db-cmd" data-cmd="repair">
-              <i class="bi bi-bandaid me-1"></i>REPAIR 資料表修復
+              <i class="bi bi-bandaid me-1"></i>資料表修復
             </button>
             <button type="button" class="btn btn-outline-warning btn-sm ms-auto" id="btnSelectFragmented">
-              僅勾選有碎片資料表 (<?php echo $fragTableCount; ?>)
+              僅勾選有碎片資料表(<?php echo $fragTableCount; ?>)
             </button>
           </div>
         </div>
@@ -415,12 +414,12 @@ function _fn_fmt_bytes($bytes) {
         <input type="text" class="form-control form-control-sm w-auto" id="tblFilterInput" placeholder="快速過濾資料表名稱或註解...">
       </div>
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" id="dbTableList">
+        <table class="table table-striped table-hover table-bordered align-middle w-100 small" id="dbTableList">
           <thead class="table-light">
-            <tr>
+            <tr class="text-nowrap">
               <th style="width: 36px;"><input class="form-check-input" type="checkbox" id="chkAllTables"></th>
-              <th>資料表名稱 / 備註說明</th>
-              <th>引擎 / 編碼</th>
+              <th>資料表名稱/備註說明</th>
+              <th>引擎/編碼</th>
               <th class="text-end">資料筆數</th>
               <th class="text-end">資料容量</th>
               <th class="text-end">索引容量</th>
@@ -502,7 +501,7 @@ function _fn_fmt_bytes($bytes) {
     }
 
     $(document).ready(function() {
-      // 全選 / 單選連動
+      // 全選/單選連動
       $('#chkAllTables').on('change', function() {
         $('.chk-tbl-item:visible').prop('checked', $(this).is(':checked'));
         updateSelectedBadge();
@@ -549,7 +548,7 @@ function _fn_fmt_bytes($bytes) {
         }, 'json');
       });
 
-      // 執行批量維運指令 (OPTIMIZE / ANALYZE / CHECK / REPAIR)
+      // 執行批量維運指令 (OPTIMIZE/ANALYZE/CHECK/REPAIR)
       $('.btn-db-cmd').on('click', function() {
         const cmd = $(this).data('cmd');
         const tables = getSelectedTables();
@@ -599,7 +598,7 @@ function _fn_fmt_bytes($bytes) {
       });
 
 
-      // 匯出勾選 / 全庫 SQL 備份
+      // 匯出勾選/全庫 SQL 備份
       $('#btnExportSelectedSql').on('click', function() {
         const tables = getSelectedTables();
         const msg = tables.length
