@@ -285,7 +285,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                 <div class="video-cover-wrapper position-relative rounded-3 overflow-hidden shadow-lg" style="background-image: url('imageFiles/test/<?php echo rand(1, 18); ?>.jpg');">
                     <!-- 70% 黑色遮罩，保護質感 -->
                     <div class="video-cover-overlay"></div>
-                    <button type="button" class="video-play-btn" data-bs-toggle="modal" data-bs-target="#videoLightboxModal" data-video-url="https://youtu.be/XEtb5IvLVnY">
+                    <button type="button" class="video-play-btn" data-bs-toggle="modal" data-bs-target="#videoLightboxModal" data-video-url="https://www.youtube.com/watch?v=iSgIBFBIeug">
                         <div class="play-icon-triangle"></div>
                         <div class="play-btn-ripple"></div>
                     </button>

@@ -206,7 +206,11 @@ switch ($formAcce) {
         if($errorCount==0 && $succeCount==$chkCount){ $rtnSta=true; } // 成功筆數與總處理筆數相同時，則為此次更新處理完全成功
 
 
-        if($rtnSta==true){ 
+        if($rtnSta==true){
+            //重新佈局頁面操作權限
+            $getAuthArray = DB->getAuthArray($adID);
+            $_SESSION['SESS_PAGE_AUTH']     = $getAuthArray;
+            //寫入日誌
             $ilog = DB->insSysLogs(51, CF_AD_ID, 2131, '["'.CF_AD_ID.'","'.$adID.'"]');//寫入操作記錄
             $rtn = array('RTN'=>1, 'msgType'=>'success', 'msgStr'=>'更新操作權限成功！！', 'upTime' => $cDateTime, 'colorCHG'=>$colorCHG); 
             echo json_encode($rtn);

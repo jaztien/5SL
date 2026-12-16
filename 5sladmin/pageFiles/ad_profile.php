@@ -598,7 +598,9 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
     //***************** JAVASCRIPTS 全域調用參數設置 *****************//
     //***************************** *******************************//
     var adobj = <?php echo json_encode($adJS, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     // [變更15] 內建 Bootstrap 5 原生表單驗證函式（完全取代外部 validator.js）
     // [修正] 加上 [0] 取得原生 DOM 元素，才能呼叫 checkValidity() 與 setCustomValidity()
     function validateBS5Form($form) {
@@ -633,9 +635,6 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
         $conf[0].setCustomValidity($pass.val() !== $conf.val() ? '密碼不一致' : '');
       }
     });
-    //*************************** *********************************//
-    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
-    //*************************** *********************************//
     function doReDirect() {
       window.history.back();
     }
@@ -719,7 +718,18 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
               return false;
             }
           }
-
+          /*
+          else if(accE == 'func_ad_authUpdate'){
+            if (data['RTN'] == 1) {
+              if (window.parent && window.parent !== window) {
+                window.parent.location.reload();
+              } else {
+                window.location.reload();
+              }
+              return false;
+            }
+          }
+          */
           if (window.parent && window.parent.toastr) {
             window.parent.toastr[data['msgType']](data['msgStr']);
           }

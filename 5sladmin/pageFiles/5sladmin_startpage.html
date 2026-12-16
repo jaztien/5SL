@@ -59,35 +59,47 @@
     //************************************************************//
     //***************** JAVASCRIPTS 全域調用參數設置 *****************//
     //************************************************************//
-        // [變更2] 確保透過 window.parent 操作主外框的頂部按鈕列
-        if (window.parent && window.parent.$) {
-            window.parent.$('.nav-item.nav-authpanel').hide();
-            window.parent.$('.nav-item.nav-toppanel').hide();
-            window.parent.$('.nav-item.nav-topbkredir').hide();
-            window.parent.$('.nav-item.nav-topdrawer').hide();
-            window.parent.$('.nav-item.nav-topexport').hide();
+        // 透過原生 DOM 隱藏主外框的頂部按鈕列（不依賴父層 $）
+        const parentDoc = window.parent?.document;
+        if (parentDoc) {
+            const topSelectors = [
+                '.nav-item.nav-authpanel',
+                '.nav-item.nav-toppanel',
+                '.nav-item.nav-topbkredir',
+                '.nav-item.nav-topdrawer',
+                '.nav-item.nav-topexport'
+            ];
+            parentDoc.querySelectorAll(topSelectors.join(',')).forEach((el) => {
+                el.style.display = 'none';
+            });
         }
 
     //************************************************************//
     //***************** jQuery FUNCTIONs 區域調用 ******************//
     //************************************************************//
-        $(document).ready(function() {
-            //* iFrame 頁面中安全滯留倒數功能 scripts
-            $('body').on('keypress click', function(){
-                if (window.parent && window.parent.$) {
-                    let timerElm = window.parent.$('#timer_on_exhausted');
-                    if (timerElm.length) {
-                        timerElm.backward_timer('reset');
-                    }
-                }
-            });
+        document.addEventListener('DOMContentLoaded', function () {
+            // iFrame 頁面中安全滯留倒數功能
+            document.body.addEventListener('keypress', resetParentTimer);
+            document.body.addEventListener('click', resetParentTimer);
 
-                  //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
-            if (window.parent.$('#currBaseFile').length) {
-                var path = window.location.pathname;
-                var fileName = path.split("/").pop();
-                window.parent.$('#currBaseFile').html(fileName + '.php');
+            function resetParentTimer() {
+                const parent$ = window.parent?.$ || window.parent?.jQuery;
+                if (typeof parent$ !== 'function') {
+                    return;
+                }
+                const timerElm = parent$('#timer_on_exhausted');
+                if (timerElm.length && typeof timerElm.backward_timer === 'function') {
+                    timerElm.backward_timer('reset');
+                }
             }
+
+            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+            const currBaseFileEl = window.parent?.document?.getElementById('currBaseFile');
+            if (currBaseFileEl) {
+                const fileName = window.location.pathname.split('/').pop();
+                currBaseFileEl.textContent = fileName + '.php';
+            }
+
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
             if (window.parent && typeof window.parent.treeviewReset === 'function') {
                 window.parent.treeviewReset();

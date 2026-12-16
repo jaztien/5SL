@@ -2745,7 +2745,41 @@ function _fn_get_op_log_dict(): array
 	return function_exists('_fn_getCachedJsonData') ? _fn_getCachedJsonData($jsonPath) : [];
 }
 /**
- * 寫入極簡純數字操作紀錄（自動偵測前台會員 $_SESSION['mbID'] / 後台管理員 $_SESSION['SESS_AD_ID']）
+ * 寫入系統操作日誌至資料表 `fsl_op_logs`
+ *
+ * 自動依目前 Session 判斷操作者角色與 ID（後台管理員優先於前台會員，皆無則視為系統／訪客），
+ * 亦支援透過 `$forceRole` 與 `$forceOpId` 強制指定操作者資訊。
+ * 執行過程若發生任何例外（`Throwable`）會靜默捕捉並回傳 `false`，避免中斷主流程。
+ *
+ * 呼叫格式：
+ * _fn_write_op_log(int $type, int $code, array $params = [], ?int $forceRole = null, ?int $forceOpId = null): bool
+ *
+ * 寫入欄位對應：
+ * - `log_at`     : 當下時間（`Y-m-d H:i:s`）
+ * - `op_role`    : 操作者角色代碼（`0` = 系統排程／未登入訪客，`1` = 前台會員，`2` = 後台管理員）
+ * - `op_id`      : 操作者 ID（角色為 `0` 或未提供 `$forceOpId` 時為 `0`）
+ * - `log_type`   : 日誌模組／類型代碼
+ * - `log_code`   : 操作事件代碼
+ * - `log_params` : 參數陣列重新索引（`array_values`）後的 JSON 字串（`JSON_UNESCAPED_UNICODE`），空陣列存為 `null`，超過 250 字元會截斷
+ * - `log_ip`     : 來源 IP（`$_SERVER['REMOTE_ADDR']`，不存在時為 `null`）
+ *
+ * @param int      $type      日誌類型／模組代碼（寫入 `log_type`）
+ * @param int      $code      操作事件代碼（寫入 `log_code`）
+ * @param array    $params    附帶參數陣列（選填，預設 `[]`；會轉成 JSON 陣列並限制最多 250 字元）
+ * @param int|null $forceRole 強制指定操作者角色代碼（選填，預設 `null` 表示自動由 Session 判斷；`0` 系統／訪客、`1` 會員、`2` 管理員）
+ * @param int|null $forceOpId 強制指定操作者 ID（選填，預設 `null`；僅在 `$forceRole !== null` 時生效，若為 `null` 則記為 `0`）
+ *
+ * @return bool 寫入成功回傳 `true`；發生任何錯誤或例外時回傳 `false`
+ *
+ * @example
+ * // 1. 自動偵測 Session 中的操作者（無額外參數）
+ * _fn_write_op_log(1, 101);
+ *
+ * // 2. 帶入動態參數（鍵名會被 array_values 移除，依序存成 ["王小明", 42]）
+ * _fn_write_op_log(2, 205, ['王小明', 42]);
+ *
+ * // 3. 登入前或排程任務中，強制指定角色與操作者 ID（例如會員 ID 88 登入成功）
+ * _fn_write_op_log(1, 100, ['192.168.1.10'], 1, 88);
  */
 function _fn_write_op_log(int $type, int $code, array $params = [], ?int $forceRole = null, ?int $forceOpId = null): bool
 {

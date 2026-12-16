@@ -390,6 +390,46 @@
           "badgeClass": "",
           "badgeNum": "",
           "default": "1100"
+        },
+        {
+          "title": "CLASS 速查與應用",
+          "pagecode": "PG_TEST_BS5",
+          "url": "test_bs5_cheatsheet.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
+        },
+        {
+          "title": "編解碼轉換工具",
+          "pagecode": "PG_TEST_CRYPTO",
+          "url": "test_crypto.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
+        },
+        {
+          "title": "郵件測試工具",
+          "pagecode": "PG_TEST_EMAIL",
+          "url": "test_mail.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
+        },
+        {
+          "title": "Zoom 功能測試",
+          "pagecode": "PG_TEST_ZOOM",
+          "url": "test_zoom.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
+        },
+        {
+          "title": "LINE Push/Reply 管理",
+          "pagecode": "PG_TEST_LINE",
+          "url": "test_line.php",
+          "badgeClass": "",
+          "badgeNum": "",
+          "default": "1000"
         }
       ]
     }

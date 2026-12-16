@@ -478,19 +478,28 @@ class DB
 	{
 		$count = 0;
 		if (!empty($params)) {
-			$selectParts = [];
 			$whereParts = [];
+			$wherePara = [];
+
 			foreach ($params as $key => $value) {
-				$safeKey = "" . str_replace("", "``", $key) . "`";
-				$selectParts[] = $safeKey;
-				$whereParts[] = "{$safeKey}=?";
+				$safeKey = '`' . str_replace('`', '``', (string)$key) . '`';
+				if ($value === null) {
+					$whereParts[] = "{$safeKey} IS NULL";
+				} else {
+					$whereParts[] = "{$safeKey} = ?";
+					$wherePara[] = $value;
+				}
 			}
-			$selectStr = implode(',', $selectParts);
+
+			$safeTable = implode('.', array_map(
+				static fn($part) => '`' . str_replace('`', '``', $part) . '`',
+				explode('.', $tableName)
+			));
+
 			$whereStr = implode(' AND ', $whereParts);
-			$dbQuery = "SELECT {$selectStr} FROM {$tableName} WHERE {$whereStr}";
-			$wherePara = array_values($params);
+			$dbQuery = "SELECT COUNT(*) AS cnt FROM {$safeTable} WHERE {$whereStr}";
 			$res = $this->query($dbQuery, $wherePara);
-			$count = is_array($res) ? count($res) : 0;
+			$count = isset($res[0]['cnt']) ? (int)$res[0]['cnt'] : 0;
 		}
 		return $count;
 	}

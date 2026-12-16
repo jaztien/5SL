@@ -14,14 +14,14 @@ if (isset($_POST['token'])) {
             if ($r && password_verify($_POST['loginPass'], $r['ad_password'])) { //** 通過登入條件，取出資料寫入 SESSION **//
                 $getData = $r;
                 if (intval($getData['ad_status']) == 1) {
-                    $_SESSION['SESS_AD_ID']     = intval($getData['ad_id']);
+                    $_SESSION['SESS_AD_ID']     = (int)$getData['ad_id'];
                     $_SESSION['SESS_AD_NAME']   = $getData['ad_name'];
                     $_SESSION['SESS_AD_NICK']   = $getData['ad_title'];
-                    $_SESSION['SESS_AD_AUTH']   = intval($getData['ad_authlevel']);
+                    $_SESSION['SESS_AD_AUTH']   = (int)$getData['ad_authlevel'];
                     $_SESSION['SESS_AD_EMAIL']  = $getData['ad_email'];
                     $_SESSION['SESS_AD_PHONE']  = $getData['ad_phone'];
                     $_SESSION['SESS_AD_LINE']   = $getData['ad_line'];
-                    $_SESSION['SESS_AD_STATUS'] = intval($getData['ad_status']);
+                    $_SESSION['SESS_AD_STATUS'] = (int)$getData['ad_status'];
 
                     //** 操作者縮圖（檢查硬碟用 ADMIN_PATH，存進 Session 網址用 ADMIN_URL）**//
                     if (file_exists(ADMIN_PATH . 'uploadFiles/ad/adphoto_' . $_SESSION['SESS_AD_ID'] . '_thumb.jpg')) {
@@ -40,13 +40,13 @@ if (isset($_POST['token'])) {
                     //** 寫入最近登入時間 **//
                     $doOnboard = DB->update('fsl_administrator',array('ad_onboard'=>'[EXPR]NOW()'),array('ad_id'=>$_SESSION['SESS_AD_ID']));
                     //** 寫入操作記錄 **//
-                    $ilog = DB->insSysLogs(51, $_SESSION['SESS_AD_ID'], 2001, '["'.$_SESSION['SESS_AD_ID'].'","'.$_SESSION['SESS_AD_NICK'].'"]');//寫入操作記錄
+                    //$ilog = DB->insSysLogs(51, $_SESSION['SESS_AD_ID'], 2001, '["'.$_SESSION['SESS_AD_ID'].'","'.$_SESSION['SESS_AD_NICK'].'"]');//寫入操作記錄
                     //** 中斷資料庫連接 **//
                     //
                     //** 進入管理首頁 **//
                     header("location: console");
                 } else {//** 管理者已遭停權！ **//
-                    $ilog = DB->insSysLogs(51, $_SESSION['SESS_AD_ID'], 2000, '["'.$_SESSION['SESS_AD_ID'].'","'.$_SESSION['SESS_AD_NICK'].'"]');//寫入操作記錄
+                    //$ilog = DB->insSysLogs(51, (int)$getData['ad_id'], 2000, '["'.(int)$getData['ad_id'].'","'.$_SESSION['SESS_AD_NICK'].'"]');//寫入操作記錄
                     session_destroy();
                     header("location: ./?e=5");
                 }
