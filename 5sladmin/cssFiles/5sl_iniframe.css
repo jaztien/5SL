@@ -70,11 +70,15 @@ body {
 .theme-cyan .modern-card-tabs .card-header                     { background-color: #17a2b8 !important; }
 .theme-cyan .modern-card-tabs .nav-tabs .nav-link.active      { color: #117a8b !important; }
 
-.theme-gray .modern-card-tabs .card-header                     { background-color: #1f2328 !important; }
+.theme-gray .modern-card-tabs .card-header                     { background-color: #3b4554 !important; }
 .theme-gray .modern-card-tabs .nav-tabs .nav-link.active      { color: #5F6E86 !important; }/* 3b4554 5F6E86*/
 
 .theme-purple .modern-card-tabs .card-header                   { background-color: #6f42c1 !important; }
 .theme-purple .modern-card-tabs .nav-tabs .nav-link.active    { color: #512d91 !important; }
+
+.theme-dark .modern-card-tabs .card-header                   { background-color: #343a40 !important; }
+.theme-dark .modern-card-tabs .nav-tabs .nav-link.active    { color: #76828e !important; }
+
 
 .theme-plum .modern-card-tabs .card-header                   { background-color: #784082 !important; }
 .theme-plum .modern-card-tabs .nav-tabs .nav-link.active    { color: #562e5e !important; }
@@ -302,8 +306,7 @@ td .form-check-input,
 .theme-purple .card-outline    { border-top: 3px solid #6f42c1 !important; }
 .theme-orange .card-outline    { border-top: 3px solid #DF8233 !important; }
 .theme-red .card-outline       { border-top: 3px solid #C35050 !important; }
-
-
+.theme-dark .card-outline      { border-top: 3px solid #76828e !important; }
 /* ==========================================================================
    全站列表頁 (*_list.php) 與詳情頁 (*_detail.php) 自動撐滿視窗同高布局
    ========================================================================== */
@@ -481,6 +484,12 @@ html, body {
     border: 1px solid #d2c9b6 !important;
 }
 
+.text-bg-fsl-lightblue {
+    background-color: #bfd9f1 !important; /* 淺藍 */
+    color: #2c2820 !important;
+    border: 1px solid #5586b4 !important;
+}
+
 .text-bg-fsl-gold {
     background: linear-gradient(135deg, #23262b 0%, #343942 100%) !important;
     color: #f2cf66 !important;
@@ -586,4 +595,22 @@ i[data-bs-toggle="tooltip"]{
 }
 i[data-bs-toggle="tooltip"]:hover{
   color: #236FB7;/*2C333E*/ 
+}
+
+/* 讓 th 的 border-radius 在 table-bordered 下也能正常顯示 */
+table.headradius {
+  border-collapse: separate !important;
+  border-spacing: 0;
+}
+
+/* 表頭第一列最左側欄位：左上圓角 */
+table.headradius thead tr:first-child > th:first-child,
+table.headradius thead tr:first-child > td:first-child {
+  border-top-left-radius: 0.65rem;
+}
+
+/* 表頭第一列最右側欄位：右上圓角 */
+table.headradius thead tr:first-child > th:last-child,
+table.headradius thead tr:first-child > td:last-child {
+  border-top-right-radius: 0.65rem;
 }

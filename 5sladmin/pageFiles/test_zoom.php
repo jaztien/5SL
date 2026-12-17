@@ -10,11 +10,11 @@ define('bkRedir', 1);
 require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
-
 // 建議改由設定檔或環境變數帶入；頁面欄位留空時會自動使用這組預設值
-const DEFAULT_ZOOM_ACCOUNT_ID = 'YOUR_ZOOM_ACCOUNT_ID';
-const DEFAULT_ZOOM_CLIENT_ID = 'YOUR_ZOOM_CLIENT_ID';
-const DEFAULT_ZOOM_CLIENT_SECRET = 'YOUR_ZOOM_CLIENT_SECRET';
+const DEFAULT_ZOOM_ACCOUNT_ID = ZOOM_ACCOUNTID;
+const DEFAULT_ZOOM_CLIENT_ID = ZOOM_CLIENTID;
+const DEFAULT_ZOOM_CLIENT_SECRET = ZOOM_CLIENTSECRET;
+//const DEFAULT_ZOOM_SECRET_TOKEN = ZOOM_SECRETTOKEN;
 const DEFAULT_ZOOM_HOST_USER = 'me'; // 若 me 被拒絕，請改填主持人信箱或 User ID
 
 /**
@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $clientId === 'YOUR_ZOOM_CLIENT_ID' ||
         $clientSecret === 'YOUR_ZOOM_CLIENT_SECRET'
     ) {
-        echo json_encode(['ok' => false, 'message' => '請先填入有效的 Account ID / Client ID / Client Secret（或修改 PHP 頂部常數）。'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['ok' => false, 'message' => '請先填入有效的 Account ID/Client ID/Client Secret（或修改 PHP 頂部常數）。'], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
@@ -297,155 +297,199 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../pluginFiles/flatpickr/flatpickr.min.css">
     <link rel="stylesheet" href="../cssFiles/adminlte.css">
     <link rel="stylesheet" href="../cssFiles/5sl.formaccess.css?t=<?php echo time(); ?>">
     <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary">
-    <div class="container-fluid py-4 px-lg-4">
-        <div class="card shadow-sm border-0 mb-3">
-            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <h1 class="h5 mb-0 fw-bold">Zoom API 課堂管理測試頁（Server-to-Server OAuth）</h1>
-                <button type="button" class="btn btn-sm btn-outline-primary js-zoom-action" data-action="test_token">測試 OAuth Token</button>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-12 col-md-3">
-                        <label for="account_id" class="form-label">Account ID（留空用預設常數）</label>
-                        <input type="text" class="form-control font-monospace" id="account_id" placeholder="留空使用 PHP 預設值">
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <label for="client_id" class="form-label">Client ID</label>
-                        <input type="text" class="form-control font-monospace" id="client_id" placeholder="留空使用 PHP 預設值">
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <label for="client_secret" class="form-label">Client Secret</label>
-                        <input type="password" class="form-control font-monospace" id="client_secret" placeholder="留空使用 PHP 預設值">
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <label for="host_user" class="form-label">主持人 User ID / Email</label>
-                        <input type="text" class="form-control font-monospace" id="host_user" value="me">
+<body class="bg-body-tertiary theme-gray">
+
+    <div class="app-wrapper">
+        <main class="app-main">
+            <!-- 頁頭導覽條 -->
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2 align-items-center">
+                        <div class="col-sm-6">
+                            <h4 class="m-0">Zoom API 課堂管理<span style="font-size:0.65em;">（Server-to-Server OAuth）</span></h4>
+                            <h6 class="m-0 fw-light text-muted fs-7 mt-1 mb-n2"><i class="bi bi-arrow-return-right"></i> 使用 ZOOM API 進行課程的課堂管理，包含開立課堂、課間以及課後即時管理。 </h6>
+                        </div>
+                        <div class="col-sm-6 small">
+                            <ol class="breadcrumb float-sm-end mb-0">
+                                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
+                                <li class="breadcrumb-item">基礎數據&管理工具</li>
+                                <li class="breadcrumb-item active">Zoom API 課堂管理</li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="row g-3 mb-3">
-            <div class="col-12 col-lg-6">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-white py-2 fw-bold">1. 會議室建立 / 編輯 / 刪除</div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-12 col-sm-7">
-                                <label for="meeting_id" class="form-label">Meeting ID（編輯 / 刪除 / 註冊共用）</label>
-                                <input type="text" class="form-control font-monospace" id="meeting_id" placeholder="建立後會自動填入">
-                            </div>
-                            <div class="col-12 col-sm-5">
-                                <label for="duration" class="form-label">時長（分鐘）</label>
-                                <input type="number" class="form-control" id="duration" value="60" min="15" step="15">
-                            </div>
-                            <div class="col-12">
-                                <label for="topic" class="form-label">課程主題（Topic）</label>
-                                <input type="text" class="form-control" id="topic" value="線上課程測試會議">
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <label for="start_time" class="form-label">開始時間（Asia/Taipei）</label>
-                                <input type="datetime-local" class="form-control" id="start_time">
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <label for="auto_recording" class="form-label">自動錄影設定</label>
-                                <select class="form-select" id="auto_recording">
-                                    <option value="none" selected>不自動錄影</option>
-                                    <option value="cloud">雲端錄影（cloud）</option>
-                                    <option value="local">本機錄影（local）</option>
-                                </select>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-check form-switch mb-1">
-                                    <input class="form-check-input" type="checkbox" id="require_registration" checked>
-                                    <label class="form-check-label small" for="require_registration">強制註冊（核發專屬連結、禁多裝置）</label>
+            <!-- 主要內容區域 -->
+            <div class="app-content">
+                <div class="container-fluid">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header card-outline text-bg-light py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary js-zoom-action ms-auto" data-action="test_token">測試 OAuth Token</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-3">
+                                    <label for="account_id" class="form-label">Account ID（留空用預設常數）</label>
+                                    <input type="text" class="form-control font-monospace" id="account_id" placeholder="留空使用 PHP 預設值">
                                 </div>
-                                <div class="form-check form-switch mb-0">
-                                    <input class="form-check-input" type="checkbox" id="waiting_room" checked>
-                                    <label class="form-check-label small" for="waiting_room">啟用等候室</label>
+                                <div class="col-12 col-md-3">
+                                    <label for="client_id" class="form-label">Client ID</label>
+                                    <input type="text" class="form-control font-monospace" id="client_id" placeholder="留空使用 PHP 預設值">
+                                </div>
+                                <div class="col-12 col-md-3">
+                                    <label for="client_secret" class="form-label">Client Secret</label>
+                                    <input type="password" class="form-control font-monospace" id="client_secret" placeholder="留空使用 PHP 預設值">
+                                </div>
+                                <div class="col-12 col-md-3">
+                                    <label for="host_user" class="form-label">主持人 User ID/Email</label>
+                                    <input type="text" class="form-control font-monospace" id="host_user" value="me">
                                 </div>
                             </div>
                         </div>
-                        <hr class="my-3">
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm btn-primary js-zoom-action" data-action="create_meeting">建立會議室</button>
-                            <button type="button" class="btn btn-sm btn-warning js-zoom-action" data-action="update_meeting">編輯更新</button>
-                            <button type="button" class="btn btn-sm btn-danger js-zoom-action" data-action="delete_meeting">刪除會議室</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary js-zoom-action" data-action="list_meetings">列出已排定會議</button>
-                        </div>
                     </div>
-                </div>
-            </div>
 
-            <div class="col-12 col-lg-6">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-white py-2 fw-bold">2. 學員註冊專屬連結 / 出席與錄影</div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-12 col-sm-6">
-                                <label for="reg_first_name" class="form-label">學員名字（First Name）</label>
-                                <input type="text" class="form-control" id="reg_first_name" value="測試學員">
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <label for="reg_last_name" class="form-label">學員姓氏（Last Name，選填）</label>
-                                <input type="text" class="form-control" id="reg_last_name">
-                            </div>
-                            <div class="col-12">
-                                <label for="reg_email" class="form-label">學員 Email</label>
-                                <input type="email" class="form-control" id="reg_email" placeholder="student@example.com">
-                            </div>
-                            <div class="col-12">
-                                <label for="registrant_id" class="form-label">Registrant ID（取消註冊用）</label>
-                                <input type="text" class="form-control font-monospace" id="registrant_id" placeholder="註冊成功後會自動填入">
+                    <div class="row g-3 mb-3 py-2">
+                        <div class="col-12 col-lg-5">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header card-outline text-bg-light fw-bold">1. 會議室建立/編輯/刪除</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-sm-7">
+                                            <label for="meeting_id" class="form-label">Meeting ID（編輯/刪除/註冊共用）</label>
+                                            <input type="text" class="form-control font-monospace text-bg-fsl-lightblue" id="meeting_id" placeholder="建立後會自動填入">
+                                        </div>
+                                        <div class="col-12 col-sm-5">
+                                            <label for="duration" class="form-label">時長（分鐘）</label>
+                                            <input type="number" class="form-control" id="duration" value="60" min="15" step="15">
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="topic" class="form-label">課程主題（Topic）</label>
+                                            <input type="text" class="form-control" id="topic" value="線上課程測試會議">
+                                        </div>
+                                        <div class="col-12 col-sm-6">
+                                            <label for="start_time" class="form-label small mb-1">開始時間（Asia/Taipei）</label>
+                                            <input
+                                            type="text"
+                                            class="form-control font-monospace"
+                                            id="start_time"
+                                            value="<?= htmlspecialchars(date('Y-m-d H:i:s', strtotime('+1 day')), ENT_QUOTES, 'UTF-8') ?>"
+                                            placeholder="yyyy-mm-dd HH:mm:ss"
+                                            >
+                                        </div>
+                                        <div class="col-12 col-sm-6">
+                                            <label for="auto_recording" class="form-label">自動錄影設定</label>
+                                            <select class="form-select" id="auto_recording">
+                                                <option value="none" selected>不自動錄影</option>
+                                                <option value="cloud">雲端錄影（cloud）</option>
+                                                <option value="local">本機錄影（local）</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-check form-switch mb-1">
+                                                <input class="form-check-input" type="checkbox" id="require_registration" checked>
+                                                <label class="form-check-label small" for="require_registration">強制註冊（核發專屬連結、禁多裝置）</label>
+                                            </div>
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input" type="checkbox" id="waiting_room" checked>
+                                                <label class="form-check-label small" for="waiting_room">啟用等候室</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr class="my-3">
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-flex flex-wrap gap-2 mb-2">
+                                        <button type="button" class="btn btn-sm btn-primary js-zoom-action" data-action="create_meeting">建立會議室</button>
+                                        <button type="button" class="btn btn-sm btn-warning js-zoom-action" data-action="update_meeting">編輯更新</button>
+                                        <button type="button" class="btn btn-sm btn-danger js-zoom-action" data-action="delete_meeting">刪除會議室</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary js-zoom-action" data-action="list_meetings">列出已排定會議</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <hr class="my-3">
-                        <div class="d-flex flex-wrap gap-2 mb-2">
-                            <button type="button" class="btn btn-sm btn-success js-zoom-action" data-action="add_registrant">註冊並取得專屬連結</button>
-                            <button type="button" class="btn btn-sm btn-outline-primary js-zoom-action" data-action="list_registrants">查詢已核准名單</button>
-                            <button type="button" class="btn btn-sm btn-outline-danger js-zoom-action" data-action="cancel_registrant">取消該學員註冊</button>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-dark js-zoom-action" data-action="get_participants">查詢出席報表</button>
-                            <button type="button" class="btn btn-sm btn-outline-dark js-zoom-action" data-action="get_recordings">查詢雲端錄影</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <div class="card shadow-sm border-0 d-none" id="resultCard">
-            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
-                <span class="fw-bold">執行結果</span>
-                <span class="badge text-bg-secondary" id="resultStatus">-</span>
-            </div>
-            <div class="card-body">
-                <div class="alert alert-secondary mb-3" id="resultMessage"></div>
-                <div class="mb-3 d-none" id="joinUrlBox">
-                    <label for="joinUrlInput" class="form-label small fw-bold">學員專屬上課連結（join_url）：</label>
-                    <div class="input-group">
-                        <input type="text" class="form-control font-monospace" id="joinUrlInput" readonly>
-                        <button type="button" class="btn btn-outline-primary" id="copyJoinUrlBtn">複製連結</button>
+                        <div class="col-12 col-lg-7">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header card-outline text-bg-light fw-bold">2. 學員註冊專屬連結/出席與錄影</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-sm-6">
+                                            <label for="reg_first_name" class="form-label">學員名字（First Name）</label>
+                                            <input type="text" class="form-control" id="reg_first_name" value="測試學員">
+                                        </div>
+                                        <div class="col-12 col-sm-6">
+                                            <label for="reg_last_name" class="form-label">學員姓氏（Last Name，選填）</label>
+                                            <input type="text" class="form-control" id="reg_last_name">
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="reg_email" class="form-label">學員 Email</label>
+                                            <input type="email" class="form-control" id="reg_email" placeholder="student@example.com">
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="registrant_id" class="form-label">Registrant ID（取消註冊用）</label>
+                                            <input type="text" class="form-control font-monospace" id="registrant_id" placeholder="註冊成功後會自動填入">
+                                        </div>
+                                    </div>
+                                    <hr class="my-3">
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-flex flex-wrap gap-2 mb-2">
+                                        <button type="button" class="btn btn-sm btn-success js-zoom-action" data-action="add_registrant">註冊並取得專屬連結</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary js-zoom-action" data-action="list_registrants">查詢已核准名單</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger js-zoom-action" data-action="cancel_registrant">取消該學員註冊</button>
+                                        <button type="button" class="btn btn-sm btn-outline-dark js-zoom-action" data-action="get_participants">查詢出席報表</button>
+                                        <button type="button" class="btn btn-sm btn-outline-dark js-zoom-action" data-action="get_recordings">查詢雲端錄影</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm d-none" id="resultCard">
+                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">執行結果</span>
+                            <span class="badge text-bg-secondary" id="resultStatus">-</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-secondary mb-3" id="resultMessage"></div>
+                            <div class="mb-3 d-none" id="joinUrlBox">
+                                <label for="joinUrlInput" class="form-label small fw-bold">學員專屬上課連結（join_url）：</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control font-monospace" id="joinUrlInput" readonly>
+                                    <button type="button" class="btn btn-outline-primary" id="copyJoinUrlBtn">複製連結</button>
+                                </div>
+                            </div>
+                            <pre class="bg-body-tertiary border rounded p-3 small mb-0 overflow-auto" style="max-height: 360px;" id="resultJson"></pre>
+                        </div>
                     </div>
                 </div>
-                <pre class="bg-body-tertiary border rounded p-3 small mb-0 overflow-auto" style="max-height: 360px;" id="resultJson"></pre>
             </div>
-        </div>
+        </main>
     </div>
 
     <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
     <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
+    <script src="../pluginFiles/flatpickr/flatpickr.min.js"></script>
+    <script src="../pluginFiles/flatpickr/location/zh_tw.js"></script>
     <script src="../scriptFiles/adminlte.js"></script>
     <script src="../scriptFiles/page.basic.js"></script>
     <script src="../scriptFiles/iframe-state-keeper.js"></script>
     <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
     <script>
+        flatpickr('#start_time', {
+        locale: 'zh_tw',
+        enableTime: true,
+        enableSeconds: true,
+        time_24hr: true,
+        dateFormat: 'Y-m-d H:i:S',
+        allowInput: true
+        });        
         //*************************** *********************************//
         //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
         //*************************** *********************************//
@@ -456,7 +500,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         function doButReset() {
             location.reload(true);
         }
-
         //**************************** ********************************//
         //***************** jQuery FUNCTIONs 區域調用 ******************//
         //**************************** ********************************//
@@ -548,7 +591,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
             //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
             $('body').on('keypress click', function() {
-
                 let timerElm = window.parent.$('#timer_on_exhausted');
                 if (timerElm.length) timerElm.backward_timer('reset');
             });

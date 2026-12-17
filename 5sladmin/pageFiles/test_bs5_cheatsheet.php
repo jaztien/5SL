@@ -127,6 +127,36 @@ require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
         desc: "基礎表格樣式與垂直置中；後台資料列建議加上 align-middle 讓文字與按鈕對齊。",
         preview: '<span class="badge text-bg-light border">table align-middle</span>'
       },
+            {
+        category: "卡片 Card",
+        classes: ["card", "card-header", "card-body", "card-footer"],
+        desc: "卡片基礎結構：外層容器、頁首、主內容區與頁尾，搭配 d-flex justify-content-between 可讓標題與右側按鈕分置兩端。",
+        preview: '<div class="card small" style="width: 150px;"><div class="card-header py-1">頁首</div><div class="card-body py-1">內容</div><div class="card-footer py-1 text-body-secondary">頁尾</div></div>'
+      },
+      {
+        category: "卡片 Card",
+        classes: ["card-title", "card-subtitle", "card-text", "card-link"],
+        desc: "卡片內文字階層：標題、副標題（常配 text-body-secondary）、內文與相鄰間距連結。",
+        preview: '<div class="card p-2 small" style="width: 150px;"><div class="card-title fw-bold mb-0">標題</div><div class="card-subtitle text-body-secondary mb-1">副標</div><a href="#" class="card-link" onclick="return false;">連結</a></div>'
+      },
+      {
+        category: "卡片 Card",
+        classes: ["card-img-top", "card-img-bottom", "card-img-overlay", "card-img"],
+        desc: "圖片貼齊卡片頂端／底部圓角；card-img-overlay 可把文字疊在圖片上方。",
+        preview: '<span class="badge text-bg-light border">card-img-top / overlay</span>'
+      },
+      {
+        category: "卡片 Card",
+        classes: ["card-header-tabs", "card-header-pills"],
+        desc: "放在 card-header 內的 .nav 元件上，讓頁籤或膠囊按鈕貼齊頁首底線。",
+        preview: '<span class="badge text-bg-light border">nav-tabs card-header-tabs</span>'
+      },
+      {
+        category: "卡片 Card",
+        classes: ["card-group", "h-100", "border-0", "shadow-sm"],
+        desc: "card-group 讓相鄰卡片等高並合併邊框；改用 Grid（row + col）排版時，在每張 .card 加 h-100 即可等高。",
+        preview: '<span class="badge text-bg-light border">card h-100 shadow-sm</span>'
+      },
       {
         category: "表格 Table",
         classes: ["table-responsive", "w-100", "text-nowrap"],
@@ -157,6 +187,36 @@ require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
         desc: "外距（m）與內距（p）級距為 0 到 5 及 auto；s/e 對應起始與結束方向。",
         preview: '<span class="d-inline-block px-2 py-1 border rounded preview-box small">px-2 py-1</span>'
       },
+            {
+        category: "背景 Background",
+        classes: ["bg-primary", "bg-secondary", "bg-success", "bg-danger", "bg-warning", "bg-info", "bg-light", "bg-dark"],
+        desc: "主題色背景工具類別；僅改背景色，需自行搭配 text-white 或 text-dark 確保對比。",
+        preview: '<span class="px-2 py-1 rounded bg-primary text-white small">bg-primary</span> <span class="px-2 py-1 rounded bg-warning text-dark small">bg-warning</span>'
+      },
+      {
+        category: "背景 Background",
+        classes: ["text-bg-primary", "text-bg-secondary", "text-bg-success", "text-bg-danger", "text-bg-warning", "text-bg-info", "text-bg-light", "text-bg-dark"],
+        desc: "BS5.2+ 整合類別，一次設定實心背景色與高對比文字色，適合 card-header、badge 與 toast。",
+        preview: '<span class="px-2 py-1 rounded text-bg-success small">text-bg-success</span> <span class="px-2 py-1 rounded text-bg-dark small">text-bg-dark</span>'
+      },
+      {
+        category: "背景 Background",
+        classes: ["bg-primary-subtle", "bg-secondary-subtle", "bg-success-subtle", "bg-danger-subtle", "bg-warning-subtle", "bg-info-subtle", "bg-light-subtle", "bg-dark-subtle"],
+        desc: "BS5.3+ 柔和淺底色，常搭配同色系文字（如 text-success-emphasis）與邊框（如 border-success-subtle）做狀態提示塊。",
+        preview: '<span class="px-2 py-1 rounded bg-primary-subtle text-primary-emphasis small">subtle</span>'
+      },
+      {
+        category: "背景 Background",
+        classes: ["bg-body", "bg-body-secondary", "bg-body-tertiary", "bg-white", "bg-black", "bg-transparent"],
+        desc: "頁面層級中性底色（bg-body-* 會隨深淺色模式自動切換）；bg-white 與 bg-transparent 為固定色。",
+        preview: '<span class="px-2 py-1 rounded border bg-body-tertiary small">bg-body-tertiary</span>'
+      },
+      {
+        category: "背景 Background",
+        classes: ["bg-opacity-10", "bg-opacity-25", "bg-opacity-50", "bg-opacity-75", "bg-opacity-100", "bg-gradient"],
+        desc: "調整 bg-* 背景透明度（透過 CSS 變數 --bs-bg-opacity）；bg-gradient 會疊加由上而下的半透明白漸層。",
+        preview: '<span class="px-2 py-1 rounded bg-primary bg-opacity-25 text-dark small">25%</span> <span class="px-2 py-1 rounded bg-primary bg-gradient text-white small">gradient</span>'
+      },
       {
         category: "定位 Position",
         classes: ["position-relative", "position-absolute", "position-fixed", "position-sticky", "top-0", "end-0", "bottom-0", "translate-middle"],
@@ -168,6 +228,42 @@ require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
         classes: ["form-control", "form-control-sm", "form-select", "form-check", "form-check-input", "form-switch"],
         desc: "輸入框、下拉選單、核取方塊與開關；若放大全站核取框可用 :not(.form-switch) 排除開關。",
         preview: '<div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" checked aria-label="開關示範"></div>'
+      },
+            {
+        category: "版面佈局 Grid",
+        classes: ["container", "container-sm", "container-md", "container-lg", "container-xl", "container-xxl", "container-fluid"],
+        desc: "最外層版面容器：container 依斷點置中限制最大寬度；container-{bp} 在該斷點前維持 100% 滿寬；container-fluid 全尺寸 100% 滿寬。",
+        preview: '<div class="border rounded px-2 py-1 small bg-body-tertiary">container-fluid</div>'
+      },
+      {
+        category: "版面佈局 Grid",
+        classes: ["row", "col", "col-auto", "col-12", "col-6", "col-sm-6", "col-md-4", "col-lg-3", "col-xl-2"],
+        desc: "12 欄 Flexbox 格線系統：col 等分剩餘寬度、col-auto 貼合內容寬度、col-{bp}-{1~12} 指定各斷點欄寬。",
+        preview: '<div class="row g-1 text-center small" style="width: 150px;"><div class="col-4"><div class="bg-primary-subtle rounded py-1">4</div></div><div class="col-8"><div class="bg-secondary-subtle rounded py-1">8</div></div></div>'
+      },
+      {
+        category: "版面佈局 Grid",
+        classes: ["row-cols-1", "row-cols-2", "row-cols-sm-2", "row-cols-md-3", "row-cols-lg-4", "row-cols-auto"],
+        desc: "加在 .row 上直接規定每一列顯示幾欄（常用於商品卡或儀表板統計卡），子層只需放單純的 .col。",
+        preview: '<span class="badge text-bg-light border">row row-cols-md-3</span>'
+      },
+      {
+        category: "版面佈局 Grid",
+        classes: ["g-0", "g-1", "g-2", "g-3", "g-4", "g-5", "gx-3", "gy-2"],
+        desc: "加在 .row 上控制欄位間距（Gutter）：g-* 同時設水平與垂直間距，gx-* 僅控左右、gy-* 僅控上下（級距 0 到 5）。",
+        preview: '<span class="badge text-bg-light border">row g-3 gx-3 gy-2</span>'
+      },
+      {
+        category: "版面佈局 Grid",
+        classes: ["offset-md-2", "offset-lg-3", "order-1", "order-2", "order-first", "order-last", "order-md-1"],
+        desc: "offset-* 讓欄位向右推移指定欄數；order-* 在不改 HTML 順序下調整視覺排列（例如手機與桌機調換左右欄）。",
+        preview: '<span class="badge text-bg-light border">offset-md-2 order-first</span>'
+      },
+      {
+        category: "後台框架非原生",
+        classes: ["app-wrapper", "app-header", "app-sidebar", "app-main", "app-content-header", "app-content", "app-footer"],
+        desc: "非 BS5 內建 class，常見於 AdminLTE v4 等後台框架外殼；若單獨引入 BS5 CDN 時這些類別不會自帶樣式。",
+        preview: '<span class="badge text-bg-warning">框架自訂結構</span>'
       }
     ];
 

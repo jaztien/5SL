@@ -102,7 +102,7 @@ $statusMap = array(
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray">
+<body class="bg-body-tertiary theme-dark">
 
   <div class="app-wrapper">
     <main class="app-main">
@@ -146,10 +146,10 @@ $statusMap = array(
 
                 <div class="card-body">
                   <div class="table-responsive">
-                    <table id="dataTable_merchlist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+                    <table id="dataTable_merchlist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                       <thead class="table-light text-nowrap">
                         <tr>
-                          <th class="text-center" style="width: 55px;">ID</th>
+                          <th class="text-center py-3" style="width: 55px;">ID</th>
                           <th class="text-center" style="width: 68px;">主圖#1</th>
                           <th>貨號 (SKU)/商品名稱</th>
                           <th class="text-center">型態/贈品屬性</th>

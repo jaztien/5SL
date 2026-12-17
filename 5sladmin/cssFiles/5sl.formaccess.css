@@ -453,6 +453,18 @@ table.theme-red thead > tr > th, table.theme-red tfoot > tr > td, table.theme-re
     background-color: #C35050 !important; border-color: #C35050 !important; color: #ffffff !important;
 }
 
+/* 🔘 10. 極灰色主題 (.theme-dark) */
+.theme-dark table thead > tr > th, .theme-dark table tfoot > tr > td, .theme-dark table tfoot > tr > th,
+table.theme-dark thead > tr > th, table.theme-dark tfoot > tr > td, table.theme-dark tfoot > tr > th {
+    background-color: #343a40 !important; --bs-table-bg: #343a40 !important; color: #EAECF0 !important;
+}
+.theme-dark .pagination .page-item .page-link { color: #343a40 !important; }
+.theme-dark .pagination .page-item.active .page-link, .theme-dark .pagination .page-item .page-link:hover {
+    background-color: #343a40 !important; border-color: #343a40 !important; color: #ffffff !important;
+}
+
+
+
 /* ==================== 統一分頁器文字顏色覆寫 ==================== */
 /* 1. 預設狀態（未選中頁碼）：文字固定為深黑色，保持清晰易讀 */
 .pagination .page-item:not(.active):not(.disabled) .page-link {

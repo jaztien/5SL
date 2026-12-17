@@ -51,6 +51,11 @@
   text-shadow: 0 0 0.3px currentColor;
   transition: all 0.15s ease;
 }
+.nav-item.nav-authpanel i{
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 0.8rem !important;
+}
 
 /* 確保 jQuery .hide() 設定的 display:none 依然生效 */
 .nav-item.nav-toppanel i[style*="display: none"],
