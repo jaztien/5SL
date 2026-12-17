@@ -330,12 +330,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 <div class="container-fluid">
                     <div class="card shadow-sm mb-4">
                         <div class="card-header card-outline text-bg-light py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h6 class="m-0">Zoom API 授權參數<span style="font-size:0.85em;">（留空時使用本站預設參數）</span></h6>
                             <button type="button" class="btn btn-sm btn-outline-primary js-zoom-action ms-auto" data-action="test_token">測試 OAuth Token</button>
                         </div>
                         <div class="card-body">
                             <div class="row g-3">
                                 <div class="col-12 col-md-3">
-                                    <label for="account_id" class="form-label">Account ID（留空用預設常數）</label>
+                                    <label for="account_id" class="form-label">Account ID</label>
                                     <input type="text" class="form-control font-monospace" id="account_id" placeholder="留空使用 PHP 預設值">
                                 </div>
                                 <div class="col-12 col-md-3">

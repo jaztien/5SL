@@ -40,6 +40,8 @@ $modeLabels = array(
   4 => '4 - 法律條款/靜態頁面'
 );
 $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待審');
+$artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -117,7 +119,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                   </div>
 
                   <h5 class="fw-bold text-center mt-3 mb-1" id="sideArtTitle"><?php echo !empty($res['arti_title']) ? htmlspecialchars($res['arti_title']) : ($artiID > 0 ? '未命名內容' : '新建立文章/模板'); ?></h5>
-                  <div class="text-center small text-primary fw-bold mb-3" id="sideArtMode"><?php echo $modeLabels[(int)($res['arti_mode'] ?? 1)] ?? '知識專欄文章'; ?></div>
+                  <div class="text-center small text-primary fw-bold mb-3" id="sideArtMode"><?php echo get_json_value($artiJS['artimode'], (int)($res['arti_mode'] ?? 1)) ?? '知識專欄文章'; ?></div>
 
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -174,10 +176,11 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                             <div class="col-md-4">
                               <label class="form-label small fw-bold">內容定位模式</label>
                               <select class="form-select" id="arti_mode" name="arti_mode">
-                                <option value="1" <?php echo ((int)($res['arti_mode'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 知識專欄文章</option>
-                                <option value="2" <?php echo ((int)($res['arti_mode'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 系統通知與推播模板</option>
-                                <option value="3" <?php echo ((int)($res['arti_mode'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - Email/EDM 郵件模板</option>
-                                <option value="4" <?php echo ((int)($res['arti_mode'] ?? 1) === 4) ? 'selected' : ''; ?>>4 - 法律條款與靜態頁面</option>
+                                <?php
+                                  if (function_exists('init_select_options')) {
+                                      echo init_select_options($artiJS['artimode'],[$res['arti_mode']??'']);
+                                  }
+                                ?>
                               </select>
                             </div>
                             <div class="col-md-4">
@@ -231,9 +234,11 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                             <div class="col-md-3">
                               <label class="form-label small fw-bold">閱讀權限控管</label>
                               <select class="form-select" id="arti_guestbrowse" name="arti_guestbrowse">
-                                <option value="1" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 公開所有人可讀</option>
-                                <option value="2" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 僅限登入會員</option>
-                                <option value="3" <?php echo ((int)($res['arti_guestbrowse'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 需消耗 PTS 解鎖</option>
+                                <?php
+                                  if (function_exists('init_select_options')) {
+                                      echo init_select_options($artiJS['artibrowse'],[$res['arti_guestbrowse']??'']);
+                                  }
+                                ?>
                               </select>
                             </div>
                             <div class="col-md-3">
@@ -244,16 +249,21 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
                             <div class="col-md-3">
                               <label class="form-label small fw-bold">精選置頂設定</label>
                               <select class="form-select" name="arti_is_featured">
-                                <option value="0" <?php echo ((int)($res['arti_is_featured'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 一般排序</option>
-                                <option value="1" <?php echo ((int)($res['arti_is_featured'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 精選置頂曝光</option>
+                                <?php
+                                  if (function_exists('init_select_options')) {
+                                      echo init_select_options($artiJS['artifeatured'],[$res['arti_is_featured']??'']);
+                                  }
+                                ?>
                               </select>
                             </div>
                             <div class="col-md-3">
                               <label class="form-label small fw-bold">上下架狀態</label>
                               <select class="form-select" id="arti_status" name="arti_status">
-                                <option value="1" <?php echo ((int)($res['arti_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 上架啟用</option>
-                                <option value="2" <?php echo ((int)($res['arti_status'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 草稿待審</option>
-                                <option value="0" <?php echo ((int)($res['arti_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 下架停用</option>
+                                <?php
+                                  if (function_exists('init_select_options')) {
+                                      echo init_select_options($artiJS['status'],[$res['arti_status']??'']);
+                                  }
+                                ?>
                               </select>
                             </div>
 
@@ -462,6 +472,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵            
             $frm.removeClass('was-validated');
             $('#sideArtTitle').text($('#arti_title').val() || '未命名內容');
             $('#sideArtMode').text($('#arti_mode option:selected').text());
@@ -473,7 +484,6 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
               .toggleClass('text-secondary', stVal !== '1');
             if (data['upTime']) $('#sideArtUpdated').text(data['upTime']);
             cropImage64 = '';
-            if (typeof doSerialize === 'function') doSerialize();
 
             // 2. 【狀態連動】編輯儲存成功後，將目前內容更新為新的基準點，並觸發 B 恢復未更動狀態
             if (typeof artiBody !== 'undefined' && artiBody && artiBody.$) {
@@ -483,9 +493,6 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待�
             if (typeof artiBrief !== 'undefined' && artiBrief && artiBrief.$) {
               baseBriefHtml = artiBrief.$.html.get();
               hasBriefChanged = false;
-            }
-            if (typeof checkDirtyState === 'function') {
-              checkDirtyState(); // 這會自動將 isDirty 設回 false 並呼叫 triggerEventB()
             }
           }
         }

@@ -798,6 +798,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             $('#sideCsTitle').text($('#course_title').val() || '未命名課程');
             $('#sideCsTier').text($('#course_tier_class option:selected').text());
@@ -809,7 +810,6 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
               .toggleClass('text-danger', stVal !== '1');
             if (data['upTime']) $('#sideCsUpdated').text(data['upTime']);
             cropImage64 = '';
-            if (typeof doSerialize === 'function') doSerialize();
           }
         }
       });

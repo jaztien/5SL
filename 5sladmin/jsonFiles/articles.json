@@ -1,0 +1,113 @@
+{
+  "status": {
+    "_comment": "//文章上架狀態",
+    "": {
+      "text" : "--文章上架狀態--",
+      "short" : "-狀態-"
+    },
+    "0": {
+      "text" : "下架停用",
+      "short" : "下架"
+    },
+    "1": {
+      "text" : "上架啟用",
+      "short" : "上架"
+    },
+    "2" : {
+      "text" : "草稿待審",
+      "short" : "待審"
+    }
+  },
+  "artimode": {
+    "_comment": "//文章模板模式",
+    "": {
+      "text" : "--文章模板模式--",
+      "short" : "-模式-",
+      "badge" : ""
+    },
+    "1": {
+      "text" : "知識專欄文章",
+      "short" : "專欄文章",
+      "badge" : "text-bg-primary"
+    },
+    "2": {
+      "text" : "系統通知與推播模板",
+      "short" : "通知模板",
+      "badge" : "text-bg-info"
+    },
+    "3" : {
+      "text" : "Email/EDM 郵件模板",
+      "short" : "郵件模板",
+      "badge" : "text-bg-warning"
+    },
+    "4" : {
+      "text" : "法律條款/靜態頁面",
+      "short" : "靜態頁面",
+      "badge" : "text-bg-secondary"
+    }
+  },
+  "artibrowse" : {
+    "_comment": "//閱讀權限控管",
+    "": {
+      "text" : "--閱讀權限控管--",
+      "short" : "-閱讀權限-",
+      "badge" : ""
+    },
+    "1": {
+      "text" : "公開所有人可讀",
+      "short" : "公開",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "僅限登入會員",
+      "short" : "會員",
+      "badge" : "text-bg-warning"
+    },
+    "3": {
+      "text" : "需消耗 PTS 解鎖",
+      "short" : "解鎖",
+      "badge" : "text-bg-danger"
+    }
+  },
+  "artifeatured" : {
+    "_comment": "//精選置頂設定",
+    "": {
+      "text" : "--精選置頂設定--",
+      "short" : "-精選置頂-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "一般排序",
+      "short" : "一般",
+      "badge" : "text-bg-secondary"
+    },
+    "1": {
+      "text" : "精選置頂曝光",
+      "short" : "精選",
+      "badge" : "text-bg-success"
+    }
+  },
+  "artixxx" : {
+    "_comment": "//精選置頂設定",
+    "": {
+      "text" : "--精選置頂設定--",
+      "short" : "-精選置頂-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "一般排序",
+      "short" : "一般",
+      "badge" : "text-bg-secondary"
+    },
+    "1": {
+      "text" : "精選置頂曝光",
+      "short" : "精選",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "一般排序",
+      "short" : "一般",
+      "badge" : "text-bg-secondary"
+    }
+  }
+}

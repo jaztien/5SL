@@ -521,13 +521,13 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             $('#sideQuestTitle').text($('#quest_title').val() || '未命名任務');
             $('#sideQuestCode').text($('#quest_code').val().toUpperCase() || '');
             const stVal = $('#quest_status').val();
             $('#sideQuestStatus').text(stVal === '1' ? '啟用進行中' : '已停用下架').toggleClass('text-success fw-bold', stVal === '1').toggleClass('text-secondary', stVal !== '1');
             if (data['upTime']) $('#sideQuestUpdated').text(data['upTime']);
-            if (typeof doSerialize === 'function') doSerialize();
           }
         }
       });

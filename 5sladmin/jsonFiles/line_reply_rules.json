@@ -1,0 +1,10 @@
+[
+    {
+        "id": "rule_zoom_default",
+        "keyword": "zoom",
+        "match_type": "contains",
+        "reply_text": "您好！若要查詢本梯次 Zoom 專屬上課連結，請提供您的報名信箱或至會員中心查看。",
+        "enabled": true,
+        "updated_at": "2026-12-16 15:11:21"
+    }
+]

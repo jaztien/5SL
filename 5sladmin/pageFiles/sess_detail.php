@@ -864,12 +864,12 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             $('#sideSessTitle').text('第 ' + ($('#sess_batch').val() || 1) + ' 梯次');
             $('#sideMeetingId').text($('#sess_meetingid').val() || '尚未建立');
             $('#sidePasscode').text($('#sess_passcode').val() || '-');
             if (data['upTime']) $('#sideSessUpdated').text(data['upTime']);
-            if (typeof doSerialize === 'function') doSerialize();
           }
         }
       });

@@ -141,9 +141,9 @@ function _FUN_FILE_BASETITLE($filE)
 	$tempARR = explode('.', $filE);
 	return !empty($tempARR[0]) ? $tempARR[0] : false;
 }
-/////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////// 系統相關函式 //////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////
+//************************************ ****************************************//
+//***************************** JSON 檔案分析處理 *******************************//
+//************************************ ****************************************//
 /**
  * 具備記憶體快取、檔案序列化快取、自動清理與錯誤日誌的共用函式
  * 
@@ -271,17 +271,22 @@ function _fn_cleanAllCaches()
  * @param bool       $short 簡稱（通常控制在四個中文字元或是一個英文單字之內）
  * @return string 
  */
-function get_json_value($jsonArr, $selected = '', $short = false)
+function get_json_value($jsonArr, $selected = '', $short = false, $badge = false)
 {
 	if (is_array($jsonArr) && !empty($jsonArr)) {
-		$jsonlayer = 0;
 		unset($jsonArr['_comment']);
-		$valKey = $short ? "short" : "title";
+		$valKey = $short ? "short" : "text";
 		$firstItem = reset($jsonArr);
 		if (is_array($firstItem)) {
-			$jsonlayer = 1;
+			if($badge){
+				$badgeVal = $jsonArr[$selected]['badge'];
+				return '<span class="badge '.$badgeVal.'">'.$jsonArr[$selected][$valKey].'</span>';
+			} else {
+				return $jsonArr[$selected][$valKey];
+			}
+		} else {
+			return $jsonArr[$selected];
 		}
-		return $jsonlayer ? $jsonArr[$selected][$valKey] : $jsonArr[$selected];
 	}
 	return false;
 }
@@ -365,20 +370,26 @@ function get_config_value(string $key, string $mode = 'value', $default = null)
 	}
 	return $decodeItemValue($flatCache[$key]);
 }
-
+//************************************ ****************************************//
+//******************************* FORM 元件處理 ********************************//
+//************************************ ****************************************//
 /**
  * 自動生成下拉選單中的 option 組成，取自預寫入的 json 檔案中，可自動偵測 json 的結構是單層還是複合式，
  * 複合式的選單結構的 value 之下，會有 key 為「title」（全稱）以及「short」（簡稱）的選擇
  *
  * @param array      $jsonArr 這個選單的JSON結構，單指選單部份而非整個JSON檔案的結構
- * @param array		 $blocks 哪些選項 disabled
  * @param int|string $selected 資料欄位中的值
+ * @param bool       $showPH 是否輸出值為“”的選項，通常為選項說明，即為 Placeholder，值為1時 disabled，值大於1時 selected
  * @param bool       $short 簡稱（通常控制在四個中文字元或是一個英文單字之內）
- * @param bool       $showPH 是否輸出值為“”的選項，通常為選項說明，即為 Placeholder
+ * @param array		 $blocks 哪些選項 disabled
  * @return string 
+ * 
+ * 範例： init_select_options($artJS['artimode'],[1],false,true,[2]);
+ * 代表由「$artJS['artimode']」取得的陣列中，移除 value="2"，並選中 value="1" 的 <option></option>
+ * ，並且顯示長版文字，以及 value="" 的 頂端「說明」option，如「--請選擇文章模板模式--」
  */
 
-function init_select_options($jsonArr, $blocks = [], $selected = '', $short = false, $showPH = false)
+function init_select_options($jsonArr, $selected = '', $showPH = 1, $short = false, $blocks = [])
 {
 	$jsonlayer = 0;
 	if (is_array($jsonArr) && !empty($jsonArr)) {
@@ -398,333 +409,26 @@ function init_select_options($jsonArr, $blocks = [], $selected = '', $short = fa
 		}
 		if ($key == "") {
 			if (!empty($showPH)) {
-				$optionSTR .= "<option value='' disabled>{$value}</option>";
+				if($showPH==1){
+					$optionSTR .= "<option value=''>{$value}</option>";
+				} else {
+					$optionSTR .= "<option value='' disabled>{$value}</option>";
+				}
 			}
 			continue;
 		}
 		$optionSTR .= "<option value='{$key}'";
-		if ($selected !== '' && $selected === $key) {
-			$optionSTR .= " selected";
-		} else if (is_array($blocks) && !empty($blocks) && in_array($key, $blocks)) {
+		if (!empty($blocks) && is_array($blocks) && in_array($key, $blocks)) {
 			$optionSTR .= " disabled";
+		} else {
+			if (!empty($selected) && is_array($selected) && in_array($key, $selected)) {
+				$optionSTR .= " selected";
+			}
 		}
 		$optionSTR .= ">{$value}</option>";
 	}
 	return $optionSTR;
 }
-
-
-/////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////// 字串相關函式 //////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////
-
-function _fn_replace_unicode_esc($match = array())
-{
-	return mb_convert_encoding(pack('H*', $match[1]), 'UTF-8', 'UCS-2BE');
-}
-//轉換 unicode 為正常符號
-function _fn_unicode_decode($str = '')
-{
-	return preg_replace_callback('/\\\\u([0-9a-f]{4})/i', '_fn_replace_unicode_esc', $str);
-}
-//UTF8字串顯示限制 ([原始字串],[顯示字數],[尾端加註...])
-function _FUN_UTF8_TEXTCUT($sourceSTR = '', $cutLEN = 0, $appenD = false)
-{
-	$returnSTR = '';
-	$i = 0;
-	$n = 0;
-	$stringLEN = strlen($sourceSTR); //字符串的字節數
-	while (($n < $cutLEN) && ($i <= $stringLEN)) { //001
-		$tempSTR = substr($sourceSTR, $i, 1);
-		$ascNUM = Ord($tempSTR); //得到字符串中第$i位字符的ascii碼
-		if ($ascNUM >= 224) { //如果ASCII位高與224，
-			$returnSTR .= substr($sourceSTR, $i, 3); //根據UTF-8編碼規範，將3個連續的字符計為單個字符
-			$i = $i + 3; //實際Byte計為3
-			$n++; //字串長度計
-		} elseif ($ascNUM >= 192) { //如果ASCII位高與192，
-			$returnSTR .= substr($sourceSTR, $i, 2); //根據UTF-8編碼規範，將2個連續的字符計為單個字符
-			$i = $i + 2; //實際Byte計為2
-			$n++; //字串長度計1
-		} elseif ($ascNUM >= 65 && $ascNUM <= 90) { //如果是大寫字母，
-			$returnSTR .= substr($sourceSTR, $i, 1);
-			$i = $i + 1; //實際的Byte數仍計1個
-			$n = $n + 0.75; //但考慮整體美觀，大寫字母計成0.75個高位字符
-		} else { //其他情況下，包括小寫字母和半角標點符號，
-			$returnSTR .= substr($sourceSTR, $i, 1);
-			$i = $i + 1; //實際的Byte數計1個
-			$n = $n + 0.5; //小寫字母和半角標點等與半個高位字符寬...
-		}
-	} //001
-	if ($appenD == true && $stringLEN > $cutLEN) $returnSTR .= "…"; //超過長度時在尾處加上省略號
-	return $returnSTR;
-}
-//UTF8字串分行顯示 ([原始字串],[顯示字數],[顯示行數],[尾端加註...])
-function _FUN_UTF8_LINESTR($sourceSTR = '', $cutLEN = 0, $lineNUM = 0, $appenD = false)
-{
-	$returnSTR = '';
-	$aRR = array();
-	$i = 0;
-	$n = 0;
-	$l = 1;
-	$stringLEN = strlen($sourceSTR); //字符串的字節數
-	while ($i <= $stringLEN) { //001
-		$tempSTR = substr($sourceSTR, $i, 1);
-		$ascNUM = Ord($tempSTR); //得到字符串中第$i位字符的ascii碼
-		if ($ascNUM >= 224) { //如果ASCII位高與224，
-			$returnSTR .= substr($sourceSTR, $i, 3); //根據UTF-8編碼規範，將3個連續的字符計為單個字符
-			$i = $i + 3; //實際Byte計為3
-			$n++; //字串長度計1
-		} elseif ($ascNUM >= 192) { //如果ASCII位高與192，
-			$returnSTR .= substr($sourceSTR, $i, 2); //根據UTF-8編碼規範，將2個連續的字符計為單個字符
-			$i = $i + 2; //實際Byte計為2
-			$n++; //字串長度計1
-		} elseif ($ascNUM >= 65 && $ascNUM <= 90) { //如果是大寫字母
-			$returnSTR .= substr($sourceSTR, $i, 1);
-			$i = $i + 1; //實際的Byte數仍計1個
-			$n++; //但考慮整體美觀，大寫字母計成一個高位字符
-		} else { //其他情況下，包括小寫字母和半角標點符號，
-			$returnSTR .= substr($sourceSTR, $i, 1);
-			$i = $i + 1; //實際的Byte數計1個
-			$n = $n + 0.5; //小寫字母和半角標點等與半個高位字符寬...
-		}
-		if ($n == $cutLEN || $i == $stringLEN) {
-			if ($l == $lineNUM && $appenD == true) $returnSTR .= '...';
-			array_push($aRR, $returnSTR);
-			if ($l == $lineNUM) break;
-			else {
-				$returnSTR = '';
-				$l++;
-				$n = 0;
-			}
-		}
-	} //001
-	return $aRR;
-}
-function func_stripewhite($stR = '')
-{
-	return preg_replace("/\s+/", "", $stR);
-}
-//去除標點符號
-function _fn_str_removepunc($str = '')
-{
-	$str = str_replace([',', '、', '|', '.', '(', ')', '[', ']', '。', ':', '~', '「', '」', '‧'], '', $str); //「-」另外處理，因為當為英文單字中的「-」時則必須保留
-	return $str;
-}
-//全形字轉半形字用
-function _fn_str_f2h($str = '')
-{
-	//全形英數字及符號
-	$f = array("　", "０", "１", "２", "３", "４", "５", "６", "７", "８", "９", "Ａ", "Ｂ", "Ｃ", "Ｄ", "Ｅ", "Ｆ", "Ｇ", "Ｈ", "Ｉ", "Ｊ", "Ｋ", "Ｌ", "Ｍ", "Ｎ", "Ｏ", "Ｐ", "Ｑ", "Ｒ", "Ｓ", "Ｔ", "Ｕ", "Ｖ", "Ｗ", "Ｘ", "Ｙ", "Ｚ", "ａ", "ｂ", "ｃ", "ｄ", "ｅ", "ｆ", "ｇ", "ｈ", "ｉ", "ｊ", "ｋ", "ｌ", "ｍ", "ｎ", "ｏ", "ｐ", "ｑ", "ｒ", "ｓ", "ｔ", "ｕ", "ｖ", "ｗ", "ｘ", "ｙ", "ｚ", "～", "！", "＠", "＃", "＄", "％", "＾", "＆", "＊", "（", "）", "＿", "＋", "｜", "‘", "－", "＝", "＼", "｛", "｝", "〔", "〕", "：", "”", "；", "’", "＜", "＞", "？", "，", "．", "／");
-	//半形英數字及符號
-	$h = array(" ", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "~", "!", "@", "#", "\$", "%", "^", "&", "*", "(", ")", "_", "+", "|", "`", "-", "=", "\\\\", "{", "}", "[", "]", ":", "\"", ";", "'", "<", ">", "?", ",", ".", "/"); //注意"\\\\"為四條
-	return str_replace($f, $h, $str);
-}
-//羅馬數字修正
-function _fn_str_letter2rom($str = '')
-{
-	$str = str_replace(['VIII', 'III'], ['Ⅷ', 'Ⅲ'], $str);
-	$str = str_replace(['VII', 'II'], ['Ⅶ', 'Ⅱ'], $str);
-	if (preg_match('/\W^\-|\s(VI)\W^\-|\s/', $str)) {
-		$str = str_replace('VI', 'Ⅵ', $str);
-	}
-	if (preg_match('/\W^\-|\s(IV)\W^\-|\s/', $str)) {
-		$str = str_replace('IV', 'Ⅳ', $str);
-	}
-	if (preg_match('/\W^\-|\s(IX)\W^\-|\s/', $str)) {
-		$str = str_replace('IX', 'Ⅸ', $str);
-	}
-	if (preg_match('/\W^\-|\s(I)\W^\-|\s/', $str)) {
-		$str = str_replace('I', 'Ⅰ', $str);
-	}
-	if (preg_match('/\W^\-|\s(V)\W^\-|\s/', $str)) {
-		$str = str_replace('V', 'Ⅴ', $str);
-	}
-	if (preg_match('/\W^\-|\s(IX)\W^\-|\s/', $str)) {
-		$str = str_replace('X', 'Ⅹ', $str);
-	}
-	return $str;
-}
-//
-function _fn_str_extifexist($arr = null)
-{
-	$str = implode(",", $arr);
-	$rtn = preg_match('/大樓|華廈|別墅|透天|公寓|座|棟|區|特區|樂章|篇|樓/i', $str);
-	return $rtn;
-}
-//英文小寫轉大寫
-function _fn_str_min2maj($str = '')
-{
-	$min = array("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
-	$maj = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
-	return str_replace($min, $maj, $str);
-}
-//英文大寫轉小寫
-function _fn_str_maj2min($str = '')
-{
-	$maj = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
-	$min = array("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
-	return str_replace($maj, $min, $str);
-}
-
-//全形數字符號轉半形數字符號
-function _fn_num_2sect($str = '')
-{
-	//全形英數字及符號
-	$f = array("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25");
-	//半形英數字及符號
-	$h = array("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "二十一", "二十二", "二十三", "二十四", "二十五");
-	return str_replace($f, $h, $str);
-}
-//中文數字轉阿拉伯數字
-function _fn_num_b2h($str = '')
-{
-	$len = mb_strlen($str);
-	//全形英數字及符號
-	$f = array("〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ");
-	//半形英數字及符號
-	$h = array("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
-	if ($len == 1) {
-		return str_replace($f, $h, $str);
-	} else if ($len == 2) {
-		if (mb_substr($str, 0, 1) == "十") {
-			$h[10] = "1";
-			return str_replace($f, $h, $str);
-		} else {
-			$h[10] = "0";
-			return str_replace($f, $h, $str);
-		}
-	} else {
-		$h[10] = "";
-		return str_replace($f, $h, $str);
-	}
-}
-
-//英文小寫轉大寫
-function _fn_key_yq2fh($str = '')
-{
-	$yq = array("manage_cost", "all_house_num", "ratio", "jbrate", "purpose_str", "purpose_other2", "structural_engine", "completion_date", "floor", "build", "layout", "meeting_address", "base_area_num", "land_division", "park_rate", "direction_rule", "all_park_num", "facility", "manage_committee", "property_company", "lend_rate", "price", "total_price", "park_price", "shop_price", "deal_time", "build_remark", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
-	$fh = array("bc_mfee", "bc_totalnum", "bc_parkratio", "bc_coverage", "bc_type", "bc_usefor", "bc_structure", "bc_date", "bc_floor", "bc_building", "bc_plan", "bc_meetadd", "bc_area", "bc_zoning", "bc_parkratio", "bc_direction", "bc_parknum", "bc_inpublic", "bc_rmc", "bc_pmc", "bc_loan", "bc_unitprice", "bc_totalprice", "bc_pprice", "bc_sprice", "bc_date", "bc_des", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
-	return str_replace($yq, $fh, $str);
-}
-//阿拉伯數字轉中文數字(運算數值)
-function numToWord($num = 0)
-{
-	if (!is_numeric($num)) return $num;
-	$chiNum = array('零', '一', '二', '三', '四', '五', '六', '七', '八', '九');
-	$chiUni = array('', '十', '百', '千', '萬', '億', '十', '百', '千');
-	$chiStr = '';
-	$num_str = (string)$num;
-	$count = strlen($num_str);
-	$last_flag = true;
-	$zero_flag = true;
-	$temp_num = null;
-	$chiStr = '';
-	if ($count == 2) {
-		$temp_num = $num_str[0];
-		$chiStr = $temp_num == 1 ? $chiUni[1] : $chiNum[$temp_num] . $chiUni[1];
-		$temp_num = $num_str[1];
-		$chiStr .= $temp_num == 0 ? '' : $chiNum[$temp_num];
-	} else if ($count > 2) {
-		$index = 0;
-		for ($i = $count - 1; $i >= 0; $i--) {
-			$temp_num = $num_str[$i];
-			if ($temp_num == 0) {
-				if (!$zero_flag && !$last_flag) {
-					$chiStr = $chiNum[$temp_num] . $chiStr;
-					$last_flag = true;
-				}
-			} else {
-				$chiStr = $chiNum[$temp_num] . $chiUni[$index % 9] . $chiStr;
-				$zero_flag = false;
-				$last_flag = false;
-			}
-			$index++;
-		}
-	} else {
-		$chiStr = $chiNum[$num_str[0]];
-	}
-	return $chiStr;
-}
-
-/**
- * 【純記憶體零資料庫依賴】動態變數替換函式
- * 支援傳入單一字串或任意多維關聯陣列（例如 ['title' => '...', 'body' => '...']）
- *
- * @param string|array $target 含有 {{變數}} 的字串或陣列
- * @param array        $vars   替換變數對照表，如 ['member_name' => '林向光', 'pts' => 500]
- * @return string|array        回傳替換完成後的字串或陣列
- */
-function _fn_replace_tpl_vars($target, $vars = array())
-{
-	$defaultVars = array(
-		'date' => date('Y-m-d'),
-		'time' => date('H:i'),
-		'year' => date('Y')
-	);
-	$mergedVars = array_merge($defaultVars, (array)$vars);
-
-	$search  = array();
-	$replace = array();
-	foreach ($mergedVars as $k => $v) {
-		$cleanKey  = trim((string)$k, " \t\n\r\0\x0B{}");
-		$search[]  = '{{' . $cleanKey . '}}';
-		$replace[] = (string)$v;
-	}
-
-	if (is_array($target)) {
-		foreach ($target as $key => $val) {
-			if (is_string($val)) {
-				$target[$key] = str_replace($search, $replace, $val);
-			} elseif (is_array($val)) {
-				$target[$key] = _fn_replace_tpl_vars($val, $mergedVars);
-			}
-		}
-		return $target;
-	}
-
-	return str_replace($search, $replace, (string)$target);
-}
-
-/**
- * 依唯一調用代碼 (arti_keycode) 從資料庫讀取動態模板並替換 {{變數}}
- */
-function _fn_render_article_tpl($keycode, $vars = array())
-{
-	$keycode = strtoupper(trim((string)$keycode));
-	if ($keycode === '') return null;
-
-	$tpl = DB->row("SELECT arti_title, arti_subscript, arti_body FROM fsl_articles WHERE UPPER(arti_keycode) = ? AND arti_status = 1 LIMIT 1", array($keycode));
-	if (!$tpl) return null;
-
-	return _fn_replace_tpl_vars(array(
-		'title'     => (string)($tpl['arti_title'] ?? ''),
-		'subscript' => (string)($tpl['arti_subscript'] ?? ''),
-		'body'      => (string)($tpl['arti_body'] ?? '')
-	), $vars);
-}
-
-/*
-
-範例 1：傳入單一字串
-
-$msg = _fn_replace_tpl_vars('親愛的 {{member_name}} 您好，您已獲得 {{pts}} 點數！', [
-  'member_name' => '林向光',
-  'pts'         => 500
-]);
-結果：親愛的 林向光 您好，您已獲得 500 點數！
-
-範例 2：直接傳入陣列（可同時替換主旨與內文）
-
-$msg = _fn_replace_tpl_vars('親愛的 {{member_name}} 您好，您已獲得 {{pts}} 點數！', [
-  'member_name' => '林向光',
-  'pts'         => 500
-]);
-結果：親愛的 林向光 您好，您已獲得 500 點數！
-
-
-
-*/
-
 //---------------------------------------------------------------------------------------
 //---------------------------------------------------------------------------------------
 //----------------------------------- CURRENCY INFO -------------------------------------	
@@ -791,6 +495,7 @@ function _GET_PAY_TYPE($typE = 0)
 //-- -------------------------------- New Functions----------------------------------- --//
 //-- --------------------------------------------------------------------------------- --//
 //取得前一頁網頁檔案名稱
+/*
 function _fn_get_prepage($include_extension = true)
 {
 	// 檢查是否有來源網址
@@ -813,6 +518,7 @@ function _fn_get_prepage($include_extension = true)
 
 	return $filename;
 }
+*/
 //---------- 判斷網址是否存在 ----------  Prepare job
 function _fn_url_ifexists($url = '')
 {
@@ -1009,7 +715,6 @@ function _fn_image_upload($imgUp = '', $patH = '', $newW = 800, $newH = 600)
 	}
 	return $imgUpRtn;
 }
-
 function _fn_image_unlink($patH = '')
 {
 	$imgUpRtn = true;
@@ -1030,7 +735,6 @@ function _fn_image_unlink($patH = '')
 	}
 	return $imgUpRtn;
 }
-
 //取得圖像指定等比長寬 ([圖像路徑],[指定寬],[指定長])
 function _fn_image_newsize($patH = '', $newW = 0, $newH = 0)
 {
@@ -1045,7 +749,6 @@ function _fn_image_newsize($patH = '', $newW = 0, $newH = 0)
 	$arr = array('LANDSCAPE' => $landscape, 'WIDTH' => $nMwidth, 'HEIGHT' => $nMheight);
 	return $arr;
 }
-
 function _fn_resize_image($file = null, $target = '', $w = 0, $h = 0, $crop = FALSE)
 {
 	list($width, $height) = getimagesize($file);
@@ -1074,7 +777,6 @@ function _fn_resize_image($file = null, $target = '', $w = 0, $h = 0, $crop = FA
 	return $dst;
 }
 //$img_to_resize = _fn_resize_image(‘path-to-jpg-image’, 250, 250);
-
 function _fn_resize_crop($source_file = '', $dst_dir = '', $max_width = 0, $max_height = 0, $quality = 80)
 {
 	$imgsize = getimagesize($source_file);
@@ -1120,7 +822,6 @@ function _fn_resize_crop($source_file = '', $dst_dir = '', $max_width = 0, $max_
 	}
 	return $dst_img;
 }
-
 function _fn_image_autothumb($source_file = '', $dst_dir = '', $longsize = 0, $quality = 80)
 {
 	$imgsize = @getimagesize($source_file);
@@ -1171,7 +872,9 @@ function _fn_image_autothumb($source_file = '', $dst_dir = '', $longsize = 0, $q
 	}
 	return $dst_img;
 }
-////////////////////////////////////////////////////////////////
+//************************************ ****************************************//
+//********************************* 地址與區劃 **********************************//
+//************************************ ****************************************//
 function _fn_get_citydistrict($distCode = '')
 {
 	if (empty($distCode) || strlen($distCode) != 4) {
@@ -1184,7 +887,6 @@ function _fn_get_citydistrict($distCode = '')
 
 	return $getCityarea;
 }
-
 function _fn_get_fulladdress($citY = '', $disT = '', $adD = '', $sep = '')
 {
 	$getCityarea = '';
@@ -1218,7 +920,6 @@ function _fn_get_fulladdress($citY = '', $disT = '', $adD = '', $sep = '')
 	}
 	return array("cityarea" => $getCityarea, "addonly" => $getOnlyAdd, "fulladd" => $getFullAdd, "geoadd" => $getGEOAdd);
 }
-
 //將主要地區文字「臺」轉換為簡寫「台」，以統一標準
 function _fn_tai_2tai($str = '')
 {
@@ -1267,7 +968,7 @@ function _fn_load_contents($sourceUrl = '', $curl = false)
 	}
 	return $rtnConts;
 }
-/////////////////////////// 截取兩個指定字串中間的字串 ////////////////////////
+//---------------- 截取兩個指定字串中間的字串 ---------------------//
 function _fn_get_between($str = '', $start = 0, $end = 0)
 {
 	$start_pos = mb_stripos($str, $start);
@@ -1809,6 +1510,304 @@ function _fn_message_filter($message = '')
 //************************************ ****************************************//
 //********************************* 字串處理函式 ********************************//
 //************************************ ****************************************//
+function _fn_replace_unicode_esc($match = array())
+{
+	return mb_convert_encoding(pack('H*', $match[1]), 'UTF-8', 'UCS-2BE');
+}
+//轉換 unicode 為正常符號
+function _fn_unicode_decode($str = '')
+{
+	return preg_replace_callback('/\\\\u([0-9a-f]{4})/i', '_fn_replace_unicode_esc', $str);
+}
+//UTF8字串顯示限制 ([原始字串],[顯示字數],[尾端加註...])
+function _FUN_UTF8_TEXTCUT($sourceSTR = '', $cutLEN = 0, $appenD = false)
+{
+	$returnSTR = '';
+	$i = 0;
+	$n = 0;
+	$stringLEN = strlen($sourceSTR); //字符串的字節數
+	while (($n < $cutLEN) && ($i <= $stringLEN)) { //001
+		$tempSTR = substr($sourceSTR, $i, 1);
+		$ascNUM = Ord($tempSTR); //得到字符串中第$i位字符的ascii碼
+		if ($ascNUM >= 224) { //如果ASCII位高與224，
+			$returnSTR .= substr($sourceSTR, $i, 3); //根據UTF-8編碼規範，將3個連續的字符計為單個字符
+			$i = $i + 3; //實際Byte計為3
+			$n++; //字串長度計
+		} elseif ($ascNUM >= 192) { //如果ASCII位高與192，
+			$returnSTR .= substr($sourceSTR, $i, 2); //根據UTF-8編碼規範，將2個連續的字符計為單個字符
+			$i = $i + 2; //實際Byte計為2
+			$n++; //字串長度計1
+		} elseif ($ascNUM >= 65 && $ascNUM <= 90) { //如果是大寫字母，
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數仍計1個
+			$n = $n + 0.75; //但考慮整體美觀，大寫字母計成0.75個高位字符
+		} else { //其他情況下，包括小寫字母和半角標點符號，
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數計1個
+			$n = $n + 0.5; //小寫字母和半角標點等與半個高位字符寬...
+		}
+	} //001
+	if ($appenD == true && $stringLEN > $cutLEN) $returnSTR .= "…"; //超過長度時在尾處加上省略號
+	return $returnSTR;
+}
+//UTF8字串分行顯示 ([原始字串],[顯示字數],[顯示行數],[尾端加註...])
+function _FUN_UTF8_LINESTR($sourceSTR = '', $cutLEN = 0, $lineNUM = 0, $appenD = false)
+{
+	$returnSTR = '';
+	$aRR = array();
+	$i = 0;
+	$n = 0;
+	$l = 1;
+	$stringLEN = strlen($sourceSTR); //字符串的字節數
+	while ($i <= $stringLEN) { //001
+		$tempSTR = substr($sourceSTR, $i, 1);
+		$ascNUM = Ord($tempSTR); //得到字符串中第$i位字符的ascii碼
+		if ($ascNUM >= 224) { //如果ASCII位高與224，
+			$returnSTR .= substr($sourceSTR, $i, 3); //根據UTF-8編碼規範，將3個連續的字符計為單個字符
+			$i = $i + 3; //實際Byte計為3
+			$n++; //字串長度計1
+		} elseif ($ascNUM >= 192) { //如果ASCII位高與192，
+			$returnSTR .= substr($sourceSTR, $i, 2); //根據UTF-8編碼規範，將2個連續的字符計為單個字符
+			$i = $i + 2; //實際Byte計為2
+			$n++; //字串長度計1
+		} elseif ($ascNUM >= 65 && $ascNUM <= 90) { //如果是大寫字母
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數仍計1個
+			$n++; //但考慮整體美觀，大寫字母計成一個高位字符
+		} else { //其他情況下，包括小寫字母和半角標點符號，
+			$returnSTR .= substr($sourceSTR, $i, 1);
+			$i = $i + 1; //實際的Byte數計1個
+			$n = $n + 0.5; //小寫字母和半角標點等與半個高位字符寬...
+		}
+		if ($n == $cutLEN || $i == $stringLEN) {
+			if ($l == $lineNUM && $appenD == true) $returnSTR .= '...';
+			array_push($aRR, $returnSTR);
+			if ($l == $lineNUM) break;
+			else {
+				$returnSTR = '';
+				$l++;
+				$n = 0;
+			}
+		}
+	} //001
+	return $aRR;
+}
+function func_stripewhite($stR = '')
+{
+	return preg_replace("/\s+/", "", $stR);
+}
+//去除標點符號
+function _fn_str_removepunc($str = '')
+{
+	$str = str_replace([',', '、', '|', '.', '(', ')', '[', ']', '。', ':', '~', '「', '」', '‧'], '', $str); //「-」另外處理，因為當為英文單字中的「-」時則必須保留
+	return $str;
+}
+//全形字轉半形字用
+function _fn_str_f2h($str = '')
+{
+	//全形英數字及符號
+	$f = array("　", "０", "１", "２", "３", "４", "５", "６", "７", "８", "９", "Ａ", "Ｂ", "Ｃ", "Ｄ", "Ｅ", "Ｆ", "Ｇ", "Ｈ", "Ｉ", "Ｊ", "Ｋ", "Ｌ", "Ｍ", "Ｎ", "Ｏ", "Ｐ", "Ｑ", "Ｒ", "Ｓ", "Ｔ", "Ｕ", "Ｖ", "Ｗ", "Ｘ", "Ｙ", "Ｚ", "ａ", "ｂ", "ｃ", "ｄ", "ｅ", "ｆ", "ｇ", "ｈ", "ｉ", "ｊ", "ｋ", "ｌ", "ｍ", "ｎ", "ｏ", "ｐ", "ｑ", "ｒ", "ｓ", "ｔ", "ｕ", "ｖ", "ｗ", "ｘ", "ｙ", "ｚ", "～", "！", "＠", "＃", "＄", "％", "＾", "＆", "＊", "（", "）", "＿", "＋", "｜", "‘", "－", "＝", "＼", "｛", "｝", "〔", "〕", "：", "”", "；", "’", "＜", "＞", "？", "，", "．", "／");
+	//半形英數字及符號
+	$h = array(" ", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "~", "!", "@", "#", "\$", "%", "^", "&", "*", "(", ")", "_", "+", "|", "`", "-", "=", "\\\\", "{", "}", "[", "]", ":", "\"", ";", "'", "<", ">", "?", ",", ".", "/"); //注意"\\\\"為四條
+	return str_replace($f, $h, $str);
+}
+//羅馬數字修正
+function _fn_str_letter2rom($str = '')
+{
+	$str = str_replace(['VIII', 'III'], ['Ⅷ', 'Ⅲ'], $str);
+	$str = str_replace(['VII', 'II'], ['Ⅶ', 'Ⅱ'], $str);
+	if (preg_match('/\W^\-|\s(VI)\W^\-|\s/', $str)) {
+		$str = str_replace('VI', 'Ⅵ', $str);
+	}
+	if (preg_match('/\W^\-|\s(IV)\W^\-|\s/', $str)) {
+		$str = str_replace('IV', 'Ⅳ', $str);
+	}
+	if (preg_match('/\W^\-|\s(IX)\W^\-|\s/', $str)) {
+		$str = str_replace('IX', 'Ⅸ', $str);
+	}
+	if (preg_match('/\W^\-|\s(I)\W^\-|\s/', $str)) {
+		$str = str_replace('I', 'Ⅰ', $str);
+	}
+	if (preg_match('/\W^\-|\s(V)\W^\-|\s/', $str)) {
+		$str = str_replace('V', 'Ⅴ', $str);
+	}
+	if (preg_match('/\W^\-|\s(IX)\W^\-|\s/', $str)) {
+		$str = str_replace('X', 'Ⅹ', $str);
+	}
+	return $str;
+}
+//
+function _fn_str_extifexist($arr = null)
+{
+	$str = implode(",", $arr);
+	$rtn = preg_match('/大樓|華廈|別墅|透天|公寓|座|棟|區|特區|樂章|篇|樓/i', $str);
+	return $rtn;
+}
+//英文小寫轉大寫
+function _fn_str_min2maj($str = '')
+{
+	$min = array("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
+	$maj = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
+	return str_replace($min, $maj, $str);
+}
+//英文大寫轉小寫
+function _fn_str_maj2min($str = '')
+{
+	$maj = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
+	$min = array("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
+	return str_replace($maj, $min, $str);
+}
+
+//全形數字符號轉半形數字符號
+function _fn_num_2sect($str = '')
+{
+	//全形英數字及符號
+	$f = array("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25");
+	//半形英數字及符號
+	$h = array("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "二十一", "二十二", "二十三", "二十四", "二十五");
+	return str_replace($f, $h, $str);
+}
+//中文數字轉阿拉伯數字
+function _fn_num_b2h($str = '')
+{
+	$len = mb_strlen($str);
+	//全形英數字及符號
+	$f = array("〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ");
+	//半形英數字及符號
+	$h = array("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+	if ($len == 1) {
+		return str_replace($f, $h, $str);
+	} else if ($len == 2) {
+		if (mb_substr($str, 0, 1) == "十") {
+			$h[10] = "1";
+			return str_replace($f, $h, $str);
+		} else {
+			$h[10] = "0";
+			return str_replace($f, $h, $str);
+		}
+	} else {
+		$h[10] = "";
+		return str_replace($f, $h, $str);
+	}
+}
+//英文小寫轉大寫
+function _fn_key_yq2fh($str = '')
+{
+	$yq = array("manage_cost", "all_house_num", "ratio", "jbrate", "purpose_str", "purpose_other2", "structural_engine", "completion_date", "floor", "build", "layout", "meeting_address", "base_area_num", "land_division", "park_rate", "direction_rule", "all_park_num", "facility", "manage_committee", "property_company", "lend_rate", "price", "total_price", "park_price", "shop_price", "deal_time", "build_remark", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z");
+	$fh = array("bc_mfee", "bc_totalnum", "bc_parkratio", "bc_coverage", "bc_type", "bc_usefor", "bc_structure", "bc_date", "bc_floor", "bc_building", "bc_plan", "bc_meetadd", "bc_area", "bc_zoning", "bc_parkratio", "bc_direction", "bc_parknum", "bc_inpublic", "bc_rmc", "bc_pmc", "bc_loan", "bc_unitprice", "bc_totalprice", "bc_pprice", "bc_sprice", "bc_date", "bc_des", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");
+	return str_replace($yq, $fh, $str);
+}
+//阿拉伯數字轉中文數字(運算數值)
+function numToWord($num = 0)
+{
+	if (!is_numeric($num)) return $num;
+	$chiNum = array('零', '一', '二', '三', '四', '五', '六', '七', '八', '九');
+	$chiUni = array('', '十', '百', '千', '萬', '億', '十', '百', '千');
+	$chiStr = '';
+	$num_str = (string)$num;
+	$count = strlen($num_str);
+	$last_flag = true;
+	$zero_flag = true;
+	$temp_num = null;
+	$chiStr = '';
+	if ($count == 2) {
+		$temp_num = $num_str[0];
+		$chiStr = $temp_num == 1 ? $chiUni[1] : $chiNum[$temp_num] . $chiUni[1];
+		$temp_num = $num_str[1];
+		$chiStr .= $temp_num == 0 ? '' : $chiNum[$temp_num];
+	} else if ($count > 2) {
+		$index = 0;
+		for ($i = $count - 1; $i >= 0; $i--) {
+			$temp_num = $num_str[$i];
+			if ($temp_num == 0) {
+				if (!$zero_flag && !$last_flag) {
+					$chiStr = $chiNum[$temp_num] . $chiStr;
+					$last_flag = true;
+				}
+			} else {
+				$chiStr = $chiNum[$temp_num] . $chiUni[$index % 9] . $chiStr;
+				$zero_flag = false;
+				$last_flag = false;
+			}
+			$index++;
+		}
+	} else {
+		$chiStr = $chiNum[$num_str[0]];
+	}
+	return $chiStr;
+}
+/**
+ * 【純記憶體零資料庫依賴】動態變數替換函式
+ * 支援傳入單一字串或任意多維關聯陣列（例如 ['title' => '...', 'body' => '...']）
+ *
+ * 範例 1：傳入單一字串
+ *
+ * $msg = _fn_replace_tpl_vars('親愛的 {{member_name}} 您好，您已獲得 {{pts}} 點數！', [
+ *  'member_name' => '林向光',
+ *  'pts'         => 500
+ * ]);
+ * 結果：親愛的 林向光 您好，您已獲得 500 點數！
+ *
+ * 範例 2：直接傳入陣列（可同時替換主旨與內文）
+ * $msg = _fn_replace_tpl_vars('親愛的 {{member_name}} 您好，您已獲得 {{pts}} 點數！', [
+ *  'member_name' => '林向光',
+ *  'pts'         => 500
+ * ]);
+ * 結果：親愛的 林向光 您好，您已獲得 500 點數！
+
+ * @param string|array $target 含有 {{變數}} 的字串或陣列
+ * @param array        $vars   替換變數對照表，如 ['member_name' => '林向光', 'pts' => 500]
+ * @return string|array        回傳替換完成後的字串或陣列
+ */
+function _fn_replace_tpl_vars($target, $vars = array())
+{
+	$defaultVars = array(
+		'date' => date('Y-m-d'),
+		'time' => date('H:i'),
+		'year' => date('Y')
+	);
+	$mergedVars = array_merge($defaultVars, (array)$vars);
+
+	$search  = array();
+	$replace = array();
+	foreach ($mergedVars as $k => $v) {
+		$cleanKey  = trim((string)$k, " \t\n\r\0\x0B{}");
+		$search[]  = '{{' . $cleanKey . '}}';
+		$replace[] = (string)$v;
+	}
+
+	if (is_array($target)) {
+		foreach ($target as $key => $val) {
+			if (is_string($val)) {
+				$target[$key] = str_replace($search, $replace, $val);
+			} elseif (is_array($val)) {
+				$target[$key] = _fn_replace_tpl_vars($val, $mergedVars);
+			}
+		}
+		return $target;
+	}
+
+	return str_replace($search, $replace, (string)$target);
+}
+
+/**
+ * 依唯一調用代碼 (arti_keycode) 從資料庫讀取動態模板並替換 {{變數}}
+ */
+function _fn_render_article_tpl(string $keycode, $vars = array())
+{
+	$keycode = strtoupper(trim((string)$keycode));
+	if ($keycode === '') return null;
+
+	$tpl = DB->row("SELECT arti_title, arti_subscript, arti_body FROM fsl_articles WHERE UPPER(arti_keycode) = ? AND arti_status = 1 LIMIT 1", array($keycode));
+	if (!$tpl) return null;
+
+	return _fn_replace_tpl_vars(array(
+		'title'     => (string)($tpl['arti_title'] ?? ''),
+		'subscript' => (string)($tpl['arti_subscript'] ?? ''),
+		'body'      => (string)($tpl['arti_body'] ?? '')
+	), $vars);
+}
+
 //------------------------ 取得並生成 SQL Query 字串 -------------------------
 function _fn_getQueryString($aRR = array(), $moDE = 'up')
 {
@@ -1836,7 +1835,6 @@ function _fn_getQueryString($aRR = array(), $moDE = 'up')
 	}
 }
 //------------------------ 將字串隱藏（加「*」處理） -------------------------
-
 function _fn_maskStringCustom($str = '')
 {
 	$len = mb_strlen($str, 'UTF-8');
@@ -1858,6 +1856,116 @@ function _fn_maskStringCustom($str = '')
 	$mask = str_repeat('*', $len - 2);
 	return $first . $mask . $last;
 }
+
+/**
+ * 透過系統內建雙層快取 (_fn_getCachedJsonData) 讀取操作紀錄樣板字典
+ * (註：若 common.lib.php 位於 5sladmin/includeFiles/ 而 jsonFiles/ 位於 5sladmin/jsonFiles/，dirname(__DIR__) . '/jsonFiles/op_log_templates.json' 會精準指向 5sladmin/jsonFiles/op_log_templates.json；若 jsonFiles/ 位於網站根目錄，則改為 dirname(__DIR__, 2) . '/jsonFiles/op_log_templates.json' 即可。)
+ */
+function _fn_get_op_log_dict(): array
+{
+	$jsonPath = dirname(__DIR__) . '/jsonFiles/op_log_templates.json';
+	return function_exists('_fn_getCachedJsonData') ? _fn_getCachedJsonData($jsonPath) : [];
+}
+/**
+ * 寫入系統操作日誌至資料表 `fsl_op_logs`
+ *
+ * 自動依目前 Session 判斷操作者角色與 ID（後台管理員優先於前台會員，皆無則視為系統／訪客），
+ * 亦支援透過 `$forceRole` 與 `$forceOpId` 強制指定操作者資訊。
+ * 執行過程若發生任何例外（`Throwable`）會靜默捕捉並回傳 `false`，避免中斷主流程。
+ *
+ * 呼叫格式：
+ * _fn_write_op_log(int $type, int $code, array $params = [], ?int $forceRole = null, ?int $forceOpId = null): bool
+ *
+ * 寫入欄位對應：
+ * - `log_at`     : 當下時間（`Y-m-d H:i:s`）
+ * - `op_role`    : 操作者角色代碼（`0` = 系統排程／未登入訪客，`1` = 前台會員，`2` = 後台管理員）
+ * - `op_id`      : 操作者 ID（角色為 `0` 或未提供 `$forceOpId` 時為 `0`）
+ * - `log_type`   : 日誌模組／類型代碼
+ * - `log_code`   : 操作事件代碼
+ * - `log_params` : 參數陣列重新索引（`array_values`）後的 JSON 字串（`JSON_UNESCAPED_UNICODE`），空陣列存為 `null`，超過 250 字元會截斷
+ * - `log_ip`     : 來源 IP（`$_SERVER['REMOTE_ADDR']`，不存在時為 `null`）
+ *
+ * @param int      $type      日誌類型／模組代碼（寫入 `log_type`）
+ * @param int      $code      操作事件代碼（寫入 `log_code`）
+ * @param array    $params    附帶參數陣列（選填，預設 `[]`；會轉成 JSON 陣列並限制最多 250 字元）
+ * @param int|null $forceRole 強制指定操作者角色代碼（選填，預設 `null` 表示自動由 Session 判斷；`0` 系統／訪客、`1` 會員、`2` 管理員）
+ * @param int|null $forceOpId 強制指定操作者 ID（選填，預設 `null`；僅在 `$forceRole !== null` 時生效，若為 `null` 則記為 `0`）
+ *
+ * @return bool 寫入成功回傳 `true`；發生任何錯誤或例外時回傳 `false`
+ *
+ * @example
+ * 1. 自動偵測 Session 中的操作者（無額外參數）
+ * _fn_write_op_log(1, 101);
+ * 2. 帶入動態參數（鍵名會被 array_values 移除，依序存成 ["王小明", 42]）
+ * _fn_write_op_log(2, 205, ['王小明', 42]);
+ * 3. 登入前或排程任務中，強制指定角色與操作者 ID（例如會員 ID 88 登入成功）
+ * _fn_write_op_log(1, 100, ['192.168.1.10'], 1, 88);
+ */
+function _fn_write_op_log(int $type, int $code, array $params = [], ?int $forceRole = null, ?int $forceOpId = null): bool
+{
+	try {
+		if ($forceRole !== null) {
+			$role = $forceRole;
+			$opId = (int)($forceOpId ?? 0);
+		} elseif (!empty($_SESSION['SESS_AD_ID'])) {
+			$role = 2; // 後台管理員
+			$opId = (int)$_SESSION['SESS_AD_ID'];
+		} elseif (!empty($_SESSION['mbID']) || !empty($_SESSION['SESS_MB_ID']) || !empty($_SESSION['mb_id'])) {
+			$role = 1; // 前台會員
+			$opId = (int)($_SESSION['mbID'] ?? $_SESSION['SESS_MB_ID'] ?? $_SESSION['mb_id']);
+		} else {
+			$role = 0; // 系統排程 / 未登入訪客
+			$opId = 0;
+		}
+
+		$paramJson = !empty($params) ? json_encode(array_values($params), JSON_UNESCAPED_UNICODE) : null;
+		if ($paramJson !== null && mb_strlen($paramJson) > 250) {
+			$paramJson = mb_substr($paramJson, 0, 250);
+		}
+
+		DB->insert('fsl_op_logs', [
+			'log_at'     => date('Y-m-d H:i:s'),
+			'op_role'    => $role,
+			'op_id'      => $opId,
+			'log_type'   => $type,
+			'log_code'   => $code,
+			'log_params' => $paramJson,
+			'log_ip'     => $_SERVER['REMOTE_ADDR'] ?? null
+		]);
+		return true;
+	} catch (Throwable $e) {
+		return false;
+	}
+}
+/**
+ * 依據快取字典還原單筆操作紀錄的完整敘述、模組名稱與重要等級
+ */
+function _fn_format_op_log_row(int $type, int $code, string $operatorLabel, ?string $paramJson): array
+{
+	$dict     = _fn_get_op_log_dict();
+	$typeNode = $dict[(string)$type] ?? null;
+	$codeNode = $typeNode['codes'][(string)$code] ?? null;
+
+	$typeName   = $typeNode['name'] ?? "分類 #{$type}";
+	$moduleName = $codeNode['module'] ?? "代碼 #{$code}";
+	$level      = (int)($codeNode['level'] ?? 1);
+	$template   = $codeNode['tpl'] ?? "操作者 {{operator}} 執行了動作 ({$type}-{$code})。";
+
+	$text = str_replace('{{operator}}', $operatorLabel, $template);
+	$arr  = $paramJson ? (json_decode($paramJson, true) ?: []) : [];
+	foreach ($arr as $idx => $val) {
+		$text = str_replace('{{array' . ($idx + 1) . '}}', (string)$val, $text);
+	}
+	$text = preg_replace('/\{\{array\d+\}\}/', '—', $text);
+
+	return [
+		'type_name'   => $typeName,
+		'module_name' => $moduleName,
+		'level'       => $level,
+		'text'        => $text
+	];
+}
+
 
 //************************************ ****************************************//
 //******************************** 時間軸操作函式 *******************************//
@@ -2736,119 +2844,6 @@ function _fn_robot_auto_reply($triggerMsgId)
 
 
 /**
- * 透過系統內建雙層快取 (_fn_getCachedJsonData) 讀取操作紀錄樣板字典
- * (註：若 common.lib.php 位於 5sladmin/includeFiles/ 而 jsonFiles/ 位於 5sladmin/jsonFiles/，dirname(__DIR__) . '/jsonFiles/op_log_templates.json' 會精準指向 5sladmin/jsonFiles/op_log_templates.json；若 jsonFiles/ 位於網站根目錄，則改為 dirname(__DIR__, 2) . '/jsonFiles/op_log_templates.json' 即可。)
- */
-function _fn_get_op_log_dict(): array
-{
-	$jsonPath = dirname(__DIR__) . '/jsonFiles/op_log_templates.json';
-	return function_exists('_fn_getCachedJsonData') ? _fn_getCachedJsonData($jsonPath) : [];
-}
-/**
- * 寫入系統操作日誌至資料表 `fsl_op_logs`
- *
- * 自動依目前 Session 判斷操作者角色與 ID（後台管理員優先於前台會員，皆無則視為系統／訪客），
- * 亦支援透過 `$forceRole` 與 `$forceOpId` 強制指定操作者資訊。
- * 執行過程若發生任何例外（`Throwable`）會靜默捕捉並回傳 `false`，避免中斷主流程。
- *
- * 呼叫格式：
- * _fn_write_op_log(int $type, int $code, array $params = [], ?int $forceRole = null, ?int $forceOpId = null): bool
- *
- * 寫入欄位對應：
- * - `log_at`     : 當下時間（`Y-m-d H:i:s`）
- * - `op_role`    : 操作者角色代碼（`0` = 系統排程／未登入訪客，`1` = 前台會員，`2` = 後台管理員）
- * - `op_id`      : 操作者 ID（角色為 `0` 或未提供 `$forceOpId` 時為 `0`）
- * - `log_type`   : 日誌模組／類型代碼
- * - `log_code`   : 操作事件代碼
- * - `log_params` : 參數陣列重新索引（`array_values`）後的 JSON 字串（`JSON_UNESCAPED_UNICODE`），空陣列存為 `null`，超過 250 字元會截斷
- * - `log_ip`     : 來源 IP（`$_SERVER['REMOTE_ADDR']`，不存在時為 `null`）
- *
- * @param int      $type      日誌類型／模組代碼（寫入 `log_type`）
- * @param int      $code      操作事件代碼（寫入 `log_code`）
- * @param array    $params    附帶參數陣列（選填，預設 `[]`；會轉成 JSON 陣列並限制最多 250 字元）
- * @param int|null $forceRole 強制指定操作者角色代碼（選填，預設 `null` 表示自動由 Session 判斷；`0` 系統／訪客、`1` 會員、`2` 管理員）
- * @param int|null $forceOpId 強制指定操作者 ID（選填，預設 `null`；僅在 `$forceRole !== null` 時生效，若為 `null` 則記為 `0`）
- *
- * @return bool 寫入成功回傳 `true`；發生任何錯誤或例外時回傳 `false`
- *
- * @example
- * // 1. 自動偵測 Session 中的操作者（無額外參數）
- * _fn_write_op_log(1, 101);
- *
- * // 2. 帶入動態參數（鍵名會被 array_values 移除，依序存成 ["王小明", 42]）
- * _fn_write_op_log(2, 205, ['王小明', 42]);
- *
- * // 3. 登入前或排程任務中，強制指定角色與操作者 ID（例如會員 ID 88 登入成功）
- * _fn_write_op_log(1, 100, ['192.168.1.10'], 1, 88);
- */
-function _fn_write_op_log(int $type, int $code, array $params = [], ?int $forceRole = null, ?int $forceOpId = null): bool
-{
-	try {
-		if ($forceRole !== null) {
-			$role = $forceRole;
-			$opId = (int)($forceOpId ?? 0);
-		} elseif (!empty($_SESSION['SESS_AD_ID'])) {
-			$role = 2; // 後台管理員
-			$opId = (int)$_SESSION['SESS_AD_ID'];
-		} elseif (!empty($_SESSION['mbID']) || !empty($_SESSION['SESS_MB_ID']) || !empty($_SESSION['mb_id'])) {
-			$role = 1; // 前台會員
-			$opId = (int)($_SESSION['mbID'] ?? $_SESSION['SESS_MB_ID'] ?? $_SESSION['mb_id']);
-		} else {
-			$role = 0; // 系統排程 / 未登入訪客
-			$opId = 0;
-		}
-
-		$paramJson = !empty($params) ? json_encode(array_values($params), JSON_UNESCAPED_UNICODE) : null;
-		if ($paramJson !== null && mb_strlen($paramJson) > 250) {
-			$paramJson = mb_substr($paramJson, 0, 250);
-		}
-
-		DB->insert('fsl_op_logs', [
-			'log_at'     => date('Y-m-d H:i:s'),
-			'op_role'    => $role,
-			'op_id'      => $opId,
-			'log_type'   => $type,
-			'log_code'   => $code,
-			'log_params' => $paramJson,
-			'log_ip'     => $_SERVER['REMOTE_ADDR'] ?? null
-		]);
-		return true;
-	} catch (Throwable $e) {
-		return false;
-	}
-}
-
-/**
- * 依據快取字典還原單筆操作紀錄的完整敘述、模組名稱與重要等級
- */
-function _fn_format_op_log_row(int $type, int $code, string $operatorLabel, ?string $paramJson): array
-{
-	$dict     = _fn_get_op_log_dict();
-	$typeNode = $dict[(string)$type] ?? null;
-	$codeNode = $typeNode['codes'][(string)$code] ?? null;
-
-	$typeName   = $typeNode['name'] ?? "分類 #{$type}";
-	$moduleName = $codeNode['module'] ?? "代碼 #{$code}";
-	$level      = (int)($codeNode['level'] ?? 1);
-	$template   = $codeNode['tpl'] ?? "操作者 {{operator}} 執行了動作 ({$type}-{$code})。";
-
-	$text = str_replace('{{operator}}', $operatorLabel, $template);
-	$arr  = $paramJson ? (json_decode($paramJson, true) ?: []) : [];
-	foreach ($arr as $idx => $val) {
-		$text = str_replace('{{array' . ($idx + 1) . '}}', (string)$val, $text);
-	}
-	$text = preg_replace('/\{\{array\d+\}\}/', '—', $text);
-
-	return [
-		'type_name'   => $typeName,
-		'module_name' => $moduleName,
-		'level'       => $level,
-		'text'        => $text
-	];
-}
-
-
-/**
  * 為已報名學員向 Zoom 專業版註冊會議參加者，取得個人專屬加密加入連結並推播通知
  */
 function _fn_enroll_register_zoom(int $enrId, bool $sendNoti = true): array
@@ -2931,8 +2926,9 @@ function _fn_enroll_register_zoom(int $enrId, bool $sendNoti = true): array
 
 	return ['ok' => true, 'zoom_url' => $finalUrl, 'sent_cnt' => $sentCnt, 'sent_at' => $nowStr, 'msg' => '已完成 Zoom 會議註冊並派發專屬連結'];
 }
-
-
+//======================================================================//
+//=========================== 通知與推播 =================================//
+//======================================================================//
 /**
  * 透過 LINE Messaging API Push 發送一對一即時通知給已綁定 LINE 的會員
  * @param int|string $mbIdOrSub 傳入會員整數 mb_id 或直接傳入 U 開頭的 mb_linesub
@@ -2995,7 +2991,6 @@ function _fn_send_line_push($mbIdOrSub, string $text): array
 	$errMsg  = $errData['message'] ?? "HTTP {$httpCode}";
 	return ['ok' => false, 'msg' => "LINE 推播失敗（可能尚未加入官方帳號好友）：{$errMsg}"];
 }
-
 /**
  * 全站會員通知統一發送中樞：
  * 1. 寫入站內通知 (fsl_notifications)
@@ -3054,7 +3049,9 @@ function _fn_send_member_notice(int $mbId, int $category, string $title, string 
 
 	return ['noti' => $notiOk, 'email' => $emailOk, 'line' => $lineOk];
 }
-
+//======================================================================//
+//======================== 優惠贈品相關活動 ===============================//
+//======================================================================//
 /**
  * 通用數據驅動抽獎／刮刮樂自動派發引擎
  * 自動掃描所有進行中的 fsl_lotteries，逐一驗證 lot_min_lvl、次數上限週期與 fsl_eligibility_rules (target_type=5)
@@ -3160,8 +3157,6 @@ function _fn_dispatch_eligible_lotteries(int $mbId, string $uniqueEventTag = '')
 
 	return $dispatched;
 }
-
-
 /**
  * 【立即開獎觸發函式】依指定 lot_keycode 驗證項目C資格並產生開獎前端資料包
  * 可放於登入成功、結帳完成等任何即時互動位置
@@ -3242,8 +3237,6 @@ function _fn_lottery_trigger_now(string $keycode, int $mbId = 0): ?array
 		'all_slots'   => $items
 	];
 }
-
-
 /**
  * 【準備開獎寫入項目D函式】
  * - 系統派發：_fn_lottery_prepare_draw() -> 全面掃描有設定項目C的有效項目A，寫入符合資格會員之項目D (grec_status=4)
@@ -3330,7 +3323,6 @@ function _fn_lottery_prepare_draw(?int $specificLotId = null, array $manualMbIds
 
 	return $createdTotal;
 }
-
 function _fn_lottery_check_quota_ok(array $lot, int $mbId): bool
 {
 	$limitUser = (int)($lot['lot_limit_per_user'] ?? 0);
@@ -3349,7 +3341,6 @@ function _fn_lottery_check_quota_ok(array $lot, int $mbId): bool
 	);
 	return ($cnt < $limitUser);
 }
-
 function _fn_lottery_eval_rules(int $lotId, array $member): bool
 {
 	$rules = DB->query(
@@ -3411,7 +3402,6 @@ function _fn_lottery_eval_rules(int $lotId, array $member): bool
 
 	return (bool)$result;
 }
-
 function _fn_lottery_weighted_pick(array $items): array
 {
 	$totW = array_sum(array_map(fn($it) => max(1, (int)($it['loti_weight'] ?? 10)), $items));

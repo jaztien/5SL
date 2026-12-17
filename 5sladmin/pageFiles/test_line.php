@@ -13,7 +13,7 @@ require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 // 建議改由設定檔或環境變數讀取；測試頁欄位留空時會自動使用預設常數
 const DEFAULT_LINE_CHANNEL_ACCESS_TOKEN = 'YOUR_LINE_CHANNEL_ACCESS_TOKEN';
 const DEFAULT_LINE_CHANNEL_SECRET = 'YOUR_LINE_CHANNEL_SECRET';
-const REPLY_RULES_FILE = __DIR__ . '/line_reply_rules.json';
+const REPLY_RULES_FILE = __DIR__ . '/../jsonFiles/line_reply_rules.json';
 
 /**
  * 讀取關鍵字回覆規則（檔案不存在時自動建立預設 zoom 範例）
@@ -348,129 +348,155 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary">
-    <div class="container-fluid py-4 px-lg-4">
-        <div class="card shadow-sm border-0 mb-3">
-            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <h1 class="h5 mb-0 fw-bold">LINE Push 測試與 Reply 關鍵字管理</h1>
-                <span class="badge text-bg-light border font-monospace">規則檔：line_reply_rules.json</span>
-            </div>
-            <div class="card-body">
-                <div class="row g-3 align-items-end">
-                    <div class="col-12 col-lg-8">
-                        <label for="line_token" class="form-label small mb-1">Channel Access Token（選填，留空使用 PHP 頂部預設常數）</label>
-                        <input type="password" class="form-control form-control-sm font-monospace" id="line_token" placeholder="留空即使用 DEFAULT_LINE_CHANNEL_ACCESS_TOKEN">
-                    </div>
-                    <div class="col-12 col-lg-4">
-                        <div class="small text-body-secondary">Webhook 接收網址：<code>?webhook=1</code></div>
+<body class="bg-body-tertiary theme-gray">
+    <div class="app-wrapper">
+        <main class="app-main">
+            <!-- 頁頭導覽條 -->
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2 align-items-center">
+                        <div class="col-sm-6">
+                            <h4 class="m-0">LINE Push/Reply 管理<span style="font-size:0.65em;">（LINE Push 測試與 Reply 關鍵字管理）</span></h4>
+                            <h6 class="m-0 fw-light text-muted fs-7 mt-1 mb-n2"><i class="bi bi-arrow-return-right"></i> 使用 ZOOM API 進行課程的課堂管理，包含開立課堂、課間以及課後即時管理。 </h6>
+                        </div>
+                        <div class="col-sm-6 small">
+                            <ol class="breadcrumb float-sm-end mb-0">
+                                <li class="breadcrumb-item prevLink" onClick="window.location.replace('5sl_dashboard');">首頁
+                                <li class="breadcrumb-item">基礎數據&管理工具</li>
+                                <li class="breadcrumb-item active">LINE Push/Reply 管理</li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+            <!-- 主要內容區域 -->
+            <div class="app-content">
 
-        <div class="row g-3 mb-3">
-            <div class="col-12 col-lg-5">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-white py-2 fw-bold">1. LINE Push 主動推播測試</div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label for="line_id" class="form-label small mb-1">接收者 LINE User ID（U 開頭）</label>
-                            <input type="text" class="form-control font-monospace" id="line_id" placeholder="Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                <div class="container-fluid py-4 px-lg-4">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header card-outline text-bg-light py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h1 class="h5 mb-0 fw-bold">LINE Push 測試與 Reply 關鍵字管理</h1>
+                            <span class="badge text-bg-light border font-monospace ms-auto">規則檔：line_reply_rules.json</span>
                         </div>
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label for="push_message" class="form-label small mb-0">推播訊息內容</label>
-                                <div class="form-check form-switch mb-0">
-                                    <input class="form-check-input" type="checkbox" id="strip_html" checked>
-                                    <label class="form-check-label small" for="strip_html">自動去除 HTML</label>
+                        <div class="card-body">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-12 col-lg-8">
+                                    <label for="line_token" class="form-label small mb-1">Channel Access Token（選填，留空使用 PHP 頂部預設常數）</label>
+                                    <input type="password" class="form-control form-control-sm font-monospace" id="line_token" placeholder="留空即使用 DEFAULT_LINE_CHANNEL_ACCESS_TOKEN">
+                                </div>
+                                <div class="col-12 col-lg-4">
+                                    <div class="small text-body-secondary">Webhook 接收網址：<code>?webhook=1</code></div>
                                 </div>
                             </div>
-                            <textarea class="form-control font-monospace" id="push_message" rows="5"><p>您好，這是 <strong>LINE Push 測試訊息</strong>。</p></textarea>
                         </div>
-                        <button type="button" class="btn btn-sm btn-success" id="sendPushBtn">送出 LINE Push</button>
-                        <div id="pushResult" class="mt-3 d-none"></div>
                     </div>
-                </div>
-            </div>
 
-            <div class="col-12 col-lg-7">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-white py-2 fw-bold">2. 新增 / 編輯關鍵字回覆（如 zoom）</div>
-                    <div class="card-body">
-                        <input type="hidden" id="rule_id" value="">
-                        <div class="row g-3">
-                            <div class="col-12 col-sm-5">
-                                <label for="keyword" class="form-label small mb-1">關鍵字</label>
-                                <input type="text" class="form-control" id="keyword" placeholder="例如：zoom">
-                            </div>
-                            <div class="col-12 col-sm-4">
-                                <label for="match_type" class="form-label small mb-1">比對模式</label>
-                                <select class="form-select" id="match_type">
-                                    <option value="contains">包含關鍵字</option>
-                                    <option value="exact">完全相符</option>
-                                </select>
-                            </div>
-                            <div class="col-12 col-sm-3 d-flex align-items-end pb-1">
-                                <div class="form-check form-switch mb-0">
-                                    <input class="form-check-input" type="checkbox" id="rule_enabled" checked>
-                                    <label class="form-check-label small" for="rule_enabled">啟用</label>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-lg-5">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header card-outline text-bg-light py-2 fw-bold">1. LINE Push 主動推播測試</div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="line_id" class="form-label small mb-1">接收者 LINE User ID（U 開頭）</label>
+                                        <input type="text" class="form-control font-monospace" id="line_id" placeholder="Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label for="push_message" class="form-label small mb-0">推播訊息內容</label>
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input" type="checkbox" id="strip_html" checked>
+                                                <label class="form-check-label small" for="strip_html">自動去除 HTML</label>
+                                            </div>
+                                        </div>
+                                        <textarea class="form-control font-monospace" id="push_message" rows="5"><p>您好，這是 <strong>LINE Push 測試訊息</strong>。</p></textarea>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-success" id="sendPushBtn">送出 LINE Push</button>
+                                    <div id="pushResult" class="mt-3 d-none"></div>
                                 </div>
                             </div>
-                            <div class="col-12">
-                                <label for="reply_text" class="form-label small mb-1">回覆內容</label>
-                                <textarea class="form-control" id="reply_text" rows="4" placeholder="輸入命中關鍵字後要自動回覆的文字"></textarea>
+                        </div>
+
+                        <div class="col-12 col-lg-7">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header card-outline text-bg-light py-2 fw-bold">2. 新增 / 編輯關鍵字回覆（如 zoom）</div>
+                                <div class="card-body">
+                                    <input type="hidden" id="rule_id" value="">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-sm-5">
+                                            <label for="keyword" class="form-label small mb-1">關鍵字</label>
+                                            <input type="text" class="form-control" id="keyword" placeholder="例如：zoom">
+                                        </div>
+                                        <div class="col-12 col-sm-4">
+                                            <label for="match_type" class="form-label small mb-1">比對模式</label>
+                                            <select class="form-select" id="match_type">
+                                                <option value="contains">包含關鍵字</option>
+                                                <option value="exact">完全相符</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12 col-sm-3 d-flex align-items-end pb-1">
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input" type="checkbox" id="rule_enabled" checked>
+                                                <label class="form-check-label small" for="rule_enabled">啟用</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="reply_text" class="form-label small mb-1">回覆內容</label>
+                                            <textarea class="form-control" id="reply_text" rows="4" placeholder="輸入命中關鍵字後要自動回覆的文字"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 mt-3">
+                                        <button type="button" class="btn btn-sm btn-primary" id="saveRuleBtn">儲存規則</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="resetRuleBtn">清空表單</button>
+                                    </div>
+                                    <div id="ruleResult" class="mt-3 d-none"></div>
+                                </div>
                             </div>
                         </div>
-                        <div class="d-flex flex-wrap gap-2 mt-3">
-                            <button type="button" class="btn btn-sm btn-primary" id="saveRuleBtn">儲存規則</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="resetRuleBtn">清空表單</button>
+                    </div>
+
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header card-outline text-bg-light py-2 d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">3. 關鍵字回覆規則清單</span>
+                            <span class="badge text-bg-secondary" id="ruleCount">0 筆</span>
                         </div>
-                        <div id="ruleResult" class="mt-3 d-none"></div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-4">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-nowrap">關鍵字</th>
+                                        <th class="text-nowrap">比對</th>
+                                        <th class="text-nowrap">狀態</th>
+                                        <th class="w-100">回覆內容</th>
+                                        <th class="text-nowrap text-center">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rulesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white py-2 fw-bold">4. LINE Reply 規則命中與實發測試</div>
+                        <div class="card-body">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-12 col-md-5">
+                                    <label for="test_incoming" class="form-label small mb-1">模擬學員傳來的訊息</label>
+                                    <input type="text" class="form-control" id="test_incoming" value="請問今天的 zoom 連結在哪？">
+                                </div>
+                                <div class="col-12 col-md-5">
+                                    <label for="reply_token" class="form-label small mb-1">replyToken（選填；留空僅做本機規則比對預覽）</label>
+                                    <input type="text" class="form-control font-monospace" id="reply_token" placeholder="選填">
+                                </div>
+                                <div class="col-12 col-md-2 d-grid">
+                                    <button type="button" class="btn btn-sm btn-dark" id="testReplyBtn">測試 Reply</button>
+                                </div>
+                            </div>
+                            <div id="replyTestResult" class="mt-3 d-none"></div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="card shadow-sm border-0 mb-3">
-            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
-                <span class="fw-bold">3. 關鍵字回覆規則清單</span>
-                <span class="badge text-bg-secondary" id="ruleCount">0 筆</span>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-nowrap">關鍵字</th>
-                            <th class="text-nowrap">比對</th>
-                            <th class="text-nowrap">狀態</th>
-                            <th class="w-100">回覆內容</th>
-                            <th class="text-nowrap text-center">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rulesTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-2 fw-bold">4. LINE Reply 規則命中與實發測試</div>
-            <div class="card-body">
-                <div class="row g-3 align-items-end">
-                    <div class="col-12 col-md-5">
-                        <label for="test_incoming" class="form-label small mb-1">模擬學員傳來的訊息</label>
-                        <input type="text" class="form-control" id="test_incoming" value="請問今天的 zoom 連結在哪？">
-                    </div>
-                    <div class="col-12 col-md-5">
-                        <label for="reply_token" class="form-label small mb-1">replyToken（選填；留空僅做本機規則比對預覽）</label>
-                        <input type="text" class="form-control font-monospace" id="reply_token" placeholder="選填">
-                    </div>
-                    <div class="col-12 col-md-2 d-grid">
-                        <button type="button" class="btn btn-sm btn-dark" id="testReplyBtn">測試 Reply</button>
-                    </div>
-                </div>
-                <div id="replyTestResult" class="mt-3 d-none"></div>
-            </div>
-        </div>
+        </main>
     </div>
 
     <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
@@ -642,7 +668,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             if (window.parent && typeof window.parent.treeviewCheck === 'function') {
                 window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
             }
-            
+
         });
     </script>
 </body>

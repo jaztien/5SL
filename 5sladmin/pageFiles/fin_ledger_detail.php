@@ -293,11 +293,8 @@ $recentOrders = DB->query("
             if (accE === 'func_fin_ledger_addnew' && data.newID) {
               window.location.replace('fin_ledger_detail.php?currID=' + data.newID);
             } else {
+              if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
               $frm.removeClass('was-validated');
-              if (typeof doSerialize === 'function') doSerialize();
-              if (window.parent && window.parent.document) {
-                $('#topBut_save', window.parent.document).removeClass('active');
-              }
             }
           }
         }

@@ -548,9 +548,9 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
             if (accE === 'func_sch_addnew' && data['newID']) {
               window.location.replace('sch_detail.php?currID=' + data['newID'] + '<?php echo $fromCal ? "&fromCal=1" : ""; ?>');
             } else {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
               $('#sideSchTitle').text($('#sch_title').val() || '未命名排程');
               $('#sideColorBadge').css('background-color', $('#sch_color').val());
-              if (typeof doSerialize === 'function') doSerialize();
             }
           }
         }

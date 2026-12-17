@@ -87,6 +87,9 @@ $statusMap = array(
   1 => '<span class="badge text-bg-success">1 - 上架啟用</span>',
   2 => '<span class="badge text-bg-warning">2 - 草稿待審</span>'
 );
+
+$artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -109,7 +112,7 @@ $statusMap = array(
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray">
+<body class="bg-body-tertiary theme-dark">
   
   <div class="app-wrapper">
     <main class="app-main">
@@ -153,10 +156,10 @@ $statusMap = array(
 
                 <div class="card-body">
                   <div class="table-responsive">
-                    <table id="dataTable_artlist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+                    <table id="dataTable_artlist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                       <thead class="table-light text-nowrap">
                         <tr>
-                          <th class="text-center" style="width: 55px;">ID</th>
+                          <th class="text-center py-3" style="width: 55px;">ID</th>
                           <th class="text-center">內容定位模式</th>
                           <th>調用代碼/標題與主旨</th>
                           <th>分類/支援變數</th>
@@ -174,7 +177,9 @@ $statusMap = array(
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='art_detail.php?currID=<?php echo $aid; ?>';">
                             <td class="text-center fw-bold"><?php echo $aid; ?></td>
-                            <td class="text-center"><?php echo $modeMap[$mode] ?? $modeMap; ?></td>
+                            <td class="text-center"><?php echo get_json_value($artiJS['artimode'], $mode, true, true); ?></td>
+                            <!-- <td class="text-center"><?php echo $modeMap[$mode] ?? $modeMap; ?></td> -->
+
                             <td>
                               <div class="fw-bold text-dark">
                                 <?php if ((int)($row['arti_is_featured'] ?? 0) === 1): ?>

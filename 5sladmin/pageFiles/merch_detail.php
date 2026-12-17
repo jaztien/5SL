@@ -682,6 +682,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             // 清空已上傳的暫存 Base64
             Object.keys(pendingSlotImages).forEach(k => delete pendingSlotImages[k]);
@@ -699,7 +700,6 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
               .toggleClass('text-success fw-bold', stVal === '1')
               .toggleClass('text-danger', stVal !== '1');
             if (data['upTime']) $('#sideMerchUpdated').text(data['upTime']);
-            if (typeof doSerialize === 'function') doSerialize();
           }
         },
         error: function() {

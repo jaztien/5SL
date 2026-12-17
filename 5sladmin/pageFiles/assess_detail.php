@@ -1364,6 +1364,7 @@ $catLabels = array(
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             $('#sideAssessTitle').text($('#assess_title').val() || '未命名評測');
             $('#sideAssessCat').text($('#assess_category option:selected').text());
@@ -1376,7 +1377,6 @@ $catLabels = array(
             if (data['upTime']) $('#sideAssessUpdated').text(data['upTime']);
             if (imgBase64 !== '') $('#btnDelMainImg').removeClass('hide').addClass('show');
             cropImage64 = '';
-            if (typeof doSerialize === 'function') doSerialize();
           }
         }
       });

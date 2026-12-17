@@ -832,6 +832,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             $('#sideMbName').text($('#mb_name').val() || '未填寫姓名');
             $('#sideMbLevel').text($('#mb_level option:selected').text().replace(/^\d+\s*-\s*/, ''));
@@ -843,7 +844,6 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
             if (data['upTime']) $('#sideMbUpdated').text(data['upTime']);
             $('#mb_password').val('');
             cropImage64 = '';
-            if (typeof doSerialize === 'function') doSerialize();
           }
         },
         error: function(err) {

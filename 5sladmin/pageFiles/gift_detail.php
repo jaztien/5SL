@@ -644,6 +644,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵            
             $frm.removeClass('was-validated');
             $('#sideGiftTitle').text($('#gift_title').val() || '未命名禮品');
             $('#sideGiftType').text($('#gift_type option:selected').text().replace(/^\d+\s*-\s*/, ''));
@@ -655,7 +656,6 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
               .toggleClass('text-secondary', stVal !== '1');
             if (data['upTime']) $('#sideGiftUpdated').text(data['upTime']);
             cropImage64 = '';
-            if (typeof doSerialize === 'function') doSerialize();
           }
         }
       });

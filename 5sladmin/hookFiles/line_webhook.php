@@ -25,6 +25,9 @@ if (defined('LINE_MSG_CHANNEL_SECRET') && LINE_MSG_CHANNEL_SECRET !== '') {
 $data   = json_decode($rawBody, true) ?: [];
 $events = $data['events'] ?? [];
 
+
+
+
 /**
  * 透過 LINE Reply API 免費回覆訊息（不計入每月 Push 推播額度）
  */
@@ -54,6 +57,13 @@ function _fn_line_reply_text(string $replyToken, string $text): void {
     curl_exec($ch);
     curl_close($ch);
 }
+
+
+
+
+
+
+
 
 foreach ($events as $ev) {
     $evType     = $ev['type'] ?? '';

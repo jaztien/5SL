@@ -207,7 +207,7 @@ $qsBase = http_build_query($queryWithoutPage);
                     <div class="col-6 col-md-2">
                         <label class="form-label small mb-1 text-muted">問題分類</label>
                         <select name="cat" class="form-select form-select-sm">
-                            <?php echo init_select_options($geJS['svcate'] ?? [], (string)$catFilter ?? 0); ?>
+                            <?php echo init_select_options($geJS['svcate'] ?? [], (string)$catFilter ?? 0);//JazFIX: ?>
                         </select>
                     </div>
                     <div class="col-6 col-md-2">

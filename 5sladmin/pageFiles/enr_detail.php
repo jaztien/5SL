@@ -614,6 +614,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             if ($('#enr_status').length) {
               $('#sideEnrStatus').text($('#enr_status option:selected').text().replace(/^\d+\s*-\s*/, ''));
@@ -621,7 +622,6 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
             if ($('#enr_pay_status').length) {
               $('#sidePayLabel').text($('#enr_pay_status option:selected').text().replace(/^\d+\s*-\s*/, ''));
             }
-            if (typeof doSerialize === 'function') doSerialize();
           }
         }
       });

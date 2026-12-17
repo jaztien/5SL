@@ -88,7 +88,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
 <!-- [變更1] 移除舊版 layout-navbar-fixed hold-transition sidebar-mini，改用 bg-body-tertiary -->
 
 <body class="bg-body-tertiary theme-gray">
-  
+
   <!-- 全頁框：[變更2] .wrapper 改為 .app-wrapper -->
   <div class="app-wrapper">
     <!-- 頁內全頁內容：[變更3] .content-wrapper 改為 .app-main -->
@@ -257,7 +257,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
                             <label for="ad_status" class="col-sm-3 col-form-label">管理授權狀態</label>
                             <div class="col-sm-9">
                               <select class="form-select" id="ad_status" name="ad_status" required<?php echo NdisAble; ?>>
-                                <?php echo init_select_options($adJS['status'] ?? [], $res['ad_status'] ?? '', true); ?>
+                                <?php echo init_select_options($adJS['status'] ?? [], $res['ad_status'] ?? '', 0, true); ?>
                               </select>
                               <div class="invalid-feedback">請選擇管理授權狀態。</div>
                             </div>
@@ -635,6 +635,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
         $conf[0].setCustomValidity($pass.val() !== $conf.val() ? '密碼不一致' : '');
       }
     });
+
     function doReDirect() {
       window.history.back();
     }
@@ -718,24 +719,12 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
               return false;
             }
           }
-          /*
-          else if(accE == 'func_ad_authUpdate'){
-            if (data['RTN'] == 1) {
-              if (window.parent && window.parent !== window) {
-                window.parent.location.reload();
-              } else {
-                window.location.reload();
-              }
-              return false;
-            }
-          }
-          */
           if (window.parent && window.parent.toastr) {
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
-
-          if (accE == 'func_ad_infoUpdate') {
-            if (data['RTN'] == 1) {
+          if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') resetDirtyState();//重新制定預設狀態+關閉儲存鍵
+            if (accE == 'func_ad_infoUpdate') {
               $frm.removeClass('was-validated');
               var newLvl = adobj['authlevel'][$('#ad_authlevel').val()];
               var newSta = $('#ad_status').val();
@@ -772,29 +761,20 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
               if ($('#main_crop_area').length) {
                 $('#main_crop_area').data('cropImage64', '');
               }
-              if (typeof doSerialize === 'function') {
-                doSerialize();
+            } else if (accE == 'func_ad_passUpdate') {
+              // [修正3] 原生 DOM 表單重設必須加上 取得 HTMLFormElement
+              var passFormEl = document.getElementById('form_tabMenu3');
+              if (passFormEl) passFormEl.reset();
+              $('#form_tabMenu3').removeClass('was-validated');
+            } else if (accE == 'func_ad_authUpdate') {
+              var colorCHG = data['colorCHG'];
+              if (colorCHG) {
+                $.each(colorCHG, function(index, value) {
+                  var elM = '#' + index;
+                  var bs5ColorClass = value.replace('icheck-', 'form-check-');
+                  $(elM + " .form-check").removeClass("form-check-warning form-check-success").addClass(bs5ColorClass);
+                });
               }
-            }
-          } else if (accE == 'func_ad_passUpdate') {
-            // [修正3] 原生 DOM 表單重設必須加上 取得 HTMLFormElement
-            var passFormEl = document.getElementById('form_tabMenu3');
-            if (passFormEl) passFormEl.reset();
-            $('#form_tabMenu3').removeClass('was-validated');
-            if (window.parent && window.parent.$) {
-              window.parent.$('#topBut_save').removeClass('active');
-            }
-          } else if (accE == 'func_ad_authUpdate') {
-            var colorCHG = data['colorCHG'];
-            if (colorCHG) {
-              $.each(colorCHG, function(index, value) {
-                var elM = '#' + index;
-                var bs5ColorClass = value.replace('icheck-', 'form-check-');
-                $(elM + " .form-check").removeClass("form-check-warning form-check-success").addClass(bs5ColorClass);
-              });
-            }
-            if (window.parent && window.parent.$) {
-              window.parent.$('#topBut_save').removeClass('active');
             }
           }
         },
@@ -838,13 +818,13 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
           timerElm.backward_timer('reset');
         }
       });
-            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
-            if (window.parent.$('#currBaseFile').length) {
-                var path = window.location.pathname;
-                var fileName = path.split("/").pop();
-                window.parent.$('#currBaseFile').html(fileName + '.php');
-            }
-            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop();
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

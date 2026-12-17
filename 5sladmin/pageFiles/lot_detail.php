@@ -695,13 +695,13 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             $('#sideLotTitle').text($('#lot_title').val() || '未命名活動');
             $('#sideLotCode').text($('#lot_keycode').val().toUpperCase() || '');
             const stVal = $('#lot_status').val();
             $('#sideLotStatus').text(stVal === '1' ? '進行中' : '已關閉').toggleClass('text-success fw-bold', stVal === '1').toggleClass('text-secondary', stVal !== '1');
             if (data['upTime']) $('#sideLotUpdated').text(data['upTime']);
-            if (typeof doSerialize === 'function') doSerialize();
           }
         }
       });

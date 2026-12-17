@@ -245,6 +245,12 @@ function checkDirtyState() {
     }
   }
 }
+function resetDirtyState() {
+  ORGForm = CHGform.serialize();
+  isSunDirty = false;
+  isFormDirty = false;
+  checkDirtyState();
+}
 //-----------------------------------------------------//
 // 将form.serialize() 转json
 function formToJson(data) {

@@ -496,7 +496,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
           }
           if (data['RTN'] == 1) {
             $('#sideOrdStatus').text($('#ord_status option:selected').text());
-            if (typeof doSerialize === 'function') doSerialize();
+            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
           }
         },
         error: function() {

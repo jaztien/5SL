@@ -888,15 +888,8 @@ foreach ($secretConstKeys as $sk) {
         },
         dataType: 'json',
         success: function(data) {
+          if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
           $frm.removeClass('was-validated');
-          if (typeof doSerialize === 'function') {
-            doSerialize();
-          } else if (typeof CHGform !== 'undefined') {
-            ORGForm = CHGform.serialize();
-          }
-          if (window.parent && window.parent.$) {
-            window.parent.$('#topBut_save').removeClass('active');
-          }
           sendNotify(data['msgType'] || 'success', data['msgStr'] || '系統參數已更新！');
         },
         error: function(data) {
