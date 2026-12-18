@@ -600,7 +600,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
       //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
       if (window.parent.$('#currBaseFile').length) {
         var path = window.location.pathname;
-        var fileName = path.split("/").pop();
+        var fileName = path.split("/").pop().replace(/\.php$/i, '');
         window.parent.$('#currBaseFile').html(fileName + '.php');
       }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

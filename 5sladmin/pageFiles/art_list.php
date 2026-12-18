@@ -177,9 +177,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='art_detail.php?currID=<?php echo $aid; ?>';">
                             <td class="text-center fw-bold"><?php echo $aid; ?></td>
-                            <td class="text-center"><?php echo get_json_value($artiJS['artimode'], $mode, true, true); ?></td>
-                            <!-- <td class="text-center"><?php echo $modeMap[$mode] ?? $modeMap; ?></td> -->
-
+                            <td class="text-center"><?php echo get_json_value($artiJS['artimode'], $mode, 3, true); ?></td>
                             <td>
                               <div class="fw-bold text-dark">
                                 <?php if ((int)($row['arti_is_featured'] ?? 0) === 1): ?>
@@ -329,7 +327,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

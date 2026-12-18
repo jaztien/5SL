@@ -89,16 +89,7 @@ $assessList = DB->query("
   LIMIT {$maxResult}
 ", $params);
 if (!is_array($assessList)) $assessList = array();
-
-$catMap = array(
-  'assessment' => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle"><i class="bi bi-compass me-1"></i>評測題庫</span>',
-  'survey'     => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="bi bi-clipboard-check me-1"></i>問卷調查</span>',
-  'market'     => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-graph-up-arrow me-1"></i>市場調查</span>'
-);
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">停用關閉</span>',
-  1 => '<span class="badge text-bg-success">啟用發布中</span>'
-);
+$asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -121,7 +112,7 @@ $statusMap = array(
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray">
+<body class="bg-body-tertiary theme-dark">
   
   <div class="app-wrapper">
     <main class="app-main">
@@ -165,10 +156,10 @@ $statusMap = array(
 
                 <div class="card-body">
                   <div class="table-responsive">
-                    <table id="dataTable_assesslist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+                    <table id="dataTable_assesslist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                       <thead class="table-light text-nowrap">
                         <tr>
-                          <th class="text-center" style="width: 55px;">ID</th>
+                          <th class="text-center py-3" style="width: 55px;">ID</th>
                           <th class="text-center" style="width: 72px;">主圖/音檔</th>
                           <th>評測代碼/輔具名稱</th>
                           <th>關聯所屬課程</th>
@@ -222,7 +213,7 @@ $statusMap = array(
                               <?php endif; ?>
                             </td>
                             <td class="text-center">
-                              <?php echo $catMap[$catKey] ?? $catMap['assessment']; ?>
+                              <?php echo get_json_value($asseJS['assecate'], $row['assess_category'] ?? 'assessment', 3, true); ?>
                               <?php if (!empty($row['assess_purpose'])): ?>
                                 <div class="text-muted mt-1" style="font-size: 0.74rem;"><?php echo htmlspecialchars($row['assess_purpose']); ?></div>
                               <?php endif; ?>
@@ -239,7 +230,7 @@ $statusMap = array(
                               <span class="fw-bold text-success"><?php echo number_format((int)$row['done_cnt']); ?></span>
                              /<span class="text-muted"><?php echo number_format((int)$row['total_sess_cnt']); ?></span>
                             </td>
-                            <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                            <td class="text-center"><?php echo get_json_value($asseJS['status'], $row['assess_status'] ?? 1, 3, true) ?? '<span class="badge text-dark">未知</span>'; ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>
@@ -367,7 +358,7 @@ $statusMap = array(
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

@@ -140,13 +140,12 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
                         <tr style="cursor:pointer;" onclick="window.location.href='ad_profile.php?currID=<?php echo $sr[$i]['ad_id']; ?>';" data-currid="<?php echo $sr[$i]['ad_id']; ?>">
                           <td>
                             <!-- [注意] 請確認 administrator.json 中的 badge 欄位已更新為 BS5 的 text-bg-* 類別 -->
-                            <span class="badge <?php echo trim($adJS['badge'][$sr[$i]['ad_status']]); ?>"><?php echo get_json_value($adJS['status'] ?? '', $sr[$i]['ad_status'] ?? '', true); ?></span>
+                            <?php echo get_json_value($adJS['status'] ?? '', $sr[$i]['ad_status'] ?? '', 3, true); ?>
                           </td>
                           <td><?php echo $sr[$i]['ad_id']; ?></td>
                           <td><?php echo $sr[$i]['ad_name']; ?></td>
                           <td><?php echo $sr[$i]['ad_title']; ?></td>
-                          <!-- <td><?php echo $adJS['authlevel'][$sr[$i]['ad_authlevel']] ?? '未定權限'; ?></td> -->
-                          <td><?php echo get_json_value($adJS['authlevel'] ?? '', $sr[$i]['ad_authlevel'] ?? '', true); ?></td>
+                          <td><?php echo get_json_value($adJS['authlevel'] ?? '', $sr[$i]['ad_authlevel'] ?? '', 3, true) ?? '<span class="badge text-dark">未定權限</span>'; ?></td>
                           <td><?php echo $sr[$i]['ad_published']; ?></td>
                           <td><?php echo $sr[$i]['ad_onboard']; ?></td>
                         </tr>
@@ -332,7 +331,7 @@ $adJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/administrator.json");
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

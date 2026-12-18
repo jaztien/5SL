@@ -33,15 +33,7 @@ if (!empty($artiID) && file_exists(ADMIN_PATH . "uploadFiles/art/aimg_" . $artiI
   $mainimgchk     = '';
 }
 
-$modeLabels = array(
-  1 => '1 - 知識專欄文章',
-  2 => '2 - 系統通知與推播模板',
-  3 => '3 - Email/EDM 郵件模板',
-  4 => '4 - 法律條款/靜態頁面'
-);
-$statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '草稿待審');
 $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
-
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -124,8 +116,8 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>上下架狀態</b>
-                      <span id="sideArtStatus" class="<?php echo ((int)($res['arti_status'] ?? 1) === 1) ? 'text-success fw-bold' : 'text-secondary'; ?>">
-                        <?php echo $statusLabels[(int)($res['arti_status'] ?? 1)] ?? '上架啟用'; ?>
+                      <span id="sideArtStatus" class="badge-lg <?php echo get_json_value($artiJS['status'], (int)($res['arti_status'] ?? 1), 2) ?? ''; ?>">
+                      <?php echo get_json_value($artiJS['status'], (int)($res['arti_status'] ?? 1)) ?? '上架啟用'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -191,11 +183,11 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                             <div class="col-md-4">
                               <label class="form-label small fw-bold">所屬分類</label>
                               <select class="form-select" name="arti_cate">
-                                <option value="mindset" <?php echo (($res['arti_cate'] ?? 'mindset') === 'mindset') ? 'selected' : ''; ?>>mindset - 心靈與生命整理</option>
-                                <option value="healing" <?php echo (($res['arti_cate'] ?? '') === 'healing') ? 'selected' : ''; ?>>healing - 自然療癒與實作</option>
-                                <option value="notice" <?php echo (($res['arti_cate'] ?? '') === 'notice') ? 'selected' : ''; ?>>notice - 官方公告與快訊</option>
-                                <option value="tpl" <?php echo (($res['arti_cate'] ?? '') === 'tpl') ? 'selected' : ''; ?>>tpl - 系統動態變數模板</option>
-                                <option value="legal" <?php echo (($res['arti_cate'] ?? '') === 'legal') ? 'selected' : ''; ?>>legal - 服務條款與隱私權</option>
+                                <?php
+                                  if (function_exists('init_select_options')) {
+                                      echo init_select_options($artiJS['articate'],[$res['arti_cate']??'']);
+                                  }
+                                ?>
                               </select>
                             </div>
 
@@ -573,7 +565,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

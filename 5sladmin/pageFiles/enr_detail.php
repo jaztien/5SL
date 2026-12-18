@@ -80,9 +80,7 @@ if (!is_array($lessonRows)) $lessonRows = array();
 
 $actualTotalLessons = !empty($lessonRows) ? count($lessonRows) : max(1, (int)($res['course_lesson'] ?? 1));
 
-$payLabels    = array(0 => '待繳費占名額', 1 => '已付款完成', 2 => '免費/票券兌換', 9 => '逾期未繳釋出');
-$statusLabels = array(0 => '已取消報名', 1 => '待開課(已預約)', 2 => '修課進行中', 3 => '已完課結業', 4 => '申請改期/延梯中');
-$attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完成簽退', 3 => '請假', 4 => '缺席');
+$csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -171,19 +169,20 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>付款狀態</b>
-                      <span id="sidePayLabel" class="fw-bold <?php echo in_array((int)($res['enr_pay_status'] ?? 0), array(1, 2), true) ? 'text-success' : 'text-warning-emphasis'; ?>">
-                        <?php echo $payLabels[(int)($res['enr_pay_status'] ?? 0)] ?? '-'; ?>
+                      
+                      <span id="sidePayLabel" class="badge-lg <?php echo get_json_value($csJS['enrpaystatus'], (int)($res['enr_pay_status'] ?? ''),1) ?? ''; ?>">
+                        <?php echo get_json_value($csJS['enrpaystatus'], (int)($res['enr_pay_status'] ?? '')) ?? '-'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>修課進度</b>
-                      <span id="sideEnrStatus" class="fw-bold text-primary">
-                        <?php echo $statusLabels[(int)($res['enr_status'] ?? 1)] ?? '-'; ?>
+                      <span id="sideEnrStatus" class="badge-lg <?php echo get_json_value($csJS['enrstatus'], (int)($res['enr_status'] ?? 1),1) ?? 'text-bg-primary'; ?>">
+                        <?php echo get_json_value($csJS['enrstatus'], (int)($res['enr_status'] ?? '')) ?? '-'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>課堂點名</b>
-                      <span><?php echo $attendLabels[(int)($res['enr_attend_status'] ?? 0)] ?? '未簽到'; ?></span>
+                      <span><?php echo get_json_value($csJS['enrattend'], (int)($res['enr_attend_status'] ?? 0), 3, true) ?? '未簽到'; ?></span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>連結發送次數</b>
@@ -275,27 +274,31 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">預約計費類型</label>
                             <select class="form-select" name="enr_quota_type">
-                              <option value="1" <?php echo ((int)($res['enr_quota_type'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 付費購買/訂單結帳</option>
-                              <option value="2" <?php echo ((int)($res['enr_quota_type'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - VIP 免費額度/公關贈課</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['enrquotatype'],[$res['enr_quota_type']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">付款狀態</label>
                             <select class="form-select" id="enr_pay_status" name="enr_pay_status">
-                              <option value="0" <?php echo ((int)($res['enr_pay_status'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 未付款 (待繳費/占名額)</option>
-                              <option value="1" <?php echo ((int)($res['enr_pay_status'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 已付款完成</option>
-                              <option value="2" <?php echo ((int)($res['enr_pay_status'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 免費或票券兌換</option>
-                              <option value="9" <?php echo ((int)($res['enr_pay_status'] ?? 0) === 9) ? 'selected' : ''; ?>>9 - 逾期未繳已釋出</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['enrpaystatus'],[$res['enr_pay_status']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">報名與修課進度狀態</label>
                             <select class="form-select" id="enr_status" name="enr_status">
-                              <option value="1" <?php echo ((int)($res['enr_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 待開課 (已預約)</option>
-                              <option value="2" <?php echo ((int)($res['enr_status'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 修課進行中</option>
-                              <option value="3" <?php echo ((int)($res['enr_status'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 已完課結業</option>
-                              <option value="4" <?php echo ((int)($res['enr_status'] ?? 1) === 4) ? 'selected' : ''; ?>>4 - 申請改期或延梯中</option>
-                              <option value="0" <?php echo ((int)($res['enr_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 已取消報名</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['enrstatus'],[$res['enr_status']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
 
@@ -388,11 +391,11 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
                         <div class="row g-2">
                           <div class="col-md-4">
                             <select class="form-select form-select-sm" id="notiTemplate">
-                              <option value="">-- 套用常用服務訊息範本 --</option>
-                              <option value="remind">課前提醒與 Zoom 進入連結通知</option>
-                              <option value="reschedule">梯次改期/延梯完成確認通知</option>
-                              <option value="followup">課後關懷追蹤與複習影音提醒</option>
-                              <option value="graduate">課程完課結業祝賀與後續服務邀請</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['enrtemplate'],[]);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-8">
@@ -812,7 +815,7 @@ $attendLabels = array(0 => '未簽到', 1 => '已簽到上課中', 2 => '已完�
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

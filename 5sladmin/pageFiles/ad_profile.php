@@ -148,7 +148,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
                   <!-- [變更9] list-group-unbordered 改用 BS5 原生 list-group-flush，float-right 改為 float-end -->
                   <ul class="list-group list-group-flush mb-3">
                     <li class="list-group-item px-0">
-                      <b>狀態</b> <a class="float-end text-decoration-none<?php echo (!empty($res['ad_status']) && $res['ad_status'] == 1) ? "" : " text-danger"; ?>"><?php echo get_json_value($adJS['status'] ?? '', $res['ad_status'] ?? '', true) ?? "&nbsp;"; ?></a>
+                      <b>狀態</b> <a class="badge-lg float-end text-decoration-none <?php echo get_json_value($adJS['status'] ?? '', $res['ad_status'] ?? '', 1) ?? ''; ?>"><?php echo get_json_value($adJS['status'] ?? '', $res['ad_status'] ?? '') ?? "&nbsp;"; ?></a>
                     </li>
                     <li class="list-group-item px-0">
                       <b>暱稱</b> <a class="float-end text-decoration-none"><?php echo !empty($res['ad_title']) ? $res['ad_title'] : "&nbsp;"; ?></a>
@@ -821,7 +821,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
       //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
       if (window.parent.$('#currBaseFile').length) {
         var path = window.location.pathname;
-        var fileName = path.split("/").pop();
+        var fileName = path.split("/").pop().replace(/\.php$/i, '');
         window.parent.$('#currBaseFile').html(fileName + '.php');
       }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

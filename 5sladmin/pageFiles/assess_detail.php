@@ -120,12 +120,8 @@ if ($assessID > 0) {
     }
   }
 }
+$asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
 
-$catLabels = array(
-  'assessment' => '評測題庫 (assessment)',
-  'survey'     => '問卷調查 (survey)',
-  'market'     => '市場調查 (market)'
-);
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -248,7 +244,7 @@ $catLabels = array(
                     </div>
                   </div>
                   <h4 class="profile-username text-center mt-3 fs-5" id="sideAssessTitle"><?php echo !empty($res['assess_title']) ? htmlspecialchars($res['assess_title']) : ($assessID > 0 ? '未命名評測' : '新建立評測專案'); ?></h4>
-                  <p class="text-danger text-center small fw-bold mb-3" id="sideAssessCat"><?php echo $catLabels[$res['assess_category'] ?? 'assessment'] ?? '評測題庫'; ?></p>
+                  <p class="text-danger text-center small fw-bold mb-3" id="sideAssessCat"><?php echo get_json_value($asseJS['assecate'], (string)($res['assess_category'] ?? 'assessment')) ?? '評測題庫'; ?></p>
 
                   <!-- 主檔引導音檔區塊 (asseimg_{id}_.mp3) -->
                   <?php if ($assessID > 0): ?>
@@ -278,8 +274,8 @@ $catLabels = array(
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>啟用狀態</b>
-                      <span id="sideAssessStatus" class="<?php echo ((int)($res['assess_status'] ?? 1) === 1) ? 'text-success fw-bold' : 'text-secondary'; ?>">
-                        <?php echo ((int)($res['assess_status'] ?? 1) === 1) ? '啟用發布中' : '停用關閉'; ?>
+                      <span id="sideAssessStatus" class="badge-lg <?php echo get_json_value($asseJS['status'], (int)($res['assess_status'] ?? 0), 1) ?? ''; ?>">
+                        <?php echo get_json_value($asseJS['status'], (int)($res['assess_status'] ?? 1)) ?? '啟用發布中'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -361,8 +357,11 @@ $catLabels = array(
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">啟用狀態</label>
                             <select class="form-select" id="assess_status" name="assess_status">
-                              <option value="1" <?php echo ((int)($res['assess_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 啟用發布中</option>
-                              <option value="0" <?php echo ((int)($res['assess_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 停用關閉</option>
+                                <?php
+                                  if (function_exists('init_select_options')) {
+                                      echo init_select_options($asseJS['status'],[$res['assess_status']??'']);
+                                  }
+                                ?>
                             </select>
                           </div>
 
@@ -372,9 +371,11 @@ $catLabels = array(
                               評測類別
                             </label>
                             <select class="form-select" id="assess_category" name="assess_category">
-                              <option value="assessment" <?php echo (($res['assess_category'] ?? 'assessment') === 'assessment') ? 'selected' : ''; ?>>assessment - 評測題庫</option>
-                              <option value="survey" <?php echo (($res['assess_category'] ?? '') === 'survey') ? 'selected' : ''; ?>>survey - 問卷調查</option>
-                              <option value="market" <?php echo (($res['assess_category'] ?? '') === 'market') ? 'selected' : ''; ?>>market - 市場調查</option>
+                                <?php
+                                  if (function_exists('init_select_options')) {
+                                      echo init_select_options($asseJS['assecate'],[$res['assess_category']??'']);
+                                  }
+                                ?>
                             </select>
                           </div>
                           <div class="col-md-3">
@@ -1775,7 +1776,7 @@ $catLabels = array(
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

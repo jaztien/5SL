@@ -3,19 +3,23 @@
     "_comment": "//文章上架狀態",
     "": {
       "text" : "--文章上架狀態--",
-      "short" : "-狀態-"
+      "short" : "-狀態-",
+      "badge" : ""
     },
     "0": {
       "text" : "下架停用",
-      "short" : "下架"
+      "short" : "下架",
+      "badge" : "text-bg-danger"
     },
     "1": {
       "text" : "上架啟用",
-      "short" : "上架"
+      "short" : "上架",
+      "badge" : "text-bg-success"
     },
     "2" : {
       "text" : "草稿待審",
-      "short" : "待審"
+      "short" : "待審",
+      "badge" : "text-bg-warning"
     }
   },
   "artimode": {
@@ -87,26 +91,36 @@
       "badge" : "text-bg-success"
     }
   },
-  "artixxx" : {
-    "_comment": "//精選置頂設定",
+  "articate" : {
+    "_comment": "//文章模板所屬分類",
     "": {
-      "text" : "--精選置頂設定--",
-      "short" : "-精選置頂-",
+      "text" : "--文章模板所屬分類--",
+      "short" : "-所屬分類-",
       "badge" : ""
     },
-    "0": {
-      "text" : "一般排序",
-      "short" : "一般",
-      "badge" : "text-bg-secondary"
-    },
-    "1": {
-      "text" : "精選置頂曝光",
-      "short" : "精選",
+    "mindset": {
+      "text" : "心靈與生命整理",
+      "short" : "心靈",
       "badge" : "text-bg-success"
     },
-    "2": {
-      "text" : "一般排序",
-      "short" : "一般",
+    "healing": {
+      "text" : "自然療癒與實作",
+      "short" : "療癒",
+      "badge" : "text-bg- info"
+    },
+    "notice": {
+      "text" : "官方公告與快訊",
+      "short" : "公告",
+      "badge" : "text-bg-warning"
+    },
+    "tpl": {
+      "text" : "系統動態變數模板",
+      "short" : "模板",
+      "badge" : "text-bg-fsl-cobalt"
+    },
+    "legal": {
+      "text" : "服務條款與隱私權",
+      "short" : "條款",
       "badge" : "text-bg-secondary"
     }
   }

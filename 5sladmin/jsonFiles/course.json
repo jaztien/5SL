@@ -1,0 +1,375 @@
+{
+  "status": {
+    "_comment": "//課程上下架狀態",
+    "": {
+      "text" : "--課程上下架狀態--",
+      "short" : "-課程狀態-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "下架停售",
+      "short" : "下架",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "上架販售中",
+      "short" : "上架",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "草稿籌備中",
+      "short" : "籌備",
+      "badge" : "text-bg-info"
+    }
+  },
+  "enrostatus": {
+    "_comment": "//學員上課狀態",
+    "": {
+      "text" : "--學員上課狀態--",
+      "short" : "-上課狀態-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "已取消退課",
+      "short" : "退課",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "進行中/已預約",
+      "short" : "正常",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "已結業完課",
+      "short" : "結業",
+      "badge" : "text-bg-info"
+    }
+  },
+  "homeshow": {
+    "_comment": "//顯示於首頁價格卡片",
+    "": {
+      "text" : "--顯示於首頁價格卡片--",
+      "short" : "-首頁上架-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "隱藏（僅供專屬連結報名）",
+      "short" : "隱藏",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "顯示於前台價格輪播",
+      "short" : "輪播",
+      "badge" : "text-bg-success"
+    }
+  },
+  "hotshow": {
+    "_comment": "//首頁輪播預設置中主打",
+    "": {
+      "text" : "--首頁輪播預設置中主打--",
+      "short" : "-首頁輪播-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "一般位置",
+      "short" : "一般",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "預設置中焦點",
+      "short" : "置中焦點",
+      "badge" : "text-bg-success"
+    }
+  },
+  "pricecard": {
+    "_comment": "//價格卡片階級樣式",
+    "": {
+      "text" : "--價格卡片階級樣式--",
+      "short" : "-價格卡片-",
+      "badge" : ""
+    },
+    "plan-tier-basic": {
+      "text" : "基本",
+      "short" : "基本",
+      "badge" : "text-bg-info"
+    },
+    "plan-tier-standard": {
+      "text" : "一般",
+      "short" : "一般",
+      "badge" : "text-bg-success"
+    },
+    "plan-tier-premium": {
+      "text" : "尊榮黑金",
+      "short" : "尊榮",
+      "badge" : "text-bg-warning"
+    },
+    "plan-tier-special": {
+      "text" : "特殊特惠",
+      "short" : "特惠",
+      "badge" : "text-bg-danger"
+    }
+  },
+  "cstype": {
+    "_comment": "//課程性質類型",
+    "": {
+      "text" : "--課程性質類型--",
+      "short" : "-課程類型-",
+      "badge" : ""
+    },
+    "1": {
+      "text" : "系列陪跑/團體工作坊",
+      "short" : "課程",
+      "badge" : "text-bg-info"
+    },
+    "2": {
+      "text" : "一對一深度顧問預約",
+      "short" : "顧問",
+      "badge" : "text-bg-success"
+    }
+  },
+  "csrule": {
+    "_comment": "//條件判斷類型",
+    "": {
+      "text" : "--課程性質類型--",
+      "short" : "-課程類型-",
+      "badge" : ""
+    },
+    "gender": {
+      "text" : "會員性別 (F/M)",
+      "short" : "性別",
+      "badge" : "text-bg-info"
+    },
+    "time_range": {
+      "text" : "系列陪跑/團體工作坊",
+      "short" : "課程",
+      "badge" : "text-bg-success"
+    },
+    "birthday_month": {
+      "text" : "當月壽星限定",
+      "short" : "壽星",
+      "badge" : "text-bg-warning"
+    },
+    "city": {
+      "text" : "居住城市代碼 (如 01,02)",
+      "short" : "居住城市",
+      "badge" : "text-bg-fsl-plum"
+    },
+    "mb_level": {
+      "text" : "會員等級門檻 (1/2/3)",
+      "short" : "等級門檻",
+      "badge" : "text-bg-fsl-terracotta"
+    },
+    "total_spent": {
+      "text" : "累計消費金額門檻",
+      "short" : "累計消費",
+      "badge" : "text-bg-fsl-cobalt"
+    },
+    "id_last_digit": {
+      "text" : "身分證尾數 (如 1,3,5,7,9)",
+      "short" : "身分證尾數",
+      "badge" : "text-bg-fsl-ochre"
+    }
+  },
+  "csruleOp": {
+    "_comment": "//比對運算子",
+    "": {
+      "text" : "--比對運算子--",
+      "short" : "-運算子-",
+      "badge" : ""
+    },
+    "=": {
+      "text" : "= (等於)",
+      "short" : "=",
+      "badge" : "text-bg-info"
+    },
+    "IN": {
+      "text" : "IN (包含於清單)",
+      "short" : "IN",
+      "badge" : "text-bg-success"
+    },
+    "BETWEEN": {
+      "text" : "BETWEEN (區間)",
+      "short" : "BETWEEN",
+      "badge" : "text-bg-warning"
+    },
+    ">=": {
+      "text" : "&gt;= (大於等於)",
+      "short" : "&gt;=",
+      "badge" : "text-bg-fsl-plum"
+    },
+    "<=": {
+      "text" : "&lt;= (小於等於)",
+      "short" : "&lt;=",
+      "badge" : "text-bg-fsl-terracotta"
+    },
+    "!=": {
+      "text" : "!= (不等於)",
+      "short" : "!=",
+      "badge" : "text-bg-fsl-cobalt"
+    }
+  },
+  "tier": {
+    "_comment": "//卡片階級樣式",
+    "": {
+      "text" : "--卡片階級樣式--",
+      "short" : "-課程類型-",
+      "badge" : ""
+    },
+    "plan-tier-basic": {
+      "text" : "基本階級 (Basic)",
+      "short" : "基本",
+      "badge" : "text-bg-info"
+    },
+    "plan-tier-standard": {
+      "text" : "一般階級 (Standard)",
+      "short" : "一般",
+      "badge" : "text-bg-success"
+    },
+    "plan-tier-premium": {
+      "text" : "尊榮熱門 (Premium)",
+      "short" : "尊榮",
+      "badge" : "text-bg-warning"
+    },
+    "plan-tier-special": {
+      "text" : "特殊特惠 (Special)",
+      "short" : "特殊",
+      "badge" : "text-bg-fsl-plum"
+    }
+  },
+  "enrquotatype": {
+    "_comment": "//預約計費類型",
+    "": {
+      "text" : "--預約計費類型--",
+      "short" : "-計費類型-"
+    },
+    "1": {
+      "text" : "付費購買/訂單結帳",
+      "short" : "付費購買"
+    },
+    "2": {
+      "text" : "VIP 免費額度/公關贈課",
+      "short" : "免費額度",
+      "badge" : "text-bg-success"
+    }
+  },
+  "enrpaystatus": {
+    "_comment": "//付款狀態",
+    "": {
+      "text" : "--付款狀態--",
+      "short" : "付款狀態",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "未付款 (待繳費/占名額)",
+      "short" : "未付款",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "已付款完成",
+      "short" : "已付款",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "免費或票券兌換",
+      "short" : "免費",
+      "badge" : "text-bg-fsl-cobalt"
+    },
+    "9": {
+      "text" : "逾期未繳已釋出",
+      "short" : "逾期",
+      "badge" : "text-bg-light"
+    }
+  },
+  "enrstatus": {
+    "_comment": "//報名與修課進度狀態",
+    "": {
+      "text" : "--報名與修課進度狀態--",
+      "short" : "-進度狀態-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "已取消報名",
+      "short" : "已取消",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "待開課 (已預約)",
+      "short" : "待開課",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "修課進行中",
+      "short" : "修課中",
+      "badge" : "text-bg-info"
+    },
+    "3": {
+      "text" : "已完課結業",
+      "short" : "已完課",
+      "badge" : "text-bg-dark"
+    },
+    "4": {
+      "text" : "申請改期或延梯中",
+      "short" : "改期中",
+      "badge" : "text-bg-warning"
+    }
+  },
+  "enrattend": {
+    "_comment": "//課堂到課點名狀態",
+    "": {
+      "text" : "--課堂到課點名狀態--",
+      "short" : "-到課狀態-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "未簽到",
+      "short" : "未簽到",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "已簽到上課中",
+      "short" : "已簽到",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "已完成簽退",
+      "short" : "已簽退",
+      "badge" : "text-bg-info"
+    },
+    "3": {
+      "text" : "請假",
+      "short" : "請假",
+      "badge" : "text-bg-dark"
+    },
+    "4": {
+      "text" : "缺席",
+      "short" : "缺席",
+      "badge" : "text-bg-warning"
+    }
+  },
+  "enrtemplate": {
+    "_comment": "//套用常用服務訊息範本",
+    "": {
+      "text" : "--套用常用服務訊息範本--",
+      "short" : "-套用範本-"
+    },
+    "remind": {
+      "text" : "課前提醒與 Zoom 進入連結通知",
+      "short" : "課前通知"
+    },
+    "reschedule": {
+      "text" : "梯次改期/延梯完成確認通知",
+      "short" : "改期通知"
+    },
+    "followup": {
+      "text" : "課後關懷追蹤與複習影音提醒",
+      "short" : "追蹤提醒"
+    },
+    "graduate": {
+      "text" : "課程完課結業祝賀與後續服務邀請",
+      "short" : "後續服務"
+    }
+  }
+
+
+
+}

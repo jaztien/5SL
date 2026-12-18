@@ -268,19 +268,28 @@ function _fn_cleanAllCaches()
  *
  * @param array      $jsonArr 這個選單的JSON結構，單指選單部份而非整個JSON檔案的結構
  * @param int|string $selected 資料欄位中的值
+ * @param int|bool   $badge 外圓邊框底色
  * @param bool       $short 簡稱（通常控制在四個中文字元或是一個英文單字之內）
  * @return string 
  */
-function get_json_value($jsonArr, $selected = '', $short = false, $badge = false)
+function get_json_value($jsonArr, $selected = '', $badge = false, $short = false)
 {
 	if (is_array($jsonArr) && !empty($jsonArr)) {
 		unset($jsonArr['_comment']);
-		$valKey = $short ? "short" : "text";
 		$firstItem = reset($jsonArr);
 		if (is_array($firstItem)) {
+			$valKey = $short ? "short" : "text";
 			if($badge){
-				$badgeVal = $jsonArr[$selected]['badge'];
-				return '<span class="badge '.$badgeVal.'">'.$jsonArr[$selected][$valKey].'</span>';
+				$badgeVal = $jsonArr[$selected]['badge'] ?? 'text-bg-dark';
+				if($badge == 1) { //背景顏色 class
+					return $badgeVal;
+				} else if($badge == 2) { //文字顏色 class
+					return str_replace('_bg','',$badgeVal);
+				} else if($badge == 3) { // 小 Badge
+					return '<span class="badge '.$badgeVal.'">'.$jsonArr[$selected][$valKey].'</span>';
+				} else if($badge == 4) { // 大 Badge
+					return '<span class="badge-lg fw-bold '.$badgeVal.'">'.$jsonArr[$selected][$valKey].'</span>';
+				}
 			} else {
 				return $jsonArr[$selected][$valKey];
 			}

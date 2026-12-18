@@ -53,6 +53,9 @@ $recentOrders = DB->query("
   ORDER BY (o.ord_status = 5) DESC, o.ord_id DESC
   LIMIT 100
 ") ?: [];
+
+$finJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/finance.json");
+
 ?>
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -332,7 +335,7 @@ $recentOrders = DB->query("
       //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
       if (window.parent.$('#currBaseFile').length) {
         var path = window.location.pathname;
-        var fileName = path.split("/").pop();
+        var fileName = path.split("/").pop().replace(/\.php$/i, '');
         window.parent.$('#currBaseFile').html(fileName + '.php');
       }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

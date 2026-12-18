@@ -73,14 +73,7 @@ if ($csID > 0) {
   ", array($csID));
   if (!is_array($ruleRows)) $ruleRows = array();
 }
-
-$tierLabels = array(
-  'plan-tier-basic'    => '基本階級 (Basic)',
-  'plan-tier-standard' => '一般階級 (Standard)',
-  'plan-tier-premium'  => '尊榮熱門 (Premium)',
-  'plan-tier-special'  => '特殊特惠 (Special)'
-);
-$statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿籌備中');
+$csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -192,13 +185,13 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                     </div>
                   </div>
                   <h4 class="profile-username text-center mt-3 fs-5" id="sideCsTitle"><?php echo !empty($res['course_title']) ? htmlspecialchars($res['course_title']) : ($csID > 0 ? '未命名課程' : '新建立課程方案'); ?></h4>
-                  <p class="text-success text-center small fw-bold mb-3" id="sideCsTier"><?php echo $tierLabels[$res['course_tier_class'] ?? 'plan-tier-standard'] ?? '一般階級'; ?></p>
+                  <p class="text-success text-center small fw-bold mb-3" id="sideCsTier"><?php echo get_json_value($csJS['pricecard'], (string)($res['course_tier_class'] ?? 'plan-tier-standard')) ?? '一般階級'; ?></p>
 
                   <ul class="list-group list-group-flush mb-2 small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>販售狀態</b>
-                      <span id="sideCsStatus" class="<?php echo ((int)($res['course_status'] ?? 1) === 1) ? 'text-success fw-bold' : 'text-danger'; ?>">
-                        <?php echo $statusLabels[(int)($res['course_status'] ?? 1)] ?? '上架販售中'; ?>
+                      <span id="sideCsStatus" class="badge-lg <?php echo get_json_value($csJS['status'], (int)($res['course_status'] ?? 1),1) ?? 'text-success'; ?>">
+                      <?php echo get_json_value($csJS['status'], (int)($res['course_status'] ?? 1)) ?? '上架販售中'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -309,24 +302,31 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">顯示於首頁價格卡片</label>
                             <select class="form-select" name="course_show_pricing">
-                              <option value="1" <?php echo ((int)($res['course_show_pricing'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 顯示於前台價格輪播</option>
-                              <option value="0" <?php echo ((int)($res['course_show_pricing'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 隱藏（僅供專屬連結報名）</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['homeshow'],[$res['course_show_pricing']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">首頁輪播預設置中主打</label>
                             <select class="form-select" name="course_is_hot">
-                              <option value="0" <?php echo ((int)($res['course_is_hot'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 一般位置</option>
-                              <option value="1" <?php echo ((int)($res['course_is_hot'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 預設置中焦點 (hottest)</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['hotshow'],[$res['course_is_hot']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">價格卡片階級樣式</label>
                             <select class="form-select" id="course_tier_class" name="course_tier_class">
-                              <option value="plan-tier-basic" <?php echo (($res['course_tier_class'] ?? '') === 'plan-tier-basic') ? 'selected' : ''; ?>>基本 (plan-tier-basic)</option>
-                              <option value="plan-tier-standard" <?php echo (($res['course_tier_class'] ?? 'plan-tier-standard') === 'plan-tier-standard') ? 'selected' : ''; ?>>一般 (plan-tier-standard)</option>
-                              <option value="plan-tier-premium" <?php echo (($res['course_tier_class'] ?? '') === 'plan-tier-premium') ? 'selected' : ''; ?>>尊榮黑金 (plan-tier-premium)</option>
-                              <option value="plan-tier-special" <?php echo (($res['course_tier_class'] ?? '') === 'plan-tier-special') ? 'selected' : ''; ?>>特殊特惠亮綠 (plan-tier-special)</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['pricecard'],[$res['course_tier_class']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-3">
@@ -358,9 +358,11 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">上下架狀態</label>
                             <select class="form-select" id="course_status" name="course_status">
-                              <option value="0" <?php echo ((int)($res['course_status'] ?? 1) === 0) ? 'selected' : ''; ?>>下架停售</option>
-                              <option value="1" <?php echo ((int)($res['course_status'] ?? 1) === 1) ? 'selected' : ''; ?>>上架販售中</option>
-                              <option value="2" <?php echo ((int)($res['course_status'] ?? 1) === 2) ? 'selected' : ''; ?>>草稿籌備中</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['status'],[$res['course_status']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
 
@@ -373,8 +375,11 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">課程性質類型</label>
                             <select class="form-select" name="course_type">
-                              <option value="1" <?php echo ((int)($res['course_type'] ?? 1) === 1) ? 'selected' : ''; ?>>系列陪跑/團體工作坊</option>
-                              <option value="2" <?php echo ((int)($res['course_type'] ?? 1) === 2) ? 'selected' : ''; ?>>一對一深度顧問預約</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($csJS['cstype'],[$res['course_type']??'']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-3">
@@ -535,9 +540,11 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                                 </td>
                                 <td class="text-center">
                                   <select class="form-select form-select-sm sel-enroll-status" data-eid="<?php echo $eid; ?>" style="min-width: 110px;">
-                                    <option value="1" <?php echo ($eSta === 1) ? 'selected' : ''; ?>>進行中/已預約</option>
-                                    <option value="2" <?php echo ($eSta === 2) ? 'selected' : ''; ?>>已結業完課</option>
-                                    <option value="0" <?php echo ($eSta === 0) ? 'selected' : ''; ?>>已取消退課</option>
+                                    <?php
+                                      if (function_exists('init_select_options')) {
+                                          echo init_select_options($csJS['enrostatus'],[$eSta ?? '']);
+                                      }
+                                    ?>
                                   </select>
                                 </td>
                               </tr>
@@ -553,24 +560,21 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
                         <div class="col-md-3">
                           <label class="form-label small fw-bold">條件判斷類型</label>
                           <select class="form-select form-select-sm" id="ruleType">
-                            <option value="gender">會員性別 (F/M)</option>
-                            <option value="time_range">報名時間區間 (起,迄)</option>
-                            <option value="birthday_month">當月壽星限定 (1)</option>
-                            <option value="city">居住城市代碼 (如 01,02)</option>
-                            <option value="mb_level">會員等級門檻 (1/2/3)</option>
-                            <option value="total_spent">累計消費金額門檻</option>
-                            <option value="id_last_digit">身分證尾數 (如 1,3,5,7,9)</option>
+                            <?php
+                              if (function_exists('init_select_options')) {
+                                  echo init_select_options($csJS['csrule'],[]);
+                              }
+                            ?>
                           </select>
                         </div>
                         <div class="col-md-2">
                           <label class="form-label small fw-bold">比對運算子</label>
                           <select class="form-select form-select-sm" id="ruleOp">
-                            <option value="=">= (等於)</option>
-                            <option value="IN">IN (包含於清單)</option>
-                            <option value="BETWEEN">BETWEEN (區間)</option>
-                            <option value=">=">&gt;= (大於等於)</option>
-                            <option value="<=">&lt;= (小於等於)</option>
-                            <option value="!=">!= (不等於)</option>
+                            <?php
+                              if (function_exists('init_select_options')) {
+                                  echo init_select_options($csJS['csruleOp'],[]);
+                              }
+                            ?>
                           </select>
                         </div>
                         <div class="col-md-3">
@@ -940,7 +944,7 @@ $statusLabels = array(0 => '下架停售', 1 => '上架販售中', 2 => '草稿�
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

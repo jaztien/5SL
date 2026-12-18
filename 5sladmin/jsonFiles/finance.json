@@ -1,0 +1,184 @@
+{
+  "status": {
+    "_comment": "//核帳入帳狀態",
+    "": {
+      "text" : "--核帳入帳狀態--",
+      "short" : "-入帳狀態-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "待核帳（尚未確認款項）",
+      "short" : "待核帳",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "已核帳入帳（計入結算總額）",
+      "short" : "已核帳",
+      "badge" : "text-bg-success"
+    },
+    "9": {
+      "text" : "已作廢沖銷",
+      "short" : "已沖銷",
+      "badge" : "text-bg-secondary"
+    }
+  },
+  "leddir": {
+    "_comment": "//收支方向",
+    "": {
+      "text" : "--收支方向--",
+      "short" : "-收支方向-",
+      "badge" : ""
+    },
+    "1": {
+      "text" : "收入 (+ 進帳)",
+      "short" : "收入",
+      "badge" : "text-bg-success"
+    },
+    "-1": {
+      "text" : "支出/退款 (- 出帳)",
+      "short" : "支出",
+      "badge" : "text-bg-danger"
+    }
+  },
+  "ledsource": {
+    "_comment": "//帳務來源類型",
+    "": {
+      "text" : "--帳務來源類型--",
+      "short" : "-帳務類型-",
+      "badge" : ""
+    },
+    "1": {
+      "text" : "線上金流補登收款",
+      "short" : "線上金流",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "訂單退款支出",
+      "short" : "訂單退款",
+      "badge" : "text-bg-danger"
+    },
+    "3": {
+      "text" : "線下收入 (現金/銀行匯款)",
+      "short" : "線下收入",
+      "badge" : "text-bg-info"
+    },
+    "4": {
+      "text" : "線下營運支出 (講師/場地/雜支)",
+      "short" : "結業",
+      "badge" : "text-bg-warning"
+    }
+  },
+  "ledcurrency": {
+    "_comment": "//幣別",
+    "": {
+      "text" : "--幣別--",
+      "short" : "-幣別-",
+      "badge" : ""
+    },
+    "TWD": {
+      "text" : "TWD (新台幣)",
+      "short" : "退課",
+      "badge" : "text-bg-info"
+    },
+    "USD": {
+      "text" : "USD (美元)",
+      "short" : "正常",
+      "badge" : "text-bg-warning"
+    }
+  },
+  "invtype": {
+    "_comment": "//發票類型",
+    "": {
+      "text" : "--發票類型--",
+      "short" : "-發票-"
+    },
+    "1": {
+      "text" : "二聯式個人",
+      "short" : "二聯式"
+    },
+    "2": {
+      "text" : "三聯式統編",
+      "short" : "三聯式"
+    },
+    "3": {
+      "text" : "捐贈發票",
+      "short" : "捐贈"
+    }
+  },
+  "carrier": {
+    "_comment": "//載具類型",
+    "": {
+      "text" : "--載具類型--",
+      "short" : "-載具-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "會員載具",
+      "short" : "會員",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "手機條碼",
+      "short" : "條碼",
+      "badge" : "text-bg-success"
+    },
+    "2": {
+      "text" : "自然人憑證",
+      "short" : "憑證",
+      "badge" : "text-bg-info"
+    }
+  },
+  "ledcate": {
+    "_comment": "//會計科目分類",
+    "": {
+      "text" : "--會計科目分類--",
+      "short" : "-會計科目-"
+    },
+    "course_fee": {
+      "text" : "學費與商品收入 (course_fee)",
+      "short" : "學費與商品"
+    },
+    "refund": {
+      "text" : "退費支出 (refund)",
+      "short" : "退費支出"
+    },
+    "lecturer": {
+      "text" : "講師鐘點費 (lecturer)",
+      "short" : "講師鐘點"
+    },
+    "venue": {
+      "text" : "場地設備費 (venue)",
+      "short" : "場地設備"
+    },
+    "marketing": {
+      "text" : "行銷宣傳雜支 (marketing)",
+      "short" : "行銷宣傳"
+    },
+    "other": {
+      "text" : "其他收支 (other)",
+      "short" : "其他"
+    }
+  },
+  "ledpay": {
+    "_comment": "//收付管道",
+    "": {
+      "text" : "--收付管道--",
+      "short" : "-收付管道-"
+    },
+    "BankTransfer": {
+      "text" : "銀行匯款/轉帳",
+      "short" : "銀行"
+    },
+    "Cash": {
+      "text" : "現金收付",
+      "short" : "現金"
+    },
+    "shopline": {
+      "text" : "SHOPLINE Payments",
+      "short" : "SHOPLINE"
+    }
+  }
+
+
+
+}

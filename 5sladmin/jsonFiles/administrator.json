@@ -3,23 +3,28 @@
     "_comment": "//後台管理者的管理狀態",
     "": {
       "text" : "--管理授權狀態--",
-      "short" : "-授權狀態-"
+      "short" : "-授權狀態-",
+      "badge" : ""
     },
     "0": {
       "text" : "停權中",
-      "short" : "停權"
+      "short" : "停權",
+      "badge" : "text-bg-danger"
     },
     "1": {
       "text" : "正常授權",
-      "short" : "正常"
+      "short" : "正常",
+      "badge" : "text-bg-success"
     },
     "8" : {
       "text" : "垃圾桶",
-      "short" : "刪除"
+      "short" : "刪除",
+      "badge" : "text-bg-dark"
     },
     "9" : {
       "text" : "封存",
-      "short" : "封存"
+      "short" : "封存",
+      "badge" : "text-bg-light"
     }
   },
   "status2": {

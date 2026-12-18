@@ -1,0 +1,43 @@
+{
+  "status": {
+    "_comment": "//輔具/評測啟用狀態",
+    "": {
+      "text" : "--輔具/評測啟用狀態--",
+      "short" : "-狀態-",
+      "badge" : ""
+    },
+    "0": {
+      "text" : "停用關閉",
+      "short" : "停用",
+      "badge" : "text-bg-danger"
+    },
+    "1": {
+      "text" : "啟用發布中",
+      "short" : "啟用",
+      "badge" : "text-bg-success"
+    }
+  },
+  "assecate" : {
+    "_comment": "//輔具/評測類別",
+    "": {
+      "text" : "--輔具/評測類別--",
+      "short" : "-類別-",
+      "badge" : ""
+    },
+    "assessment": {
+      "text" : "評測題庫",
+      "short" : "評測",
+      "badge" : "text-bg-success"
+    },
+    "survey": {
+      "text" : "問卷調查",
+      "short" : "問卷",
+      "badge" : "text-bg- info"
+    },
+    "market": {
+      "text" : "市場調查",
+      "short" : "市調",
+      "badge" : "text-bg-warning"
+    }
+  }
+}

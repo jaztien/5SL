@@ -98,19 +98,7 @@ $sqlList = "
 $enrList = DB->query($sqlList, $params);
 if (!is_array($enrList)) $enrList = array();
 
-$payMap = array(
-  0 => '<span class="badge text-bg-warning">待繳費占名額</span>',
-  1 => '<span class="badge text-bg-success">已付款完成</span>',
-  2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info">免費/票券兌換</span>',
-  9 => '<span class="badge text-bg-secondary">逾期未繳釋出</span>'
-);
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">已取消報名</span>',
-  1 => '<span class="badge text-bg-primary">待開課(已預約)</span>',
-  2 => '<span class="badge text-bg-info">修課進行中</span>',
-  3 => '<span class="badge text-bg-success"><i class="bi bi-award-fill me-1"></i>已完課結業</span>',
-  4 => '<span class="badge text-bg-danger"><i class="bi bi-arrow-left-right me-1"></i>申請改期/延梯</span>'
-);
+$csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -237,9 +225,9 @@ $statusMap = array(
                                 <span class="badge bg-light text-secondary border">後台手動補登 / VIP額度</span>
                               <?php endif; ?>
                             </td>
-                            <td class="text-center"><?php echo $payMap[$paySta] ?? $payMap[0]; ?></td>
+                            <td class="text-center"><?php echo get_json_value($csJS['enrpaystatus'], (int)($paySta ?? 0),3,true) ?? '-'; ?></td>
                             <td class="text-center">
-                              <div class="mb-1"><?php echo $statusMap[$enrSta] ?? $statusMap[1]; ?></div>
+                              <div class="mb-1"><?php echo get_json_value($csJS['enrstatus'], (int)($enrSta ?? 0),3,true) ?? '<span class="badge text-bg-success">待開課(已預約)</span>'; ?></div>
                               <div class="progress" style="height: 6px;" title="完成度 <?php echo $pct; ?>% (<?php echo $doneLsn; ?>/<?php echo $totLsn; ?>堂)">
                                 <div class="progress-bar bg-success" style="width: <?php echo $pct; ?>%;"></div>
                               </div>
@@ -389,7 +377,7 @@ $statusMap = array(
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

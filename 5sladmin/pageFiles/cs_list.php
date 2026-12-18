@@ -66,18 +66,7 @@ $sqlList  = "
 ";
 $csList = DB->query($sqlList, $params);
 if (!is_array($csList)) $csList = array();
-
-$tierMap = array(
-  'plan-tier-basic'    => '<span class="badge text-bg-secondary">基本 (Basic)</span>',
-  'plan-tier-standard' => '<span class="badge text-bg-dark">一般 (Standard)</span>',
-  'plan-tier-premium'  => '<span class="badge text-bg-warning">尊榮熱門 (Premium)</span>',
-  'plan-tier-special'  => '<span class="badge bg-success-subtle text-success border border-success">特殊特惠 (Special)</span>'
-);
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">下架停售</span>',
-  1 => '<span class="badge text-bg-success">上架販售中</span>',
-  2 => '<span class="badge text-bg-warning">草稿籌備中</span>'
-);
+$csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -202,7 +191,7 @@ $statusMap = array(
                                 <div class="text-muted" style="font-size: 0.75rem;">/ <?php echo htmlspecialchars($row['course_price_unit']); ?></div>
                               <?php endif; ?>
                             </td>
-                            <td class="text-center"><?php echo $tierMap[$tierKey] ?? $tierMap['plan-tier-standard']; ?></td>
+                            <td class="text-center"><?php echo get_json_value($csJS['pricecard'], $tierKey ?? 'plan-tier-standard', 3, true); ?></td>
                             <td class="text-center">
                               <?php if ($showPrice): ?>
                                 <i class="bi bi-check-circle-fill text-success fs-6" title="顯示於首頁價格卡片"></i>
@@ -215,7 +204,7 @@ $statusMap = array(
                               <span class="badge text-bg-primary"><?php echo (int)$row['enroll_cnt']; ?> 人</span>
                             </td>
                             <td class="text-center text-muted"><?php echo (int)($row['course_sort'] ?? 100); ?></td>
-                            <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                            <td class="text-center"><?php echo get_json_value($csJS['status'], $sta ?? 'plan-tier-standard', 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>
@@ -333,7 +322,7 @@ $statusMap = array(
             //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
             if (window.parent.$('#currBaseFile').length) {
                 var path = window.location.pathname;
-                var fileName = path.split("/").pop();
+                var fileName = path.split("/").pop().replace(/\.php$/i, '');
                 window.parent.$('#currBaseFile').html(fileName + '.php');
             }
             //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

@@ -859,7 +859,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
       //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
       if (window.parent.$('#currBaseFile').length) {
         var path = window.location.pathname;
-        var fileName = path.split("/").pop();
+        var fileName = path.split("/").pop().replace(/\.php$/i, '');
         window.parent.$('#currBaseFile').html(fileName + '.php');
       }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
