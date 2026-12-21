@@ -63,24 +63,8 @@ $schList  = DB->query("
 ", $params);
 if (!is_array($schList)) $schList = array();
 
-$cateMap = array(
-  'course'    => '<span class="badge bg-primary-subtle text-primary-emphasis border">課程梯次</span>',
-  'remind'    => '<span class="badge bg-warning-subtle text-warning-emphasis border">課前提醒</span>',
-  'marketing' => '<span class="badge bg-danger-subtle text-danger-emphasis border">行銷 EDM</span>',
-  'admin'     => '<span class="badge bg-secondary-subtle text-secondary-emphasis border">內部記事</span>',
-  'consult'   => '<span class="badge bg-info-subtle text-info-emphasis border">一對一諮詢</span>'
-);
-$targetMap = array(
-  1 => '會員個別發送',
-  2 => '依課程群組發送',
-  3 => '自選多位對象',
-  4 => '管理者/講師發送'
-);
-$execMap = array(
-  0 => '<span class="badge text-bg-warning">0 - 待定時觸發</span>',
-  1 => '<span class="badge text-bg-success">1 - 已執行完成</span>',
-  2 => '<span class="badge text-bg-danger">2 - 部分發送失敗</span>'
-);
+$schJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/schedule.json");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -103,7 +87,7 @@ $execMap = array(
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray">
+<body class="bg-body-tertiary theme-dark">
 
   <div class="app-wrapper">
     <main class="app-main">
@@ -156,10 +140,10 @@ $execMap = array(
 
                 <div class="card-body">
                   <div class="table-responsive">
-                    <table id="dataTable_schlist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+                    <table id="dataTable_schlist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                       <thead class="table-light text-nowrap">
                         <tr>
-                          <th class="text-center" style="width: 55px;">ID</th>
+                          <th class="text-center py-3" style="width: 55px;">ID</th>
                           <th>事件分類/排程標題</th>
                           <th>事件起訖時間</th>
                           <th>通知觸發時間/對象類型</th>
@@ -170,9 +154,6 @@ $execMap = array(
                       <tbody>
                         <?php foreach ($schList as $row):
                           $sid   = (int)$row['sch_id'];
-                          $cate  = $row['sch_category'] ?? 'course';
-                          $tType = (int)($row['sch_target_type'] ?? 1);
-                          $eSta  = (int)($row['sch_exec_status'] ?? 0);
                           $trig  = (int)($row['sch_trigger_enable'] ?? 0);
                           $chs   = explode(',', $row['sch_channels'] ?? '');
                         ?>
@@ -181,7 +162,7 @@ $execMap = array(
                             <td>
                               <div class="fw-bold text-dark">
                                 <span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:<?php echo htmlspecialchars($row['sch_color'] ?? '#3b82f6'); ?>;"></span>
-                                <?php echo $cateMap[$cate] ?? ''; ?>
+                                <?php echo get_json_value($schJS['schcate'], (string)($row['sch_category'] ?? ''), 3, true) ?? ''; ?>
                                 <?php if ((int)$row['sch_source'] === 2): ?>
                                   <span class="badge bg-light text-muted border ms-1" title="由課程梯次自動提取">自動同步</span>
                                 <?php endif; ?>
@@ -198,7 +179,7 @@ $execMap = array(
                             <td style="font-size: 0.76rem;">
                               <?php if ($trig === 1): ?>
                                 <div class="fw-bold text-danger"><i class="bi bi-clock-history me-1"></i><?php echo substr($row['sch_trigger_at'] ?? '', 0, 16); ?></div>
-                                <div class="text-dark"><?php echo $targetMap[$tType] ?? ''; ?></div>
+                                <div class="text-dark"><?php echo get_json_value($schJS['schtarget'], (int)($row['sch_target_type'] ?? 1)) ?? ''; ?></div>
                               <?php else: ?>
                                 <span class="text-muted">純日曆記事（不發通知）</span>
                               <?php endif; ?>
@@ -215,7 +196,7 @@ $execMap = array(
                             </td>
                             <td class="text-center">
                               <?php if ($trig === 1): ?>
-                                <div><?php echo $execMap[$eSta] ?? ''; ?></div>
+                                <div><?php echo get_json_value($schJS['schexecstatus'], (int)($row['sch_exec_status'] ?? 0), 3, true) ?? ''; ?></div>
                                 <?php if (!empty($row['sch_exec_result'])): ?>
                                   <div class="text-muted mt-1" style="font-size: 0.72rem;"><?php echo htmlspecialchars($row['sch_exec_result']); ?></div>
                                 <?php endif; ?>
@@ -252,20 +233,14 @@ $execMap = array(
             <label class="form-label small text-white-50">事件分類</label>
             <select class="form-select form-select-sm" name="searchCate">
               <option value="">-- 全部事件分類 --</option>
-              <option value="course" <?php echo ($searchCate === 'course') ? 'selected' : ''; ?>>課程梯次</option>
-              <option value="remind" <?php echo ($searchCate === 'remind') ? 'selected' : ''; ?>>課前提醒</option>
-              <option value="marketing" <?php echo ($searchCate === 'marketing') ? 'selected' : ''; ?>>行銷 EDM</option>
-              <option value="admin" <?php echo ($searchCate === 'admin') ? 'selected' : ''; ?>>內部記事</option>
-              <option value="consult" <?php echo ($searchCate === 'consult') ? 'selected' : ''; ?>>一對一顧問諮詢</option>
+              <?php echo init_select_options($schJS['schexecstatus'],$searchCate,false); ?>
             </select>
           </div>
           <div class="mb-4">
             <label class="form-label small text-white-50">定時執行狀態</label>
             <select class="form-select form-select-sm" name="searchStatus">
               <option value="">-- 全部執行狀態 --</option>
-              <option value="0" <?php echo ($searchStatus === '0') ? 'selected' : ''; ?>>0 - 待定時觸發</option>
-              <option value="1" <?php echo ($searchStatus === '1') ? 'selected' : ''; ?>>1 - 已執行完成</option>
-              <option value="2" <?php echo ($searchStatus === '2') ? 'selected' : ''; ?>>2 - 部分發送失敗</option>
+              <?php echo init_select_options($schJS['schexecstatus'],$searchStatus,false); ?>
             </select>
           </div>
           <div class="d-grid gap-2">

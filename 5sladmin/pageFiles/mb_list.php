@@ -57,6 +57,8 @@ $totalNum = (int)DB->single("SELECT COUNT(mb_id) FROM fsl_members" . $whereSql, 
 $mbList   = DB->query("SELECT * FROM fsl_members" . $whereSql . " ORDER BY mb_id DESC LIMIT " . $maxResult, $params);
 if (!is_array($mbList)) $mbList = array();
 
+$mbJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/member.json");
+
 $levelMap = array(
   1 => '<span class="badge text-bg-secondary">一般會員</span>',
   2 => '<span class="badge text-bg-info">向光學員</span>',
@@ -89,7 +91,7 @@ $statusMap = array(
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray">
+<body class="bg-body-tertiary theme-dark">
 
   <div class="app-wrapper">
     <main class="app-main">
@@ -135,10 +137,10 @@ $statusMap = array(
                 </div>
                 <div class="card-body">
                   <div class="table-responsive">
-                    <table id="dataTable_mblist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+                    <table id="dataTable_mblist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                       <thead class="table-light text-nowrap">
                         <tr>
-                          <th class="text-center" style="width: 60px;">ID</th>
+                          <th class="text-center py-3" style="width: 60px;">ID</th>
                           <th class="text-center" style="width: 65px;">頭像</th>
                           <th>帳號(Email)</th>
                           <th>姓名/暱稱</th>
@@ -155,7 +157,6 @@ $statusMap = array(
                           $mid = (int)$row['mb_id'];
                           $thumbPath = "../uploadFiles/mb/mbphoto_" . $mid . "_thumb.jpg";
                           $avatarSrc = file_exists($thumbPath) ? ($thumbPath . "?t=" . filemtime($thumbPath)) : "../imageFiles/nopic_user_64x64.jpg";
-                          $lvl = (int)($row['mb_level'] ?? 1);
                           $sta = (int)($row['mb_status'] ?? 1);
                           $isVerified = ((int)($row['mb_email_verified'] ?? 0) === 1);
                         ?>
@@ -171,18 +172,16 @@ $statusMap = array(
                                 <div class="text-muted" style="font-size: 0.78rem;">/<?php echo htmlspecialchars($row['mb_title']); ?></div>
                               <?php endif; ?>
                             </td>
-                            <td><?php echo htmlspecialchars($row['mb_phone'] ?? '-'); ?></td>
-                            <td class="text-center"><?php echo $levelMap[$lvl] ?? $levelMap[1]; ?></td>
+                            <td><?php echo htmlspecialchars(_fn_secure_crypto($row['mb_cellphone'] ?? '','de') ?? '-'); ?></td>
+                            <td class="text-center">
+                              <?php echo get_json_value($mbJS['levels'], (int)($row['mb_level'] ?? 0), 3, true) ?? ''; ?>
+                            </td>
                             <td class="text-end fw-bold text-warning-emphasis"><?php echo number_format((int)($row['mb_points'] ?? 0)); ?></td>
                             <td class="text-center">
-                              <?php if ($isVerified): ?>
-                                <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-patch-check-fill me-1"></i>已驗證</span>
-                              <?php else: ?>
-                                <span class="badge bg-secondary-subtle text-secondary border"><i class="bi bi-clock me-1"></i>未驗證</span>
-                              <?php endif; ?>
+                              <?php echo get_json_value($mbJS['emailverify'], (int)($row['mb_email_verified'] ?? 0), 3, true) ?? ''; ?>
                             </td>
                             <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
-                            <td class="text-center text-muted"><?php echo !empty($row['mb_created']) ? date('Y-m-d H:i', strtotime($row['mb_created'])) : '-'; ?></td>
+                            <td class="text-center text-muted"><?php echo !empty($row['mb_published']) ? date('Y-m-d H:i', strtotime($row['mb_published'])) : '-'; ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>

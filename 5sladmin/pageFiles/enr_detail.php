@@ -276,7 +276,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" name="enr_quota_type">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrquotatype'],[$res['enr_quota_type']??'']);
+                                    echo init_select_options($csJS['enrquotatype'], $res['enr_quota_type']??'');
                                 }
                               ?>
                             </select>
@@ -286,7 +286,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" id="enr_pay_status" name="enr_pay_status">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrpaystatus'],[$res['enr_pay_status']??'']);
+                                    echo init_select_options($csJS['enrpaystatus'], $res['enr_pay_status']??'');
                                 }
                               ?>
                             </select>
@@ -296,7 +296,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" id="enr_status" name="enr_status">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrstatus'],[$res['enr_status']??'']);
+                                    echo init_select_options($csJS['enrstatus'], $res['enr_status']??'');
                                 }
                               ?>
                             </select>
@@ -393,7 +393,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select form-select-sm" id="notiTemplate">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrtemplate'],[]);
+                                    echo init_select_options($csJS['enrtemplate']);
                                 }
                               ?>
                             </select>
@@ -479,16 +479,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                                 </tr>
                               </thead>
                               <tbody>
-                                <?php
-                                $lessStBadge = array(
-                                  0 => '<span class="badge text-bg-secondary">待上課</span>',
-                                  1 => '<span class="badge text-bg-danger">上課中</span>',
-                                  2 => '<span class="badge text-bg-success">已完課</span>',
-                                  3 => '<span class="badge text-bg-warning">已延期</span>'
-                                );
-                                foreach ($lessonRows as $lr):
-                                  $lSt = (int)($lr['less_status'] ?? 0);
-                                ?>
+                                <?php foreach ($lessonRows as $lr): ?>
                                   <tr>
                                     <td class="text-center fw-bold">第 <?php echo (int)$lr['less_no']; ?> 堂</td>
                                     <td>
@@ -500,7 +491,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                                     <td class="text-nowrap">
                                       <?php echo substr((string)$lr['less_start_at'], 0, 16); ?> ~ <?php echo substr((string)$lr['less_end_at'], 11, 5); ?>
                                     </td>
-                                    <td class="text-center"><?php echo $lessStBadge[$lSt] ?? $lessStBadge[0]; ?></td>
+                                    <td class="text-center"><?php echo get_json_value($csJS['lessstatus'], (int)($lr['less_status'] ?? 0), 3, true) ?? ''; ?></td>
                                     <td style="font-size: 0.75rem;">
                                       <?php if (!empty($lr['less_location'])): ?>
                                         <div><i class="bi bi-geo-alt text-danger me-1"></i><?php echo htmlspecialchars($lr['less_location']); ?></div>

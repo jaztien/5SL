@@ -87,235 +87,262 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray p-2">
+<body class="bg-body-tertiary theme-dark">
 
-  <div class="container-fluid py-2">
-    <!-- 頂部標題與快速操作列 -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <div>
-        <h4 class="mb-0 fw-bold"><i class="bi bi-camera-video-fill me-2"></i>一對一顧問諮詢預約排程與 Zoom 審核中心</h4>
-        <h6 class="m-0 fw-light text-muted fs-7 lh-ms">開放時段在未核准確認歸屬前，前台仍開放符合資格之會員申請；核准確認後將自動建立 Zoom 會議室並登載入正式排程表</h6>
-      </div>
 
-      <div class="d-flex gap-2">
-        <a href="sch_cal_list.php" class="btn btn-outline-secondary btn-sm fw-bold">
-          <i class="bi bi-calendar3 me-1"></i>檢視全站排程日曆
-        </a>
-        <button type="button" class="btn btn-primary btn-sm fw-bold" id="btnOpenNewSlot">
-          <i class="bi bi-plus-circle me-1"></i>新增開放諮詢時段
-        </button>
-      </div>
-    </div>
+  <div class="app-wrapper">
+    <main class="app-main">
+      <!-- 頁頭導覽條 -->
+      <div class="app-content-header">
 
-    <?php if ($unconfirmedWithApps > 0): ?>
-    <div class="alert alert-danger d-flex align-items-center justify-content-between py-2 px-3 shadow-sm mb-3">
-      <div>
-        <i class="bi bi-bell-fill me-2"></i>
-        <strong>待審核義務提醒：</strong>目前共有 <strong><?php echo $unconfirmedWithApps; ?> 個諮詢時段</strong> 已有會員提出預約申請，但尚未確認最終歸屬（預約尚未完成），請儘速審核決策！
-      </div>
-      <a href="?tab=pending" class="btn btn-danger btn-xs fw-bold">立即檢視待審時段</a>
-    </div>
-    <?php endif; ?>
 
-    <!-- KPI 狀態統計看板 -->
-    <div class="row g-3 mb-3">
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
-          <div class="card-body py-2 px-3">
-            <div class="small text-muted fw-semibold">已有申請・待決定歸屬時段</div>
-            <div class="fs-4 fw-bold text-danger mt-1"><?php echo $unconfirmedWithApps; ?> 個時段 <small class="fs-6 fw-normal">(<?php echo $totalPendingApps; ?> 筆申請)</small></div>
+
+        <div class="container-fluid">
+          <div class="row mb-2 align-items-center">
+            <div class="col-sm-8">
+              <h4 class="mb-0 fw-bold"><i class="bi bi-camera-video-fill me-2"></i>一對一顧問諮詢預約排程與 Zoom 審核中心</h4>
+              <h6 class="m-0 fw-light text-muted fs-7 lh-ms">開放時段在未核准確認歸屬前，前台仍開放符合資格之會員申請；核准確認後將自動建立 Zoom 會議室並登載入正式排程表</h6>
+            </div>
+
+            <div class="col-sm-4 gap-2 text-end">
+              <a href="sch_cal_list.php" class="btn btn-outline-secondary btn-sm fw-bold">
+                <i class="bi bi-calendar3 me-1"></i>檢視全站排程日曆
+              </a>
+              <button type="button" class="btn btn-primary btn-sm fw-bold" id="btnOpenNewSlot">
+                <i class="bi bi-plus-circle me-1"></i>新增開放諮詢時段
+              </button>
+            </div>
+
           </div>
         </div>
+
+
+
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
-          <div class="card-body py-2 px-3">
-            <div class="small text-muted fw-semibold">已確認歸屬並建立 Zoom 房</div>
-            <div class="fs-4 fw-bold text-success mt-1"><?php echo $confirmedSlots; ?> 場</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm border-start border-4 border-info h-100">
-          <div class="card-body py-2 px-3">
-            <div class="small text-muted fw-semibold">開放中・尚無人申請時段</div>
-            <div class="fs-4 fw-bold text-info mt-1"><?php echo $openEmptySlots; ?> 個時段</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 shadow-sm border-start border-4 border-secondary h-100">
-          <div class="card-body py-2 px-3">
-            <div class="small text-muted fw-semibold">篩選檢視模式</div>
-            <div class="btn-group btn-group-sm mt-1 w-100">
-              <a href="?tab=pending" class="btn <?php echo $tabFilter === 'pending' ? 'btn-dark' : 'btn-outline-dark'; ?>">待審/開放中</a>
-              <a href="?tab=confirmed" class="btn <?php echo $tabFilter === 'confirmed' ? 'btn-success' : 'btn-outline-success'; ?>">已確認Zoom</a>
-              <a href="?tab=all" class="btn <?php echo $tabFilter === 'all' ? 'btn-secondary' : 'btn-outline-secondary'; ?>">全部</a>
+      <!-- 主要內容區域 -->
+      <div class="app-content">
+
+
+        <div class="container-fluid">
+
+          <?php if ($unconfirmedWithApps > 0): ?>
+            <div class="alert alert-danger d-flex align-items-center justify-content-between py-2 px-3 shadow-sm mb-3">
+              <div>
+                <i class="bi bi-bell-fill me-2"></i>
+                <strong>待審核義務提醒：</strong>目前共有 <strong><?php echo $unconfirmedWithApps; ?> 個諮詢時段</strong> 已有會員提出預約申請，但尚未確認最終歸屬（預約尚未完成），請儘速審核決策！
+              </div>
+              <a href="?tab=pending" class="btn btn-danger btn-xs fw-bold">立即檢視待審時段</a>
+            </div>
+          <?php endif; ?>
+
+          <!-- KPI 狀態統計看板 -->
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3">
+              <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
+                <div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">已有申請・待決定歸屬時段</div>
+                  <div class="fs-4 fw-bold text-danger mt-1"><?php echo $unconfirmedWithApps; ?> 個時段 <small class="fs-6 fw-normal">(<?php echo $totalPendingApps; ?> 筆申請)</small></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+                <div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">已確認歸屬並建立 Zoom 房</div>
+                  <div class="fs-4 fw-bold text-success mt-1"><?php echo $confirmedSlots; ?> 場</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="card border-0 shadow-sm border-start border-4 border-info h-100">
+                <div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">開放中・尚無人申請時段</div>
+                  <div class="fs-4 fw-bold text-info mt-1"><?php echo $openEmptySlots; ?> 個時段</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="card border-0 shadow-sm border-start border-4 border-secondary h-100">
+                <div class="card-body py-2 px-3">
+                  <div class="small text-muted fw-semibold">篩選檢視模式</div>
+                  <div class="btn-group btn-group-sm mt-1 w-100">
+                    <a href="?tab=pending" class="btn <?php echo $tabFilter === 'pending' ? 'btn-dark' : 'btn-outline-dark'; ?>">待審/開放中</a>
+                    <a href="?tab=confirmed" class="btn <?php echo $tabFilter === 'confirmed' ? 'btn-success' : 'btn-outline-success'; ?>">已確認Zoom</a>
+                    <a href="?tab=all" class="btn <?php echo $tabFilter === 'all' ? 'btn-secondary' : 'btn-outline-secondary'; ?>">全部</a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- 各開放諮詢時段與申請人清單卡片 -->
-    <?php
-    $shownCount = 0;
-    foreach ($slots as $sl):
-      $sid   = (int)$sl['sch_id'];
-      $pCnt  = (int)$sl['pending_cnt'];
-      $aCnt  = (int)$sl['approved_cnt'];
-      $isConfirmed = ($aCnt > 0);
 
-      if ($tabFilter === 'pending' && $isConfirmed) continue;
-      if ($tabFilter === 'confirmed' && !$isConfirmed) continue;
-      $shownCount++;
+        <div class="container-fluid">
+          <!-- 各開放諮詢時段與申請人清單卡片 -->
+          <?php
+          $shownCount = 0;
+          foreach ($slots as $sl):
+            $sid   = (int)$sl['sch_id'];
+            $pCnt  = (int)$sl['pending_cnt'];
+            $aCnt  = (int)$sl['approved_cnt'];
+            $isConfirmed = ($aCnt > 0);
 
-      $apps  = $bookingsBySch[$sid] ?? [];
-      $rules = $rulesBySch[$sid] ?? [];
-      $startStr = date('Y-m-d (D) H:i', strtotime($sl['sch_start_at']));
-      $endStr   = !empty($sl['sch_end_at']) ? date('H:i', strtotime($sl['sch_end_at'])) : '';
-      $cardBorder = $isConfirmed ? 'border-success' : ($pCnt > 0 ? 'border-danger' : 'border-info');
-    ?>
-    <div class="card border-0 shadow-sm mb-3 border-start border-4 <?php echo $cardBorder; ?>">
-      <div class="card-header bg-white py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <?php if ($isConfirmed): ?>
-            <span class="badge text-bg-success"><i class="bi bi-check-circle-fill me-1"></i>已確認歸屬・正式排程</span>
-          <?php elseif ($pCnt > 0): ?>
-            <span class="badge text-bg-danger"><i class="bi bi-hourglass-split me-1"></i>待審核確認 (<?php echo $pCnt; ?> 人申請中・前台仍開放)</span>
-          <?php else: ?>
-            <span class="badge text-bg-info text-dark"><i class="bi bi-unlock me-1"></i>開放預約中 (尚無人申請)</span>
-          <?php endif; ?>
+            if ($tabFilter === 'pending' && $isConfirmed) continue;
+            if ($tabFilter === 'confirmed' && !$isConfirmed) continue;
+            $shownCount++;
 
-          <span class="fw-bold font-monospace text-dark fs-6">
-            <i class="bi bi-calendar-event text-primary me-1"></i><?php echo $startStr . ($endStr ? " ~ {$endStr}" : ''); ?>
-          </span>
-          <span class="fw-bold text-primary"><?php echo htmlspecialchars($sl['sch_title']); ?></span>
-          <?php if (!empty($sl['host_name'])): ?>
-            <span class="badge text-bg-light border text-dark">顧問：<?php echo htmlspecialchars($sl['host_name']); ?></span>
+            $apps  = $bookingsBySch[$sid] ?? [];
+            $rules = $rulesBySch[$sid] ?? [];
+            $startStr = date('Y-m-d (D) H:i', strtotime($sl['sch_start_at']));
+            $endStr   = !empty($sl['sch_end_at']) ? date('H:i', strtotime($sl['sch_end_at'])) : '';
+            $cardBorder = $isConfirmed ? 'border-success' : ($pCnt > 0 ? 'border-danger' : 'border-info');
+          ?>
+            <div class="card border-0 shadow-sm mb-3 border-start border-4 <?php echo $cardBorder; ?>">
+              <div class="card-header bg-white py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <?php if ($isConfirmed): ?>
+                    <span class="badge text-bg-success"><i class="bi bi-check-circle-fill me-1"></i>已確認歸屬・正式排程</span>
+                  <?php elseif ($pCnt > 0): ?>
+                    <span class="badge text-bg-danger"><i class="bi bi-hourglass-split me-1"></i>待審核確認 (<?php echo $pCnt; ?> 人申請中・前台仍開放)</span>
+                  <?php else: ?>
+                    <span class="badge text-bg-info text-dark"><i class="bi bi-unlock me-1"></i>開放預約中 (尚無人申請)</span>
+                  <?php endif; ?>
+
+                  <span class="fw-bold font-monospace text-dark fs-6">
+                    <i class="bi bi-calendar-event text-primary me-1"></i><?php echo $startStr . ($endStr ? " ~ {$endStr}" : ''); ?>
+                  </span>
+                  <span class="fw-bold text-primary"><?php echo htmlspecialchars($sl['sch_title']); ?></span>
+                  <?php if (!empty($sl['host_name'])): ?>
+                    <span class="badge text-bg-light border text-dark">顧問：<?php echo htmlspecialchars($sl['host_name']); ?></span>
+                  <?php endif; ?>
+                </div>
+
+                <div class="small text-muted">
+                  <?php if (empty($rules)): ?>
+                    <span class="badge text-bg-light border text-success">資格條件：全體會員皆可預約</span>
+                  <?php else: ?>
+                    <span class="badge text-bg-warning text-dark">
+                      <i class="bi bi-funnel-fill me-1"></i>資格限制：
+                      <?php
+                      $rTexts = [];
+                      foreach ($rules as $rl) {
+                        $rTexts[] = ($rl['erule_type'] === 'mb_level' ? '會員等級 IN (' . $rl['erule_val'] . ')' : '累計消費 >= ' . $rl['erule_val']);
+                      }
+                      echo htmlspecialchars(implode(' 且 ', $rTexts));
+                      ?>
+                    </span>
+                  <?php endif; ?>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <?php if (empty($apps)): ?>
+                  <div class="py-3 px-4 text-muted small">
+                    目前尚無會員提出此時段的預約申請（已依資格條件同步顯示於前台會員中心）。
+                  </div>
+                <?php else: ?>
+                  <div class="table-responsive">
+                    <table class="table headradius table-hover table-bordered align-middle mb-0 small">
+                      <thead class="table-light">
+                        <tr>
+                          <th>申請單號/提出時間</th>
+                          <th>申請會員/等級與消費</th>
+                          <th>諮詢主題與補充提問</th>
+                          <th>審核狀態/Zoom 會議室資訊</th>
+                          <th class="text-end">決策與 Zoom 遠端管理</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <?php foreach ($apps as $bk):
+                          $bid     = (int)$bk['bkg_id'];
+                          $bSta    = (int)$bk['bkg_status'];
+                          $mName   = _fn_safe_dec_name($bk['mb_name'] ?? '') ?: ('會員 #' . $bk['mb_id']);
+                          $mEmail  = _fn_safe_dec_name($bk['mb_email'] ?? '');
+                          $mPhone  = _fn_safe_dec_name($bk['mb_cellphone'] ?? '');
+                          $lvTitle = $lvMap[(int)($bk['mb_level'] ?? 1)]['title'] ?? '一般會員';
+                        ?>
+                          <tr class="<?php echo $bSta === 1 ? 'table-success' : ($bSta === 2 ? 'opacity-50' : ''); ?>">
+                            <td>
+                              <div class="fw-bold font-monospace"><?php echo htmlspecialchars($bk['bkg_no']); ?></div>
+                              <div class="text-muted"><i class="bi bi-clock me-1"></i><?php echo substr($bk['bkg_created'], 0, 16); ?></div>
+                            </td>
+                            <td>
+                              <div class="fw-bold text-dark"><?php echo htmlspecialchars($mName); ?> <span class="badge text-bg-light border text-dark"><?php echo htmlspecialchars($lvTitle); ?></span></div>
+                              <div class="text-muted">累計消費：NT$ <?php echo number_format((float)$bk['member_spent']); ?></div>
+                              <div class="text-muted"><?php echo htmlspecialchars($mEmail); ?> <?php echo $mPhone ? "/ {$mPhone}" : ''; ?></div>
+                            </td>
+                            <td style="max-width: 340px;">
+                              <div class="fw-bold text-primary"><?php echo htmlspecialchars($bk['bkg_topic']); ?></div>
+                              <?php if (!empty($bk['bkg_note'])): ?>
+                                <div class="text-muted mt-1" style="white-space: pre-wrap;"><?php echo htmlspecialchars($bk['bkg_note']); ?></div>
+                              <?php endif; ?>
+                            </td>
+                            <td>
+                              <?php if ($bSta === 0): ?>
+                                <span class="badge text-bg-warning text-dark">待管理者審核</span>
+                              <?php elseif ($bSta === 1): ?>
+                                <span class="badge text-bg-success mb-1"><i class="bi bi-camera-video me-1"></i>已核准・Zoom 已建立</span>
+                                <div class="font-monospace">ID: <strong><?php echo htmlspecialchars($bk['zoom_meeting_id'] ?? ''); ?></strong> ｜ 密碼: <strong><?php echo htmlspecialchars($bk['zoom_password'] ?? ''); ?></strong></div>
+                                <div class="mt-1">
+                                  <a href="<?php echo htmlspecialchars($bk['zoom_join_url'] ?? '#'); ?>" target="_blank" class="me-2"><i class="bi bi-box-arrow-up-right"></i> 學員加入連結</a>
+                                  <?php if (!empty($bk['zoom_start_url'])): ?>
+                                    <a href="<?php echo htmlspecialchars($bk['zoom_start_url']); ?>" target="_blank" class="text-danger fw-bold"><i class="bi bi-play-circle-fill"></i> 主持人啟動</a>
+                                  <?php endif; ?>
+                                </div>
+                              <?php elseif ($bSta === 2): ?>
+                                <span class="badge text-bg-secondary">未中選（已確認其他會員）</span>
+                              <?php else: ?>
+                                <span class="badge text-bg-danger">已取消/婉拒</span>
+                              <?php endif; ?>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              <?php if (!$isConfirmed && $bSta === 0): ?>
+                                <button type="button" class="btn btn-success btn-xs fw-bold btn-approve-bkg"
+                                  data-id="<?php echo $bid; ?>"
+                                  data-name="<?php echo htmlspecialchars($mName); ?>"
+                                  data-topic="<?php echo htmlspecialchars($bk['bkg_topic']); ?>">
+                                  <i class="bi bi-check2-circle me-1"></i>確認歸屬並建 Zoom 房
+                                </button>
+                              <?php elseif ($bSta === 1): ?>
+                                <div class="btn-group btn-group-xs">
+                                  <button type="button" class="btn btn-outline-primary btn-zoom-resched"
+                                    data-id="<?php echo $bid; ?>"
+                                    data-start="<?php echo htmlspecialchars(str_replace(' ', 'T', substr($sl['sch_start_at'], 0, 16))); ?>">
+                                    Zoom改期
+                                  </button>
+                                  <button type="button" class="btn btn-outline-info text-dark btn-zoom-report" data-id="<?php echo $bid; ?>">
+                                    出席名單
+                                  </button>
+                                  <button type="button" class="btn btn-outline-danger btn-zoom-cancel" data-id="<?php echo $bid; ?>">
+                                    取消並刪Zoom房
+                                  </button>
+                                </div>
+                              <?php endif; ?>
+                            </td>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
+                <?php endif; ?>
+              </div>
+            </div>
+          <?php endforeach; ?>
+
+          <?php if ($shownCount === 0): ?>
+            <div class="card border-0 shadow-sm">
+              <div class="card-body text-center py-5 text-muted">
+                <i class="bi bi-calendar-check fs-2 d-block mb-2"></i>目前分類下沒有符合的顧問諮詢排程時段
+              </div>
+            </div>
           <?php endif; ?>
         </div>
 
-        <div class="small text-muted">
-          <?php if (empty($rules)): ?>
-            <span class="badge text-bg-light border text-success">資格條件：全體會員皆可預約</span>
-          <?php else: ?>
-            <span class="badge text-bg-warning text-dark">
-              <i class="bi bi-funnel-fill me-1"></i>資格限制：
-              <?php
-              $rTexts = [];
-              foreach ($rules as $rl) {
-                $rTexts[] = ($rl['erule_type'] === 'mb_level' ? '會員等級 IN (' . $rl['erule_val'] . ')' : '累計消費 >= ' . $rl['erule_val']);
-              }
-              echo htmlspecialchars(implode(' 且 ', $rTexts));
-              ?>
-            </span>
-          <?php endif; ?>
-        </div>
-      </div>
 
-      <div class="card-body p-0">
-        <?php if (empty($apps)): ?>
-          <div class="py-3 px-4 text-muted small">
-            目前尚無會員提出此時段的預約申請（已依資格條件同步顯示於前台會員中心）。
-          </div>
-        <?php else: ?>
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 small">
-              <thead class="table-light">
-                <tr>
-                  <th>申請單號/提出時間</th>
-                  <th>申請會員/等級與消費</th>
-                  <th>諮詢主題與補充提問</th>
-                  <th>審核狀態/Zoom 會議室資訊</th>
-                  <th class="text-end">決策與 Zoom 遠端管理</th>
-                </tr>
-              </thead>
-              <tbody>
-                <?php foreach ($apps as $bk):
-                  $bid     = (int)$bk['bkg_id'];
-                  $bSta    = (int)$bk['bkg_status'];
-                  $mName   = _fn_safe_dec_name($bk['mb_name'] ?? '') ?: ('會員 #' . $bk['mb_id']);
-                  $mEmail  = _fn_safe_dec_name($bk['mb_email'] ?? '');
-                  $mPhone  = _fn_safe_dec_name($bk['mb_cellphone'] ?? '');
-                  $lvTitle = $lvMap[(int)($bk['mb_level'] ?? 1)]['title'] ?? '一般會員';
-                ?>
-                <tr class="<?php echo $bSta === 1 ? 'table-success' : ($bSta === 2 ? 'opacity-50' : ''); ?>">
-                  <td>
-                    <div class="fw-bold font-monospace"><?php echo htmlspecialchars($bk['bkg_no']); ?></div>
-                    <div class="text-muted"><i class="bi bi-clock me-1"></i><?php echo substr($bk['bkg_created'], 0, 16); ?></div>
-                  </td>
-                  <td>
-                    <div class="fw-bold text-dark"><?php echo htmlspecialchars($mName); ?> <span class="badge text-bg-light border text-dark"><?php echo htmlspecialchars($lvTitle); ?></span></div>
-                    <div class="text-muted">累計消費：NT$ <?php echo number_format((float)$bk['member_spent']); ?></div>
-                    <div class="text-muted"><?php echo htmlspecialchars($mEmail); ?> <?php echo $mPhone ? "/ {$mPhone}" : ''; ?></div>
-                  </td>
-                  <td style="max-width: 340px;">
-                    <div class="fw-bold text-primary"><?php echo htmlspecialchars($bk['bkg_topic']); ?></div>
-                    <?php if (!empty($bk['bkg_note'])): ?>
-                      <div class="text-muted mt-1" style="white-space: pre-wrap;"><?php echo htmlspecialchars($bk['bkg_note']); ?></div>
-                    <?php endif; ?>
-                  </td>
-                  <td>
-                    <?php if ($bSta === 0): ?>
-                      <span class="badge text-bg-warning text-dark">待管理者審核</span>
-                    <?php elseif ($bSta === 1): ?>
-                      <span class="badge text-bg-success mb-1"><i class="bi bi-camera-video me-1"></i>已核准・Zoom 已建立</span>
-                      <div class="font-monospace">ID: <strong><?php echo htmlspecialchars($bk['zoom_meeting_id'] ?? ''); ?></strong> ｜ 密碼: <strong><?php echo htmlspecialchars($bk['zoom_password'] ?? ''); ?></strong></div>
-                      <div class="mt-1">
-                        <a href="<?php echo htmlspecialchars($bk['zoom_join_url'] ?? '#'); ?>" target="_blank" class="me-2"><i class="bi bi-box-arrow-up-right"></i> 學員加入連結</a>
-                        <?php if (!empty($bk['zoom_start_url'])): ?>
-                          <a href="<?php echo htmlspecialchars($bk['zoom_start_url']); ?>" target="_blank" class="text-danger fw-bold"><i class="bi bi-play-circle-fill"></i> 主持人啟動</a>
-                        <?php endif; ?>
-                      </div>
-                    <?php elseif ($bSta === 2): ?>
-                      <span class="badge text-bg-secondary">未中選（已確認其他會員）</span>
-                    <?php else: ?>
-                      <span class="badge text-bg-danger">已取消/婉拒</span>
-                    <?php endif; ?>
-                  </td>
-                  <td class="text-end text-nowrap">
-                    <?php if (!$isConfirmed && $bSta === 0): ?>
-                      <button type="button" class="btn btn-success btn-xs fw-bold btn-approve-bkg"
-                              data-id="<?php echo $bid; ?>"
-                              data-name="<?php echo htmlspecialchars($mName); ?>"
-                              data-topic="<?php echo htmlspecialchars($bk['bkg_topic']); ?>">
-                        <i class="bi bi-check2-circle me-1"></i>確認歸屬並建 Zoom 房
-                      </button>
-                    <?php elseif ($bSta === 1): ?>
-                      <div class="btn-group btn-group-xs">
-                        <button type="button" class="btn btn-outline-primary btn-zoom-resched"
-                                data-id="<?php echo $bid; ?>"
-                                data-start="<?php echo htmlspecialchars(str_replace(' ', 'T', substr($sl['sch_start_at'], 0, 16))); ?>">
-                          Zoom改期
-                        </button>
-                        <button type="button" class="btn btn-outline-info text-dark btn-zoom-report" data-id="<?php echo $bid; ?>">
-                          出席名單
-                        </button>
-                        <button type="button" class="btn btn-outline-danger btn-zoom-cancel" data-id="<?php echo $bid; ?>">
-                          取消並刪Zoom房
-                        </button>
-                      </div>
-                    <?php endif; ?>
-                  </td>
-                </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
-          </div>
-        <?php endif; ?>
       </div>
-    </div>
-    <?php endforeach; ?>
-
-    <?php if ($shownCount === 0): ?>
-      <div class="card border-0 shadow-sm">
-        <div class="card-body text-center py-5 text-muted">
-          <i class="bi bi-calendar-check fs-2 d-block mb-2"></i>目前分類下沒有符合的顧問諮詢排程時段
-        </div>
-      </div>
-    <?php endif; ?>
+    </main>
   </div>
+
+
 
   <!-- 新增開放諮詢時段 Modal -->
   <div class="modal fade" id="newConsultSlotModal" tabindex="-1" aria-hidden="true">
@@ -348,9 +375,9 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
             <label class="form-label small fw-bold">負責諮詢顧問/管理員</label>
             <select class="form-select" id="slot_host_ad">
               <?php foreach ($admins as $adm): ?>
-              <option value="<?php echo (int)$adm['ad_id']; ?>" <?php echo (int)$adm['ad_id'] === $myAdId ? 'selected' : ''; ?>>
-                <?php echo htmlspecialchars($adm['ad_name']); ?>
-              </option>
+                <option value="<?php echo (int)$adm['ad_id']; ?>" <?php echo (int)$adm['ad_id'] === $myAdId ? 'selected' : ''; ?>>
+                  <?php echo htmlspecialchars($adm['ad_name']); ?>
+                </option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -393,6 +420,7 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
     </div>
   </div>
 
+
   <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
   <script src="../pluginFiles/bootstrap5/bootstrap.bundle.min.js"></script>
   <script src="../scriptFiles/page.basic.js"></script>
@@ -403,6 +431,7 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
     function doButAdd() {
       bootstrap.Modal.getOrCreateInstance(document.getElementById('newConsultSlotModal')).show();
     }
+
     function doButReset() {
       window.location.replace('consult_booking_list.php');
     }
@@ -431,8 +460,8 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
 
       // 核准確認歸屬並自動建立 Zoom 會議室
       $('.btn-approve-bkg').on('click', function() {
-        const $btn  = $(this);
-        const bid   = $btn.data('id');
+        const $btn = $(this);
+        const bid = $btn.data('id');
         const mName = $btn.data('name');
         const topic = $btn.data('topic');
 
@@ -508,18 +537,18 @@ $lvMap   = $mbJS['levels'] ?? [1 => ['title' => '一般會員'], 2 => ['title' =
           $('#zoomReportBody').html(html);
         }, 'json');
       });
-            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
-            if (window.parent.$('#currBaseFile').length) {
-                var path = window.location.pathname;
-                var fileName = path.split("/").pop().replace(/\.php$/i, '');
-                window.parent.$('#currBaseFile').html(fileName + '.php');
-            }
-            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop().replace(/\.php$/i, '');
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }
     });
   </script>
 </body>
-</html>
 
+</html>

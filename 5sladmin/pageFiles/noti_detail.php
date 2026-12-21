@@ -158,7 +158,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         <div class="p-2 bg-light border rounded">
                           <span class="text-muted d-block">發送時間/分類</span>
                           <strong><?php echo $res['no_created']; ?></strong>
-                          <div class="text-muted" style="font-size: 0.72rem;"><?php echo $catLabels[(int)$res['no_category']] ?? '系統公告'; ?></div>
+                          <div class="text-muted" style="font-size: 0.72rem;"><?php echo get_json_value($geJS['noticate'], (int)($res['no_category'] ?? 0)) ?? '系統公告'; ?></div>
                         </div>
                       </div>
                     </div>
@@ -202,7 +202,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         <div class="col-md-4">
                           <label for="target_mode" class="form-label small fw-bold">接收對象模式 <span class="text-danger">*</span></label>
                           <select class="form-select" id="target_mode" name="target_mode" required>
-                            <?php echo init_select_options($geJS['msgmode'], [1]); ?>
+                            <?php echo init_select_options($geJS['msgmode'], [2]); ?>
                           </select>
                         </div>
                         <div class="col-md-4">
@@ -254,20 +254,16 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                             </div>
                             <div class="row g-2">
                               <div class="col-md-4">
-                                <label for="filter_mb_level" class="form-label small fw-bold mb-1">最低會員等級 (mb_level &ge;)</label>
+                                <label for="filter_mb_level" class="form-label small fw-bold mb-1">最低會員等級 ([含]以上)</label>
                                 <select class="form-select form-select-sm" id="filter_mb_level" name="filter_mb_level">
-                                  <option value="">-- 不限會員等級 --</option>
-                                  <option value="1">1 - 一般會員以上</option>
-                                  <option value="2">2 - 進階學員以上</option>
-                                  <option value="3">3 - 黃金高階 VIP 以上</option>
-                                  <option value="4">4 - 黑鑽尊享 VIP</option>
+                                  <?php echo init_select_options($geJS['mblevels']); ?>
                                 </select>
                               </div>
                               <div class="col-md-4">
                                 <label for="filter_course_id" class="form-label small fw-bold mb-1">已報名指定主課程</label>
                                 <select class="form-select form-select-sm" id="filter_course_id" name="filter_course_id">
                                   <option value="">-- 不限課程 --</option>
-                                  <?php foreach ($masterCourses as $mc): ?>
+                                  <?php foreach ($masterCourses as $mc): //JazNOTE:增加動態主動更改下方filter_sess_id內容（梯次） ?>
                                     <option value="<?php echo (int)$mc['course_id']; ?>">#<?php echo (int)$mc['course_id']; ?> - <?php echo htmlspecialchars($mc['course_title']); ?></option>
                                   <?php endforeach; ?>
                                 </select>
@@ -291,13 +287,9 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         <!-- 對象面板 4：全站/等級廣播 -->
                         <div class="col-12 target-panel d-none" id="panel_all">
                           <div class="p-3 bg-warning-subtle border border-warning-subtle rounded-3">
-                            <label for="no_minlvl" class="form-label small fw-bold">設定全站公告最低可見會員等級 (no_minlvl)</label>
+                            <label for="no_minlvl" class="form-label small fw-bold">設定全站公告最低可見會員等級 ([含]以上)</label>
                             <select class="form-select form-select-sm" id="no_minlvl" name="no_minlvl">
-                              <option value="0">0 - 全體會員皆可見（含一般會員）</option>
-                              <option value="1">1 - 一般會員以上可見</option>
-                              <option value="2">2 - 進階學員以上可見</option>
-                              <option value="3">3 - 黃金高階 VIP 以上可見</option>
-                              <option value="4">4 - 黑鑽尊享 VIP 專屬可見</option>
+                                  <?php echo init_select_options($geJS['mblevels']); ?>
                             </select>
                             <div class="form-text small text-dark mt-1">將以 <code>mb_id = NULL</code> 寫入一筆全站分級公告，符合等級的會員登入前台即可看到（此模式不支援 <code>{會員姓名}</code> 變數）。</div>
                           </div>
@@ -442,7 +434,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         }, 'json');
       });
 
-      // 3. 套用常用通知範本
+      // 3. 套用常用通知範本 //JazNOTE:模板統一管理
       $('#noti_tpl_select').on('change', function() {
         const key = $(this).val();
         const tpls = {

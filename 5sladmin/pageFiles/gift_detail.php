@@ -79,7 +79,8 @@ if ($giftID > 0) {
   if (!is_array($ruleRows)) $ruleRows = array();
 }
 
-$typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)', 3 => '複合大禮包 (點數+商品)', 4 => '課程折抵券');
+$giftJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/gift.json");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -172,13 +173,13 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                     </div>
                   </div>
                   <h4 class="profile-username text-center mt-3 fs-5" id="sideGiftTitle"><?php echo !empty($res['gift_title']) ? htmlspecialchars($res['gift_title']) : ($giftID > 0 ? '未命名禮品' : '新建立禮品方案'); ?></h4>
-                  <p class="text-danger text-center small fw-bold mb-3" id="sideGiftType"><?php echo $typeLabels[(int)($res['gift_type'] ?? 1)] ?? '純紅利點數'; ?></p>
+                  <p class="text-danger text-center small fw-bold mb-3" id="sideGiftType"><?php echo get_json_value($giftJS['type'], (int)($res['gift_type'] ?? 1)) ?? '純紅利點數'; ?></p>
 
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>啟用狀態</b>
-                      <span id="sideGiftStatus" class="<?php echo ((int)($res['gift_status'] ?? 1) === 1) ? 'text-success fw-bold' : 'text-secondary'; ?>">
-                        <?php echo ((int)($res['gift_status'] ?? 1) === 1) ? '啟用發放中' : '停用關閉'; ?>
+                      <span id="sideGiftStatus" class="badge-lg <?php echo get_json_value($giftJS['status'], (int)($res['gift_status'] ?? 0),1) ?? 'text-bg-danger'; ?>">
+                        <?php echo get_json_value($giftJS['status'], (int)($res['gift_status'] ?? 0)) ?? '停用關閉'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -247,18 +248,22 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">啟用狀態</label>
                             <select class="form-select" id="gift_status" name="gift_status">
-                              <option value="1" <?php echo ((int)($res['gift_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 啟用發放中</option>
-                              <option value="0" <?php echo ((int)($res['gift_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 停用關閉</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['status'], $res['gift_status'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
 
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">禮品類型 (gift_type)</label>
                             <select class="form-select" id="gift_type" name="gift_type">
-                              <option value="1" <?php echo ((int)($res['gift_type'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 純紅利點數 (PTS)</option>
-                              <option value="2" <?php echo ((int)($res['gift_type'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 商品贈品 (實體或數位)</option>
-                              <option value="3" <?php echo ((int)($res['gift_type'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 複合大禮包 (點數+商品)</option>
-                              <option value="4" <?php echo ((int)($res['gift_type'] ?? 1) === 4) ? 'selected' : ''; ?>>4 - 課程折抵券 (USD)</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['type'], $res['gift_type'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-8">
@@ -328,18 +333,21 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">領取對象規則</label>
                             <select class="form-select" id="gift_target_type" name="gift_target_type">
-                              <option value="0" <?php echo ((int)($res['gift_target_type'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 不限 (憑活動/輪盤/任務領取)</option>
-                              <option value="1" <?php echo ((int)($res['gift_target_type'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 限制最低會員等級</option>
-                              <option value="2" <?php echo ((int)($res['gift_target_type'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 指定特定會員 ID 名單</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['target'], $res['gift_target_type'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">最低會員等級門檻 (規則=1時)</label>
                             <select class="form-select" name="gift_target_minlvl">
-                              <option value="0" <?php echo ((int)($res['gift_target_minlvl'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 無等級限制</option>
-                              <option value="1" <?php echo ((int)($res['gift_target_minlvl'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 一般會員以上</option>
-                              <option value="2" <?php echo ((int)($res['gift_target_minlvl'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 向光學員以上</option>
-                              <option value="3" <?php echo ((int)($res['gift_target_minlvl'] ?? 0) === 3) ? 'selected' : ''; ?>>3 - 僅限 VIP 會員</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['minlvl'], $res['gift_target_minlvl'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-4">
@@ -371,13 +379,11 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">取得來源標記</label>
                             <select class="form-select form-select-sm" id="issueSourceType">
-                              <option value="4">4 - 系統後台主動派發</option>
-                              <option value="1">1 - 優惠卡片兌換</option>
-                              <option value="2">2 - 幸運輪盤</option>
-                              <option value="3">3 - 完課小禮物</option>
-                              <option value="5">5 - 任務獎勵補發</option>
-                              <option value="6">6 - 尊榮刮刮樂</option>
-                              <option value="7">7 - 驚喜寶箱</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['sourcetype']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-2">
@@ -403,30 +409,10 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                             </thead>
                             <tbody>
                               <?php
-                              $srcMap = array(
-                                1 => '優惠卡片',
-                                2 => '幸運輪盤',
-                                3 => '完課小禮',
-                                4 => '系統派發',
-                                5 => '任務獎勵',
-                                6 => '尊榮刮刮樂',
-                                7 => '驚喜寶箱'
-                              );
-                              $recStaMap = array(
-                                0 => '<span class="badge text-bg-warning">0 - 待領取(實體物流中)</span>',
-                                1 => '<span class="badge text-bg-success">1 - 已領取/入帳</span>',
-                                2 => '<span class="badge text-bg-primary">2 - 實體寄送中</span>',
-                                3 => '<span class="badge text-bg-secondary">3 - 已使用完畢</span>',
-                                4 => '<span class="badge text-bg-info text-dark">4 - 等待開獎</span>',
-                                8 => '<span class="badge text-bg-dark">8 - 會員放棄領取</span>',
-                                9 => '<span class="badge text-bg-secondary">9 - 已逾期失效</span>'
-                              );
                               foreach ($recordRows as $rr):
                                 $rid      = (int)$rr['grec_id'];
                                 $decName  = !empty($rr['mb_name']) ? _fn_safe_dec_name($rr['mb_name']) : '會員 #' . $rr['mb_id'];
                                 $decEmail = !empty($rr['mb_email']) ? _fn_safe_dec_name($rr['mb_email']) : '';
-                                $rSrc     = (int)($rr['grec_source_type'] ?? 4);
-                                $rSta     = (int)($rr['grec_status'] ?? 0);
                               ?>
                                 <tr>
                                   <td class="fw-bold">#<?php echo $rid; ?></td>
@@ -434,8 +420,12 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                                     <a href="mb_detail.php?currID=<?php echo (int)$rr['mb_id']; ?>" class="fw-bold text-decoration-none"><?php echo htmlspecialchars($decName); ?></a>
                                     <div class="text-muted" style="font-size: 0.72rem;"><?php echo htmlspecialchars($decEmail); ?></div>
                                   </td>
-                                  <td class="text-center"><span class="badge bg-light text-dark border"><?php echo $srcMap[$rSrc] ?? '系統'; ?></span></td>
-                                  <td class="text-center"><?php echo $recStaMap[$rSta] ?? $recStaMap; ?></td>
+                                  <td class="text-center">
+                                    <?php echo get_json_value($giftJS['sourcetype'], (int)($rr['grec_source_type'] ?? 4),3,true) ?? '<span class="badge text-bg-secondary">系統派發</span>'; ?>
+                                  </td>
+                                  <td class="text-center">
+                                    <?php echo get_json_value($giftJS['grecstatus'], (int)($rr['grec_status'] ?? ''),3,true) ?? ''; ?>
+                                  </td>
                                   <td style="font-size: 0.74rem;">
                                     <div>派發：<?php echo substr($rr['grec_created'], 0, 16); ?></div>
                                     <div class="text-muted">到期：<?php echo !empty($rr['grec_expired_at']) ? substr($rr['grec_expired_at'], 0, 10) : '永久有效'; ?></div>
@@ -461,32 +451,31 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
                           <div class="col-md-1">
                             <label class="form-label small fw-bold">邏輯</label>
                             <select class="form-select form-select-sm" id="gRuleLogical">
-                              <option value="AND">AND</option>
-                              <option value="OR">OR</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['logical']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-2">
                             <label class="form-label small fw-bold">條件判斷類型</label>
                             <select class="form-select form-select-sm" id="gRuleType">
-                              <option value="gender">會員性別 (F/M)</option>
-                              <option value="time_range">領取時間區間 (起,迄)</option>
-                              <option value="birthday_month">當月壽星限定 (1)</option>
-                              <option value="city">居住城市代碼 (如 01,02)</option>
-                              <option value="mb_level">會員等級門檻 (1/2/3)</option>
-                              <option value="total_spent">累計消費金額門檻</option>
-                              <option value="id_last_digit">身分證尾數 (如 1,3,5,7,9)</option>
-                              <option value="mb_id">指定會員 ID</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['ruletype']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-2">
                             <label class="form-label small fw-bold">比對運算子</label>
                             <select class="form-select form-select-sm" id="gRuleOp">
-                              <option value="=">= (等於)</option>
-                              <option value="IN">IN (包含於清單)</option>
-                              <option value="BETWEEN">BETWEEN (區間)</option>
-                              <option value=">=">&gt;= (大於等於)</option>
-                              <option value="<=">&lt;= (小於等於)</option>
-                              <option value="!=">!= (不等於)</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['ruleop']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-3">
@@ -752,7 +741,7 @@ $typeLabels = array(1 => '純紅利點數', 2 => '商品贈品 (實體/數位)',
       //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
       if (window.parent.$('#currBaseFile').length) {
         var path = window.location.pathname;
-        var fileName = path.split("/").pop().replace(/\.php$/i, '');
+        var fileName = path.split("/").pop();
         window.parent.$('#currBaseFile').html(fileName + '.php');
       }
       //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//

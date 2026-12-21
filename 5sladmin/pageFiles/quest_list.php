@@ -72,17 +72,8 @@ $questList = DB->query("
   LIMIT {$maxResult}
 ", $params);
 if (!is_array($questList)) $questList = array();
+$actJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/activity.json");
 
-$tierMap = array(
-  1 => '<span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">Lv.1 一般會員</span>',
-  2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Lv.2 進階會員</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Lv.3 黃金高階VIP</span>',
-  4 => '<span class="badge bg-dark text-warning border border-warning">Lv.4 黑鑽尊享VIP</span>'
-);
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">0 - 已停用下架</span>',
-  1 => '<span class="badge text-bg-success">1 - 啟用進行中</span>'
-);
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -164,14 +155,12 @@ $statusMap = array(
                       <tbody>
                         <?php foreach ($questList as $row):
                           $qid     = (int)$row['quest_id'];
-                          $tier    = (int)($row['quest_tier_lvl'] ?? 1);
                           $isGrand = (int)($row['quest_is_grand'] ?? 0);
-                          $sta     = (int)($row['quest_status'] ?? 1);
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='quest_detail.php?currID=<?php echo $qid; ?>';">
                             <td class="text-center fw-bold"><?php echo $qid; ?></td>
                             <td class="text-center">
-                              <div><?php echo $tierMap[$tier] ?? $tierMap[1]; ?></div>
+                              <div><?php echo get_json_value($actJS['questtier'], (int)($row['quest_tier_lvl'] ?? 1), 3, true) ?? ''; ?></div>
                               <div class="text-muted mt-1" style="font-size: 0.72rem;">排序 #<?php echo (int)$row['quest_sort']; ?></div>
                             </td>
                             <td>
@@ -197,7 +186,7 @@ $statusMap = array(
                               <span class="badge text-bg-success"><?php echo number_format((int)$row['done_cnt']); ?> 人達成</span>
                               <span class="badge text-bg-light border text-dark"><?php echo number_format((int)$row['track_cnt']); ?> 人參與</span>
                             </td>
-                            <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                            <td class="text-center"><?php echo get_json_value($actJS['queststatus'], ((int)$row['quest_status'] ?? ''), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>
@@ -226,27 +215,22 @@ $statusMap = array(
           <div class="mb-3">
             <label class="form-label small text-white-50">所屬等級任務群</label>
             <select class="form-select form-select-sm" name="searchTier">
-              <option value="">-- 全部等級 --</option>
-              <option value="1" <?php echo ($searchTier === '1') ? 'selected' : ''; ?>>1 - 一般會員</option>
-              <option value="2" <?php echo ($searchTier === '2') ? 'selected' : ''; ?>>2 - 進階會員</option>
-              <option value="3" <?php echo ($searchTier === '3') ? 'selected' : ''; ?>>3 - 黃金高階VIP</option>
-              <option value="4" <?php echo ($searchTier === '4') ? 'selected' : ''; ?>>4 - 黑鑽尊享VIP</option>
+              <option value="">-- 全部會員 --</option>
+              <?php echo init_select_options($actJS['questtier'],'',false); ?>
             </select>
           </div>
           <div class="mb-3">
             <label class="form-label small text-white-50">任務性質</label>
             <select class="form-select form-select-sm" name="searchGrand">
               <option value="">-- 全部性質 --</option>
-              <option value="0" <?php echo ($searchGrand === '0') ? 'selected' : ''; ?>>0 - 一般階段任務</option>
-              <option value="1" <?php echo ($searchGrand === '1') ? 'selected' : ''; ?>>1 - 全任務達成終極寶箱大禮</option>
+              <?php echo init_select_options($actJS['isgrand'],'',false); ?>
             </select>
           </div>
           <div class="mb-4">
             <label class="form-label small text-white-50">任務狀態</label>
             <select class="form-select form-select-sm" name="searchStatus">
               <option value="">-- 全部狀態 --</option>
-              <option value="1" <?php echo ($searchStatus === '1') ? 'selected' : ''; ?>>1 - 啟用進行中</option>
-              <option value="0" <?php echo ($searchStatus === '0') ? 'selected' : ''; ?>>0 - 已停用或下架</option>
+              <?php echo init_select_options($actJS['queststatus'],'',false); ?>
             </select>
           </div>
           <div class="d-grid gap-2">

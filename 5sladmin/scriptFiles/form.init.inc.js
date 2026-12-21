@@ -347,6 +347,7 @@ function getFormObjects(frm) {
       key.startsWith("suneditor_") ||
       key.startsWith("cke_") ||
       key.startsWith("tinymce_") ||
+      key.startsWith("dt-") ||
       key.includes("__")
     ) {
       delete formOBJ[key];

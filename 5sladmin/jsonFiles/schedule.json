@@ -1,0 +1,147 @@
+{
+  "schcate": {
+    "_comment": "//事件分類/排程標題",
+    "": {
+      "text": "--事件分類/排程標題--",
+      "short": "-分類-"
+    },
+    "course": {
+      "text": "課程梯次",
+      "short": "課程梯次",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "remind": {
+      "text": "課前提醒",
+      "short": "課前提醒",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "marketing": {
+      "text": "行銷EDM發行",
+      "short": "EDM發行",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "admin": {
+      "text": "內部工作提醒",
+      "short": "工作提醒",
+      "class": "text-bg-secondary",
+      "icon": ""
+    },
+    "consult": {
+      "text": "一對一顧問諮詢",
+      "short": "顧問諮詢",
+      "class": "text-bg-info",
+      "icon": ""
+    }
+  },
+
+  "schtarget": {
+    "_comment": "//通知觸發時間/對象類型",
+    "": {
+      "text": "--通知觸發時間/對象類型--",
+      "short": "-通知類型-"
+    },
+    "1": {
+      "text": "會員個別發送",
+      "short": "依會員",
+      "class": "",
+      "icon": ""
+    },
+    "2": {
+      "text": "依課程群組發送",
+      "short": "依課程",
+      "class": "",
+      "icon": ""
+    },
+    "3": {
+      "text": "自選多位對象",
+      "short": "自選",
+      "class": "",
+      "icon": ""
+    },
+    "4": {
+      "text": "管理者/講師發送",
+      "short": "管理者",
+      "class": "",
+      "icon": ""
+    }
+  },
+  "schexecstatus": {
+    "_comment": "//排程執行狀態/結果",
+    "": {
+      "text": "--排程執行狀態/結果--",
+      "short": "-執行狀態-"
+    },
+    "0": {
+      "text": "待定時觸發",
+      "short": "待觸發",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "1": {
+      "text": "已執行完成",
+      "short": "已執行",
+      "class": "",
+      "icon": "text-bg-success"
+    },
+    "2": {
+      "text": "部分發送失敗",
+      "short": "部分失敗",
+      "class": "text-bg-warning",
+      "icon": ""
+    }
+  },
+  "allday": {
+    "_comment": "//全天事件",
+    "": {
+      "text": "--全天事件--",
+      "short": "-全天事件-"
+    },
+    "0": {
+      "text": "指定時段",
+      "short": "指定時段",
+      "class": "",
+      "icon": ""
+    },
+    "1": {
+      "text": "全天事件",
+      "short": "全天事件",
+      "class": "",
+      "icon": ""
+    }
+  },
+  "schtrigger": {
+    "_comment": "//啟用伺服器定時通知觸發",
+    "": {
+      "text": "--啟用伺服器定時通知觸發--",
+      "short": "-啟用定時觸發-"
+    },
+    "0": {
+      "text": "關閉 (僅日曆記事)",
+      "short": "關閉",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "1": {
+      "text": "啟用定時自動發送",
+      "short": "啟用",
+      "class": "text-bg-success",
+      "icon": ""
+    }
+  },
+  "xxxx": {
+    "_comment": "//xxxx",
+    "": {
+      "text": "--xxxx--",
+      "short": "-xxxx-"
+    },
+    "xxx": {
+      "text": "xxxx",
+      "short": "xxxx",
+      "class": "",
+      "icon": ""
+    }
+  }
+}

@@ -268,38 +268,58 @@ function _fn_cleanAllCaches()
  *
  * @param array      $jsonArr 這個選單的JSON結構，單指選單部份而非整個JSON檔案的結構
  * @param int|string $selected 資料欄位中的值
- * @param int|bool   $badge 外圓邊框底色
+ * @param int|bool   $class 外圓邊框底色
  * @param bool       $short 簡稱（通常控制在四個中文字元或是一個英文單字之內）
  * @return string 
  */
-function get_json_value($jsonArr, $selected = '', $badge = false, $short = false)
+function get_json_value($jsonArr, $selected = '', $class = false, $short = false)
 {
-	if (is_array($jsonArr) && !empty($jsonArr)) {
-		unset($jsonArr['_comment']);
-		$firstItem = reset($jsonArr);
-		if (is_array($firstItem)) {
-			$valKey = $short ? "short" : "text";
-			if($badge){
-				$badgeVal = $jsonArr[$selected]['badge'] ?? 'text-bg-dark';
-				if($badge == 1) { //背景顏色 class
-					return $badgeVal;
-				} else if($badge == 2) { //文字顏色 class
-					return str_replace('_bg','',$badgeVal);
-				} else if($badge == 3) { // 小 Badge
-					return '<span class="badge '.$badgeVal.'">'.$jsonArr[$selected][$valKey].'</span>';
-				} else if($badge == 4) { // 大 Badge
-					return '<span class="badge-lg fw-bold '.$badgeVal.'">'.$jsonArr[$selected][$valKey].'</span>';
-				}
-			} else {
-				return $jsonArr[$selected][$valKey];
-			}
-		} else {
-			return $jsonArr[$selected];
-		}
+	if (!is_array($jsonArr) || empty($jsonArr)) {
+		return false;
 	}
-	return false;
-}
+	unset($jsonArr['_comment']);
 
+	// 統一轉成字串；"0" 會保留，array_key_exists 會自動對應 int key
+	if (!is_scalar($selected)) {
+		return false;
+	}
+	$selected = (string) $selected;
+
+	if (!array_key_exists($selected, $jsonArr)) {
+		return false;
+	}
+	$item = $jsonArr[$selected];
+
+	// 單層結構：直接回傳文字
+	if (!is_array($item)) {
+		return $item;
+	}
+
+	// 雙層結構：short 不存在時退回 text
+	$valKey = $short ? 'short' : 'text';
+	$text   = $item[$valKey] ?? $item['text'] ?? '';
+
+	if (!$class) {
+		return $text;
+	}
+
+	$classVal = !empty($item['class']) ? $item['class'] : 'text-bg-dark';
+	$classEsc = htmlspecialchars($classVal, ENT_QUOTES, 'UTF-8');
+	$textEsc  = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+
+	switch ((int) $class) {
+		case 1: // 背景顏色 class
+			return $classVal;
+		case 2: // 文字顏色 class（text-bg-primary → text-primary）
+			return str_replace(['text-bg-', '_bg'], ['text-', ''], $classVal);
+		case 3: // 小 Badge
+			return '<span class="badge ' . $classEsc . '">' . $textEsc . '</span>';
+		case 4: // 大 Badge
+			return '<span class="badge-lg fw-bold ' . $classEsc . '">' . $textEsc . '</span>';
+		default:
+			return $text;
+	}
+}
 /**
  * 從 5sl_configurations.json 快速讀取設定（支援單一純值、單一項目陣列、群組陣列與自動解密）
  *
@@ -410,15 +430,33 @@ function init_select_options($jsonArr, $selected = '', $showPH = 1, $short = fal
 	} else {
 		return false;
 	}
+
+	// 統一把 selected 轉成「字串陣列」，"0" 也會被保留
+	if (is_array($selected)) {
+		$selectedArr = array_map('strval', $selected);
+	} elseif ($selected === null || $selected === false || $selected === '') {
+		$selectedArr = [];
+	} else {
+		$selectedArr = array_values(array_filter(
+			array_map('trim', explode(',', (string) $selected)),
+			static fn(string $v): bool => $v !== ''
+		));
+	}
+
+	// blocks 同樣統一成字串陣列
+	$blockArr = (is_array($blocks) && !empty($blocks)) ? array_map('strval', $blocks) : [];
+
 	$optionSTR = "";
 	$valKey = $short ? "short" : "text";
 	foreach ($jsonArr as $key => $value) {
 		if ($jsonlayer) {
 			$value = $value[$valKey];
 		}
-		if ($key == "") {
+		$keyStr = (string) $key; // 陣列 key 可能被轉成 int，統一轉字串
+
+		if ($keyStr === '') {
 			if (!empty($showPH)) {
-				if($showPH==1){
+				if ($showPH == 1) {
 					$optionSTR .= "<option value=''>{$value}</option>";
 				} else {
 					$optionSTR .= "<option value='' disabled>{$value}</option>";
@@ -426,13 +464,12 @@ function init_select_options($jsonArr, $selected = '', $showPH = 1, $short = fal
 			}
 			continue;
 		}
-		$optionSTR .= "<option value='{$key}'";
-		if (!empty($blocks) && is_array($blocks) && in_array($key, $blocks)) {
+
+		$optionSTR .= "<option value='{$keyStr}'";
+		if (in_array($keyStr, $blockArr, true)) {
 			$optionSTR .= " disabled";
-		} else {
-			if (!empty($selected) && is_array($selected) && in_array($key, $selected)) {
-				$optionSTR .= " selected";
-			}
+		} elseif (in_array($keyStr, $selectedArr, true)) {
+			$optionSTR .= " selected";
 		}
 		$optionSTR .= ">{$value}</option>";
 	}

@@ -3,38 +3,80 @@
     "_comment": "//服務工單分類",
     "": {
       "text": "--服務項目分類--",
-      "short": "-工單分類-",
-      "cls": ""
+      "short": "-工單分類-"
     },
     "0": {
       "text": "不分類",
       "short": "不分類",
-      "cls": "text-bg-light border text-muted"
+      "class": "text-bg-light border text-muted",
+      "icon": ""
     },
     "1": {
       "text": "課程諮詢與改期",
       "short": "課程",
-      "cls": "text-bg-primary"
+      "class": "text-bg-primary",
+      "icon": ""
     },
     "2": {
       "text": "退費與帳務",
       "short": "帳務",
-      "cls": "text-bg-danger"
+      "class": "text-bg-danger",
+      "icon": ""
     },
     "3": {
       "text": "電子發票修改",
       "short": "發票",
-      "cls": "text-bg-info text-dark"
+      "class": "text-bg-info text-dark",
+      "icon": ""
     },
     "4": {
       "text": "系統操作問題",
       "short": "系統",
-      "cls": "text-bg-secondary"
+      "class": "text-bg-secondary",
+      "icon": ""
     },
     "5": {
       "text": "其他服務諮詢",
       "short": "其他",
-      "cls": "text-bg-dark"
+      "class": "text-bg-dark",
+      "icon": ""
+    }
+  },
+  "mblevels": {
+    "_comment": "//會員等級//取自member.json",
+    "": {
+      "text": "--會員等級--",
+      "short": "-等級-"
+    },
+    "0": {
+      "text": "無等級/全部會員",
+      "short": "無/全部",
+      "class": "text-bg-light",
+      "icon": ""
+    },
+    "1": {
+      "text": "一般會員",
+      "short": "一般會員",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "2": {
+      "text": "進階會員",
+      "short": "進階會員",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "3": {
+      "text": "黃金高階VIP",
+      "short": "黃金高階VIP",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "4": {
+      "text": "黑鑽尊享VIP",
+      "short": "黑鑽尊享VIP",
+      "class": "text-bg-danger",
+      "icon": ""
     }
   },
   "msgmode": {
@@ -45,23 +87,33 @@
     },
     "1":{
       "text":"後台管理人員",
-      "short":"後台"
+      "short":"後台",
+      "class": "",
+      "icon": ""
     },
     "2":{
       "text":"單一指定會員",
-      "short":"指定"
+      "short":"指定",
+      "class": "",
+      "icon": ""
     },
     "3":{
       "text":"多筆指定會員（複選）",
-      "short":"多筆"
+      "short":"多筆",
+      "class": "",
+      "icon": ""
     },
     "4":{
       "text":"條件篩選會員（等級/課程/梯次）",
-      "short":"篩選"
+      "short":"篩選",
+      "class": "",
+      "icon": ""
     },
     "5":{
       "text":"全體有效會員廣播",
-      "short":"全體"
+      "short":"全體",
+      "class": "",
+      "icon": ""
     }
   },
   "msgcate": {
@@ -72,23 +124,33 @@
     },
     "1":{
       "text":"一般諮詢客服",
-      "short":"一般諮詢"
+      "short":"一般諮詢",
+      "class": "text-bg-secondary",
+      "icon": ""
     },
     "2":{
       "text":"課程與報名相關",
-      "short":"課程相關"
+      "short":"課程相關",
+      "class": "text-bg-info",
+      "icon": ""
     },
     "3":{
       "text":"訂單與帳務問題",
-      "short":"訂單帳務"
+      "short":"訂單帳務",
+      "class": "text-bg-warning",
+      "icon": ""
     },
     "4":{
-      "text":"官方分眾公告",
-      "short":"官方公告"
+      "text": "官方分眾公告",
+      "short": "官方公告",
+      "class": "text-bg-primary",
+      "icon": ""
     },
     "5":{
       "text":"顧問專屬關懷",
-      "short":"顧問專屬"
+      "short":"顧問專屬",
+      "class": "text-bg-success",
+      "icon": ""
     }
   },
   "noticate": {
@@ -99,25 +161,481 @@
     },
     "1":{
       "text":"系統公告 (system)",
-      "short":"系統公告"
+      "short":"系統公告",
+      "class": "text-bg-primary",
+      "icon": ""
     },
     "2":{
       "text":"訂單與課程 (order)",
-      "short":"訂單課程"
+      "short":"訂單課程",
+      "class": "text-bg-info",
+      "icon": ""
     },
     "3":{
       "text":"客服與支援 (support)",
-      "short":"客服支援"
+      "short":"客服支援",
+      "class": "text-bg-warning",
+      "icon": ""
     },
     "4":{
       "text":"優惠與活動 (promo)",
-      "short":"優惠與活動"
+      "short":"優惠與活動",
+      "class": "text-bg-success",
+      "icon": ""
+    }
+  },
+
+  "replystatus": {
+    "_comment": "//通知分類",
+    "": {
+      "text": "--通知分類--",
+      "short": "-通知分類-"
+    },
+    "0":{
+      "text":"待後台人工回覆",
+      "short":"人工回覆",
+      "class": "text-bg-danger fw-bold",
+      "icon": ""
+    },
+    "1":{
+      "text":"後台已回覆",
+      "short":"已回覆",
+      "class": "text-bg-success fw-bold",
+      "icon": ""
+    },
+    "2":{
+      "text":"機器人已自動回覆",
+      "short":"已自動回覆",
+      "class": "text-info-emphasis fw-bold",
+      "icon": ""
+    },
+    "3":{
+      "text":"已結案歸檔",
+      "short":"已結案",
+      "class": "text-bg-secondary fw-bold",
+      "icon": ""
+    }
+  },
+  "ordstatus": {
+    "_comment": "//訂單處理與物流狀態",
+    "": {
+      "text": "--訂單處理與物流狀態--",
+      "short": "-訂單&物流-"
+    },
+    "1":{
+      "text":"待付款",
+      "short":"待付款",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "2":{
+      "text":"已付款處理中（準備中）",
+      "short":"準備中",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "3":{
+      "text":"已出貨配送中",
+      "short":"已出貨",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "4":{
+      "text":"已完成",
+      "short":"已完成",
+      "class": "text-bg-success",
+      "icon": ""
+    },
+    "5":{
+      "text":"售後退換申請中",
+      "short":"退換中",
+      "class": "text-bg-dark",
+      "icon": ""
+    },
+    "6":{
+      "text":"已退費",
+      "short":"已退費",
+      "class": "text-bg-secondary",
+      "icon": ""
+    },
+    "9":{
+      "text":"已取消",
+      "short":"已取消",
+      "class": "text-bg-light",
+      "icon": ""
+    }
+  },
+  "vordstatus": {
+    "_comment": "//免物流虛擬商品訂單處理",
+    "": {
+      "text": "--免物流虛擬商品訂單處理--",
+      "short": "-訂單狀態-"
+    },
+    "1":{
+      "text":"待付款",
+      "short":"待付款",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "2":{
+      "text":"已付款處理中（準備中）",
+      "short":"準備中",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "3":{
+      "text":"虛擬商品免物流配送",
+      "short":"免物流",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "4":{
+      "text":"已收取",
+      "short":"已收取",
+      "class": "text-bg-success",
+      "icon": ""
+    },
+    "5":{
+      "text":"售後退換申請中",
+      "short":"退換中",
+      "class": "text-bg-dark",
+      "icon": ""
+    },
+    "6":{
+      "text":"已退費/取消",
+      "short":"已退費",
+      "class": "text-bg-light",
+      "icon": ""
+    }
+  },
+  "invstatus": {
+    "_comment": "//發票開立狀態//取自finance.json",
+    "": {
+      "text" : "--發票開立狀態--",
+      "short" : "-開立狀態-",
+      "class" : ""
+    },
+    "0": {
+      "text" : "待付款未開立",
+      "short" : "未開立",
+      "class" : "text-bg-warning"
+    },
+    "1": {
+      "text" : "已正式開立",
+      "short" : "已開立",
+      "class" : "text-bg-success"
+    },
+    "2": {
+      "text" : "已開立折讓單",
+      "short" : "已折讓",
+      "class" : "text-bg-dark"
+    },
+    "9": {
+      "text" : "已作廢",
+      "short" : "已作廢",
+      "class" : "text-bg-danger"
+    }
+  },
+  "reftype": {
+    "_comment": "//退換貨種類",
+    "": {
+      "text" : "--退換貨種類--",
+      "short" : "-退換貨種類-",
+      "class" : ""
+    },
+    "1": {
+      "text" : "全額退費取消",
+      "short" : "全額退費",
+      "class" : "text-bg-warning"
+    },
+    "2": {
+      "text" : "部分品項退費",
+      "short" : "部分退費",
+      "class" : "text-bg-info"
+    },
+    "3": {
+      "text" : "商品瑕疵換貨",
+      "short" : "換貨",
+      "class" : "text-bg-primary"
+    }
+  },
+  "refstatus": {
+    "_comment": "//退換貨狀態//",
+    "": {
+      "text" : "--退換貨狀態--",
+      "short" : "-退換貨狀態-",
+      "class" : ""
+    },
+    "1": {
+      "text" : "待審核",
+      "short" : "待審核",
+      "class" : "text-bg-danger"
+    },
+    "2": {
+      "text" : "審核通過退貨中",
+      "short" : "退貨中",
+      "class" : "text-bg-warning"
+    },
+    "3": {
+      "text" : "已完成退款/換貨",
+      "short" : "已完成",
+      "class" : "text-bg-success"
+    },
+    "4": {
+      "text" : "已駁回申請",
+      "short" : "已駁回",
+      "class" : "text-bg-secondary"
+    }
+  },
+  "robcate": {
+    "_comment": "//適用分類/問題主題",
+    "": {
+      "text": "--適用分類/問題主題--",
+      "short": "-適用主題-"
+    },
+    "0": {
+      "text": "全分類通用",
+      "short": "全分類",
+      "class": "text-bg-dark",
+      "icon": ""
+    },
+    "1": {
+      "text": "一般諮詢客服",
+      "short": "一般諮詢",
+      "class": "text-bg-secondary",
+      "icon": ""
+    },
+    "2": {
+      "text": "課程與報名相關",
+      "short": "課程報名",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "3": {
+      "text": "訂單與帳務問題",
+      "short": "訂單帳務",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "4": {
+      "text": "Zoom 與影音技術",
+      "short": "Zoom與影音",
+      "class": "text-bg-primary",
+      "icon": ""
+    }
+  },
+  "robmatch": {
+    "_comment": "//觸發關鍵字與比對模式",
+    "": {
+      "text": "--觸發關鍵字與比對模式--",
+      "short": "-比對模式-"
+    },
+    "1": {
+      "text": "任一關鍵字 (OR)",
+      "short": "任一",
+      "class": "text-bg-dark",
+      "icon": ""
+    },
+    "2": {
+      "text": "全部關鍵字 (AND)",
+      "short": "全部",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "3": {
+      "text": "關鍵字 + 相似度",
+      "short": "複合",
+      "class": "text-bg-info",
+      "icon": ""
+    }
+  },
+  "robneed": {
+    "_comment": "//自動回覆後處理狀態",
+    "": {
+      "text": "--自動回覆後處理狀態--",
+      "short": "-處理狀態-"
+    },
+    "0": {
+      "text": "標記「機器人已自動回覆」即可",
+      "short": "已自動回覆",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "1": {
+      "text": "仍維持「待後台人工覆核」提醒",
+      "short": "待人工覆核",
+      "class": "text-bg-primary",
+      "icon": ""
+    }
+  },
+  "robstatus": {
+    "_comment": "//規則啟用狀態",
+    "": {
+      "text": "--規則啟用狀態--",
+      "short": "-啟用狀態-"
+    },
+    "0": {
+      "text": "暫停停用自動應答",
+      "short": "停用",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "1": {
+      "text": "啟用自動應答",
+      "short": "啟用",
+      "class": "text-bg-success",
+      "icon": ""
+    }
+  },
+  "tktstatus": {
+    "_comment": "//工單處理狀態",
+    "": {
+      "text": "--工單處理狀態--",
+      "short": "-工單狀態-"
+    },
+    "0": {
+      "text": "待受理",
+      "short": "待受理",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "1": {
+      "text": "處理中",
+      "short": "處理中",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "2": {
+      "text": "待會員回覆",
+      "short": "待回覆",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "3": {
+      "text": "已結案完成",
+      "short": "已結案",
+      "class": "text-bg-success",
+      "icon": ""
+    },
+    "9": {
+      "text": "已取消作廢",
+      "short": "已取消",
+      "class": "text-bg-dark",
+      "icon": ""
+    }
+  },
+  "nexttktstatus": {
+    "_comment": "//送出後狀態變更為",
+    "": {
+      "text": "維持原狀態",
+      "short": "維持原狀"
+    },
+    "1": {
+      "text": "處理中",
+      "short": "處理中",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "2": {
+      "text": "待會員回覆",
+      "short": "待回覆",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "3": {
+      "text": "已結案完成",
+      "short": "已結案",
+      "class": "text-bg-success",
+      "icon": ""
+    }
+  },
+  "priority": {
+    "_comment": "//優先等級",
+    "": {
+      "text": "--優先等級--",
+      "short": "-優先等級-"
+    },
+    "1": {
+      "text": "一般",
+      "short": "一般",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "2": {
+      "text": "急件",
+      "short": "急件",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "3": {
+      "text": "特急 (退費/客訴)",
+      "short": "特急",
+      "class": "text-bg-danger",
+      "icon": ""
+    }
+  },
+  "tkttype": {
+    "_comment": "//問題分類",
+    "": {
+      "text": "--問題分類--",
+      "short": "-問題分類-"
+    },
+    "0": {
+      "text": "其他服務諮詢",
+      "short": "其他服務諮詢",
+      "class": "text-bg-dark",
+      "icon": ""
+    },
+    "1": {
+      "text": "課程諮詢與改期",
+      "short": "諮詢與改期",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "2": {
+      "text": "退費與帳務",
+      "short": "退費與帳務",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "3": {
+      "text": "電子發票修改",
+      "short": "電子發票修改",
+      "class": "text-bg-success",
+      "icon": ""
+    },
+    "4": {
+      "text": "系統操作問題",
+      "short": "系統操作問題",
+      "class": "text-bg-danger",
+      "icon": ""
+    }
+  },
+  "oprule": {
+    "_comment": "//操作者身分",
+    "": {
+      "text": "--操作者身分--",
+      "short": "-操作者-"
+    },
+    "0": {
+      "text": "系統自動排程/訪客",
+      "short": "系統",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "1": {
+      "text": "前台會員",
+      "short": "會員",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "2": {
+      "text": "後台管理員",
+      "short": "管理員",
+      "class": "text-bg-warning",
+      "icon": ""
     }
   }
-
-
-
-
 
 
 }

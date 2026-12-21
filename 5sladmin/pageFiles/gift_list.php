@@ -63,21 +63,8 @@ $giftList = DB->query("
 ", $params);
 if (!is_array($giftList)) $giftList = array();
 
-$typeMap = array(
-  1 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-coin me-1"></i>純紅利點數</span>',
-  2 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle"><i class="bi bi-gift me-1"></i>商品贈品</span>',
-  3 => '<span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"><i class="bi bi-box2-heart me-1"></i>複合大禮包</span>',
-  4 => '<span class="badge bg-success-subtle text-success-emphasis border border-success-subtle"><i class="bi bi-ticket-perforated me-1"></i>課程折抵券</span>'
-);
-$targetMap = array(
-  0 => '不限對象 (憑活動領取)',
-  1 => '限制最低會員等級',
-  2 => '指定特定會員名單'
-);
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">停用關閉</span>',
-  1 => '<span class="badge text-bg-success">啟用發放中</span>'
-);
+$giftJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/gift.json");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -162,11 +149,8 @@ $statusMap = array(
                           $gid     = (int)$row['gift_id'];
                           $imgFile = "../uploadFiles/gift/gimg_" . $gid . "_thumb.jpg";
                           $imgSrc  = file_exists($imgFile) ? ($imgFile . "?t=" . filemtime($imgFile)) : "../imageFiles/nopic_user_200x200.jpg";
-                          $gType   = (int)($row['gift_type'] ?? 1);
-                          $tType   = (int)($row['gift_target_type'] ?? 0);
                           $quota   = (int)($row['gift_total_quota'] ?? -1);
                           $issued  = (int)($row['gift_issued_count'] ?? 0);
-                          $sta     = (int)($row['gift_status'] ?? 1);
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='gift_detail.php?currID=<?php echo $gid; ?>';">
                             <td class="text-center fw-bold"><?php echo $gid; ?></td>
@@ -184,7 +168,9 @@ $statusMap = array(
                                 <div class="text-muted" style="font-size: 0.78rem;"><?php echo htmlspecialchars($row['gift_subtitle']); ?></div>
                               <?php endif; ?>
                             </td>
-                            <td class="text-center"><?php echo $typeMap[$gType] ?? $typeMap[1]; ?></td>
+                            <td class="text-center">
+                              <?php echo get_json_value($giftJS['type'], (int)($row['gift_type'] ?? 1), 3, true) ?? '純紅利點數'; ?>
+                            </td>
                             <td style="font-size: 0.78rem;">
                               <?php if ((int)$row['gift_pts'] > 0): ?>
                                 <span class="badge bg-warning text-dark me-1">+<?php echo number_format((int)$row['gift_pts']); ?> PTS</span>
@@ -197,7 +183,9 @@ $statusMap = array(
                               <?php endif; ?>
                             </td>
                             <td style="font-size: 0.78rem;">
-                              <div class="fw-semibold text-dark"><?php echo $targetMap[$tType] ?? $targetMap[0]; ?></div>
+                              <div class="fw-semibold text-dark">
+                                <?php echo get_json_value($giftJS['target'], (int)($row['gift_target_type'] ?? 0)) ?? ''; ?>
+                              </div>
                               <div class="text-muted">效期：<?php echo ((int)$row['gift_valid_days'] > 0) ? ($row['gift_valid_days'] . ' 天') : '永久有效'; ?></div>
                             </td>
                             <td class="text-center">
@@ -205,7 +193,9 @@ $statusMap = array(
                               /<?php echo ($quota < 0) ? '無上限' : number_format($quota); ?>
                               <div class="text-success" style="font-size: 0.72rem;">已領取：<?php echo (int)$row['claimed_cnt']; ?> 份</div>
                             </td>
-                            <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                            <td class="text-center">
+                              <?php echo get_json_value($giftJS['status'], (int)($row['gift_status'] ?? 1), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?>
+                            </td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>

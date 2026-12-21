@@ -272,17 +272,14 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
             <label class="form-label small text-white-50">評測類別</label>
             <select class="form-select form-select-sm" name="searchCategory">
               <option value="">-- 全部類別 --</option>
-              <option value="assessment" <?php echo ($searchCategory === 'assessment') ? 'selected' : ''; ?>>assessment - 評測題庫</option>
-              <option value="survey" <?php echo ($searchCategory === 'survey') ? 'selected' : ''; ?>>survey - 問卷調查</option>
-              <option value="market" <?php echo ($searchCategory === 'market') ? 'selected' : ''; ?>>market - 市場調查</option>
+              <?php echo init_select_options($asseJS['assecate'], $searchCategory ?? '',false); ?>
             </select>
           </div>
           <div class="mb-4">
             <label class="form-label small text-white-50">啟用狀態</label>
             <select class="form-select form-select-sm" name="searchStatus">
               <option value="">-- 全部狀態 --</option>
-              <option value="1" <?php echo ($searchStatus === '1') ? 'selected' : ''; ?>>1 - 啟用發布中</option>
-              <option value="0" <?php echo ($searchStatus === '0') ? 'selected' : ''; ?>>0 - 停用關閉</option>
+              <?php echo init_select_options($asseJS['status'], $searchStatus ?? '',false); ?>
             </select>
           </div>
           <div class="d-grid gap-2">

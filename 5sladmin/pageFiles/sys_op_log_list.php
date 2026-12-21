@@ -68,6 +68,7 @@ $rows = DB->query("
 $queryWithoutPage = $_GET;
 unset($queryWithoutPage['page']);
 $qsBase = http_build_query($queryWithoutPage);
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 ?>
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -86,7 +87,7 @@ $qsBase = http_build_query($queryWithoutPage);
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray">
+<body class="bg-body-tertiary theme-dark">
   <div class="app-wrapper">
     <main class="app-main">
       <div class="app-content-header">
@@ -112,7 +113,7 @@ $qsBase = http_build_query($queryWithoutPage);
       </div>
       <!-- /頁頭導覽條 -->
 
-      <div class="app-content">
+      <div class="app-content flex-grow-0 pb-0">
         <div class="container-fluid">
           <div class="row">
             <div class="col-12">
@@ -132,9 +133,7 @@ $qsBase = http_build_query($queryWithoutPage);
                       <label class="form-label small mb-1 text-muted">操作者身分</label>
                       <select name="role" class="form-select form-select-sm">
                         <option value="">全部身分</option>
-                        <option value="1" <?php echo $roleFilter === '1' ? 'selected' : ''; ?>>1 - 前台會員</option>
-                        <option value="2" <?php echo $roleFilter === '2' ? 'selected' : ''; ?>>2 - 後台管理員</option>
-                        <option value="0" <?php echo $roleFilter === '0' ? 'selected' : ''; ?>>0 - 系統自動排程</option>
+                        <?php echo init_select_options($geJS['oprule'], $roleFilter ?? '', false); ?>
                       </select>
                     </div>
                     <div class="col-6 col-md-2">
@@ -163,12 +162,21 @@ $qsBase = http_build_query($queryWithoutPage);
                   </form>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /頁頭導覽條 -->
 
+      <div class="app-content">
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-12">
               <!-- 稽核紀錄明細表 -->
               <div class="card card-outline shadow-sm">
                 <div class="card-body">
                   <div class="table-responsive">
-                    <table id="dataTable_loglist" class="table table-striped table-hover table-bordered align-middle w-100 small" but-excel but-print="人生第五季管理人員資料紀錄" data-search>
+                    <table id="dataTable_loglist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" but-excel but-print="人生第五季管理人員資料紀錄" data-search>
                       <thead class="table-light">
                         <tr>
                           <th style="width: 155px;">發生時間/流水號</th>
@@ -180,56 +188,57 @@ $qsBase = http_build_query($queryWithoutPage);
                       </thead>
                       <tbody>
                         <?php if (empty($rows)): ?>
-                        <tr>
-                          <td colspan="5" class="text-center py-5 text-muted">
-                            <i class="bi bi-journal-x fs-2 d-block mb-2"></i>目前篩選條件下尚無操作紀錄
-                          </td>
-                        </tr>
-                        <?php else: foreach ($rows as $r):
-                          $role = (int)$r['op_role'];
-                          $opId = (int)$r['op_id'];
-                          if ($role === 1) {
-                            $decMbName = _fn_safe_dec_name($r['mb_name']);
-                            $opLabel   = ($decMbName !== '' ? $decMbName : '會員') . " (#{$opId})";
-                            $roleBadge = '<span class="badge text-bg-primary">前台會員</span>';
-                          } elseif ($role === 2) {
-                            $opLabel   = ($r['ad_name'] ?: '管理員') . " (#{$opId})";
-                            $roleBadge = '<span class="badge text-bg-dark">後台管理員</span>';
-                          } else {
-                            $opLabel   = '系統排程/訪客';
-                            $roleBadge = '<span class="badge text-bg-secondary">系統排程</span>';
-                          }
-
-                          $rendered = _fn_format_op_log_row((int)$r['log_type'], (int)$r['log_code'], $opLabel, $r['log_params']);
-                          $lvl = $rendered['level'];
-                          $rowHighlight = ($lvl === 3) ? 'table-warning' : '';
-                        ?>
-                          <tr class="<?php echo $rowHighlight; ?>">
-                            <td>
-                              <div class="fw-semibold font-monospace small"><?php echo htmlspecialchars($r['log_at']); ?></div>
-                              <small class="text-muted font-monospace">#<?php echo (int)$r['log_id']; ?></small>
-                            </td>
-                            <td>
-                              <?php echo $roleBadge; ?>
-                              <div class="small fw-semibold mt-1"><?php echo htmlspecialchars($opLabel); ?></div>
-                            </td>
-                            <td>
-                              <span class="badge text-bg-light border text-dark"><?php echo htmlspecialchars($rendered['type_name']); ?></span>
-                              <div class="small text-muted font-monospace mt-1">[<?php echo (int)$r['log_code']; ?>] <?php echo htmlspecialchars($rendered['module_name']); ?></div>
-                            </td>
-                            <td>
-                              <?php if ($lvl === 3): ?>
-                                <span class="badge text-bg-danger me-1">重要查證</span>
-                              <?php elseif ($lvl === 2): ?>
-                                <span class="badge text-bg-info text-dark me-1">關鍵異動</span>
-                              <?php endif; ?>
-                              <span><?php echo htmlspecialchars($rendered['text']); ?></span>
-                            </td>
-                            <td class="font-monospace small text-muted">
-                              <?php echo htmlspecialchars($r['log_ip'] ?: '—'); ?>
+                          <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                              <i class="bi bi-journal-x fs-2 d-block mb-2"></i>目前篩選條件下尚無操作紀錄
                             </td>
                           </tr>
-                         <?php endforeach; endif; ?>
+                          <?php else: foreach ($rows as $r):
+                            $role = (int)$r['op_role'];
+                            $opId = (int)$r['op_id'];
+                            if ($role === 1) {
+                              $decMbName = _fn_safe_dec_name($r['mb_name']);
+                              $opLabel   = ($decMbName !== '' ? $decMbName : '會員') . " (#{$opId})";
+                              $roleBadge = '<span class="badge text-bg-primary">前台會員</span>';
+                            } elseif ($role === 2) {
+                              $opLabel   = ($r['ad_name'] ?: '管理員') . " (#{$opId})";
+                              $roleBadge = '<span class="badge text-bg-dark">後台管理員</span>';
+                            } else {
+                              $opLabel   = '系統排程/訪客';
+                              $roleBadge = '<span class="badge text-bg-secondary">系統排程</span>';
+                            }
+
+                            $rendered = _fn_format_op_log_row((int)$r['log_type'], (int)$r['log_code'], $opLabel, $r['log_params']);
+                            $lvl = $rendered['level'];
+                            $rowHighlight = ($lvl === 3) ? 'table-warning' : '';
+                          ?>
+                            <tr class="<?php echo $rowHighlight; ?>">
+                              <td>
+                                <div class="fw-semibold font-monospace small"><?php echo htmlspecialchars($r['log_at']); ?></div>
+                                <small class="text-muted font-monospace">#<?php echo (int)$r['log_id']; ?></small>
+                              </td>
+                              <td>
+                                <?php echo $roleBadge; ?>
+                                <div class="small fw-semibold mt-1"><?php echo htmlspecialchars($opLabel); ?></div>
+                              </td>
+                              <td>
+                                <span class="badge text-bg-light border text-dark"><?php echo htmlspecialchars($rendered['type_name']); ?></span>
+                                <div class="small text-muted font-monospace mt-1">[<?php echo (int)$r['log_code']; ?>] <?php echo htmlspecialchars($rendered['module_name']); ?></div>
+                              </td>
+                              <td>
+                                <?php if ($lvl === 3): ?>
+                                  <span class="badge text-bg-danger me-1">重要查證</span>
+                                <?php elseif ($lvl === 2): ?>
+                                  <span class="badge text-bg-info text-dark me-1">關鍵異動</span>
+                                <?php endif; ?>
+                                <span><?php echo htmlspecialchars($rendered['text']); ?></span>
+                              </td>
+                              <td class="font-monospace small text-muted">
+                                <?php echo htmlspecialchars($r['log_ip'] ?: '—'); ?>
+                              </td>
+                            </tr>
+                        <?php endforeach;
+                        endif; ?>
                       </tbody>
                     </table>
                   </div>

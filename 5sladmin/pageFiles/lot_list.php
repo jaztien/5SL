@@ -63,18 +63,8 @@ $lotList  = DB->query("
   LIMIT {$maxResult}
 ", $params);
 if (!is_array($lotList)) $lotList = array();
+$giftJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/gift.json");
 
-$modeMap = array(
-  1 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="bi bi-card-heading me-1"></i>1-優惠卡片</span>',
-  2 => '<span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"><i class="bi bi-bullseye me-1"></i>2-幸運輪盤</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-eraser me-1"></i>3-刮刮樂</span>',
-  4 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle"><i class="bi bi-box2-heart me-1"></i>4-驚喜寶箱</span>'
-);
-$periodMap = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每週重置', 3 => '每月重置');
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">0 - 已關閉</span>',
-  1 => '<span class="badge text-bg-success">1 - 進行中</span>'
-);
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -156,11 +146,8 @@ $statusMap = array(
                       <tbody>
                         <?php foreach ($lotList as $row):
                           $lid      = (int)$row['lot_id'];
-                          $mode     = (int)($row['lot_mode'] ?? 1);
                           $costPts  = (int)($row['lot_cost_pts'] ?? 0);
                           $limUser  = (int)($row['lot_limit_per_user'] ?? 1);
-                          $limPer   = (int)($row['lot_limit_period'] ?? 0);
-                          $sta      = (int)($row['lot_status'] ?? 1);
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='lot_detail.php?currID=<?php echo $lid; ?>';">
                             <td class="text-center fw-bold"><?php echo $lid; ?></td>
@@ -173,7 +160,9 @@ $statusMap = array(
                                 <div class="text-muted" style="font-size: 0.78rem;"><?php echo htmlspecialchars($row['lot_subtitle']); ?></div>
                               <?php endif; ?>
                             </td>
-                            <td class="text-center"><?php echo $modeMap[$mode] ?? $modeMap; ?></td>
+                            <td class="text-center">
+                              <?php echo get_json_value($giftJS['lotmode'], (int)($res['lot_mode'] ?? 1), 3, true) ?? ''; ?>
+                            </td>
                             <td style="font-size: 0.78rem;">
                               <div>起：<?php echo !empty($row['lot_start_at']) ? substr($row['lot_start_at'], 0, 16) : '立即開始'; ?></div>
                               <div class="text-muted">訖：<?php echo !empty($row['lot_end_at']) ? substr($row['lot_end_at'], 0, 16) : '常駐活動'; ?></div>
@@ -185,14 +174,16 @@ $statusMap = array(
                                 <span class="badge bg-success-subtle text-success border border-success">免費參加</span>
                               <?php endif; ?>
                               <div class="text-muted mt-1" style="font-size: 0.72rem;">
-                                <?php echo ($limUser === 0) ? '不限次數' : ($periodMap[$limPer] . '限 ' . $limUser . ' 次'); ?>
+                                <?php echo ($limUser === 0) ? '不限次數' : (get_json_value($giftJS['period'], (int)($row['lot_limit_period'] ?? 0)) ?? ''. '限 ' . $limUser . ' 次'); ?>
                               </div>
                             </td>
                             <td class="text-center">
                               <span class="badge text-bg-light border text-dark"><?php echo (int)$row['item_cnt']; ?> 格位</span>
                               <span class="badge text-bg-primary"><?php echo number_format((int)$row['total_won']); ?> 次抽出</span>
                             </td>
-                            <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                            <td class="text-center">
+                              <?php echo get_json_value($giftJS['lotstatus'], (int)($row['lot_status'] ?? 1), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?>
+                            </td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>

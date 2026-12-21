@@ -143,7 +143,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
                     <!-- /Image Area -->
                   </div>
                   <h3 class="profile-username text-center mt-2"><?php echo !empty($res['ad_name']) ? $res['ad_name'] : "&nbsp;"; ?></h3>
-                  <p class="text-muted text-center"><?php echo !empty($res['ad_authlevel']) ? $adJS['authlevel'][$res['ad_authlevel']] : "&nbsp;"; ?></p>
+                  <p class="text-muted text-center"><?php echo $adJS['authlevel'][$res['ad_authlevel'] ?? '']['text']; ?></p>
 
                   <!-- [變更9] list-group-unbordered 改用 BS5 原生 list-group-flush，float-right 改為 float-end -->
                   <ul class="list-group list-group-flush mb-3">
@@ -242,13 +242,7 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
                             <label for="ad_authlevel" class="col-sm-3 col-form-label">管理等級</label>
                             <div class="col-sm-9">
                               <select class="form-select" id="ad_authlevel" name="ad_authlevel" required<?php echo TdisAble; ?>>
-                                <?php
-                                foreach ($adJS['authlevel'] as $key => $value) {
-                                  echo '<option value="' . $key . '"';
-                                  if ((!empty($res['ad_authlevel']) && $res['ad_authlevel'] == $key) || (empty($adID) && $key == 0)) echo " selected";
-                                  echo '>' . $value . '</option>';
-                                }
-                                ?>
+                                <?php echo init_select_options($adJS['authlevel'] ?? [], $res['ad_authlevel'] ?? 0); ?>
                               </select>
                               <div class="invalid-feedback">請選擇管理等級。</div>
                             </div>
@@ -321,14 +315,14 @@ $admJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/adminpage.json");
                               $apnum = count($authpage);
                               $i = 0;
                               while ($i < $apnum) {
-                                $authpage2 = isset($authpage[$i]['subgroup']) ? $authpage[$i]['subgroup'] : array();
+                                $authpage2 = $authpage[$i]['subgroup'] ?? array();
                                 $apnum2 = count($authpage2);
                               ?>
                                 <div class="card card-outline card-secondary mb-3">
                                   <div class="card-body">
                                     <div class="row border-bottom table-active pt-2 pb-1 mb-2" style="margin-top:-12px;">
                                       <div class="col-sm-7">
-                                        <h5 class="mb-0"><?php echo $authpage[$i]['title']; ?></h5>
+                                        <h5 class="mb-0"><i class="bi bi-check2-square"></i><?php echo $authpage[$i]['title']; ?></h5>
                                       </div>
                                       <div class="col-sm-5">
                                         <div class="row text-center">

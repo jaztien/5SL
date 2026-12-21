@@ -86,26 +86,8 @@ $sqlList = "
 ";
 $ordList = DB->query($sqlList, $params);
 if (!is_array($ordList)) $ordList = array();
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 
-$ordStatusMap = array(
-  1 => '<span class="badge text-bg-warning">1 - 待付款</span>',
-  2 => '<span class="badge text-bg-info">2 - 已付款處理中</span>',
-  3 => '<span class="badge text-bg-primary">3 - 已出貨配送中</span>',
-  4 => '<span class="badge text-bg-success">4 - 已完成</span>',
-  5 => '<span class="badge text-bg-danger">5 - 售後退換申請中</span>',
-  6 => '<span class="badge text-bg-secondary">6 - 已退費/取消</span>'
-);
-$invStatusMap = array(
-  0 => '<span class="badge bg-light text-secondary border">未開立</span>',
-  1 => '<span class="badge bg-success-subtle text-success border border-success">已開立</span>',
-  2 => '<span class="badge bg-danger-subtle text-danger border border-danger">已作廢/折讓</span>'
-);
-$refStatusMap = array(
-  1 => '<span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>退換待審核</span>',
-  2 => '<span class="badge text-bg-warning">審核通過退貨中</span>',
-  3 => '<span class="badge text-bg-success">已完成退款換貨</span>',
-  4 => '<span class="badge text-bg-secondary">已駁回申請</span>'
-);
 // 統計尚未完成之訂單筆數（1-待付款/2-已付款處理中/3-已出貨配送中/5-售後退換申請中）
 $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_status IN (1, 2, 3, 5)");
 
@@ -196,9 +178,6 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
                           $oid      = (int)$row['ord_id'];
                           $decName  = !empty($row['mb_name']) ? _fn_safe_dec_name($row['mb_name']) : '會員 #' . $row['mb_id'];
                           $decEmail = !empty($row['mb_email']) ? _fn_safe_dec_name($row['mb_email']) : '';
-                          $oSta     = (int)($row['ord_status'] ?? 1);
-                          $iSta     = (int)($row['inv_status'] ?? 0);
-                          $rSta     = (int)($row['ref_status'] ?? 0);
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='ord_detail.php?currID=<?php echo $oid; ?>';">
                             <td>
@@ -221,19 +200,19 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
                             <td>
                               <div class="fw-semibold">
                                 <?php echo !empty($row['inv_no']) ? htmlspecialchars($row['inv_no']) : '<span class="text-muted">尚未開立</span>'; ?>
-                                <?php echo $invStatusMap[$iSta] ?? ''; ?>
+                                <?php echo get_json_value($geJS['invstatus'],(int)($row['inv_status'] ?? 1),3,true) ?? '-'; ?>
                               </div>
                               <div class="text-muted" style="font-size: 0.74rem;"><?php echo htmlspecialchars($row['inv_pay_gateway'] ?? '-'); ?></div>
                             </td>
                             <td class="text-center">
-                              <div><?php echo $ordStatusMap[$oSta] ?? $ordStatusMap; ?></div>
+                              <div><?php echo get_json_value($geJS['ordstatus'],(int)($row['ord_status'] ?? 1),3,true) ?? '-'; ?></div>
                               <?php if (!empty($row['ord_shipping_no'])): ?>
                                 <div class="text-muted mt-1" style="font-size: 0.72rem;"><i class="bi bi-truck me-1"></i><?php echo htmlspecialchars($row['ord_shipping_no']); ?></div>
                               <?php endif; ?>
                             </td>
                             <td class="text-center">
                               <?php if (!empty($row['ref_id'])): ?>
-                                <?php echo $refStatusMap[$rSta] ?? ''; ?>
+                                <?php echo get_json_value($geJS['refstatus'],(int)($row['ref_status'] ?? 1),3,true) ?? ''; ?>
                                 <div class="text-muted mt-1" style="font-size: 0.7rem;"><?php echo htmlspecialchars($row['ref_no'] ?? ''); ?></div>
                               <?php else: ?>
                                 <span class="text-muted">-</span>

@@ -1,0 +1,208 @@
+{
+  "medcate": {
+    "_comment": "//活動/素材分類",
+    "": {
+      "text": "--活動/素材分類--",
+      "short": "-素材分類-"
+    },
+    "workshop": {
+      "text": "課程與工作坊",
+      "short": "課程",
+      "class": "",
+      "icon": "bi-folder-fill text-warning"
+    },
+    "salon": {
+      "text": "生命藝術沙龍",
+      "short": "活動",
+      "class": "",
+      "icon": "bi-folder-fill text-info"
+    },
+    "retreat": {
+      "text": "自然能量營",
+      "short": "營隊",
+      "class": "",
+      "icon": "bi-folder-fill text-success"
+    },
+    "audio": {
+      "text": "音頻紀實",
+      "short": "音頻",
+      "class": "",
+      "icon": "bi-folder-fill text-primary"
+    },
+    "resource": {
+      "text": "教材與限定素材",
+      "short": "教材",
+      "class": "",
+      "icon": "bi-folder-fill text-danger"
+    }
+  },
+  "medtype": {
+    "_comment": "//媒體類型",
+    "": {
+      "text": "--媒體類型--",
+      "short": "-媒體-"
+    },
+    "1": {
+      "text": "圖檔 (Photo: JPG/PNG/WEBP)",
+      "short": "圖檔 Photo",
+      "class": "",
+      "icon": "bi-image text-primary"
+    },
+    "2": {
+      "text": "YouTube 視訊 (Video Embed)",
+      "short": "YouTube 視訊",
+      "class": "",
+      "icon": "bi-youtube text-danger"
+    },
+    "3": {
+      "text": "聲音檔 (Audio: MP3/M4A)",
+      "short": "聲音檔 Audio",
+      "class": "",
+      "icon": "bi-music-note-beamed text-info"
+    },
+    "4": {
+      "text": "文件檔 (Document: PDF/ZIP)",
+      "short": "文件檔 Doc",
+      "class": "",
+      "icon": "bi-file-earmark-pdf text-warning"
+    }
+  },
+  "medsource": {
+    "_comment": "//檔案來源模式",
+    "": {
+      "text": "--檔案來源模式--",
+      "short": "-檔案來源-"
+    },
+    "1": {
+      "text": "本地伺服器上傳 (uploadFiles/md/)",
+      "short": "本地",
+      "class": "",
+      "icon": ""
+    },
+    "2": {
+      "text": "雲端外部連結 (YouTube/雲端硬碟)",
+      "short": "雲端",
+      "class": "",
+      "icon": ""
+    }
+  },
+  "meddown": {
+    "_comment": "//下載權限註記",
+    "": {
+      "text": "--下載權限註記--",
+      "short": "-下載權限-"
+    },
+    "0": {
+      "text": "禁止下載 (僅供前台預覽/內嵌)",
+      "short": "禁止",
+      "class": "",
+      "icon": ""
+    },
+    "1": {
+      "text": "公開免費下載 (不限身分)",
+      "short": "免費",
+      "class": "",
+      "icon": ""
+    },
+    "2": {
+      "text": "僅限登入會員安全下載",
+      "short": "會員",
+      "class": "",
+      "icon": ""
+    },
+    "3": {
+      "text": "僅限已購關聯課程/商品會員",
+      "short": "課程",
+      "class": "",
+      "icon": ""
+    }
+  },
+  "medfor": {
+    "_comment": "//關聯模組代碼",
+    "": {
+      "text": "--關聯模組代碼--",
+      "short": "-模組代碼-"
+    },
+    "general": {
+      "text": "全站一般花絮/素材",
+      "short": "花絮素材",
+      "class": "",
+      "icon": ""
+    },
+    "course": {
+      "text": "關聯特定課程 (fsl_courses)",
+      "short": "特定課程",
+      "class": "",
+      "icon": ""
+    },
+    "session": {
+      "text": "關聯開課梯次 (fsl_course_sessions)",
+      "short": "開課梯次",
+      "class": "",
+      "icon": ""
+    },
+    "article": {
+      "text": "關聯專欄文章",
+      "short": "專欄文章",
+      "class": "",
+      "icon": ""
+    }
+  },
+  "featured": {
+    "_comment": "//首頁精選花絮展示",
+    "": {
+      "text": "--首頁精選花絮展示--",
+      "short": "-精選花絮-"
+    },
+    "0": {
+      "text": "僅花絮總覽",
+      "short": "僅花絮",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "1": {
+      "text": "同步精選至首頁",
+      "short": "同步精選",
+      "class": "text-bg-warning",
+      "icon": ""
+    }
+  },
+  "ingallery": {
+    "_comment": "//SunEditor 圖庫開放",
+    "": {
+      "text": "--SunEditor 圖庫開放--",
+      "short": "-SunEditor-"
+    },
+    "0": {
+      "text": "隱藏不顯示於圖庫",
+      "short": "隱藏",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "1": {
+      "text": "開放編輯器挑選",
+      "short": "開放",
+      "class": "text-bg-success",
+      "icon": ""
+    }
+  },
+  "status": {
+    "_comment": "//上下架狀態",
+    "": {
+      "text": "--上下架狀態--",
+      "short": "-狀態-"
+    },
+    "0": {
+      "text": "下架隱藏",
+      "short": "下架",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "1": {
+      "text": "公開上架",
+      "short": "上架",
+      "class": "text-bg-success",
+      "icon": ""
+    }
+  }
+}

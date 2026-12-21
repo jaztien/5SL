@@ -63,23 +63,8 @@ if ($searchStatus !== '') {
 $totalNum  = (int)DB->single("SELECT COUNT(m.merch_id) FROM fsl_merchandise m" . $whereSql, $params);
 $merchList = DB->query("SELECT m.* FROM fsl_merchandise m {$whereSql} ORDER BY m.merch_id DESC LIMIT {$maxResult}", $params);
 if (!is_array($merchList)) $merchList = array();
+$mdJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/merch.json");
 
-$typeMap = array(
-  1 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">實體商品</span>',
-  2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">數位物件</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">沙龍票券</span>'
-);
-$giftMap = array(
-  0 => '<span class="badge text-bg-light border text-dark">一般販售</span>',
-  1 => '<span class="badge text-bg-danger">純贈品 (非賣品)</span>',
-  2 => '<span class="badge text-bg-success">販售＋贈品雙用</span>'
-);
-$ribbonMap = array(0 => '', 1 => '熱銷', 2 => '限量', 3 => '新品', 4 => '完課禮');
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">下架停用</span>',
-  1 => '<span class="badge text-bg-success">上架啟用</span>',
-  2 => '<span class="badge text-bg-warning">預購/待審</span>'
-);
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -163,12 +148,8 @@ $statusMap = array(
                           $mid     = (int)$row['merch_id'];
                           $img1    = "../uploadFiles/merch/mimg_" . $mid . "_1_.jpg";
                           $imgSrc  = file_exists($img1) ? ($img1 . "?t=" . filemtime($img1)) : "../imageFiles/nopic_user_200x200.jpg";
-                          $mType   = (int)($row['merch_type'] ?? 1);
-                          $isGift  = (int)($row['merch_is_gift'] ?? 0);
-                          $rib     = (int)($row['merch_ribbon'] ?? 0);
                           $stock   = (int)($row['merch_stock'] ?? 0);
                           $sold    = (int)($row['merch_sold'] ?? 0);
-                          $sta     = (int)($row['merch_status'] ?? 1);
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='merch_detail.php?currID=<?php echo $mid; ?>';">
                             <td class="text-center fw-bold"><?php echo $mid; ?></td>
@@ -180,9 +161,7 @@ $statusMap = array(
                                 <?php if (!empty($row['merch_sku'])): ?>
                                   <code class="me-1 text-primary">[<?php echo htmlspecialchars($row['merch_sku']); ?>]</code>
                                 <?php endif; ?>
-                                <?php if ($rib > 0 && isset($ribbonMap[$rib])): ?>
-                                  <span class="badge text-bg-danger me-1"><?php echo $ribbonMap[$rib]; ?></span>
-                                <?php endif; ?>
+                                <?php echo get_json_value($mdJS['ribbon'], (int)($row['merch_ribbon'] ?? 0), 3, true) ?? ''; ?>
                                 <?php echo htmlspecialchars($row['merch_title'] ?? ''); ?>
                               </div>
                               <?php if (!empty($row['merch_subtitle'])): ?>
@@ -190,8 +169,8 @@ $statusMap = array(
                               <?php endif; ?>
                             </td>
                             <td class="text-center">
-                              <div><?php echo $typeMap[$mType] ?? $typeMap; ?></div>
-                              <div class="mt-1"><?php echo $giftMap[$isGift] ?? $giftMap; ?></div>
+                              <div><?php echo get_json_value($mdJS['mdtype'], (int)($row['merch_type'] ?? 1), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?></div>
+                              <div class="mt-1"><?php echo get_json_value($mdJS['isgift'], (int)($row['merch_is_gift'] ?? 0), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?></div>
                             </td>
                             <td class="text-end">
                               <div class="fw-bold text-dark">NT$ <?php echo number_format((int)($row['merch_price_twd'] ?? 0)); ?></div>
@@ -212,7 +191,7 @@ $statusMap = array(
                               <?php endif; ?>
                               <div class="text-muted mt-1" style="font-size: 0.74rem;">累計售出：<?php echo number_format($sold); ?></div>
                             </td>
-                            <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                            <td class="text-center"><?php echo get_json_value($mdJS['status'], (int)($row['merch_status'] ?? 1), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>
@@ -241,28 +220,19 @@ $statusMap = array(
           <div class="mb-3">
             <label class="form-label small text-white-50">商品型態</label>
             <select class="form-select form-select-sm" name="searchType">
-              <option value="">-- 全部型態 --</option>
-              <option value="1" <?php echo ($searchType === '1') ? 'selected' : ''; ?>>1 - 實體商品 (書籍/工具盒)</option>
-              <option value="2" <?php echo ($searchType === '2') ? 'selected' : ''; ?>>2 - 數位物件 (音訊/圖像/文件)</option>
-              <option value="3" <?php echo ($searchType === '3') ? 'selected' : ''; ?>>3 - 實體沙龍票券</option>
+              <?php echo init_select_options($mdJS['mdtype'], $searchType ?? ''); ?>
             </select>
           </div>
           <div class="mb-3">
             <label class="form-label small text-white-50">贈品屬性</label>
             <select class="form-select form-select-sm" name="searchGift">
-              <option value="">-- 全部屬性 --</option>
-              <option value="0" <?php echo ($searchGift === '0') ? 'selected' : ''; ?>>0 - 一般販售商品</option>
-              <option value="1" <?php echo ($searchGift === '1') ? 'selected' : ''; ?>>1 - 純贈品 (不單獨販售)</option>
-              <option value="2" <?php echo ($searchGift === '2') ? 'selected' : ''; ?>>2 - 可販售亦可作為贈品</option>
+              <?php echo init_select_options($mdJS['isgift'], $searchGift ?? ''); ?>
             </select>
           </div>
           <div class="mb-4">
             <label class="form-label small text-white-50">上下架狀態</label>
             <select class="form-select form-select-sm" name="searchStatus">
-              <option value="">-- 全部狀態 --</option>
-              <option value="1" <?php echo ($searchStatus === '1') ? 'selected' : ''; ?>>1 - 上架啟用</option>
-              <option value="2" <?php echo ($searchStatus === '2') ? 'selected' : ''; ?>>2 - 預購或待審</option>
-              <option value="0" <?php echo ($searchStatus === '0') ? 'selected' : ''; ?>>0 - 下架停用</option>
+              <?php echo init_select_options($mdJS['status'], $searchStatus ?? ''); ?>
             </select>
           </div>
           <div class="d-grid gap-2">

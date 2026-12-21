@@ -60,7 +60,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
   <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray">
+<body class="bg-body-tertiary theme-dark">
   
   <div class="app-wrapper">
     <main class="app-main">
@@ -170,7 +170,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                               <select class="form-select" id="arti_mode" name="arti_mode">
                                 <?php
                                   if (function_exists('init_select_options')) {
-                                      echo init_select_options($artiJS['artimode'],[$res['arti_mode']??'']);
+                                      echo init_select_options($artiJS['artimode'],$res['arti_mode']??'');
                                   }
                                 ?>
                               </select>
@@ -185,7 +185,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                               <select class="form-select" name="arti_cate">
                                 <?php
                                   if (function_exists('init_select_options')) {
-                                      echo init_select_options($artiJS['articate'],[$res['arti_cate']??'']);
+                                      echo init_select_options($artiJS['articate'],$res['arti_cate']??'');
                                   }
                                 ?>
                               </select>
@@ -228,7 +228,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                               <select class="form-select" id="arti_guestbrowse" name="arti_guestbrowse">
                                 <?php
                                   if (function_exists('init_select_options')) {
-                                      echo init_select_options($artiJS['artibrowse'],[$res['arti_guestbrowse']??'']);
+                                      echo init_select_options($artiJS['artibrowse'],$res['arti_guestbrowse']??'');
                                   }
                                 ?>
                               </select>
@@ -243,7 +243,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                               <select class="form-select" name="arti_is_featured">
                                 <?php
                                   if (function_exists('init_select_options')) {
-                                      echo init_select_options($artiJS['artifeatured'],[$res['arti_is_featured']??'']);
+                                      echo init_select_options($artiJS['artifeatured'],$res['arti_is_featured']??'');
                                   }
                                 ?>
                               </select>
@@ -253,7 +253,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                               <select class="form-select" id="arti_status" name="arti_status">
                                 <?php
                                   if (function_exists('init_select_options')) {
-                                      echo init_select_options($artiJS['status'],[$res['arti_status']??'']);
+                                      echo init_select_options($artiJS['status'],$res['arti_status']??'');
                                   }
                                 ?>
                               </select>
@@ -562,13 +562,13 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });
-            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
-            if (window.parent.$('#currBaseFile').length) {
-                var path = window.location.pathname;
-                var fileName = path.split("/").pop().replace(/\.php$/i, '');
-                window.parent.$('#currBaseFile').html(fileName + '.php');
-            }
-            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+          var path = window.location.pathname;
+          var fileName = path.split("/").pop().replace(/\.php$/i, '');
+          window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

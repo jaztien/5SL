@@ -74,7 +74,7 @@ $PAGE_ITEM = "ITEM_LOGIN";
                 <!-- 使用 Bootstrap 5 原生驗證 (.needs-validation + novalidate) -->
                 <form id="loginForm" action="./loginaccess.php" method="post" class="needs-validation" novalidate>
                     <div class="input-group has-validation mb-3">
-                        <input id="loginUser" name="loginUser" type="text" class="form-control" placeholder="Username" minlength="6" required>
+                        <input id="loginUser" name="loginUser" type="text" class="form-control" placeholder="Username" minlength="4" required>
                         <div class="input-group-text">
                             <i class="bi bi-person"></i>
                         </div>

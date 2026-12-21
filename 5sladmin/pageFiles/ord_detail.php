@@ -65,16 +65,8 @@ foreach ($itemRows as $it) {
     break;
   }
 }
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 
-$ordStatusLabels = array(
-  1 => array('text' => '1 - 待付款', 'cls' => 'text-warning-emphasis fw-bold'),
-  2 => array('text' => '2 - 已付款處理中', 'cls' => 'text-info fw-bold'),
-  3 => array('text' => '3 - 已出貨配送中', 'cls' => 'text-primary fw-bold'),
-  4 => array('text' => '4 - 已完成', 'cls' => 'text-success fw-bold'),
-  5 => array('text' => '5 - 售後退換申請中', 'cls' => 'text-danger fw-bold'),
-  6 => array('text' => '6 - 已退費/取消', 'cls' => 'text-secondary fw-bold')
-);
-$currOrdSta = (int)($res['ord_status'] ?? 1);
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -108,7 +100,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
             <div class="col-sm-6">
               <h4 class="m-0">
                 訂單、發票與售後審核詳情
-                <span class="fs-7">【<?php echo $ordID; ?>】</span>
+                <span class="fs-7">【ID:<?php echo $ordID; ?>】</span>
               </h4>
               <h6 class="m-0 fw-light text-muted fs-7 mt-1 lh-xs mb-n2"><i class="bi bi-arrow-return-right"></i> 訂單品項明細、物流出貨單號、電子發票開立作廢與退換貨審核退款</h6>
             </div>
@@ -143,8 +135,8 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>訂單狀態</b>
-                      <span id="sideOrdStatus" class="<?php echo $ordStatusLabels[$currOrdSta]['cls'] ?? ''; ?>">
-                        <?php echo $ordStatusLabels[$currOrdSta]['text'] ?? '-'; ?>
+                      <span id="sideOrdStatus" class="badge-lg <?php echo $geJS['ordstatus'][(int)($res['ord_status'] ?? 1)]['class'] ?? ''; ?>">
+                        <?php echo $geJS['ordstatus'][(int)($res['ord_status'] ?? 1)]['text'] ?? '-'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -256,12 +248,7 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">訂單處理與物流狀態</label>
                             <select class="form-select" id="ord_status" name="ord_status">
-                              <option value="1" <?php echo ($currOrdSta === 1) ? 'selected' : ''; ?>>1 - 待付款</option>
-                              <option value="2" <?php echo ($currOrdSta === 2) ? 'selected' : ''; ?>>2 - 已付款處理中（準備中）</option>
-                              <option value="3" <?php echo ($currOrdSta === 3) ? 'selected' : ''; ?> <?php echo !$hasPhysicalMerch ? 'disabled' : ''; ?>>3 - 已出貨配送中<?php echo !$hasPhysicalMerch ? '（純課程免物流）' : ''; ?></option>
-                              <option value="4" <?php echo ($currOrdSta === 4) ? 'selected' : ''; ?>>4 - 已完成</option>
-                              <option value="5" <?php echo ($currOrdSta === 5) ? 'selected' : ''; ?>>5 - 售後退換申請中</option>
-                              <option value="6" <?php echo ($currOrdSta === 6) ? 'selected' : ''; ?>>6 - 已退費/取消</option>
+                              <?php echo init_select_options(!$hasPhysicalMerch ? $geJS['vordstatus'] : $geJS['ordstatus'], (int)($res['ord_status'] ?? 1),1,false,!$hasPhysicalMerch ? [3] : []); ?>
                             </select>
                           </div>
 
@@ -326,12 +313,8 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                           <div class="col-md-4">
                             <div class="p-3 border rounded-2 bg-white">
                               <span class="text-muted d-block">發票開立狀態</span>
-                              <strong class="fs-6">
-                                <?php
-                                if ($iSta === 1) echo '<span class="text-success">已正式開立</span>';
-                                elseif ($iSta === 2) echo '<span class="text-danger">已作廢/折讓</span>';
-                                else echo '<span class="text-warning-emphasis">待付款未開立</span>';
-                                ?>
+                              <strong class="fs-6 <?php echo get_json_value($geJS['invstatus'], $iSta,2) ?? ''; ?>">
+                                <?php echo get_json_value($geJS['invstatus'], $iSta) ?? ''; ?>
                               </strong>
                             </div>
                           </div>
@@ -376,23 +359,16 @@ $currOrdSta = (int)($res['ord_status'] ?? 1);
                           此訂單目前無任何售後退費或換貨申請紀錄。
                         </div>
                         <?php else:
-                        $refTypeMap = array(1 => '全額退費取消', 2 => '部分品項退費', 3 => '商品瑕疵換貨');
-                        $refStaMap  = array(
-                          1 => '<span class="badge text-bg-danger">1 - 待審核</span>',
-                          2 => '<span class="badge text-bg-warning">2 - 審核通過退貨中</span>',
-                          3 => '<span class="badge text-bg-success">3 - 已完成退款/換貨</span>',
-                          4 => '<span class="badge text-bg-secondary">4 - 已駁回申請</span>'
-                        );
                         foreach ($refundRows as $rf):
                           $rfId  = (int)$rf['ref_id'];
                           $rfSta = (int)$rf['ref_status'];
                         ?>
                           <div class="card border mb-3 shadow-sm">
                             <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
-                              <div>
+                              <div class="py-2">
                                 <span class="fw-bold text-danger me-2"><?php echo htmlspecialchars($rf['ref_no']); ?></span>
-                                <span class="badge bg-dark me-1"><?php echo $refTypeMap[(int)$rf['ref_type']] ?? '售後申請'; ?></span>
-                                <?php echo $refStaMap[$rfSta] ?? ''; ?>
+                                <span class="badge bg-dark me-1"><?php echo $geJS['reftype'][(int)$rf['ref_type']]['text'] ?? '售後申請'; ?></span>
+                                <?php echo get_json_value($geJS['refstatus'],(int)$rf['ref_status'],3) ?? ''; ?>
                               </div>
                               <span class="small text-muted">申請時間：<?php echo $rf['ref_created']; ?></span>
                             </div>

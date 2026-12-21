@@ -118,11 +118,8 @@ foreach ($lessonRows as $lr) {
   $lessonTitleMap[(int)$lr['less_id']] = '第 ' . (int)$lr['less_no'] . ' 堂' . (!empty($lr['less_title']) ? '：' . $lr['less_title'] : '');
 }
 
-$liveLabels = array(
-  0 => array('text' => '尚未開課', 'cls' => 'text-secondary'),
-  1 => array('text' => 'Zoom 課間進行中 (LIVE)', 'cls' => 'text-danger fw-bold'),
-  2 => array('text' => '已結課歸檔', 'cls' => 'text-success fw-bold')
-);
+$csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
+
 $currLive = (int)($res['sess_live_status'] ?? 0);
 ?>
 <!DOCTYPE html>
@@ -216,7 +213,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>課間狀態</b>
-                      <span id="sideLiveTxt" class="<?php echo $liveLabels[$currLive]['cls']; ?>"><?php echo $liveLabels[$currLive]['text']; ?></span>
+                      <span id="sideLiveTxt" class="badge-lg <?php echo get_json_value($csJS['sesslivestatus'], (int)($res['sess_live_status'] ?? 0), 1) ?? ''; ?>"><?php echo get_json_value($csJS['sesslivestatus'], (int)($res['sess_live_status'] ?? 0),false,true) ?? ''; ?></span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>Zoom 會議號</b>
@@ -320,7 +317,6 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                               $sessMeetId = trim((string)($res['sess_meetingid'] ?? ''));
                               foreach ($lessonRows as $lr):
                                 $lid      = (int)$lr['less_id'];
-                                $lStatus  = (int)($lr['less_status'] ?? 0);
                                 $lessZId  = trim((string)($lr['less_zoom_id'] ?? ''));
                                 $effZId   = ($lessZId !== '') ? $lessZId : $sessMeetId;
                                 $hasZoom  = ($effZId !== '');
@@ -363,10 +359,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                                   </td>
                                   <td class="text-center">
                                     <select class="form-select form-select-sm sel-lesson-status" data-lid="<?php echo $lid; ?>">
-                                      <option value="0" <?php echo ($lStatus === 0) ? 'selected' : ''; ?>>0 - 待上課</option>
-                                      <option value="1" <?php echo ($lStatus === 1) ? 'selected' : ''; ?>>1 - 上課中</option>
-                                      <option value="2" <?php echo ($lStatus === 2) ? 'selected' : ''; ?>>2 - 已完課</option>
-                                      <option value="3" <?php echo ($lStatus === 3) ? 'selected' : ''; ?>>3 - 已延期</option>
+                                      <?php echo init_select_options($csJS['lessstatus'], (int)($lr['less_status'] ?? 0)); ?>
                                     </select>
                                   </td>
                                   <td class="text-center text-nowrap">
@@ -418,19 +411,11 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                             </thead>
                             <tbody>
                               <?php
-                              $attendBadges = array(
-                                0 => '<span class="badge text-bg-secondary">未簽到</span>',
-                                1 => '<span class="badge text-bg-primary">已簽到上課中</span>',
-                                2 => '<span class="badge text-bg-success">已完成簽退</span>',
-                                3 => '<span class="badge text-bg-warning">請假</span>',
-                                4 => '<span class="badge text-bg-danger">缺席</span>'
-                              );
                               foreach ($enrollRows as $er):
                                 $eid     = (int)$er['enr_id'];
                                 $decName = !empty($er['mb_name']) ? _fn_safe_dec_name($er['mb_name']) : '未填寫';
                                 $decMail = !empty($er['mb_email']) ? _fn_safe_dec_name($er['mb_email']) : '';
                                 $decTel  = !empty($er['mb_cellphone']) ? _fn_safe_dec_name($er['mb_cellphone']) : '-';
-                                $attSta  = (int)($er['enr_attend_status'] ?? 0);
                                 $sentCnt = (int)($er['enr_link_sent_cnt'] ?? 0);
                               ?>
                                 <tr id="enrRow_<?php echo $eid; ?>">
@@ -451,7 +436,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                                     <?php endif; ?>
                                   </td>
                                   <td class="text-center">
-                                    <div class="mb-1" id="attBadge_<?php echo $eid; ?>"><?php echo $attendBadges[$attSta] ?? $attendBadges[0]; ?></div>
+                                    <div class="mb-1" id="attBadge_<?php echo $eid; ?>"><?php echo get_json_value($csJS['enrattend'], (int)($er['enr_attend_status'] ?? 0), 3, true) ?? ''; ?></div>
                                     <div class="btn-group btn-group-sm" role="group">
                                       <button type="button" class="btn btn-outline-primary btn-xs py-0 px-2 btn-attend-act" data-eid="<?php echo $eid; ?>" data-act="checkin" title="課間簽到">簽到</button>
                                       <button type="button" class="btn btn-outline-success btn-xs py-0 px-2 btn-attend-act" data-eid="<?php echo $eid; ?>" data-act="checkout" title="課後簽退">簽退</button>
@@ -504,10 +489,8 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                               </div>
                               <div class="col-md-2">
                                 <label class="form-label small fw-bold mb-1">資源類型</label>
-                                <select class="form-select form-select-sm" id="new_med_type">
-                                  <option value="2">2 - 雲端錄影回放</option>
-                                  <option value="4">4 - 講義/學習單 (PDF)</option>
-                                  <option value="3">3 - 課堂音頻錄音</option>
+                                <select class="form-select form-select-sm" id="new_med_type">medtype
+                                  <?php echo init_select_options($csJS['medtype']); ?>
                                 </select>
                               </div>
                               <div class="col-md-4">
@@ -548,12 +531,6 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                             </thead>
                             <tbody id="tbody_sess_media">
                               <?php
-                              $medTypeBadge = array(
-                                2 => '<span class="badge text-bg-danger"><i class="bi bi-play-btn me-1"></i>錄影回放</span>',
-                                3 => '<span class="badge text-bg-warning"><i class="bi bi-mic me-1"></i>課堂音頻</span>',
-                                4 => '<span class="badge text-bg-primary"><i class="bi bi-file-earmark-pdf me-1"></i>課程講義</span>',
-                                1 => '<span class="badge text-bg-secondary">圖檔</span>'
-                              );
                               if (empty($mediaRows)):
                               ?>
                                 <tr id="emptyMediaRow">
@@ -572,7 +549,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                                       <input type="number" class="form-control form-control-sm text-center inp-media-sort" data-mid="<?php echo $mid; ?>" value="<?php echo (int)$mr['med_sort']; ?>">
                                     </td>
                                     <td><?php echo $scopeLabel; ?></td>
-                                    <td><?php echo $medTypeBadge[(int)$mr['med_type']] ?? '<span class="badge text-bg-secondary">檔案</span>'; ?></td>
+                                    <td><?php echo get_json_value($csJS['medtype'], (int)($mr['med_type'] ?? 1), 3, true) ?? ''; ?></td>
                                     <td>
                                       <div class="fw-bold text-dark"><?php echo htmlspecialchars($mr['med_title']); ?></div>
                                       <?php if (!empty($mr['med_brief'])): ?>

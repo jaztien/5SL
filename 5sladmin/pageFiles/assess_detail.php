@@ -359,7 +359,7 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
                             <select class="form-select" id="assess_status" name="assess_status">
                                 <?php
                                   if (function_exists('init_select_options')) {
-                                      echo init_select_options($asseJS['status'],[$res['assess_status']??'']);
+                                      echo init_select_options($asseJS['status'],$res['assess_status']??'');
                                   }
                                 ?>
                             </select>
@@ -373,7 +373,7 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
                             <select class="form-select" id="assess_category" name="assess_category">
                                 <?php
                                   if (function_exists('init_select_options')) {
-                                      echo init_select_options($asseJS['assecate'],[$res['assess_category']??'']);
+                                      echo init_select_options($asseJS['assecate'],$res['assess_category']??'');
                                   }
                                 ?>
                             </select>

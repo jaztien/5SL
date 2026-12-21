@@ -65,13 +65,7 @@ if ($lotID > 0) {
   if (!is_array($winLogRows)) $winLogRows = array();
 }
 
-$modeLabels = array(
-  1 => '1 - 優惠卡片 (調取單一禮品)',
-  2 => '2 - 幸運輪盤 (多禮品權重擇一)',
-  3 => '3 - 刮刮樂',
-  4 => '4 - 驚喜寶箱'
-);
-$periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每週重置', 3 => '每月重置');
+$giftJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/gift.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -147,7 +141,7 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>抽獎模式</b>
-                      <span><?php echo $modeLabels[(int)($res['lot_mode'] ?? 2)] ?? '幸運輪盤'; ?></span>
+                      <span><?php echo get_json_value($giftJS['lotmode'], (int)($res['lot_mode'] ?? '')) ?? '幸運輪盤'; ?></span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>單次消耗點數</b>
@@ -218,18 +212,22 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">活動狀態</label>
                             <select class="form-select" id="lot_status" name="lot_status">
-                              <option value="1" <?php echo ((int)($res['lot_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 進行中</option>
-                              <option value="0" <?php echo ((int)($res['lot_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 已關閉</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['lotstatus'], $res['lot_status'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
 
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">互動抽獎模式 (lot_mode)</label>
                             <select class="form-select" id="lot_mode" name="lot_mode">
-                              <option value="2" <?php echo ((int)($res['lot_mode'] ?? 2) === 2) ? 'selected' : ''; ?>>2 - 幸運輪盤 (多禮品權重擇一)</option>
-                              <option value="1" <?php echo ((int)($res['lot_mode'] ?? 2) === 1) ? 'selected' : ''; ?>>1 - 優惠卡片 (調取單一禮品)</option>
-                              <option value="3" <?php echo ((int)($res['lot_mode'] ?? 2) === 3) ? 'selected' : ''; ?>>3 - 刮刮樂</option>
-                              <option value="4" <?php echo ((int)($res['lot_mode'] ?? 2) === 4) ? 'selected' : ''; ?>>4 - 驚喜寶箱</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['lotmode'], $res['lot_mode'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-8">
@@ -267,19 +265,21 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">次數限制重置週期</label>
                             <select class="form-select" name="lot_limit_period">
-                              <option value="0" <?php echo ((int)($res['lot_limit_period'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 活動期間總計</option>
-                              <option value="1" <?php echo ((int)($res['lot_limit_period'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 每日重置</option>
-                              <option value="2" <?php echo ((int)($res['lot_limit_period'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 每週重置</option>
-                              <option value="3" <?php echo ((int)($res['lot_limit_period'] ?? 0) === 3) ? 'selected' : ''; ?>>3 - 每月重置</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['period'], $res['lot_limit_period'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">參與最低會員等級</label>
                             <select class="form-select" name="lot_min_lvl">
-                              <option value="0" <?php echo ((int)($res['lot_min_lvl'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 所有註冊會員</option>
-                              <option value="1" <?php echo ((int)($res['lot_min_lvl'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 一般會員以上</option>
-                              <option value="2" <?php echo ((int)($res['lot_min_lvl'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 向光學員以上</option>
-                              <option value="3" <?php echo ((int)($res['lot_min_lvl'] ?? 0) === 3) ? 'selected' : ''; ?>>3 - 僅限 VIP 會員</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['minlvl'], $res['lot_min_lvl'] ?? '');
+                                }
+                              ?>
                             </select>
                           </div>
                         </div>
@@ -407,34 +407,31 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                           <div class="col-md-1">
                             <label class="form-label small fw-bold">邏輯</label>
                             <select class="form-select form-select-sm" id="lRuleLogical">
-                              <option value="AND">AND</option>
-                              <option value="OR">OR</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['logical']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-2">
                             <label class="form-label small fw-bold">條件判斷類型</label>
                             <select class="form-select form-select-sm" id="lRuleType">
-                              <option value="custom_sql_check">預設事件/SQL</option>
-                              <option value="mb_id">指定會員ID</option>
-                              <option value="mb_level">會員等級門檻</option>
-                              <option value="total_spent">累計消費金額</option>
-                              <option value="birthday_month">當月壽星限定</option>
-                              <option value="gender">會員性別 (F/M)</option>
-                              <option value="city">居住城市代碼</option>
-                              <option value="time_range">參加時間區間</option>
-                              <option value="id_last_digit">身分證尾數</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['ruletype']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-2">
                             <label class="form-label small fw-bold">比對運算子</label>
                             <select class="form-select form-select-sm" id="lRuleOp">
-                              <option value="=">= (等於)</option>
-                              <option value="IN">IN (包含清單)</option>
-                              <option value="NOT_IN">NOT_IN (排除)</option>
-                              <option value="BETWEEN">BETWEEN (區間)</option>
-                              <option value=">=">&gt;= (大於等於)</option>
-                              <option value="<=">&lt;= (小於等於)</option>
-                              <option value="!=">!= (不等於)</option>
+                              <?php
+                                if (function_exists('init_select_options')) {
+                                    echo init_select_options($giftJS['ruleop']);
+                                }
+                              ?>
                             </select>
                           </div>
                           <div class="col-md-3">
@@ -523,19 +520,9 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                             </thead>
                             <tbody>
                               <?php
-                              $gStaMap = array(
-                                0 => '<span class="badge text-bg-warning">0 - 待領取(實體物流中)</span>',
-                                1 => '<span class="badge text-bg-success">1 - 已領取入帳</span>',
-                                2 => '<span class="badge text-bg-primary">2 - 實體寄送中</span>',
-                                3 => '<span class="badge text-bg-secondary">3 - 已使用完畢</span>',
-                                4 => '<span class="badge text-bg-info text-dark">4 - 等待開獎</span>',
-                                8 => '<span class="badge text-bg-dark">8 - 會員放棄領取</span>',
-                                9 => '<span class="badge text-bg-secondary">9 - 已逾期失效</span>'
-                              );
                               foreach ($winLogRows as $wl):
                                 $decWName = !empty($wl['mb_name']) ? _fn_safe_dec_name($wl['mb_name']) : '會員 #' . $wl['mb_id'];
                                 $decWMail = !empty($wl['mb_email']) ? _fn_safe_dec_name($wl['mb_email']) : '';
-                                $wSta     = (int)($wl['grec_status'] ?? 0);
                               ?>
                                 <tr>
                                   <td class="fw-bold">#<?php echo (int)$wl['grec_id']; ?></td>
@@ -544,7 +531,9 @@ $periodLabels = array(0 => '活動期間總計', 1 => '每日重置', 2 => '每�
                                     <div class="text-muted" style="font-size: 0.72rem;"><?php echo htmlspecialchars($decWMail); ?></div>
                                   </td>
                                   <td class="fw-bold text-danger"><?php echo !empty($wl['gift_id']) ? htmlspecialchars($wl['gift_title'] ?? '禮品 #' . $wl['gift_id']) : '<span class="text-muted">尚未開獎揭曉</span>'; ?></td>
-                                  <td class="text-center"><?php echo $gStaMap[$wSta] ?? ''; ?></td>
+                                  <td class="text-center">
+                                    <?php echo get_json_value($giftJS['grecstatus'], (int)($wl['grec_status'] ?? ''),3,true) ?? ''; ?>
+                                  </td>
                                   <td class="text-muted"><?php echo $wl['grec_created']; ?></td>
                                 </tr>
                               <?php endforeach; ?>

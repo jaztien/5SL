@@ -93,8 +93,6 @@ $defaultFile = in_array('member.json', $jsonFiles, true) ? 'member.json' : ($jso
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-
-
     <div class="container-fluid py-2">
         <!-- 頂部工具列 -->
         <div class="card border-0 shadow-sm mb-3">

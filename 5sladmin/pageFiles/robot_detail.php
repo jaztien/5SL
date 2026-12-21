@@ -29,6 +29,8 @@ if (empty($repliesArr)) {
     array('tone' => '親切專業型', 'weight' => 50, 'content' => '')
   );
 }
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/5sl_general.json");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -98,11 +100,7 @@ if (empty($repliesArr)) {
                     <div class="mb-3">
                       <label for="rob_category" class="form-label small fw-bold">適用訊息分類</label>
                       <select class="form-select" id="rob_category" name="rob_category">
-                        <option value="0" <?php echo ((int)($res['rob_category'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 全分類通用</option>
-                        <option value="1" <?php echo ((int)($res['rob_category'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 一般諮詢客服</option>
-                        <option value="2" <?php echo ((int)($res['rob_category'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 課程與報名相關</option>
-                        <option value="3" <?php echo ((int)($res['rob_category'] ?? 0) === 3) ? 'selected' : ''; ?>>3 - 訂單與帳務問題</option>
-                        <option value="4" <?php echo ((int)($res['rob_category'] ?? 0) === 4) ? 'selected' : ''; ?>>4 - Zoom 與影音技術</option>
+                        <?php echo init_select_options($geJS['robcate'], $res['rob_category'] ?? ''); ?>
                       </select>
                     </div>
 
@@ -117,9 +115,7 @@ if (empty($repliesArr)) {
                       <div class="col-7">
                         <label for="rob_match_mode" class="form-label small fw-bold">比對邏輯模式</label>
                         <select class="form-select form-select-sm" id="rob_match_mode" name="rob_match_mode">
-                          <option value="1" <?php echo ((int)($res['rob_match_mode'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 包含任一關鍵字 (OR)</option>
-                          <option value="2" <?php echo ((int)($res['rob_match_mode'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 同時包含全部關鍵字 (AND)</option>
-                          <option value="3" <?php echo ((int)($res['rob_match_mode'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 關鍵字 + 相似度比對</option>
+                          <?php echo init_select_options($geJS['robmatch'], $res['rob_match_mode'] ?? ''); ?>
                         </select>
                       </div>
                       <div class="col-5">
@@ -132,16 +128,14 @@ if (empty($repliesArr)) {
                     <div class="mb-3">
                       <label for="rob_need_human" class="form-label small fw-bold">自動回覆後處理狀態</label>
                       <select class="form-select form-select-sm" id="rob_need_human" name="rob_need_human">
-                        <option value="0" <?php echo ((int)($res['rob_need_human'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 標記「機器人已自動回覆」即可</option>
-                        <option value="1" <?php echo ((int)($res['rob_need_human'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 仍維持「待後台人工覆核」提醒</option>
+                        <?php echo init_select_options($geJS['robneed'], $res['rob_need_human'] ?? ''); ?>
                       </select>
                     </div>
 
                     <div class="mb-0">
                       <label for="rob_status" class="form-label small fw-bold">規則啟用狀態</label>
                       <select class="form-select form-select-sm" id="rob_status" name="rob_status">
-                        <option value="1" <?php echo ((int)($res['rob_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 啟用自動應答</option>
-                        <option value="0" <?php echo ((int)($res['rob_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 暫停停用</option>
+                        <?php echo init_select_options($geJS['robstatus'], $res['rob_status'] ?? ''); ?>
                       </select>
                     </div>
 

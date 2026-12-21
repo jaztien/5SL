@@ -64,30 +64,6 @@ $totalNum = (int)DB->single("SELECT COUNT(a.arti_id) FROM fsl_articles a" . $whe
 $artList  = DB->query("SELECT a.* FROM fsl_articles a {$whereSql} ORDER BY a.arti_is_featured DESC, a.arti_id DESC LIMIT {$maxResult}", $params);
 if (!is_array($artList)) $artList = array();
 
-$modeMap = array(
-  1 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle"><i class="bi bi-journal-richtext me-1"></i>知識專欄文章</span>',
-  2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="bi bi-bell me-1"></i>系統通知模板</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-envelope-paper me-1"></i>Email/EDM 模板</span>',
-  4 => '<span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle"><i class="bi bi-file-earmark-ruled me-1"></i>法律條款/靜態頁</span>'
-);
-$cateMap = array(
-  'mindset' => '心靈與生命整理',
-  'healing' => '自然療癒與實作',
-  'notice'  => '官方公告與快訊',
-  'tpl'     => '系統動態變數模板',
-  'legal'   => '服務條款與隱私權'
-);
-$browseMap = array(
-  1 => '<span class="badge bg-light text-dark border">公開免費</span>',
-  2 => '<span class="badge text-bg-primary">限登入會員</span>',
-  3 => '<span class="badge text-bg-warning">點數解鎖</span>'
-);
-$statusMap = array(
-  0 => '<span class="badge text-bg-secondary">0 - 下架停用</span>',
-  1 => '<span class="badge text-bg-success">1 - 上架啟用</span>',
-  2 => '<span class="badge text-bg-warning">2 - 草稿待審</span>'
-);
-
 $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
 
 ?>
@@ -171,13 +147,11 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                       <tbody>
                         <?php foreach ($artList as $row):
                           $aid     = (int)$row['arti_id'];
-                          $mode    = (int)($row['arti_mode'] ?? 1);
                           $browse  = (int)($row['arti_guestbrowse'] ?? 1);
-                          $sta     = (int)($row['arti_status'] ?? 1);
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='art_detail.php?currID=<?php echo $aid; ?>';">
                             <td class="text-center fw-bold"><?php echo $aid; ?></td>
-                            <td class="text-center"><?php echo get_json_value($artiJS['artimode'], $mode, 3, true); ?></td>
+                            <td class="text-center"><?php echo get_json_value($artiJS['artimode'], (int)($row['arti_mode'] ?? 1), 3, true); ?></td>
                             <td>
                               <div class="fw-bold text-dark">
                                 <?php if ((int)($row['arti_is_featured'] ?? 0) === 1): ?>
@@ -193,13 +167,13 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                               <?php endif; ?>
                             </td>
                             <td style="font-size: 0.76rem;">
-                              <div class="fw-semibold text-dark"><?php echo $cateMap[$row['arti_cate']] ?? htmlspecialchars($row['arti_cate'] ?? '-'); ?></div>
+                              <div class="fw-semibold text-dark"><?php echo get_json_value($artiJS['articate'], (string)($row['arti_cate']) ?? '') ?? '-'; ?></div>
                               <?php if (!empty($row['arti_tpl_vars'])): ?>
                                 <div class="text-danger mt-1">變數：<code><?php echo htmlspecialchars($row['arti_tpl_vars']); ?></code></div>
                               <?php endif; ?>
                             </td>
                             <td class="text-center">
-                              <?php echo $browseMap[$browse] ?? $browseMap; ?>
+                              <?php echo get_json_value($artiJS['artibrowse'], $browse, 3) ?? ''; ?>
                               <?php if ($browse === 3 && (int)$row['arti_cost_pts'] > 0): ?>
                                 <div class="text-warning-emphasis fw-bold mt-1" style="font-size: 0.72rem;"><?php echo (int)$row['arti_cost_pts']; ?> PTS</div>
                               <?php endif; ?>
@@ -208,7 +182,7 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
                               <div><?php echo !empty($row['arti_dateopen']) ? $row['arti_dateopen'] : '立即上架'; ?></div>
                               <div class="text-muted">瀏覽：<?php echo number_format((int)($row['arti_visits'] ?? 0)); ?></div>
                             </td>
-                            <td class="text-center"><?php echo $statusMap[$sta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                            <td class="text-center"><?php echo get_json_value($artiJS['status'], (int)($row['arti_status'] ?? 1), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>
@@ -221,7 +195,6 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
         </div>
       </div>
     </main>
-
     <!-- 右側進階搜尋 Offcanvas -->
     <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="offcanvasSearch" aria-labelledby="offcanvasSearchLabel">
       <div class="offcanvas-header border-bottom border-secondary">
@@ -238,19 +211,14 @@ $artiJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/articles.json");
             <label class="form-label small text-white-50">內容定位模式</label>
             <select class="form-select form-select-sm" name="searchMode">
               <option value="">-- 全部模式 --</option>
-              <option value="1" <?php echo ($searchMode === '1') ? 'selected' : ''; ?>>1 - 知識專欄文章</option>
-              <option value="2" <?php echo ($searchMode === '2') ? 'selected' : ''; ?>>2 - 系統通知與推播模板</option>
-              <option value="3" <?php echo ($searchMode === '3') ? 'selected' : ''; ?>>3 - Email/EDM 郵件模板</option>
-              <option value="4" <?php echo ($searchMode === '4') ? 'selected' : ''; ?>>4 - 法律條款/靜態頁面</option>
+              <?php echo init_select_options($artiJS['artimode'], $searchMode,false); ?>
             </select>
           </div>
           <div class="mb-4">
             <label class="form-label small text-white-50">上下架狀態</label>
             <select class="form-select form-select-sm" name="searchStatus">
               <option value="">-- 全部狀態 --</option>
-              <option value="1" <?php echo ($searchStatus === '1') ? 'selected' : ''; ?>>1 - 上架啟用</option>
-              <option value="2" <?php echo ($searchStatus === '2') ? 'selected' : ''; ?>>2 - 草稿待審</option>
-              <option value="0" <?php echo ($searchStatus === '0') ? 'selected' : ''; ?>>0 - 下架停用</option>
+              <?php echo init_select_options($artiJS['status'], $searchStatus,false); ?>
             </select>
           </div>
           <div class="d-grid gap-2">

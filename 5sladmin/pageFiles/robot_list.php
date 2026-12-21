@@ -53,25 +53,10 @@ $sqlList  = "
 ";
 $robList = DB->query($sqlList, $params);
 if (!is_array($robList)) $robList = array();
-
-$catMap = array(
-  0 => '<span class="badge bg-dark-subtle text-dark-emphasis border">0 - 全分類通用</span>',
-  1 => '<span class="badge bg-secondary-subtle text-secondary-emphasis border">1 - 一般諮詢</span>',
-  2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">2 - 課程報名</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">3 - 訂單帳務</span>',
-  4 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">4 - Zoom與影音</span>'
-);
-
-$matchMap = array(
-  1 => '<span class="badge text-bg-light border text-dark">任一關鍵字 (OR)</span>',
-  2 => '<span class="badge text-bg-light border text-primary">全部關鍵字 (AND)</span>',
-  3 => '<span class="badge text-bg-light border text-info-emphasis">關鍵字 + 相似度</span>'
-);
-
 // 讀取全站自動應答總開關狀態（預設 1-啟用中）
 $sysRobotCfg     = DB->getConfigVal('mess_robot');
 $isRobotGlobalOn = (!is_array($sysRobotCfg) || !isset($sysRobotCfg['config_value']) || (string)$sysRobotCfg['config_value'] !== '0');
-
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/5sl_general.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -137,11 +122,7 @@ $isRobotGlobalOn = (!is_array($sysRobotCfg) || !isset($sysRobotCfg['config_value
               <div class="row g-2 align-items-center">
                 <div class="col-md-3">
                   <select class="form-select form-select-sm" id="simCategory">
-                    <option value="0">不限分類 (全分類比對)</option>
-                    <option value="1">1 - 一般諮詢客服</option>
-                    <option value="2">2 - 課程與報名相關</option>
-                    <option value="3">3 - 訂單與帳務問題</option>
-                    <option value="4">4 - Zoom 與影音技術</option>
+                    <?php echo init_select_options($geJS['robcate']); ?>
                   </select>
                 </div>
                 <div class="col-md-7">
@@ -206,11 +187,11 @@ $isRobotGlobalOn = (!is_array($sysRobotCfg) || !isset($sysRobotCfg['config_value
                           <tr style="cursor: pointer;" onclick="window.location.href='robot_detail.php?currID=<?php echo $rid; ?>';">
                             <td class="text-center fw-bold text-primary"><?php echo (int)$row['rob_priority']; ?></td>
                             <td>
-                              <div class="mb-1"><?php echo $catMap[(int)$row['rob_category']] ?? $catMap[0]; ?></div>
+                              <div class="mb-1"><?php echo get_json_value($geJS['robcate'], (int)($row['rob_category'] ?? 0), 3, true) ?? ''; ?></div>
                               <div class="fw-bold text-dark"><?php echo htmlspecialchars($row['rob_topic']); ?></div>
                             </td>
                             <td>
-                              <div class="mb-1"><?php echo $matchMap[(int)$row['rob_match_mode']] ?? $matchMap[1]; ?></div>
+                              <div class="mb-1"><?php echo get_json_value($geJS['robmatch'], (int)($row['rob_keywords'] ?? 1), 3, true) ?? ''; ?></div>
                               <div class="text-muted" style="font-size: 0.76rem;"><?php echo htmlspecialchars($row['rob_keywords']); ?></div>
                             </td>
                             <td class="text-center">
@@ -256,12 +237,7 @@ $isRobotGlobalOn = (!is_array($sysRobotCfg) || !isset($sysRobotCfg['config_value
           <div class="mb-4">
             <label class="form-label small text-white-50">適用分類</label>
             <select class="form-select form-select-sm" name="searchCat">
-              <option value="">-- 全部分類 --</option>
-              <option value="0" <?php echo ($searchCat === '0') ? 'selected' : ''; ?>>0 - 全分類通用</option>
-              <option value="1" <?php echo ($searchCat === '1') ? 'selected' : ''; ?>>1 - 一般諮詢客服</option>
-              <option value="2" <?php echo ($searchCat === '2') ? 'selected' : ''; ?>>2 - 課程與報名相關</option>
-              <option value="3" <?php echo ($searchCat === '3') ? 'selected' : ''; ?>>3 - 訂單與帳務問題</option>
-              <option value="4" <?php echo ($searchCat === '4') ? 'selected' : ''; ?>>4 - Zoom 與影音技術</option>
+              <?php echo init_select_options($geJS['robcate']); ?>
             </select>
           </div>
           <div class="d-grid gap-2">

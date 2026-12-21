@@ -60,11 +60,7 @@ for ($idx = 1; $idx <= 6; $idx++) {
   );
 }
 
-$typeLabels = array(1 => '實體商品 (書籍/工具盒)', 2 => '數位物件 (音訊/圖像/文件)', 3 => '實體沙龍票券');
-$giftLabels = array(0 => '一般販售商品', 1 => '純贈品 (不單獨販售)', 2 => '販售＋贈品雙用');
-$statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或待審');
-
-
+$mdJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/merch.json");
 
 ?>
 <!DOCTYPE html>
@@ -234,8 +230,8 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                   <ul class="list-group list-group-flush small">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>上下架狀態</b>
-                      <span id="sideMerchStatus" class="<?php echo ((int)($res['merch_status'] ?? 1) === 1) ? 'text-success fw-bold' : 'text-danger'; ?>">
-                        <?php echo $statusLabels[(int)($res['merch_status'] ?? 1)] ?? '上架啟用'; ?>
+                      <span id="sideMerchStatus" class="badge-lg <?php echo get_json_value($mdJS['status'], (int)($res['merch_status'] ?? 1),1) ?? ''; ?>">
+                        <?php echo get_json_value($mdJS['status'], (int)($res['merch_status'] ?? 1)) ?? '上架啟用'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -338,35 +334,25 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">商品型態</label>
                             <select class="form-select" id="merch_type" name="merch_type">
-                              <option value="1" <?php echo ((int)($res['merch_type'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 實體商品 (書籍/工具盒)</option>
-                              <option value="2" <?php echo ((int)($res['merch_type'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 數位物件 (音訊/圖像/文件)</option>
-                              <option value="3" <?php echo ((int)($res['merch_type'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 實體沙龍票券</option>
+                              <?php echo init_select_options($mdJS['mdtype'], $res['merch_type'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">贈品屬性</label>
                             <select class="form-select" id="merch_is_gift" name="merch_is_gift">
-                              <option value="0" <?php echo ((int)($res['merch_is_gift'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 一般販售商品</option>
-                              <option value="1" <?php echo ((int)($res['merch_is_gift'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 純贈品 (不單獨販售)</option>
-                              <option value="2" <?php echo ((int)($res['merch_is_gift'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 可販售亦可作為贈品</option>
+                              <?php echo init_select_options($mdJS['isgift'], $res['merch_is_gift'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">邊角絲帶標註</label>
                             <select class="form-select" name="merch_ribbon">
-                              <option value="0" <?php echo ((int)($res['merch_ribbon'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 無標註</option>
-                              <option value="1" <?php echo ((int)($res['merch_ribbon'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 熱銷</option>
-                              <option value="2" <?php echo ((int)($res['merch_ribbon'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 限量</option>
-                              <option value="3" <?php echo ((int)($res['merch_ribbon'] ?? 0) === 3) ? 'selected' : ''; ?>>3 - 新品</option>
-                              <option value="4" <?php echo ((int)($res['merch_ribbon'] ?? 0) === 4) ? 'selected' : ''; ?>>4 - 完課禮</option>
+                              <?php echo init_select_options($mdJS['ribbon'], $res['merch_ribbon'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">上下架狀態</label>
                             <select class="form-select" id="merch_status" name="merch_status">
-                              <option value="1" <?php echo ((int)($res['merch_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 上架啟用</option>
-                              <option value="2" <?php echo ((int)($res['merch_status'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 預購或待審</option>
-                              <option value="0" <?php echo ((int)($res['merch_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 下架停用</option>
+                              <?php echo init_select_options($mdJS['status'], $res['merch_status'] ?? ''); ?>
                             </select>
                           </div>
 
@@ -512,18 +498,9 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                             </thead>
                             <tbody>
                               <?php
-                              $ordStaBadges = array(
-                                1 => '<span class="badge text-bg-warning">待付款</span>',
-                                2 => '<span class="badge text-bg-info">已付款待出貨</span>',
-                                3 => '<span class="badge text-bg-primary">已出貨配送中</span>',
-                                4 => '<span class="badge text-bg-success">已完成</span>',
-                                5 => '<span class="badge text-bg-danger">退費申請中</span>',
-                                6 => '<span class="badge text-bg-secondary">已退費/取消</span>'
-                              );
                               foreach ($salesRows as $sr):
                                 $decBuyer = !empty($sr['mb_name']) ? _fn_safe_dec_name($sr['mb_name']) : '會員 #' . $sr['mb_id'];
                                 $decEmail = !empty($sr['mb_email']) ? _fn_safe_dec_name($sr['mb_email']) : '';
-                                $oSta     = (int)$sr['ord_status'];
                               ?>
                                 <tr>
                                   <td class="fw-bold text-primary"><?php echo htmlspecialchars($sr['ord_no']); ?></td>
@@ -535,7 +512,7 @@ $statusLabels = array(0 => '下架停用', 1 => '上架啟用', 2 => '預購或�
                                   <td class="text-center fw-bold"><?php echo (int)$sr['ordi_qty']; ?></td>
                                   <td class="text-end fw-bold text-success">NT$ <?php echo number_format((float)$sr['ordi_subtotal']); ?></td>
                                   <td><?php echo !empty($sr['inv_no']) ? htmlspecialchars($sr['inv_no']) : '<span class="text-muted">未開立</span>'; ?></td>
-                                  <td class="text-center"><?php echo $ordStaBadges[$oSta] ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
+                                  <td class="text-center"><?php echo get_json_value($mdJS['ordstatus'], (int)($sr['ord_status'] ?? 0), 3, true) ?? '<span class="badge text-bg-secondary">未知</span>'; ?></td>
                                   <td class="text-muted"><?php echo $sr['ord_created'] ?? '-'; ?></td>
                                 </tr>
                               <?php endforeach; ?>

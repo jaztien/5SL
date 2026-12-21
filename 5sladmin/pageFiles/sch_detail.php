@@ -54,6 +54,9 @@ $currTargetType    = (int)($res['sch_target_type'] ?? 1);
 
 $defaultStart = !empty($res['sch_start_at']) ? $res['sch_start_at'] : ($initDate !== '' ? ($initDate . (strlen($initDate) === 10 ? ' 09:00:00' : '')) : date('Y-m-d 09:00:00'));
 $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defaultStart;
+
+$schJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/schedule.json");
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -132,19 +135,14 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                   <ul class="list-group list-group-flush small mb-3">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>定時通知觸發</b>
-                      <span class="<?php echo ((int)($res['sch_trigger_enable'] ?? 0) === 1) ? 'text-danger fw-bold' : 'text-muted'; ?>">
-                        <?php echo ((int)($res['sch_trigger_enable'] ?? 0) === 1) ? '已啟用觸發' : '僅純日曆記事'; ?>
+                      <span class="badge-lg <?php echo $schJS['schtrigger'][(int)($res['sch_trigger_enable'] ?? 0)]['class']; ?>">
+                        <?php echo $schJS['schtrigger'][(int)($res['sch_trigger_enable'] ?? 0)]['text']; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>執行狀態</b>
                       <span>
-                        <?php
-                        $eSt = (int)($res['sch_exec_status'] ?? 0);
-                        if ($eSt === 1) echo '<span class="text-success fw-bold">已執行完成</span>';
-                        elseif ($eSt === 2) echo '<span class="text-danger fw-bold">部分失敗</span>';
-                        else echo '<span class="text-warning-emphasis fw-bold">待執行</span>';
-                        ?>
+                        <?php echo get_json_value($schJS['schexecstatus'], (int)($res['sch_exec_status'] ?? 0), 4) ?? ''; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -196,7 +194,6 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                   <form id="form_mainSubmit" action="../funcFiles/sch_act_func.php" method="post" data-func="func_sch_infoUpdate" novalidate>
                     <input type="hidden" name="sch_channels" id="sch_channels" value="<?php echo htmlspecialchars($res['sch_channels'] ?? 'noti,email'); ?>">
                     <input type="hidden" name="sch_target_ids" id="sch_target_ids" value="<?php echo htmlspecialchars($res['sch_target_ids'] ?? ''); ?>">
-
                     <div class="tab-content">
                       <!-- Tab 1: 日曆事件與時段設定 -->
                       <div class="tab-pane fade show active" id="tabMenu1" role="tabpanel">
@@ -214,18 +211,13 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                           <div class="col-md-6">
                             <label class="form-label small fw-bold">事件分類</label>
                             <select class="form-select" name="sch_category">
-                              <option value="course" <?php echo (($res['sch_category'] ?? 'course') === 'course') ? 'selected' : ''; ?>>course - 課程梯次</option>
-                              <option value="remind" <?php echo (($res['sch_category'] ?? '') === 'remind') ? 'selected' : ''; ?>>remind - 課前提醒</option>
-                              <option value="marketing" <?php echo (($res['sch_category'] ?? '') === 'marketing') ? 'selected' : ''; ?>>marketing - 行銷 EDM</option>
-                              <option value="admin" <?php echo (($res['sch_category'] ?? '') === 'admin') ? 'selected' : ''; ?>>admin - 內部工作提醒</option>
-                              <option value="consult" <?php echo (($res['sch_category'] ?? '') === 'consult') ? 'selected' : ''; ?>>consult - 一對一顧問諮詢</option>
+                              <?php echo init_select_options($schJS['schcate'], $res['sch_category'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-6">
                             <label class="form-label small fw-bold">全天事件</label>
                             <select class="form-select" name="sch_all_day">
-                              <option value="0" <?php echo ((int)($res['sch_all_day'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 指定時段</option>
-                              <option value="1" <?php echo ((int)($res['sch_all_day'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 全天事件</option>
+                              <?php echo init_select_options($schJS['allday'], $res['sch_all_day'] ?? ''); ?>
                             </select>
                           </div>
 
@@ -254,9 +246,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">排程執行狀態</label>
                             <select class="form-select" name="sch_exec_status">
-                              <option value="0" <?php echo ((int)($res['sch_exec_status'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 待執行 (未觸發)</option>
-                              <option value="1" <?php echo ((int)($res['sch_exec_status'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 已執行完成</option>
-                              <option value="2" <?php echo ((int)($res['sch_exec_status'] ?? 0) === 2) ? 'selected' : ''; ?>>2 - 部分失敗 (可重試)</option>
+                              <?php echo init_select_options($schJS['schexecstatus'], $res['sch_exec_status'] ?? ''); ?>
                             </select>
                           </div>
                         </div>
@@ -268,8 +258,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">啟用伺服器定時通知觸發</label>
                             <select class="form-select" id="sch_trigger_enable" name="sch_trigger_enable">
-                              <option value="0" <?php echo ((int)($res['sch_trigger_enable'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 關閉 (僅日曆記事)</option>
-                              <option value="1" <?php echo ((int)($res['sch_trigger_enable'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 啟用定時自動發送</option>
+                              <?php echo init_select_options($schJS['schtrigger'], $res['sch_trigger_enable'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-4">
@@ -280,17 +269,14 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">發送對象類型 (sch_target_type)</label>
                             <select class="form-select" id="sch_target_type" name="sch_target_type">
-                              <option value="1" <?php echo ($currTargetType === 1) ? 'selected' : ''; ?>>1 - 會員個別發送</option>
-                              <option value="2" <?php echo ($currTargetType === 2) ? 'selected' : ''; ?>>2 - 依群組 (特定課程學員) 發送</option>
-                              <option value="3" <?php echo ($currTargetType === 3) ? 'selected' : ''; ?>>3 - 自選多位對象發送</option>
-                              <option value="4" <?php echo ($currTargetType === 4) ? 'selected' : ''; ?>>4 - 關係管理者或講師發送</option>
+                              <?php echo init_select_options($schJS['schtarget'], (int)($res['sch_target_type'] ?? 1)); ?>
                             </select>
                           </div>
 
                           <!-- 動態切換的 4 種對象挑選器 -->
                           <div class="col-12 target-box" id="targetBox_1" style="<?php echo ($currTargetType === 1) ? '' : 'display:none;'; ?>">
                             <label class="form-label small fw-bold text-primary">選擇個別接收會員</label>
-                            <select class="form-select" id="selTargetSingleMb">
+                            <select class="form-select notSubmit" id="selTargetSingleMb">
                               <option value="">-- 請選擇單一會員 --</option>
                               <?php foreach ($memberOptions as $mo): ?>
                                 <option value="<?php echo $mo['mb_id']; ?>" <?php echo ($currTargetType === 1 && in_array((string)$mo['mb_id'], $selectedTargetIds, true)) ? 'selected' : ''; ?>>
@@ -302,7 +288,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
 
                           <div class="col-12 target-box" id="targetBox_2" style="<?php echo ($currTargetType === 2) ? '' : 'display:none;'; ?>">
                             <label class="form-label small fw-bold">選擇課程群組（系統將自動抓出該課程所有已報名付費學員）</label>
-                            <select class="form-select" id="target_course_id">
+                            <select class="form-select notSubmit" id="target_course_id">
                               <option value="">-- 請選擇課程 --</option>
                               <?php foreach ($courseOptions as $co):
                                 $cidStr = (string)$co['course_id'];
@@ -322,7 +308,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                                 $chk = ($currTargetType === 3 && in_array($midStr, $selectedTargetIds, true)) ? 'checked' : '';
                               ?>
                                 <div class="form-check py-1 border-bottom">
-                                  <input class="form-check-input chk-target-mb" type="checkbox" value="<?php echo $midStr; ?>" id="tmb_<?php echo $midStr; ?>" name="tmb_<?php echo $midStr; ?>" <?php echo $chk; ?>>
+                                  <input class="form-check-input chk-target-mb notSubmit" type="checkbox" value="<?php echo $midStr; ?>" id="tmb_<?php echo $midStr; ?>" name="tmb_<?php echo $midStr; ?>" <?php echo $chk; ?>>
                                   <label class="form-check-label small" for="tmb_<?php echo $midStr; ?>"><?php echo htmlspecialchars($mo['label']); ?></label>
                                 </div>
                               <?php endforeach; ?>
@@ -338,7 +324,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                                 $chk = ($currTargetType === 4 && in_array($aidStr, $selectedTargetIds, true)) ? 'checked' : '';
                               ?>
                                 <div class="form-check py-1 border-bottom">
-                                  <input class="form-check-input chk-target-ad" type="checkbox" value="<?php echo $aidStr; ?>" id="tad_<?php echo $aidStr; ?>" name="tad_<?php echo $aidStr; ?>" <?php echo $chk; ?>>
+                                  <input class="form-check-input chk-target-ad notSubmit" type="checkbox" value="<?php echo $aidStr; ?>" id="tad_<?php echo $aidStr; ?>" name="tad_<?php echo $aidStr; ?>" <?php echo $chk; ?>>
                                   <label class="form-check-label small" for="tad_<?php echo $aidStr; ?>">
                                     #<?php echo $aidStr; ?> - <?php echo htmlspecialchars($ao['ad_name']); ?> (<?php echo htmlspecialchars($ao['ad_account']); ?>)
                                   </label>
@@ -347,30 +333,30 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
                             </div>
                           </div>
 
-                          <input type="hidden" name="sch_target_ids" id="sch_target_ids" value="<?php echo htmlspecialchars($res['sch_target_ids'] ?? ''); ?>">
+                          <!-- <input type="hidden" name="sch_target_ids" id="sch_target_ids" value="<?php echo htmlspecialchars($res['sch_target_ids'] ?? ''); ?>">-->
 
                           <!-- 多通路勾選 (noti/email/sms/line) -->
                           <div class="col-12">
                             <label class="form-label small fw-bold d-block">發送通路選擇 (可複選，預留簡訊與 LINE 串接介面)</label>
                             <div class="d-flex flex-wrap gap-3 p-2 px-3 bg-light border rounded-2 small">
                               <div class="form-check">
-                                <input class="form-check-input chk-sch-channel" type="checkbox" value="noti" id="ch_noti" name="ch_noti" <?php echo in_array('noti', $selectedChannels, true) ? 'checked' : ''; ?>>
+                                <input class="form-check-input chk-sch-channel notSubmit" type="checkbox" value="noti" id="ch_noti" name="ch_noti" <?php echo in_array('noti', $selectedChannels, true) ? 'checked' : ''; ?>>
                                 <label class="form-check-label fw-bold text-primary" for="ch_noti"><i class="bi bi-bell-fill me-1"></i>會員站內通知 (noti)</label>
                               </div>
                               <div class="form-check">
-                                <input class="form-check-input chk-sch-channel" type="checkbox" value="email" id="ch_email" name="ch_email" <?php echo in_array('email', $selectedChannels, true) ? 'checked' : ''; ?>>
+                                <input class="form-check-input chk-sch-channel notSubmit" type="checkbox" value="email" id="ch_email" name="ch_email" <?php echo in_array('email', $selectedChannels, true) ? 'checked' : ''; ?>>
                                 <label class="form-check-label fw-bold text-success" for="ch_email"><i class="bi bi-envelope-fill me-1"></i>電子郵件 (email)</label>
                               </div>
                               <div class="form-check">
-                                <input class="form-check-input chk-sch-channel" type="checkbox" value="sms" id="ch_sms" name="ch_sms" <?php echo in_array('sms', $selectedChannels, true) ? 'checked' : ''; ?>>
+                                <input class="form-check-input chk-sch-channel notSubmit" type="checkbox" value="sms" id="ch_sms" name="ch_sms" <?php echo in_array('sms', $selectedChannels, true) ? 'checked' : ''; ?>>
                                 <label class="form-check-label fw-bold text-warning-emphasis" for="ch_sms"><i class="bi bi-chat-dots-fill me-1"></i>手機簡訊 (sms 預留)</label>
                               </div>
                               <div class="form-check">
-                                <input class="form-check-input chk-sch-channel" type="checkbox" value="line" id="ch_line" name="ch_line" <?php echo in_array('line', $selectedChannels, true) ? 'checked' : ''; ?>>
+                                <input class="form-check-input chk-sch-channel notSubmit" type="checkbox" value="line" id="ch_line" name="ch_line" <?php echo in_array('line', $selectedChannels, true) ? 'checked' : ''; ?>>
                                 <label class="form-check-label fw-bold text-info-emphasis" for="ch_line"><i class="bi bi-line me-1"></i>LINE 官方推播 (line 預留)</label>
                               </div>
                             </div>
-                            <input type="hidden" name="sch_channels" id="sch_channels" value="<?php echo htmlspecialchars($res['sch_channels'] ?? 'noti,email'); ?>">
+                            <!-- <input type="hidden" name="sch_channels" id="sch_channels" value="<?php echo htmlspecialchars($res['sch_channels'] ?? 'noti,email'); ?>">-->
                           </div>
 
                           <div class="col-md-12">
@@ -543,6 +529,7 @@ $defaultTrig  = !empty($res['sch_trigger_at']) ? $res['sch_trigger_at'] : $defau
         },
         dataType: 'json',
         success: function(data) {
+          console.log(data);
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) {
             if (accE === 'func_sch_addnew' && data['newID']) {

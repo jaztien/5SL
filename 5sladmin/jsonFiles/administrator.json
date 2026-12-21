@@ -4,27 +4,27 @@
     "": {
       "text" : "--管理授權狀態--",
       "short" : "-授權狀態-",
-      "badge" : ""
+      "class" : ""
     },
     "0": {
       "text" : "停權中",
       "short" : "停權",
-      "badge" : "text-bg-danger"
+      "class" : "text-bg-danger"
     },
     "1": {
       "text" : "正常授權",
       "short" : "正常",
-      "badge" : "text-bg-success"
+      "class" : "text-bg-success"
     },
     "8" : {
       "text" : "垃圾桶",
       "short" : "刪除",
-      "badge" : "text-bg-dark"
+      "class" : "text-bg-dark"
     },
     "9" : {
       "text" : "封存",
       "short" : "封存",
-      "badge" : "text-bg-light"
+      "class" : "text-bg-light"
     }
   },
   "status2": {
@@ -35,19 +35,73 @@
     "9" : "封存"
   },
   "authlevel": {
-    "": "--管理等級--",
-    "0": "未定權限",
-    "1": "資料查詢人員",
-    "2": "客戶服務人員",
-    "3": "一般操作者",
-    "4": "進階管理者",
-    "5": "工程技術人員",
-    "6": "高級工程師",
-    "7": "高級管理者",
-    "8": "總工程師",
-    "9": "最高管理者"
+    "_comment": "//後台管理者的管理狀態",
+    "": {
+      "text" : "--管理等級--",
+      "short" : "-管理等級-"
+    },
+    "0": {
+      "text" : "未定權限",
+      "short" : "未定",
+      "class" : "",
+      "icon" : ""
+    },
+    "1": {
+      "text" : "資料查詢人員",
+      "short" : "資料查詢",
+      "class" : "",
+      "icon" : ""
+    },
+    "2": {
+      "text" : "客戶服務人員",
+      "short" : "客戶服務",
+      "class" : "",
+      "icon" : ""
+    },
+    "3": {
+      "text" : "一般操作者",
+      "short" : "一般操作",
+      "class" : "",
+      "icon" : ""
+    },
+    "4": {
+      "text" : "進階管理者",
+      "short" : "進階管理",
+      "class" : "",
+      "icon" : ""
+    },
+    "5": {
+      "text" : "工程技術人員",
+      "short" : "工程技術",
+      "class" : "",
+      "icon" : ""
+    },
+    "6": {
+      "text" : "高級工程師",
+      "short" : "高級工程",
+      "class" : "",
+      "icon" : ""
+    },
+    "7": {
+      "text" : "高級管理者",
+      "short" : "高級管理",
+      "class" : "",
+      "icon" : ""
+    },
+    "8": {
+      "text" : "總工程師",
+      "short" : "總工程師",
+      "class" : "",
+      "icon" : ""
+    },
+    "9": {
+      "text" : "最高管理者(Top Auth)",
+      "short" : "最高管理",
+      "class" : "",
+      "icon" : ""
+    }
   },
-  "badge": {
+  "class": {
     "0": " text-bg-danger",
     "1": " text-bg-success",
     "2": " text-bg-primary",

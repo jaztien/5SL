@@ -4,6 +4,8 @@
  * 外部需提供變數：$res, $masterCourses, $courseID, $sessID, $onWeekArr
  * 若為彈窗模式，外部設定 $isModalSessForm = true;
  */
+/** include 本體檔案中已經載入的變數 */
+/** @var array $csJS */
 $res           = isset($res) && is_array($res) ? $res : array();
 $masterCourses = isset($masterCourses) && is_array($masterCourses) ? $masterCourses : array();
 $courseID      = (int)($courseID ?? 0);
@@ -32,15 +34,14 @@ $formIdAttr      = $isModalSessForm ? 'form_modal_session' : 'form_tabMenu1';
         value="<?php echo (int)($res['sess_batch'] ?? 1); ?>">
     </div>
     <div class="col-md-3">
-      <label class="form-label small fw-bold">梯次識別代碼</label>
+      <label class="form-label small fw-bold">梯次識別代碼<?php echo $csJS['sessstatus'][1]['text']; ?></label>
       <input type="text" class="form-control text-uppercase" name="sess_keycode"
         value="<?php echo htmlspecialchars($res['sess_keycode'] ?? ''); ?>" placeholder="如：FSL26-B01">
     </div>
     <div class="col-md-2">
       <label class="form-label small fw-bold">報名開放狀態</label>
       <select class="form-select" name="sess_status">
-        <option value="1" <?php echo ((int)($res['sess_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 開放報名</option>
-        <option value="0" <?php echo ((int)($res['sess_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 關閉/額滿</option>
+        <?php echo init_select_options($csJS['sessstatus'], $res['sess_status'] ?? ''); ?>
       </select>
     </div>
 
@@ -125,9 +126,7 @@ $formIdAttr      = $isModalSessForm ? 'form_modal_session' : 'form_tabMenu1';
     <div class="col-md-4">
       <label class="form-label small fw-bold">梯次會議模式 (sess_batchmode)</label>
       <select class="form-select" name="sess_batchmode">
-        <option value="1" <?php echo ((int)($res['sess_batchmode'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - Zoom 線上互動直播室</option>
-        <option value="2" <?php echo ((int)($res['sess_batchmode'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 線上 + 實體混合同步</option>
-        <option value="0" <?php echo ((int)($res['sess_batchmode'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 純實體教室授課</option>
+        <?php echo init_select_options($csJS['sessbatchmode'], (int)($res['sess_batchmode'] ?? 1)); ?>
       </select>
     </div>
 

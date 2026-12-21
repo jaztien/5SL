@@ -49,26 +49,6 @@ $replies = DB->query("
 $admins = DB->query("SELECT ad_id, ad_name FROM fsl_administrator WHERE ad_status = 1 ORDER BY ad_id ASC") ?: [];
 
 $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
-//$catLabels = $geJS['svcate'];
-/*
-$catLabels = [
-    0 => '不分類',
-    1 => '課程諮詢與改期',
-    2 => '退費與帳務',
-    3 => '電子發票修改',
-    4 => '系統操作問題',
-    5 => '其他服務諮詢'
-];
-*/
-$ordStaMap = [
-    1 => '待付款',
-    2 => '已付款處理中',
-    3 => '實體已出貨',
-    4 => '已完成',
-    5 => '退費申請中',
-    6 => '已退費',
-    9 => '已取消'
-];
 ?>
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -86,7 +66,6 @@ $ordStaMap = [
 </head>
 
 <body class="bg-body-tertiary theme-gray p-2">
-
 
     <div class="container-fluid py-2">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -191,10 +170,7 @@ $ordStaMap = [
                             <div class="d-flex align-items-center gap-2">
                                 <label class="small text-muted text-nowrap mb-0">送出後狀態變更為：</label>
                                 <select class="form-select form-select-sm w-auto" id="selNextStatus">
-                                    <option value="">維持原狀態</option>
-                                    <option value="1" selected>1 - 處理中</option>
-                                    <option value="2">2 - 待會員補充回覆</option>
-                                    <option value="3">3 - 已結案完成</option>
+                                    <?php echo init_select_options($geJS['nexttktstatus'], [1]); ?>
                                 </select>
                             </div>
                             <button type="button" class="btn btn-primary btn-sm fw-bold px-4" id="btnSendReply">
@@ -230,7 +206,7 @@ $ordStaMap = [
                         <div class="card-body small">
                             <div class="mb-1"><strong>訂單編號：</strong><span class="font-monospace fw-bold"><?php echo htmlspecialchars($tkt['ord_no']); ?></span></div>
                             <div class="mb-1"><strong>實付金額：</strong><?php echo htmlspecialchars($tkt['ord_currency'] ?: 'TWD'); ?> <?php echo number_format((float)$tkt['ord_total']); ?></div>
-                            <div class="mb-1"><strong>訂單狀態：</strong><span class="badge text-bg-warning text-dark"><?php echo $ordStaMap[(int)$tkt['ord_status']] ?? '處理中'; ?></span></div>
+                            <div class="mb-1"><strong>訂單狀態：</strong><?php echo get_json_value($geJS['ordstatus'], (int)$tkt['ord_status'] ?? '', 3, true) ?? ''; ?></div>
                             <div class="mb-2"><strong>電子發票：</strong><span class="font-monospace"><?php echo htmlspecialchars($tkt['inv_no'] ?: '尚未開立'); ?></span></div>
                             <div class="d-grid gap-1">
                                 <a href="fin_invoice_list.php?kw=<?php echo urlencode($tkt['ord_no']); ?>" class="btn btn-outline-danger btn-xs">
@@ -252,20 +228,14 @@ $ordStaMap = [
                         <div class="mb-2">
                             <label class="form-label fw-semibold mb-1">目前狀態</label>
                             <select class="form-select form-select-sm" id="edit_tkt_status">
-                                <option value="0" <?php echo (int)$tkt['tkt_status'] === 0 ? 'selected' : ''; ?>>0 - 待受理</option>
-                                <option value="1" <?php echo (int)$tkt['tkt_status'] === 1 ? 'selected' : ''; ?>>1 - 處理中</option>
-                                <option value="2" <?php echo (int)$tkt['tkt_status'] === 2 ? 'selected' : ''; ?>>2 - 待會員回覆</option>
-                                <option value="3" <?php echo (int)$tkt['tkt_status'] === 3 ? 'selected' : ''; ?>>3 - 已結案完成</option>
-                                <option value="9" <?php echo (int)$tkt['tkt_status'] === 9 ? 'selected' : ''; ?>>9 - 已取消作廢</option>
+                                <?php echo init_select_options($geJS['tktstatus'], $tkt['tkt_status'] ?? ''); ?>
                             </select>
                         </div>
 
                         <div class="mb-2">
                             <label class="form-label fw-semibold mb-1">優先等級</label>
                             <select class="form-select form-select-sm" id="edit_tkt_priority">
-                                <option value="1" <?php echo (int)$tkt['tkt_priority'] === 1 ? 'selected' : ''; ?>>1 - 一般</option>
-                                <option value="2" <?php echo (int)$tkt['tkt_priority'] === 2 ? 'selected' : ''; ?>>2 - 急件</option>
-                                <option value="3" <?php echo (int)$tkt['tkt_priority'] === 3 ? 'selected' : ''; ?>>3 - 特急 (退費/客訴)</option>
+                                <?php echo init_select_options($geJS['priority'], $tkt['tkt_priority'] ?? ''); ?>
                             </select>
                         </div>
 

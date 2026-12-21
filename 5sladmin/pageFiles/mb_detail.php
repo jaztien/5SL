@@ -84,8 +84,6 @@ if ($mbID > 0) {
   if (!is_array($giftRows)) $giftRows = array();
 }
 
-$levelLabels  = array(1 => '一般會員', 2 => '向光學員', 3 => 'VIP 會員');
-$statusLabels = array(0 => '停權凍結', 1 => '正常啟用', 2 => '待信箱驗證');
 //功能陣列建立，取自JSON檔案
 $mbJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/member.json");
 $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
@@ -173,8 +171,9 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                   <ul class="list-group list-group-flush mb-3">
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>帳號狀態</b>
-                      <span id="sideMbStatus" class="<?php echo ((int)($res['mb_status'] ?? 1) === 1) ? 'text-success' : 'text-danger'; ?>">
-                        <?php echo $mbJS[(int)($res['mb_status'] ?? 1)] ?? '正常啟用'; ?>
+                      <span id="sideMbStatus" class="badge-lg <?php echo get_json_value($mbJS['status'], (int)($res['mb_status'] ?? 0), 1) ?? 'text-bg-success'; ?>">
+                        <?php echo get_json_value($mbJS['status'], (int)($res['mb_status'] ?? 0)) ?? '正常啟用'; ?>
+                      <?php //echo $mbJS[(int)($res['mb_status'] ?? 1)] ?? '正常啟用'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
@@ -307,16 +306,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">性別</label>
                             <select class="form-select" id="mb_gender" name="mb_gender">
-                              <?php
-                              foreach ($mbJS['gender'] as $key => $value) {
-                                echo '<option value="' . $key . '"';
-                                if ($key == "") {
-                                  echo " disabled";
-                                }
-                                if (($res['mb_gender'] ?? null) == $key) echo " selected";
-                                echo '>' . $value . '</option>';
-                              }
-                              ?>
+                              <?php echo init_select_options($mbJS['gender'], $res['mb_gender'] ?? ''); ?>
                             </select>
                           </div>
 
@@ -346,21 +336,13 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">居住城市</label>
                             <select class="form-control" id="mb_city" name="mb_city" placeholder="通訊地址" data-placeholder="-請選擇居住城市-" data-select="city">
-                              <option value="">-請選擇居住城市-</option>
-                              <?php
-                              foreach ($locJS as $key => $value) {
-                                echo "<option value='" . $value['value'] . "'";
-                                if (!empty($res['mb_city']) && $res['mb_city'] == $value['value']) {
-                                  echo " selected";
-                                }
-                                echo ">" . $value['text'] . "</option>";
-                              }
-                              ?>
+                              <?php echo init_select_options($locJS, $res['mb_city'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">行政區劃</label>
                             <select class="form-control" id="mb_district" name="mb_district" placeholder="行政區劃" data-placeholder="-請選擇行政區劃-" dist-fromcity="mb_city" style="width: 100%;">
+                              <?php //echo init_select_options($locJS, $res['mb_district'] ?? ''); ?>
                               <?php
                               if (!empty($res['mb_city'])) {
                                 echo "<option value='0'>-請選擇行政劃區-</option>";
@@ -390,46 +372,19 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">會員分類</label>
                             <select class="form-select" id="mb_type" name="mb_type">
-                              <?php
-                              foreach ($mbJS['mbtype'] as $key => $value) {
-                                echo '<option value="' . $key . '"';
-                                if ($key == "") {
-                                  echo " disabled";
-                                }
-                                if (($res['mb_type'] ?? null) == $key) echo " selected";
-                                echo '>' . $value . '</option>';
-                              }
-                              ?>
+                              <?php echo init_select_options($mbJS['mbtype'], $res['mb_type'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">會員等級</label>
                             <select class="form-select" id="mb_level" name="mb_level">
-                              <?php
-                              foreach ($mbJS['levels'] as $key => $value) {
-                                echo '<option value="' . $key . '"';
-                                if ($key == "") {
-                                  echo " disabled";
-                                }
-                                if (($res['mb_level'] ?? null) == $key) echo " selected";
-                                echo '>' . $value['title'] . '</option>';
-                              }
-                              ?>
+                              <?php echo init_select_options($mbJS['levels'], $res['mb_level'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">帳號狀態</label>
                             <select class="form-select" id="mb_status" name="mb_status">
-                              <?php
-                              foreach ($mbJS['status'] as $key => $value) {
-                                echo '<option value="' . $key . '"';
-                                if ($key == "") {
-                                  echo " disabled";
-                                }
-                                if (($res['mb_status'] ?? null) == $key) echo " selected";
-                                echo '>' . $value . '</option>';
-                              }
-                              ?>
+                              <?php echo init_select_options($mbJS['status'], $res['mb_status'] ?? ''); ?>
                             </select>
                           </div>
 
@@ -442,31 +397,13 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">預設發票類型</label>
                             <select class="form-select" id="mb_inv_type" name="mb_inv_type">
-                              <?php
-                              foreach ($mbJS['invtype'] as $key => $value) {
-                                echo '<option value="' . $key . '"';
-                                if ($key == "") {
-                                  echo " disabled";
-                                }
-                                if (($res['mb_inv_type'] ?? null) == $key) echo " selected";
-                                echo '>' . $value . '</option>';
-                              }
-                              ?>
+                              <?php echo init_select_options($mbJS['invtype'], $res['mb_inv_type'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">預設載具方式</label>
                             <select class="form-select" id="mb_carrier_type" name="mb_carrier_type">
-                              <?php
-                              foreach ($mbJS['carrier'] as $key => $value) {
-                                echo '<option value="' . $key . '"';
-                                if ($key == "") {
-                                  echo " disabled";
-                                }
-                                if (($res['mb_carrier_type'] ?? null) == $key) echo " selected";
-                                echo '>' . $value . '</option>';
-                              }
-                              ?>
+                              <?php echo init_select_options($mbJS['carrier'], $res['mb_carrier_type'] ?? '', 2); ?>
                             </select>
                           </div>
                           <div class="col-md-4">
@@ -847,6 +784,7 @@ $locJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/locations.json");
           }
         },
         error: function(err) {
+          console.log(err);
           if (window.parent && window.parent.toastr) {
             window.parent.toastr['error']('系統讀寫錯誤，請聯絡管理人員！');
           }

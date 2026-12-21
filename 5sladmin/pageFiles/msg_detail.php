@@ -88,24 +88,7 @@ if ($msgID === 0) {
   if (!is_array($sessionOptions)) $sessionOptions = array();
 }
 
-$catLabels = array(
-  1 => '一般諮詢客服',
-  2 => '課程與報名相關',
-  3 => '訂單與帳務問題',
-  4 => '官方分眾公告',
-  5 => '顧問專屬關懷'
-);
-$replyStaLabels = array(
-  0 => array('text' => '待後台人工回覆', 'cls' => 'text-danger fw-bold'),
-  1 => array('text' => '後台已回覆', 'cls' => 'text-success fw-bold'),
-  2 => array('text' => '機器人已自動回覆', 'cls' => 'text-info-emphasis fw-bold'),
-  3 => array('text' => '已結案歸檔', 'cls' => 'text-secondary fw-bold')
-);
-$currReplySta = (int)($res['msg_reply_status'] ?? 0);
-
-
 $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
-
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -170,17 +153,14 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                       <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-2" style="width: 60px; height: 60px;">
                         <i class="bi bi-chat-square-text-fill fs-3"></i>
                       </div>
-                      <h6 class="fw-bold mb-0"><?php echo $catLabels[(int)$res['msg_category']] ?? '訊息對話'; ?></h6>
+                      <h6 class="fw-bold mb-0"><?php echo get_json_value($geJS['msgcate'], (int)($res['msg_category'] ?? 0)) ?? '訊息對話'; ?></h6>
                       <div class="text-muted mt-1" style="font-size: 0.75rem;">建立於 <?php echo $res['msg_created']; ?></div>
                     </div>
 
                     <div class="mb-3">
                       <label class="form-label fw-bold text-muted mb-1">切換對話處理狀態</label>
                       <select class="form-select form-select-sm" id="selReplyStatus">
-                        <option value="0" <?php echo ($currReplySta === 0) ? 'selected' : ''; ?>>0 - 待後台人工回覆</option>
-                        <option value="2" <?php echo ($currReplySta === 2) ? 'selected' : ''; ?>>2 - 機器人已自動回覆</option>
-                        <option value="1" <?php echo ($currReplySta === 1) ? 'selected' : ''; ?>>1 - 後台已回覆</option>
-                        <option value="3" <?php echo ($currReplySta === 3) ? 'selected' : ''; ?>>3 - 已結案歸檔</option>
+                        <?php echo init_select_options($geJS['replystatus'], $res['msg_reply_status'] ?? ''); ?>
                       </select>
                     </div>
 
@@ -192,7 +172,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                     <ul class="list-group list-group-flush">
                       <li class="list-group-item px-0 d-flex justify-content-between">
                         <b>目前狀態</b>
-                        <span class="<?php echo $replyStaLabels[$currReplySta]['cls'] ?? ''; ?>"><?php echo $replyStaLabels[$currReplySta]['text'] ?? '-'; ?></span>
+                        <?php echo get_json_value($geJS['replystatus'], (int)($res['msg_reply_status'] ?? 0), 4) ?? ''; ?>
                       </li>
                       <li class="list-group-item px-0 d-flex justify-content-between">
                         <b>對象模式</b>
@@ -371,10 +351,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                               <div class="col-md-4">
                                 <label for="filter_mb_level" class="form-label small fw-bold mb-1">會員等級 (mb_level)</label>
                                 <select class="form-select form-select-sm" id="filter_mb_level" name="filter_mb_level">
-                                  <option value="">-- 不限會員等級 --</option>
-                                  <option value="1">1 - 一般會員</option>
-                                  <option value="2">2 - 進階學員</option>
-                                  <option value="3">3 - VIP 會員</option>
+                                  <?php echo init_select_options($geJS['mblevels']); ?>
                                 </select>
                               </div>
                               <div class="col-md-4">

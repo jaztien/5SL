@@ -285,22 +285,15 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
           <div class="mb-3">
             <label class="form-label small text-white-50">付款狀態</label>
             <select class="form-select form-select-sm" name="searchPay">
-              <option value="">-- 全部付款狀態 --</option>
-              <option value="0" <?php echo ($searchPay === '0') ? 'selected' : ''; ?>>0 - 待繳費占名額</option>
-              <option value="1" <?php echo ($searchPay === '1') ? 'selected' : ''; ?>>1 - 已付款完成</option>
-              <option value="2" <?php echo ($searchPay === '2') ? 'selected' : ''; ?>>2 - 免費或票券兌換</option>
-              <option value="9" <?php echo ($searchPay === '9') ? 'selected' : ''; ?>>9 - 逾期未繳已釋出</option>
+              <option value="">-- 全部付款狀態 --</option>enrpaystatus
+              <?php echo init_select_options($csJS['enrpaystatus'],'',false); ?>
             </select>
           </div>
           <div class="mb-4">
             <label class="form-label small text-white-50">修課與服務狀態</label>
             <select class="form-select form-select-sm" name="searchStatus">
               <option value="">-- 全部修課狀態 --</option>
-              <option value="1" <?php echo ($searchStatus === '1') ? 'selected' : ''; ?>>1 - 待開課 (已預約)</option>
-              <option value="2" <?php echo ($searchStatus === '2') ? 'selected' : ''; ?>>2 - 修課進行中</option>
-              <option value="3" <?php echo ($searchStatus === '3') ? 'selected' : ''; ?>>3 - 已完課結業</option>
-              <option value="4" <?php echo ($searchStatus === '4') ? 'selected' : ''; ?>>4 - 申請改期或延梯中</option>
-              <option value="0" <?php echo ($searchStatus === '0') ? 'selected' : ''; ?>>0 - 已取消報名</option>
+              <?php echo init_select_options($csJS['enrstatus'],'',false); ?>
             </select>
           </div>
           <div class="d-grid gap-2">

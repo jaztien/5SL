@@ -78,20 +78,8 @@ $sqlList = "
 ";
 $notiList = DB->query($sqlList, $params);
 if (!is_array($notiList)) $notiList = array();
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 
-$catMap = array(
-  1 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">1 - 系統公告 (system)</span>',
-  2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">2 - 訂單與課程 (order)</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">3 - 客服與支援 (support)</span>',
-  4 => '<span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">4 - 優惠與活動 (promo)</span>'
-);
-$lvlMap = array(
-  0 => '全員可見',
-  1 => 'Lv.1 一般以上',
-  2 => 'Lv.2 進階以上',
-  3 => 'Lv.3 黃金VIP以上',
-  4 => 'Lv.4 黑鑽VIP限定'
-);
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -225,7 +213,7 @@ $lvlMap = array(
                             <td>
                               <?php if ($isGlobal): ?>
                                 <span class="badge text-bg-success"><i class="bi bi-broadcast me-1"></i>全站公告</span>
-                                <div class="text-muted mt-1" style="font-size: 0.74rem;"><?php echo $lvlMap[$minLvl] ?? "Lv.{$minLvl} 以上"; ?></div>
+                                <div class="text-muted mt-1" style="font-size: 0.74rem;"><?php echo get_json_value($geJS['mblevels'], (int)($row['no_minlvl'] ?? 0)) ?? "Lv.". $row['no_minlvl'] ?? 0; ?> 以上</div>
                               <?php else:
                                 $decName  = !empty($row['mb_name']) ? _fn_safe_dec_name($row['mb_name']) : '會員 #' . $mid;
                                 $decEmail = !empty($row['mb_email']) ? _fn_safe_dec_name($row['mb_email']) : '';
@@ -238,7 +226,7 @@ $lvlMap = array(
                             </td>
                             <td>
                               <div class="mb-1">
-                                <?php echo $catMap[(int)$row['no_category']] ?? $catMap; ?>
+                                <?php echo get_json_value($geJS['noticate'], (int)($row['no_category'] ?? 0),3,true) ?? '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">系統公告 (system)</span>'; ?>
                                 <span class="fw-bold text-dark ms-1"><?php echo htmlspecialchars($row['no_title']); ?></span>
                               </div>
                               <div class="text-muted" style="font-size: 0.76rem;"><?php echo htmlspecialchars($briefTxt); ?></div>

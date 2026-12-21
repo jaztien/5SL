@@ -304,7 +304,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" name="course_show_pricing">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['homeshow'],[$res['course_show_pricing']??'']);
+                                    echo init_select_options($csJS['homeshow'], $res['course_show_pricing']??'');
                                 }
                               ?>
                             </select>
@@ -314,7 +314,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" name="course_is_hot">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['hotshow'],[$res['course_is_hot']??'']);
+                                    echo init_select_options($csJS['hotshow'], $res['course_is_hot'] ?? '');
                                 }
                               ?>
                             </select>
@@ -324,7 +324,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" id="course_tier_class" name="course_tier_class">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['pricecard'],[$res['course_tier_class']??'']);
+                                    echo init_select_options($csJS['pricecard'], $res['course_tier_class']??'');
                                 }
                               ?>
                             </select>
@@ -360,7 +360,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" id="course_status" name="course_status">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['status'],[$res['course_status']??'']);
+                                    echo init_select_options($csJS['status'], $res['course_status']??'');
                                 }
                               ?>
                             </select>
@@ -377,7 +377,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <select class="form-select" name="course_type">
                               <?php
                                 if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['cstype'],[$res['course_type']??'']);
+                                    echo init_select_options($csJS['cstype'], $res['course_type']??'');
                                 }
                               ?>
                             </select>
@@ -542,7 +542,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                                   <select class="form-select form-select-sm sel-enroll-status" data-eid="<?php echo $eid; ?>" style="min-width: 110px;">
                                     <?php
                                       if (function_exists('init_select_options')) {
-                                          echo init_select_options($csJS['enrostatus'],[$eSta ?? '']);
+                                          echo init_select_options($csJS['enrostatus'], $eSta ?? '');
                                       }
                                     ?>
                                   </select>
@@ -562,7 +562,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                           <select class="form-select form-select-sm" id="ruleType">
                             <?php
                               if (function_exists('init_select_options')) {
-                                  echo init_select_options($csJS['csrule'],[]);
+                                  echo init_select_options($csJS['ruletype']);
                               }
                             ?>
                           </select>
@@ -572,7 +572,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                           <select class="form-select form-select-sm" id="ruleOp">
                             <?php
                               if (function_exists('init_select_options')) {
-                                  echo init_select_options($csJS['csruleOp'],[]);
+                                  echo init_select_options($csJS['ruleop']);
                               }
                             ?>
                           </select>

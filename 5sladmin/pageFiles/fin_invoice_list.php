@@ -68,11 +68,11 @@ $rows = DB->query("
   LIMIT {$offset}, {$pageSize}
 ", $binds) ?: [];
 
-$typeMap    = [1 => '二聯式個人', 2 => '三聯式統編', 3 => '捐贈發票'];
-$carrierMap = [0 => '會員載具', 1 => '手機條碼', 2 => '自然人憑證'];
 $queryWithoutPage = $_GET;
 unset($queryWithoutPage['page']);
 $qsBase = http_build_query($queryWithoutPage);
+
+$finJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/finance.json");
 ?>
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -90,7 +90,7 @@ $qsBase = http_build_query($queryWithoutPage);
     <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray p-2">
+<body class="bg-body-tertiary theme-dark">
     <div class="app-wrapper">
         <main class="app-main">
             <div class="app-content-header">
@@ -192,7 +192,7 @@ $qsBase = http_build_query($queryWithoutPage);
                 <div class="card card-outline shadow-sm">
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table id="dataTable_filist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+                            <table id="dataTable_filist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                                 <thead class="table-light">
                                     <tr>
                                         <th>電子發票字軌/隨機碼</th>
@@ -228,13 +228,13 @@ $qsBase = http_build_query($queryWithoutPage);
                                                     <?php endif; ?>
                                                 </td>
                                                 <td>
-                                                    <span class="badge text-bg-secondary mb-1"><?php echo $typeMap[(int)$r['inv_type']] ?? '二聯式'; ?></span>
+                                                    <?php echo get_json_value($finJS['invtype'], (int)($r['inv_type'] ?? 0),3,true) ?? '<span class="badge text-bg-success">二聯式</span>'; ?>
                                                     <?php if ((int)$r['inv_type'] === 2): ?>
                                                         <div class="small fw-semibold">統編：<?php echo htmlspecialchars($r['inv_tax_id'] ?? ''); ?></div>
                                                         <div class="small text-muted"><?php echo htmlspecialchars($r['inv_company_title'] ?? ''); ?></div>
                                                     <?php else: ?>
                                                         <div class="small text-muted">
-                                                            <?php echo $carrierMap[(int)$r['inv_carrier_type']] ?? '會員載具'; ?>
+                                                            <?php echo get_json_value($finJS['carrier'], (int)($r['inv_carrier_type'] ?? 0)) ?? '<span class="badge text-bg-success">會員載具</span>'; ?>
                                                             <?php echo !empty($r['inv_carrier_code']) ? ('：' . htmlspecialchars($r['inv_carrier_code'])) : ''; ?>
                                                         </div>
                                                     <?php endif; ?>
@@ -253,17 +253,7 @@ $qsBase = http_build_query($queryWithoutPage);
                                                 <td class="text-end fw-bold font-monospace">
                                                     <?php echo htmlspecialchars($r['ord_currency'] ?: 'TWD'); ?> <?php echo number_format((float)$r['inv_paid_amount'], 0); ?>
                                                 </td>
-                                                <td class="text-center">
-                                                    <?php if ($sta === 0): ?>
-                                                        <span class="badge text-bg-warning text-dark">待付款未開立</span>
-                                                    <?php elseif ($sta === 1): ?>
-                                                        <span class="badge text-bg-success">已正式開立</span>
-                                                    <?php elseif ($sta === 2): ?>
-                                                        <span class="badge text-bg-info text-dark">已開立折讓單</span>
-                                                    <?php else: ?>
-                                                        <span class="badge text-bg-danger">已作廢</span>
-                                                    <?php endif; ?>
-                                                </td>
+                                                <td class="text-center"><?php echo get_json_value($finJS['invstatus'], $sta ?? 0,3,true) ?? ''; ?></td>
                                                 <td class="text-end text-nowrap">
                                                     <?php if ($sta === 0): ?>
                                                         <button type="button" class="btn btn-primary btn-xs btn-open-issue"

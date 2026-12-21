@@ -1,0 +1,177 @@
+{
+  "mdtype": {
+    "_comment": "//商品型態",
+    "": {
+      "text": "--商品型態--",
+      "short": "-型態-"
+    },
+    "1": {
+      "text": "實體商品 (書籍/工具盒)",
+      "short": "實體商品",
+      "class": "",
+      "icon": ""
+    },
+    "2": {
+      "text": "數位物件 (音訊/圖像/文件)",
+      "short": "數位物件",
+      "class": "",
+      "icon": ""
+    },
+    "3": {
+      "text": "實體預儲卡券",
+      "short": "預儲卡券",
+      "class": "",
+      "icon": ""
+    }
+  },
+  "isgift": {
+    "_comment": "//贈品屬性",
+    "": {
+      "text": "--贈品屬性--",
+      "short": "-贈品屬性-"
+    },
+    "0": {
+      "text": "一般販售商品",
+      "short": "販售品",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "1": {
+      "text": "純贈品 (不單獨販售)",
+      "short": "贈品",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "2": {
+      "text": "可販售亦可作為贈品",
+      "short": "可售可贈",
+      "class": "text-bg-success",
+      "icon": ""
+    }
+  },
+  "ribbon": {
+    "_comment": "//邊角絲帶標註",
+    "": {
+      "text": "--邊角絲帶標註--",
+      "short": "-邊角絲帶-"
+    },
+    "0": {
+      "text": "無標註",
+      "short": "無標註",
+      "class": "text-bg-fsl-terracotta",
+      "icon": ""
+    },
+    "1": {
+      "text": "熱銷",
+      "short": "熱銷",
+      "class": "text-bg-fsl-terracotta",
+      "icon": ""
+    },
+    "2": {
+      "text": "推薦",
+      "short": "推薦",
+      "class": "text-bg-fsl-terracotta",
+      "icon": ""
+    },
+    "3": {
+      "text": "限量",
+      "short": "限量",
+      "class": "text-bg-fsl-terracotta",
+      "icon": ""
+    },
+    "4": {
+      "text": "新品",
+      "short": "新品",
+      "class": "text-bg-fsl-terracotta",
+      "icon": ""
+    },
+    "5": {
+      "text": "完課禮",
+      "short": "完課禮",
+      "class": "",
+      "icon": ""
+    }
+  },
+  "status": {
+    "_comment": "//上下架狀態",
+    "": {
+      "text": "--上下架狀態--",
+      "short": "-狀態-"
+    },
+    "0": {
+      "text": "下架停用",
+      "short": "下架",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "1": {
+      "text": "上架啟用",
+      "short": "上架",
+      "class": "text-bg-success fw-bold",
+      "icon": ""
+    },
+    "2": {
+      "text": "預購或待審",
+      "short": "待審",
+      "class": "text-bg-warning",
+      "icon": ""
+    }
+  },
+  "ordstatus": {
+    "_comment": "//訂購訂單狀態",
+    "": {
+      "text": "--訂購訂單狀態--",
+      "short": "-訂單狀態-"
+    },
+    "1": {
+      "text": "待付款",
+      "short": "待付款",
+      "class": "text-bg-warning",
+      "icon": ""
+    },
+    "2": {
+      "text": "已付款待出貨",
+      "short": "待出貨",
+      "class": "text-bg-info",
+      "icon": ""
+    },
+    "3": {
+      "text": "已出貨配送中",
+      "short": "配送中",
+      "class": "text-bg-primary",
+      "icon": ""
+    },
+    "4": {
+      "text": "已完成",
+      "short": "已配達",
+      "class": "text-bg-success",
+      "icon": ""
+    },
+    "5": {
+      "text": "退費申請中",
+      "short": "退費中",
+      "class": "text-bg-danger",
+      "icon": ""
+    },
+    "6": {
+      "text": "已退費/取消",
+      "short": "已退費",
+      "class": "text-bg-secondary",
+      "icon": ""
+    }
+  },
+  "xxxx": {
+    "_comment": "//xxxx",
+    "": {
+      "text": "--xxxx--",
+      "short": "-xxxx-"
+    },
+    "xxx": {
+      "text": "xxxx",
+      "short": "xxxx",
+      "class": "",
+      "icon": ""
+    }
+  }
+}
+

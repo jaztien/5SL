@@ -96,20 +96,8 @@ $listSql = "
 ";
 $rows = DB->query($listSql, $binds) ?: [];
 
-$srcBadges = [
-  1 => ['label' => '線上金流收款', 'cls' => 'text-bg-primary'],
-  2 => ['label' => '訂單退款支出', 'cls' => 'text-bg-danger'],
-  3 => ['label' => '線下收入',     'cls' => 'text-bg-success'],
-  4 => ['label' => '線下營運支出', 'cls' => 'text-bg-warning']
-];
-$catLabels = [
-  'course_fee' => '學費與商品收入',
-  'refund'     => '退費支出',
-  'lecturer'   => '講師鐘點費',
-  'venue'      => '場地設備費',
-  'marketing'  => '行銷雜支',
-  'other'      => '其他收支'
-];
+$finJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/finance.json");
+
 $queryWithoutPage = $_GET;
 unset($queryWithoutPage['page'], $queryWithoutPage['print']);
 $qsBase = http_build_query($queryWithoutPage);
@@ -152,7 +140,7 @@ $qsBase = http_build_query($queryWithoutPage);
   </style>
 </head>
 
-<body class="bg-body-tertiary theme-gray p-2">
+<body class="bg-body-tertiary theme-dark">
   <div class="app-wrapper">
     <main class="app-main">
       <div class="app-content-header">
@@ -265,18 +253,22 @@ $qsBase = http_build_query($queryWithoutPage);
                 <label class="form-label small mb-1 text-muted">會計科目</label>
                 <select name="cat" class="form-select form-select-sm">
                   <option value="">全部科目</option>
-                  <?php foreach ($catLabels as $cKey => $cName): ?>
-                    <option value="<?php echo $cKey; ?>" <?php echo $catFilter === $cKey ? 'selected' : ''; ?>><?php echo $cName; ?></option>
-                  <?php endforeach; ?>
+                  <?php
+                    if (function_exists('init_select_options')) {
+                        echo init_select_options($finJS['ledcate'], $catFilter??'', 0);
+                    }
+                  ?>
                 </select>
               </div>
               <div class="col-6 col-md-1">
                 <label class="form-label small mb-1 text-muted">狀態</label>
                 <select name="status" class="form-select form-select-sm">
                   <option value="">全部</option>
-                  <option value="1" <?php echo $statusFilter === '1' ? 'selected' : ''; ?>>已核帳</option>
-                  <option value="0" <?php echo $statusFilter === '0' ? 'selected' : ''; ?>>待核帳</option>
-                  <option value="9" <?php echo $statusFilter === '9' ? 'selected' : ''; ?>>已作廢</option>
+                  <?php
+                    if (function_exists('init_select_options')) {
+                        echo init_select_options($finJS['ledstatus'], $statusFilter ?? '', 0, true);
+                    }
+                  ?>
                 </select>
               </div>
               <div class="col-12 col-md-3">
@@ -297,7 +289,7 @@ $qsBase = http_build_query($queryWithoutPage);
         <div class="card card-outline shadow-sm">
           <div class="card-body">
             <div class="table-responsive">
-              <table id="dataTable_fllist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
+              <table id="dataTable_fllist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                 <thead class="table-light">
                   <tr>
                     <th>傳票單號/入帳日</th>
@@ -321,8 +313,6 @@ $qsBase = http_build_query($queryWithoutPage);
                       $lid     = (int)$r['led_id'];
                       $isIn    = ((int)$r['led_dir'] === 1);
                       $sta     = (int)$r['led_status'];
-                      $srcInfo = $srcBadges[(int)$r['led_source']] ?? ['label' => '其他', 'cls' => 'text-bg-secondary'];
-                      $catName = $catLabels[$r['led_category']] ?? $r['led_category'];
                       $rowMute = ($sta === 9) ? 'opacity-50 text-decoration-line-through' : '';
                     ?>
                       <tr class="<?php echo $rowMute; ?>">
@@ -331,8 +321,8 @@ $qsBase = http_build_query($queryWithoutPage);
                           <small class="text-muted"><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($r['led_tx_date']); ?></small>
                         </td>
                         <td>
-                          <span class="badge <?php echo $srcInfo['cls']; ?> mb-1"><?php echo $srcInfo['label']; ?></span>
-                          <div class="small text-muted"><?php echo htmlspecialchars($catName); ?>（<?php echo htmlspecialchars($r['led_pay_channel']); ?>）</div>
+                          <?php echo get_json_value($finJS['ledsource'], (int)($r['led_source'] ?? 0),3) ?? '<span class="badge text-bg-secondary">其他</span>'; ?>
+                          <div class="small text-muted"><?php echo get_json_value($finJS['ledcate'], ($r['led_category'] ?? ''), 0, true) ?? ''; ?>（<?php echo htmlspecialchars($r['led_pay_channel']); ?>）</div>
                         </td>
                         <td>
                           <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['led_counterparty']) ?: '—'); ?></div>
@@ -357,15 +347,18 @@ $qsBase = http_build_query($queryWithoutPage);
                         <td class="text-end fw-bold text-danger font-monospace">
                           <?php echo !$isIn ? ('- ' . number_format((float)$r['led_amount'], 0)) : '—'; ?>
                         </td>
+                        <td class="text-center"><?php echo get_json_value($finJS['invstatus'], $sta ?? 0,3,true) ?? ''; ?></td>
+                        <!--
                         <td class="text-center">
-                          <?php if ($sta === 1): ?>
+                          <?php //if ($sta === 1): ?>
                             <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>已核帳入帳</span>
-                          <?php elseif ($sta === 0): ?>
+                          <?php //elseif ($sta === 0): ?>
                             <span class="badge text-bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>待核帳</span>
-                          <?php else: ?>
+                          <?php //else: ?>
                             <span class="badge text-bg-secondary">已作廢沖銷</span>
-                          <?php endif; ?>
+                          <?php //endif; ?>
                         </td>
+                          -->
                         <td class="text-end text-nowrap no-print">
                           <?php if ($sta === 0): ?>
                             <button type="button" class="btn btn-outline-success btn-xs btn-verify-led" data-id="<?php echo $lid; ?>" title="核帳入帳">

@@ -120,225 +120,220 @@ $qsBase = http_build_query($queryWithoutPage);
     <link rel="stylesheet" href="../cssFiles/5sl_iniframe.css?t=<?php echo time(); ?>">
 </head>
 
-<body class="bg-body-tertiary theme-gray p-2">
+<body class="bg-body-tertiary theme-dark">
 
-
-    <div class="container-fluid py-2">
-        <!-- 頂部標題與操作列 -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="d-flex align-items-center gap-2">
-                <h4 class="mb-0 fw-bold"><i class="bi bi-headset me-2"></i>會員服務工單接收中心</h4>
-                <?php if ((int)$stat['urgent_cnt'] > 0): ?>
-                    <a href="?prio=3" class="badge rounded-pill text-bg-danger text-decoration-none px-3 py-1">
-                        <i class="bi bi-exclamation-triangle-fill me-1"></i>目前有 <?php echo (int)$stat['urgent_cnt']; ?> 件特急/退費案件待處理
-                    </a>
-                <?php endif; ?>
-            </div>
-
-            <div class="d-flex gap-2">
-                <a href="?mine=<?php echo $mineOnly ? '0' : '1'; ?>" class="btn btn-sm <?php echo $mineOnly ? 'btn-primary' : 'btn-outline-primary'; ?> fw-bold">
-                    <i class="bi bi-person-check me-1"></i>只看我負責的工單
-                </a>
-                <button type="button" class="btn btn-success btn-sm fw-bold" id="btnOpenNewTicket">
-                    <i class="bi bi-plus-circle me-1"></i>代客建立服務工單
-                </button>
-            </div>
-        </div>
-
-        <!-- 狀態快速篩選 KPI 卡片 -->
-        <div class="row g-3 mb-3">
-            <div class="col-6 col-lg-3">
-                <a href="?status=0" class="text-decoration-none">
-                    <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
-                        <div class="card-body py-2 px-3">
-                            <div class="small text-muted fw-semibold">待受理（新立案未認領）</div>
-                            <div class="fs-4 fw-bold text-danger mt-1"><?php echo (int)$stat['new_cnt']; ?> 件</div>
+    <div class="app-wrapper">
+        <main class="app-main">
+            <!-- 頁頭導覽條 -->
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2 align-items-center">
+                        <div class="col-sm-8">
+                            <h4 class="mb-0 fw-bold"><i class="bi bi-headset me-2"></i>會員服務工單接收中心</h4>
+                            <?php if ((int)$stat['urgent_cnt'] > 0): ?>
+                                <a href="?prio=3" class="badge rounded-pill text-bg-danger text-decoration-none px-3 py-1">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>目前有 <?php echo (int)$stat['urgent_cnt']; ?> 件特急/退費案件待處理
+                                </a>
+                            <?php endif; ?>
                         </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-6 col-lg-3">
-                <a href="?status=1" class="text-decoration-none">
-                    <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
-                        <div class="card-body py-2 px-3">
-                            <div class="small text-muted fw-semibold">處理中（專員跟進中）</div>
-                            <div class="fs-4 fw-bold text-primary mt-1"><?php echo (int)$stat['proc_cnt']; ?> 件</div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-6 col-lg-3">
-                <a href="?status=2" class="text-decoration-none">
-                    <div class="card border-0 shadow-sm border-start border-4 border-warning h-100">
-                        <div class="card-body py-2 px-3">
-                            <div class="small text-muted fw-semibold">待會員補充回覆</div>
-                            <div class="fs-4 fw-bold text-warning mt-1"><?php echo (int)$stat['wait_cnt']; ?> 件</div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-6 col-lg-3">
-                <a href="?status=3" class="text-decoration-none">
-                    <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
-                        <div class="card-body py-2 px-3">
-                            <div class="small text-muted fw-semibold">已結案完成</div>
-                            <div class="fs-4 fw-bold text-success mt-1"><?php echo (int)$stat['done_cnt']; ?> 件</div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        </div>
 
-        <!-- 篩選列 -->
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body py-2 px-3">
-                <form method="get" class="row g-2 align-items-end">
-                    <div class="col-6 col-md-2">
-                        <label class="form-label small mb-1 text-muted">工單狀態</label>
-                        <select name="status" class="form-select form-select-sm">
-                            <option value="">全部狀態</option>
-                            <option value="0" <?php echo $staFilter === '0' ? 'selected' : ''; ?>>0 - 待受理</option>
-                            <option value="1" <?php echo $staFilter === '1' ? 'selected' : ''; ?>>1 - 處理中</option>
-                            <option value="2" <?php echo $staFilter === '2' ? 'selected' : ''; ?>>2 - 待會員回覆</option>
-                            <option value="3" <?php echo $staFilter === '3' ? 'selected' : ''; ?>>3 - 已結案</option>
-                            <option value="9" <?php echo $staFilter === '9' ? 'selected' : ''; ?>>9 - 已取消作廢</option>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-2">
-                        <label class="form-label small mb-1 text-muted">問題分類</label>
-                        <select name="cat" class="form-select form-select-sm">
-                            <?php echo init_select_options($geJS['svcate'] ?? [], (string)$catFilter ?? 0);//JazFIX: ?>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-2">
-                        <label class="form-label small mb-1 text-muted">優先等級</label>
-                        <select name="prio" class="form-select form-select-sm">
-                            <option value="">全部等級</option>
-                            <option value="3" <?php echo $prioFilter === '3' ? 'selected' : ''; ?>>3 - 特急 (退費/客訴)</option>
-                            <option value="2" <?php echo $prioFilter === '2' ? 'selected' : ''; ?>>2 - 急件</option>
-                            <option value="1" <?php echo $prioFilter === '1' ? 'selected' : ''; ?>>1 - 一般</option>
-                        </select>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label small mb-1 text-muted">關鍵字（工單編號/主旨/會員姓名/訂單編號）</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" name="kw" class="form-control" value="<?php echo htmlspecialchars($kw); ?>" placeholder="搜尋 TK-、主旨、會員姓名...">
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查詢</button>
-                            <a href="srv_ticket_list.php" class="btn btn-outline-secondary" title="重設"><i class="bi bi-arrow-counterclockwise"></i></a>
+                        <div class="col-sm-4 gap-2 text-end">
+                            <a href="?mine=<?php echo $mineOnly ? '0' : '1'; ?>" class="btn btn-sm <?php echo $mineOnly ? 'btn-primary' : 'btn-outline-primary'; ?> fw-bold">
+                                <i class="bi bi-person-check me-1"></i>只看我負責的工單
+                            </a>
+                            <button type="button" class="btn btn-success btn-sm fw-bold" id="btnOpenNewTicket">
+                                <i class="bi bi-plus-circle me-1"></i>代客建立服務工單
+                            </button>
                         </div>
+
                     </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="card border-0 shadow-sm">
-            <div class="table-responsive">
-                <table id="dataTable_stlist" class="table table-striped table-hover table-bordered align-middle w-100 small">
-                    <thead class="table-light">
-                        <tr>
-                            <th>工單編號/立案時間</th>
-                            <th>分類/優先度</th>
-                            <th>主旨與問題摘要</th>
-                            <th>申請會員/關聯單據</th>
-                            <th>負責客服專員</th>
-                            <th class="text-center">狀態</th>
-                            <th class="text-end">處理操作</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($rows as $r):
-                            $tid     = (int)$r['tkt_id'];
-                            $sta     = (int)$r['tkt_status'];
-                            $prio    = (int)$r['tkt_priority'];
-                            //$catInfo = $catLabels[(int)$r['tkt_type']] ?? $catLabels[0];
-
-                        ?>
-                            <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
-                                <td>
-                                    <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold font-monospace text-primary text-decoration-none">
-                                        <?php echo htmlspecialchars($r['tkt_no']); ?>
-                                    </a>
-                                    <div class="small text-muted"><?php echo substr($r['tkt_created'], 0, 16); ?></div>
-                                </td>
-                                <td>
-                                    <span class="badge <?php echo $geJS['svcate'][(int)$r['tkt_type']]['cls']; ?> mb-1"><?php echo $geJS['svcate'][(int)$r['tkt_type']]['text']; ?></span>
-                                    <div>
-                                        <?php if ($prio === 3): ?>
-                                            <span class="badge text-bg-danger"><i class="bi bi-fire"></i> 特急</span>
-                                        <?php elseif ($prio === 2): ?>
-                                            <span class="badge text-bg-warning text-dark">急件</span>
-                                        <?php else: ?>
-                                            <span class="badge text-bg-light border text-muted">一般</span>
-                                        <?php endif; ?>
-                                    </div>
-                                </td>
-                                <td style="max-width: 320px;">
-                                    <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold text-dark text-decoration-none d-block text-truncate">
-                                        <?php echo htmlspecialchars($r['tkt_subject']); ?>
-                                    </a>
-                                    <small class="text-muted d-block text-truncate"><?php echo htmlspecialchars(mb_substr(strip_tags($r['tkt_content']), 0, 60)); ?></small>
-                                </td>
-                                <td>
-                                    <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['mb_name']) ?: ('會員 #' . $r['mb_id'])); ?></div>
-                                    <div class="small">
-                                        <?php if (!empty($r['ord_no'])): ?>
-                                            <span class="badge text-bg-light border text-dark">訂單：<?php echo htmlspecialchars($r['ord_no']); ?></span>
-                                        <?php endif; ?>
-                                        <?php if (!empty($r['thread_id'])): ?>
-                                            <span class="badge text-bg-info text-dark">來自客服對話 #<?php echo (int)$r['thread_id']; ?></span>
-                                        <?php endif; ?>
-                                    </div>
-                                </td>
-                                <td>
-                                    <?php if (!empty($r['handler_name'])): ?>
-                                        <span class="badge text-bg-light border text-dark"><i class="bi bi-person-badge me-1 text-primary"></i><?php echo htmlspecialchars($r['handler_name']); ?></span>
-                                    <?php else: ?>
-                                        <span class="badge text-bg-warning text-dark">尚未認領</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="text-center">
-                                    <?php if ($sta === 0): ?>
-                                        <span class="badge text-bg-danger">待受理</span>
-                                    <?php elseif ($sta === 1): ?>
-                                        <span class="badge text-bg-primary">處理中</span>
-                                    <?php elseif ($sta === 2): ?>
-                                        <span class="badge text-bg-warning text-dark">待會員回覆</span>
-                                    <?php elseif ($sta === 3): ?>
-                                        <span class="badge text-bg-success">已結案</span>
-                                    <?php else: ?>
-                                        <span class="badge text-bg-secondary">已取消作廢</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="text-end text-nowrap">
-                                    <?php if (empty($r['ad_id']) && $sta === 0): ?>
-                                        <button type="button" class="btn btn-outline-warning btn-xs btn-claim-tkt" data-id="<?php echo $tid; ?>">
-                                            <i class="bi bi-hand-index-thumb"></i> 認領接手
-                                        </button>
-                                    <?php endif; ?>
-                                    <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="btn btn-primary btn-xs fw-bold">
-                                        <i class="bi bi-chat-square-text"></i> 進入處理
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <?php if ($totalPages > 1): ?>
-                <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
-                    <small class="text-muted">共 <?php echo $totalRows; ?> 件服務工單，第 <?php echo $page; ?>/<?php echo $totalPages; ?> 頁</small>
-                    <ul class="pagination pagination-sm mb-0">
-                        <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                            <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
-                                <a class="page-link" href="?<?php echo $qsBase . '&page=' . $p; ?>"><?php echo $p; ?></a>
-                            </li>
-                        <?php endfor; ?>
-                    </ul>
                 </div>
-            <?php endif; ?>
-        </div>
+
+                <div class="container-fluid">
+
+                    <!-- 狀態快速篩選 KPI 卡片 -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-6 col-lg-3">
+                            <a href="?status=0" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="small text-muted fw-semibold">待受理（新立案未認領）</div>
+                                        <div class="fs-4 fw-bold text-danger mt-1"><?php echo (int)$stat['new_cnt']; ?> 件</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <a href="?status=1" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="small text-muted fw-semibold">處理中（專員跟進中）</div>
+                                        <div class="fs-4 fw-bold text-primary mt-1"><?php echo (int)$stat['proc_cnt']; ?> 件</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <a href="?status=2" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm border-start border-4 border-warning h-100">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="small text-muted fw-semibold">待會員補充回覆</div>
+                                        <div class="fs-4 fw-bold text-warning mt-1"><?php echo (int)$stat['wait_cnt']; ?> 件</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <a href="?status=3" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="small text-muted fw-semibold">已結案完成</div>
+                                        <div class="fs-4 fw-bold text-success mt-1"><?php echo (int)$stat['done_cnt']; ?> 件</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 篩選列 -->
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-body py-2 px-3">
+                            <form method="get" class="row g-2 align-items-end">
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small mb-1 text-muted">工單狀態</label>
+                                    <select name="status" class="form-select form-select-sm">
+                                        <?php echo init_select_options($geJS['tktstatus'], $staFilter ?? ''); ?>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small mb-1 text-muted">問題分類</label>
+                                    <select name="cat" class="form-select form-select-sm">
+                                        <?php echo init_select_options($geJS['svcate'] ?? [], $catFilter ?? ''); ?>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label class="form-label small mb-1 text-muted">優先等級</label>
+                                    <select name="prio" class="form-select form-select-sm">
+                                        <?php echo init_select_options($geJS['priority'] ?? [], $prioFilter ?? ''); ?>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small mb-1 text-muted">關鍵字（工單編號/主旨/會員姓名/訂單編號）</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" name="kw" class="form-control" value="<?php echo htmlspecialchars($kw); ?>" placeholder="搜尋 TK-、主旨、會員姓名...">
+                                        <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查詢</button>
+                                        <a href="srv_ticket_list.php" class="btn btn-outline-secondary" title="重設"><i class="bi bi-arrow-counterclockwise"></i></a>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="table-responsive">
+                            <table id="dataTable_stlist" class="table headradius table-striped table-hover table-bordered align-middle w-100 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>工單編號/立案時間</th>
+                                        <th>分類/優先度</th>
+                                        <th>主旨與問題摘要</th>
+                                        <th>申請會員/關聯單據</th>
+                                        <th>負責客服專員</th>
+                                        <th class="text-center">狀態</th>
+                                        <th class="text-end">處理操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($rows as $r):
+                                        $tid     = (int)$r['tkt_id'];
+                                        $sta     = (int)$r['tkt_status'];
+                                        $prio    = (int)$r['tkt_priority'];
+
+                                    ?>
+                                        <tr class="<?php echo $sta === 9 ? 'opacity-50' : ''; ?>">
+                                            <td>
+                                                <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold font-monospace text-primary text-decoration-none">
+                                                    <?php echo htmlspecialchars($r['tkt_no']); ?>
+                                                </a>
+                                                <div class="small text-muted"><?php echo substr($r['tkt_created'], 0, 16); ?></div>
+                                            </td>
+                                            <td>
+                                                <?php echo get_json_value($geJS['svcate'], (int)($r['tkt_type'] ?? 0), 3) ?? ''; ?>
+                                                <div>
+                                                    <?php if ($prio === 3): ?>
+                                                        <span class="badge text-bg-danger"><i class="bi bi-fire"></i> 特急</span>
+                                                    <?php elseif ($prio === 2): ?>
+                                                        <span class="badge text-bg-warning text-dark">急件</span>
+                                                    <?php else: ?>
+                                                        <span class="badge text-bg-light border text-muted">一般</span>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </td>
+                                            <td style="max-width: 320px;">
+                                                <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="fw-bold text-dark text-decoration-none d-block text-truncate">
+                                                    <?php echo htmlspecialchars($r['tkt_subject']); ?>
+                                                </a>
+                                                <small class="text-muted d-block text-truncate"><?php echo htmlspecialchars(mb_substr(strip_tags($r['tkt_content']), 0, 60)); ?></small>
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold"><?php echo htmlspecialchars(_fn_safe_dec_name($r['mb_name']) ?: ('會員 #' . $r['mb_id'])); ?></div>
+                                                <div class="small">
+                                                    <?php if (!empty($r['ord_no'])): ?>
+                                                        <span class="badge text-bg-light border text-dark">訂單：<?php echo htmlspecialchars($r['ord_no']); ?></span>
+                                                    <?php endif; ?>
+                                                    <?php if (!empty($r['thread_id'])): ?>
+                                                        <span class="badge text-bg-info text-dark">來自客服對話 #<?php echo (int)$r['thread_id']; ?></span>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <?php if (!empty($r['handler_name'])): ?>
+                                                    <span class="badge text-bg-light border text-dark"><i class="bi bi-person-badge me-1 text-primary"></i><?php echo htmlspecialchars($r['handler_name']); ?></span>
+                                                <?php else: ?>
+                                                    <span class="badge text-bg-warning text-dark">尚未認領</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="text-center">
+                                                <?php echo get_json_value($geJS['tktstatus'], $r['tkt_status'] ?? '', 3, true) ?? ''; ?>
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <?php if (empty($r['ad_id']) && $sta === 0): ?>
+                                                    <button type="button" class="btn btn-outline-warning btn-xs btn-claim-tkt" data-id="<?php echo $tid; ?>">
+                                                        <i class="bi bi-hand-index-thumb"></i> 認領接手
+                                                    </button>
+                                                <?php endif; ?>
+                                                <a href="srv_ticket_detail.php?currID=<?php echo $tid; ?>" class="btn btn-primary btn-xs fw-bold">
+                                                    <i class="bi bi-chat-square-text"></i> 進入處理
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <?php if ($totalPages > 1): ?>
+                            <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
+                                <small class="text-muted">共 <?php echo $totalRows; ?> 件服務工單，第 <?php echo $page; ?>/<?php echo $totalPages; ?> 頁</small>
+                                <ul class="pagination pagination-sm mb-0">
+                                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                                        <li class="page-item <?php echo $p === $page ? 'active' : ''; ?>">
+                                            <a class="page-link" href="?<?php echo $qsBase . '&page=' . $p; ?>"><?php echo $p; ?></a>
+                                        </li>
+                                    <?php endfor; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+            </div>
+        </main>
     </div>
+
+
+
+
 
     <!-- 代客建立服務工單 Modal -->
     <div class="modal fade" id="newTicketModal" tabindex="-1" aria-hidden="true">
@@ -364,19 +359,13 @@ $qsBase = http_build_query($queryWithoutPage);
                         <div class="col-7">
                             <label class="form-label small fw-bold">問題分類</label>
                             <select class="form-select" id="new_tkt_type">
-                                <option value="1">1 - 課程諮詢與改期</option>
-                                <option value="2">2 - 退費與帳務</option>
-                                <option value="3">3 - 電子發票修改</option>
-                                <option value="4">4 - 系統操作問題</option>
-                                <option value="0">0 - 其他服務諮詢</option>
+                                <?php echo init_select_options($geJS['tkttype']); ?>
                             </select>
                         </div>
                         <div class="col-5">
                             <label class="form-label small fw-bold">優先等級</label>
                             <select class="form-select" id="new_tkt_priority">
-                                <option value="1">1 - 一般</option>
-                                <option value="2">2 - 急件</option>
-                                <option value="3">3 - 特急</option>
+                                <?php echo init_select_options($geJS['priority']); ?>
                             </select>
                         </div>
                     </div>

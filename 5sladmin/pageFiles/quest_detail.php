@@ -62,7 +62,7 @@ if ($questID > 0) {
   if (!is_array($ruleRows)) $ruleRows = array();
 }
 
-$tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv.3 黃金高階VIP', 4 => 'Lv.4 黑鑽尊享VIP');
+$actJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/activity.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -137,7 +137,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>所屬等級群</b>
-                      <span><?php echo $tierLabels[(int)($res['quest_tier_lvl'] ?? 1)] ?? 'Lv.1 一般會員'; ?></span>
+                      <span><?php echo $actJS['questtier'][(int)($res['quest_tier_lvl'] ?? 1)]['text'] ?? "一般會員"; ?></span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>達成門檻</b>
@@ -204,25 +204,20 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">任務狀態</label>
                             <select class="form-select" id="quest_status" name="quest_status">
-                              <option value="1" <?php echo ((int)($res['quest_status'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 啟用進行中</option>
-                              <option value="0" <?php echo ((int)($res['quest_status'] ?? 1) === 0) ? 'selected' : ''; ?>>0 - 已停用或下架</option>
+                              <?php echo init_select_options($actJS['queststatus'], $res['quest_status'] ?? ''); ?>
                             </select>
                           </div>
 
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">所屬等級任務群 (quest_tier_lvl)</label>
                             <select class="form-select" name="quest_tier_lvl">
-                              <option value="1" <?php echo ((int)($res['quest_tier_lvl'] ?? 1) === 1) ? 'selected' : ''; ?>>1 - 一般會員</option>
-                              <option value="2" <?php echo ((int)($res['quest_tier_lvl'] ?? 1) === 2) ? 'selected' : ''; ?>>2 - 進階會員</option>
-                              <option value="3" <?php echo ((int)($res['quest_tier_lvl'] ?? 1) === 3) ? 'selected' : ''; ?>>3 - 黃金高階VIP</option>
-                              <option value="4" <?php echo ((int)($res['quest_tier_lvl'] ?? 1) === 4) ? 'selected' : ''; ?>>4 - 黑鑽尊享VIP</option>
+                              <?php echo init_select_options($actJS['questtier'], $res['quest_tier_lvl'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-5">
                             <label class="form-label small fw-bold">任務性質 (是否為全通關終極大禮)</label>
                             <select class="form-select" name="quest_is_grand">
-                              <option value="0" <?php echo ((int)($res['quest_is_grand'] ?? 0) === 0) ? 'selected' : ''; ?>>0 - 一般階段任務</option>
-                              <option value="1" <?php echo ((int)($res['quest_is_grand'] ?? 0) === 1) ? 'selected' : ''; ?>>1 - 全任務達成終極寶箱大禮</option>
+                              <?php echo init_select_options($actJS['isgrand'], $res['quest_is_grand'] ?? ''); ?>
                             </select>
                           </div>
                           <div class="col-md-3">
@@ -303,22 +298,9 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                               <?php
                               $targetV = max(1, (int)($res['quest_target_val'] ?? 1));
                               $unitStr = $res['quest_unit'] ?? '次';
-                              $qStaMap = array(
-                                0 => '<span class="badge text-bg-secondary">0 - 進行中 (未達標)</span>',
-                                1 => '<span class="badge text-bg-warning">1 - 條件已達成 (待領獎)</span>',
-                                2 => '<span class="badge text-bg-success">2 - 已完成並領取獎勵</span>'
-                              );
-                              $gStaMap = array(
-                                0 => '待拆封領取',
-                                1 => '已領取入帳',
-                                2 => '實體寄送中',
-                                3 => '已使用完畢',
-                                9 => '已逾期失效'
-                              );
                               foreach ($recRows as $rr):
                                 $decName  = !empty($rr['mb_name']) ? _fn_safe_dec_name($rr['mb_name']) : '會員 #' . $rr['mb_id'];
                                 $decEmail = !empty($rr['mb_email']) ? _fn_safe_dec_name($rr['mb_email']) : '';
-                                $qSta     = (int)($rr['qrec_status'] ?? 0);
                                 $curV     = (int)($rr['qrec_curr_val'] ?? 0);
                                 $pct      = min(100, round(($curV / $targetV) * 100));
                               ?>
@@ -334,7 +316,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                                       <div class="progress-bar bg-primary" style="width: <?php echo $pct; ?>%;"></div>
                                     </div>
                                   </td>
-                                  <td class="text-center"><?php echo $qStaMap[$qSta] ?? ''; ?></td>
+                                  <td class="text-center"><?php echo get_json_value($actJS['qrecstatus'], (int)($rr['qrec_status'] ?? 0), 3, true) ?? ''; ?></td>
                                   <td style="font-size: 0.74rem;">
                                     <div>達成：<?php echo !empty($rr['qrec_completed_at']) ? substr($rr['qrec_completed_at'], 0, 16) : '-'; ?></div>
                                     <div class="text-muted">領獎：<?php echo !empty($rr['qrec_claimed_at']) ? substr($rr['qrec_claimed_at'], 0, 16) : '-'; ?></div>
@@ -342,7 +324,7 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                                   <td style="font-size: 0.75rem;">
                                     <?php if (!empty($rr['grec_id'])): ?>
                                       <span class="badge bg-danger-subtle text-danger-emphasis border">禮品流水 #<?php echo (int)$rr['grec_id']; ?></span>
-                                      <span class="text-muted ms-1"><?php echo $gStaMap[(int)($rr['grec_status'] ?? 0)] ?? ''; ?></span>
+                                      <span class="text-muted ms-1"><?php echo get_json_value($actJS['grecstatus'], (int)($rr['grec_status'] ?? 0), 3, true) ?? ''; ?></span>
                                       <?php if (!empty($rr['grec_shipping_note'])): ?>
                                         <div class="text-primary mt-1"><i class="bi bi-truck me-1"></i><?php echo htmlspecialchars($rr['grec_shipping_note']); ?></div>
                                       <?php endif; ?>
@@ -362,24 +344,13 @@ $tierLabels = array(1 => 'Lv.1 一般會員', 2 => 'Lv.2 進階會員', 3 => 'Lv
                           <div class="col-md-3">
                             <label class="form-label small fw-bold">觸發條件類型</label>
                             <select class="form-select form-select-sm" id="qRuleType">
-                              <option value="gender">會員性別 (F/M)</option>
-                              <option value="time_range">任務有效時間區間 (起,迄)</option>
-                              <option value="birthday_month">當月壽星限定 (1)</option>
-                              <option value="city">居住城市代碼 (如 01,02)</option>
-                              <option value="mb_level">會員等級門檻 (1/2/3)</option>
-                              <option value="total_spent">累計消費金額門檻</option>
-                              <option value="id_last_digit">身分證尾數 (如 1,3,5,7,9)</option>
+                              <?php echo init_select_options($actJS['ruletype']); ?>
                             </select>
                           </div>
                           <div class="col-md-2">
                             <label class="form-label small fw-bold">比對運算子</label>
                             <select class="form-select form-select-sm" id="qRuleOp">
-                              <option value="=">= (等於)</option>
-                              <option value="IN">IN (包含於清單)</option>
-                              <option value="BETWEEN">BETWEEN (區間)</option>
-                              <option value=">=">&gt;= (大於等於)</option>
-                              <option value="<=">&lt;= (小於等於)</option>
-                              <option value="!=">!= (不等於)</option>
+                              <?php echo init_select_options($actJS['ruleop']); ?>
                             </select>
                           </div>
                           <div class="col-md-3">

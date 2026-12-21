@@ -331,10 +331,10 @@ $(document).ready(function() {
     $('#topBut_add').click(function(e) {
         e.preventDefault();
         if (!$(this).hasClass('active')) return false;
-        if (confirm('當按下按鍵繼續進行操作時，即代表同意遵循「人生第五季管理辦法」進行操作！\r\r確定進行資料新增操作？！')) {
+        //if (confirm('當按下按鍵繼續進行操作時，即代表同意遵循「人生第五季管理辦法」進行操作！\r\r確定進行資料新增操作？！')) {
             const win = $("#iFrame_main")[0].contentWindow;
             if (win && typeof win.doButAdd === 'function') win.doButAdd();
-        }
+        //}
     });
 
     $('#topBut_save').click(function(e) {

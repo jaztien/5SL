@@ -238,11 +238,21 @@ switch ($formAcce) {
     $title   = trim((string)($formData['sch_title'] ?? ''));
     $startAt = trim((string)($formData['sch_start_at'] ?? ''));
 
+      //echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'return' => $formData]);
+      //exit();
+
     if ($title === '' || $startAt === '') {
       echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '請填寫排程事件標題與開始時間！']);
       exit();
     }
 
+
+    $formData['sch_start_at'] = !empty($formData['sch_start_at']) ? trim((string)$formData['sch_start_at']) : null;
+    $formData['sch_end_at'] = !empty($formData['sch_end_at']) ? trim((string)$formData['sch_end_at']) : null;
+    $formData['sch_trigger_at'] = !empty($formData['sch_trigger_at']) ? trim((string)$formData['sch_trigger_at']) : null;
+
+
+/*
     $dataArr = array(
       'sch_category'       => trim((string)($formData['sch_category'] ?? 'course')),
       'sch_title'          => $title,
@@ -260,11 +270,14 @@ switch ($formAcce) {
       'sch_msg_title'      => trim((string)($formData['sch_msg_title'] ?? '')) ?: null,
       'sch_msg_body'       => (string)($formData['sch_msg_body'] ?? '')
     );
+*/
+
+
 
     if ($acc === 'add') {
-      $dataArr['sch_source']      = 1;
-      $dataArr['sch_exec_status'] = 0;
-      DB->insert('fsl_schedules', $dataArr);
+      $formData['sch_source']      = 1;
+      $formData['sch_exec_status'] = 0;
+      DB->insert('fsl_schedules', $formData);
       $newID = (int)DB->lastInsertId();
       echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '排程任務已成功建立！', 'newID' => $newID]);
     } else {
@@ -272,7 +285,7 @@ switch ($formAcce) {
         echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '無效的排程 ID！']);
         exit();
       }
-      DB->update('fsl_schedules', $dataArr, ['sch_id' => $schID]);
+      DB->update('fsl_schedules', $formData, ['sch_id' => $schID]);
       echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '排程與通知設定已儲存更新！']);
     }
     exit();

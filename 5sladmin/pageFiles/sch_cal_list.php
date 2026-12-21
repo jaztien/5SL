@@ -11,6 +11,9 @@ require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 
 $csrfToken = function_exists('_fn_genToken') ? _fn_genToken() : ($_SESSION['token'] ?? '');
+
+$schJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/schedule.json");
+
 ?>
 <!doctype html>
 <html lang="en" data-bs-theme="dark">

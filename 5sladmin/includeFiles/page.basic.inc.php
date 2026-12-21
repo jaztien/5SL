@@ -23,12 +23,26 @@ $getPageAuth = $_SESSION['SESS_PAGE_AUTH'][PAGE_MARK] ?? [
 $adAuthLevel = intval($_SESSION['SESS_AD_AUTH'] ?? 0);
 $adSessId    = intval($_SESSION['SESS_AD_ID'] ?? 0);
 
-if (defined('PAGE_TOPAUTH') && $adAuthLevel >= 6) {
-    $getPageAuth['browse'] = 1;
-    $getPageAuth['addnew'] = 1;
-    $getPageAuth['edit']   = 1;
-    $getPageAuth['delete'] = ($adAuthLevel == 9) ? 1 : 0;
-    $topEditAuth = true;
+if (defined('PAGE_TOPAUTH')) {
+    if ($adAuthLevel < 6) {
+        $getPageAuth['browse'] = 0;
+        $getPageAuth['addnew'] = 0;
+        $getPageAuth['edit']   = 0;
+        $getPageAuth['delete'] = 0;
+        $topEditAuth = false;
+    } else if ($adAuthLevel >= 6 && $adAuthLevel < 9) {
+        $getPageAuth['browse'] = 1;
+        $getPageAuth['addnew'] = 1;
+        $getPageAuth['edit']   = 1;
+        $getPageAuth['delete'] = 0;//必須為「最高管理者」才有刪除記錄的權利
+        $topEditAuth = true;
+    } else {
+        $getPageAuth['browse'] = 1;
+        $getPageAuth['addnew'] = 1;
+        $getPageAuth['edit']   = 1;
+        $getPageAuth['delete'] = 1;
+        $topEditAuth = true;
+    }
 }
 
 // 本人通關權限

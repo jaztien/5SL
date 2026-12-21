@@ -82,29 +82,7 @@ $sqlList  = "
 ";
 $msgList = DB->query($sqlList, $params);
 if (!is_array($msgList)) $msgList = array();
-
-$catMap = array(
-  1 => '<span class="badge bg-secondary-subtle text-secondary-emphasis border">一般諮詢客服</span>',
-  2 => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">課程與報名</span>',
-  3 => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">訂單與帳務</span>',
-  4 => '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">官方分眾公告</span>',
-  5 => '<span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">顧問專屬關懷</span>'
-);
-
-$replyStaMap = array(
-  0 => '<span class="badge text-bg-danger"><i class="bi bi-exclamation-circle me-1"></i>待後台回覆</span>',
-  1 => '<span class="badge text-bg-success"><i class="bi bi-check2-all me-1"></i>後台已回覆</span>',
-  2 => '<span class="badge text-bg-info text-dark"><i class="bi bi-robot me-1"></i>機器人已自動回覆</span>',
-  3 => '<span class="badge text-bg-secondary"><i class="bi bi-archive me-1"></i>已結案歸檔</span>'
-);
-
-$targetModeMap = array(
-  1  => '<span class="text-danger fw-bold"><i class="bi bi-arrow-down-left-circle me-1"></i>會員來訊給後台</span>',
-  2  => '<span class="text-primary"><i class="bi bi-person me-1"></i>單一指定會員</span>',
-  3  => '<span class="text-info-emphasis"><i class="bi bi-people me-1"></i>多筆指定會員</span>',
-  4  => '<span class="text-warning-emphasis"><i class="bi bi-funnel me-1"></i>條件篩選受眾</span>',
-  5  => '<span class="text-success fw-bold"><i class="bi bi-broadcast me-1"></i>全體會員廣播</span>'
-);
+$geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -270,16 +248,16 @@ $targetModeMap = array(
                             </td>
                             <td>
                               <div class="mb-1">
-                                <?php echo $catMap[(int)$row['msg_category']] ?? $catMap[1]; ?>
+                                <?php echo get_json_value($geJS['msgcate'], (int)($row['msg_category'] ?? 0), 3, true) ?? '<span class="badge text-bg-secondary">一般諮詢客服</span>'; ?>
                                 <span class="fw-bold text-dark ms-1"><?php echo htmlspecialchars($row['msg_title']); ?></span>
                               </div>
                               <div class="text-muted" style="font-size: 0.76rem;"><?php echo htmlspecialchars($briefTxt); ?></div>
                             </td>
                             <td>
                               <div><?php echo $senderLabel; ?></div>
-                              <div style="font-size: 0.75rem;"><?php echo $targetModeMap[$tMode] ?? $tMode; ?></div>
+                              <div style="font-size: 0.75rem;"><?php echo get_json_value($geJS['msgmode'], $row['target_mode'] ?? 2, 3, true) ?? '<span class="badge text-bg-danger"><i class="bi bi-exclamation-circle me-1"></i>待後台回覆</span>'; ?></div>
                             </td>
-                            <td class="text-center"><?php echo $replyStaMap[$rSta] ?? $replyStaMap[0]; ?></td>
+                            <td class="text-center"><?php echo get_json_value($geJS['replystatus'], (int)($row['msg_reply_status'] ?? 0), 3, true) ?? '<span class="badge text-bg-danger"><i class="bi bi-exclamation-circle me-1"></i>待後台回覆</span>'; ?></td>
                             <td class="text-center">
                               <span class="badge text-bg-light border text-dark"><?php echo (int)$row['reply_cnt']; ?> 則回覆</span>
                               <div class="text-muted mt-1" style="font-size: 0.72rem;">已讀：<?php echo (int)$row['read_cnt']; ?> 人</div>

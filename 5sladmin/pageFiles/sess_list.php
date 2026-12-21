@@ -70,12 +70,7 @@ $sqlList  = "
 $sessList = DB->query($sqlList, $params);
 if (!is_array($sessList)) $sessList = array();
 
-$liveMap = array(
-  0 => '<span class="badge text-bg-secondary"><i class="bi bi-hourglass-split me-1"></i>尚未開課</span>',
-  1 => '<span class="badge text-bg-danger"><i class="bi bi-broadcast me-1"></i>Zoom 課間進行中</span>',
-  2 => '<span class="badge text-bg-success"><i class="bi bi-check2-all me-1"></i>已結課歸檔</span>'
-);
-$weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' => '四', '5' => '五', '6' => '六');
+$csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
 ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -158,8 +153,6 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
                       <tbody>
                         <?php foreach ($sessList as $row):
                           $sid     = (int)$row['sess_id'];
-                          $liveSta = (int)($row['sess_live_status'] ?? 0);
-                          $sessSta = (int)($row['sess_status'] ?? 1);
                           $maxCap  = (int)($row['course_max'] ?? 20);
                           $enrCnt  = (int)($row['active_enrolls'] ?? 0);
                           $chkCnt  = (int)($row['checked_in_cnt'] ?? 0);
@@ -172,7 +165,7 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
                             $wArr = explode(',', $row['sess_onweek']);
                             $wTxt = array();
                             foreach ($wArr as $w) {
-                              if (isset($weekNames[trim($w)])) $wTxt[] = '週' . $weekNames[trim($w)];
+                              if (isset($csJS['inweek'][trim($w)])) $wTxt[] = '週' . $csJS['inweek'][trim($w)]['short'];
                             }
                             if (!empty($wTxt)) $weekStr = '每' . implode('、', $wTxt);
                           }
@@ -208,7 +201,7 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
                                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">尚未建立 Zoom 會議間</span>
                               <?php endif; ?>
                             </td>
-                            <td class="text-center"><?php echo $liveMap[$liveSta] ?? $liveMap[0]; ?></td>
+                            <td class="text-center"><?php echo get_json_value($csJS['sesslivestatus'], (int)($row['sess_live_status'] ?? 0), 3, true) ?? ''; ?></td>
                             <td class="text-center">
                               <span class="badge text-bg-primary"><?php echo $enrCnt; ?>/<?php echo $maxCap; ?> 人</span>
                               <div class="text-success fw-semibold mt-1" style="font-size: 0.75rem;">已簽到：<?php echo $chkCnt; ?> 人</div>
@@ -221,7 +214,7 @@ $weekNames = array('0' => '日', '1' => '一', '2' => '二', '3' => '三', '4' =
                               <?php endif; ?>
                             </td>
                             <td class="text-center">
-                              <?php echo ($sessSta === 1) ? '<span class="badge text-bg-success">開放中</span>' : '<span class="badge text-bg-secondary">已關閉</span>'; ?>
+                              <?php echo get_json_value($csJS['sessstatus'], (int)($row['sess_status'] ?? 1), 3, true) ?? ''; ?>
                             </td>
                           </tr>
                         <?php endforeach; ?>

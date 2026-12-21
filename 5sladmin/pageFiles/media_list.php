@@ -91,13 +91,7 @@ $mediaList = DB->query("
 ", $params);
 if (!is_array($mediaList)) $mediaList = array();
 
-$cateDefs = array(
-  'workshop' => array('name' => '課程與工作坊', 'icon' => 'bi-folder-fill text-warning'),
-  'salon'    => array('name' => '生命藝術沙龍', 'icon' => 'bi-folder-fill text-info'),
-  'retreat'  => array('name' => '自然能量營',   'icon' => 'bi-folder-fill text-success'),
-  'audio'    => array('name' => '音頻紀實',     'icon' => 'bi-folder-fill text-primary'),
-  'resource' => array('name' => '教材與限定素材', 'icon' => 'bi-folder-fill text-danger')
-);
+$medJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/media.json");
 
 // 計算容量顯示 (預設配額 5 GB)
 $quotaBytes = 5 * 1024 * 1024 * 1024;
@@ -285,32 +279,28 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                       <span><i class="bi bi-hdd-stack-fill me-2 text-primary"></i>全部檔案庫</span>
                       <span class="badge bg-light text-dark border"><?php echo $statAll; ?></span>
                     </a>
-                    <?php foreach ($cateDefs as $cKey => $cInfo): ?>
+                    <?php 
+                    foreach ($medJS['medcate'] as $cKey => $cInfo){ 
+                      if($cKey === "" || $cKey === "_comment"){ continue; }
+                    ?>
                       <a class="nav-link <?php echo ($searchCate === $cKey) ? 'active' : ''; ?>" href="media_list.php?searchCate=<?php echo $cKey; ?>">
-                        <span><i class="bi <?php echo $cInfo['icon']; ?> me-2"></i><?php echo $cInfo['name']; ?></span>
+                        <span><i class="bi <?php echo $cInfo['icon'] ?? ''; ?> me-2"></i><?php echo $cInfo['text'] ?? ''; ?></span>
                         <span class="badge bg-light text-dark border"><?php echo $cateCounts[$cKey] ?? 0; ?></span>
                       </a>
-                    <?php endforeach; ?>
+                    <?php } ?>
                   </nav>
 
                   <div class="small fw-bold text-muted px-2 mb-1">媒體檔案類型</div>
                   <nav class="nav flex-column fm-sidebar-nav mb-3">
-                    <a class="nav-link <?php echo ($searchType === '1' && $searchGall === '') ? 'active' : ''; ?>" href="media_list.php?searchType=1">
-                      <span><i class="bi bi-image me-2 text-primary"></i>圖檔 Photo</span>
-                      <span class="badge bg-light text-dark border"><?php echo $typeCounts[1] ?? 0; ?></span>
+                    <?php 
+                    foreach ($medJS['medtype'] as $cKey => $cInfo){ 
+                      if($cKey === "" || $cKey === "_comment"){ continue; }
+                    ?>
+                    <a class="nav-link <?php echo ($searchType === $cKey && $searchGall === '') ? 'active' : ''; ?>" href="media_list.php?searchType=<?php echo $cKey; ?>">
+                      <span><i class="bi me-2 <?php echo $cInfo['icon']; ?>"></i><?php echo $cInfo['short']; ?></span>
+                      <span class="badge bg-light text-dark border"><?php echo $typeCounts[$cKey] ?? 0; ?></span>
                     </a>
-                    <a class="nav-link <?php echo ($searchType === '2') ? 'active' : ''; ?>" href="media_list.php?searchType=2">
-                      <span><i class="bi bi-youtube me-2 text-danger"></i>YouTube 視訊</span>
-                      <span class="badge bg-light text-dark border"><?php echo $typeCounts[2] ?? 0; ?></span>
-                    </a>
-                    <a class="nav-link <?php echo ($searchType === '3') ? 'active' : ''; ?>" href="media_list.php?searchType=3">
-                      <span><i class="bi bi-music-note-beamed me-2 text-info"></i>聲音檔 Audio</span>
-                      <span class="badge bg-light text-dark border"><?php echo $typeCounts[3] ?? 0; ?></span>
-                    </a>
-                    <a class="nav-link <?php echo ($searchType === '4') ? 'active' : ''; ?>" href="media_list.php?searchType=4">
-                      <span><i class="bi bi-file-earmark-pdf me-2 text-warning"></i>文件檔 Doc</span>
-                      <span class="badge bg-light text-dark border"><?php echo $typeCounts[4] ?? 0; ?></span>
-                    </a>
+                    <?php } ?>
                     <a class="nav-link <?php echo ($searchGall === '1') ? 'active' : ''; ?>" href="media_list.php?searchGall=1">
                       <span><i class="bi bi-stars me-2 text-indigo"></i>SunEditor 圖庫</span>
                       <span class="badge bg-light text-dark border"><?php echo $statGallery; ?></span>
@@ -340,11 +330,12 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                       <i class="bi bi-folder2-open me-1"></i>
                       <?php
                       if ($searchGall === '1') echo 'SunEditor 編輯器圖庫';
-                      elseif ($searchCate !== '' && isset($cateDefs[$searchCate])) echo $cateDefs[$searchCate]['name'];
-                      elseif ($searchType === '1') echo '圖檔 Photo 專區';
-                      elseif ($searchType === '2') echo 'YouTube 視訊專區';
-                      elseif ($searchType === '3') echo '聲音檔 Audio 專區';
-                      elseif ($searchType === '4') echo '文件檔 Document 專區';
+                      elseif ($searchCate !== '' && isset($medJS['medcate'][$searchCate])) echo $medJS['medcate'][$searchCate]['text'];
+                      elseif (!empty($searchType)) {
+                        $getTopTitle = get_json_value($medJS['medtype'], (int)($searchType ?? 0),false,true) ?? '';
+                        //echo get_json_value($medJS['medtype'], (int)($searchType ?? 0),false,true) ?? '全站多媒體與活動花絮總覽';
+                        echo !empty($getTopTitle) ? $getTopTitle." 專區" : '';
+                      }
                       else echo '全站多媒體與活動花絮總覽';
                       ?>
                     </span>
@@ -388,7 +379,7 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                         $sta     = (int)($row['med_status'] ?? 1);
                         $url     = $row['med_url'] ?? '';
                         $title   = $row['med_title'] ?? '';
-                        $cateTxt = $cateDefs[$row['med_category']]['name'] ?? ($row['med_category'] ?? '');
+                        $cateTxt = $medJS['medcate'][$row['med_category']]['text'] ?? ($row['med_category'] ?? '');
                         $searchStr = mb_strtolower($title . ' ' . $cateTxt . ' ' . ($row['med_brief'] ?? '') . ' ' . ($row['med_ext'] ?? ''), 'UTF-8');
                       ?>
                         <div class="col fm-item-node" data-search="<?php echo htmlspecialchars($searchStr); ?>">
@@ -410,15 +401,13 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                                   <i class="bi bi-youtube fs-1 text-danger"></i>
                                 <?php endif; ?>
                                 <div class="fm-yt-play"><i class="bi bi-play-fill"></i></div>
-                              <?php elseif ($mType === 3): //聲音檔案 
-                              ?>
+                              <?php elseif ($mType === 3): //聲音檔案 ?>
                                 <span class="fm-type-pill bg-info text-dark"><i class="bi bi-music-note-beamed me-1"></i>音訊</span>
                                 <div class="text-center text-info">
                                   <i class="bi bi-soundwave fs-1 d-block"></i>
                                   <span class="badge bg-white text-dark border mt-1"><?php echo strtoupper(htmlspecialchars($row['med_ext'] ?: 'MP3')); ?></span>
                                 </div>
-                              <?php else: //其他文件 
-                              ?>
+                              <?php else: //其他文件 ?>
                                 <span class="fm-type-pill bg-warning text-dark"><i class="bi bi-file-earmark-text me-1"></i>文件</span>
                                 <div class="text-center text-warning-emphasis">
                                   <i class="bi bi-file-earmark-pdf-fill fs-1 d-block"></i>
@@ -487,7 +476,7 @@ $usedLabel  = ($totalBytes >= 1048576) ? (round($totalBytes / 1048576, 1) . ' MB
                           <?php foreach ($mediaList as $row):
                             $mid     = (int)$row['med_id'];
                             $dlMode  = (int)($row['med_allow_download'] ?? 0);
-                            $cateTxt = $cateDefs[$row['med_category']]['name'] ?? ($row['med_category'] ?? '');
+                            $cateTxt = $medJS['medcate'][$row['med_category']]['text'] ?? ($row['med_category'] ?? '');
                             $searchStr = mb_strtolower(($row['med_title'] ?? '') . ' ' . $cateTxt . ' ' . ($row['med_brief'] ?? ''), 'UTF-8');
                           ?>
                             <tr class="fm-item-node" data-search="<?php echo htmlspecialchars($searchStr); ?>" style="cursor: pointer;" onclick="window.location.href='media_detail.php?currID=<?php echo $mid; ?>';">
