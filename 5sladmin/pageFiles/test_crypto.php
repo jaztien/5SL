@@ -18,6 +18,7 @@ $cryptoHASH = !empty($origTEXT) ? ($crypto=='en' ? password_hash($origTEXT, PASS
 <html lang="en">
 
 <head>
+  <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">

@@ -100,6 +100,9 @@ function callZoomApi(string $method, string $path, string $token, ?array $body =
     return ['ok' => false, 'http_code' => $httpCode, 'message' => "失敗（HTTP {$httpCode}）：{$msg}", 'data' => $decoded ?? $raw];
 }
 
+//--------------------------------------------------------------------//
+//--------------------------------------------------------------------//
+//--------------------------------------------------------------------//
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     header('Content-Type: application/json; charset=UTF-8');
 
@@ -291,8 +294,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 <html lang="zh-Hant">
 
 <head>
+    <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="../imageFiles/favicon.ico" type="image/ico" />
     <title>人生第五季 Fifth Season Life | Zoom 線上課程功能測試頁</title>
     <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
@@ -376,12 +383,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                         <div class="col-12 col-sm-6">
                                             <label for="start_time" class="form-label small mb-1">開始時間（Asia/Taipei）</label>
                                             <input
-                                            type="text"
-                                            class="form-control font-monospace"
-                                            id="start_time"
-                                            value="<?= htmlspecialchars(date('Y-m-d H:i:s', strtotime('+1 day')), ENT_QUOTES, 'UTF-8') ?>"
-                                            placeholder="yyyy-mm-dd HH:mm:ss"
-                                            >
+                                                type="text"
+                                                class="form-control font-monospace"
+                                                id="start_time"
+                                                value="<?= htmlspecialchars(date('Y-m-d H:i:s', strtotime('+1 day')), ENT_QUOTES, 'UTF-8') ?>"
+                                                placeholder="yyyy-mm-dd HH:mm:ss">
                                         </div>
                                         <div class="col-12 col-sm-6">
                                             <label for="auto_recording" class="form-label">自動錄影設定</label>
@@ -469,6 +475,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             <pre class="bg-body-tertiary border rounded p-3 small mb-0 overflow-auto" style="max-height: 360px;" id="resultJson"></pre>
                         </div>
                     </div>
+
+
                 </div>
             </div>
         </main>
@@ -484,13 +492,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
     <script>
         flatpickr('#start_time', {
-        locale: 'zh_tw',
-        enableTime: true,
-        enableSeconds: true,
-        time_24hr: true,
-        dateFormat: 'Y-m-d H:i:S',
-        allowInput: true
-        });        
+            locale: 'zh_tw',
+            enableTime: true,
+            enableSeconds: true,
+            time_24hr: true,
+            dateFormat: 'Y-m-d H:i:S',
+            allowInput: true
+        });
         //*************************** *********************************//
         //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
         //*************************** *********************************//

@@ -190,8 +190,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 <html lang="zh-Hant">
 
 <head>
+    <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="../imageFiles/favicon.ico" type="image/ico" />
     <title>人生第五季 Fifth Season Life | 郵件測試工具</title>
     <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">

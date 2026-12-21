@@ -78,8 +78,12 @@ $finJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/finance.json");
 <html lang="zh-Hant-TW">
 
 <head>
+    <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="../imageFiles/favicon.ico" type="image/ico" />
     <title>Fifth Season Life 人生第五季 | 電子發票與金流對帳管理</title>
     <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
     <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
@@ -228,7 +232,7 @@ $finJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/finance.json");
                                                     <?php endif; ?>
                                                 </td>
                                                 <td>
-                                                    <?php echo get_json_value($finJS['invtype'], (int)($r['inv_type'] ?? 0),3,true) ?? '<span class="badge text-bg-success">二聯式</span>'; ?>
+                                                    <?php echo get_json_value($finJS['invtype'], (int)($r['inv_type'] ?? 0), 3, true) ?? '<span class="badge text-bg-success">二聯式</span>'; ?>
                                                     <?php if ((int)$r['inv_type'] === 2): ?>
                                                         <div class="small fw-semibold">統編：<?php echo htmlspecialchars($r['inv_tax_id'] ?? ''); ?></div>
                                                         <div class="small text-muted"><?php echo htmlspecialchars($r['inv_company_title'] ?? ''); ?></div>
@@ -253,7 +257,7 @@ $finJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/finance.json");
                                                 <td class="text-end fw-bold font-monospace">
                                                     <?php echo htmlspecialchars($r['ord_currency'] ?: 'TWD'); ?> <?php echo number_format((float)$r['inv_paid_amount'], 0); ?>
                                                 </td>
-                                                <td class="text-center"><?php echo get_json_value($finJS['invstatus'], $sta ?? 0,3,true) ?? ''; ?></td>
+                                                <td class="text-center"><?php echo get_json_value($finJS['invstatus'], $sta ?? 0, 3, true) ?? ''; ?></td>
                                                 <td class="text-end text-nowrap">
                                                     <?php if ($sta === 0): ?>
                                                         <button type="button" class="btn btn-primary btn-xs btn-open-issue"

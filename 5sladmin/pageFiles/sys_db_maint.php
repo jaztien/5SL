@@ -249,8 +249,12 @@ function _fn_fmt_bytes($bytes)
 <html lang="zh-Hant-TW">
 
 <head>
+  <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../imageFiles/favicon.ico" type="image/ico" />
   <title>Fifth Season Life 人生第五季 | MySQL 資料庫最高級維護保養中心</title>
   <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">

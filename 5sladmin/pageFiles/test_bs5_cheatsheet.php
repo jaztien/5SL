@@ -13,8 +13,12 @@ require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 <html lang="zh-Hant">
 
 <head>
+  <META HTTP-EQUIV="EXPIRES" CONTENT="Mon, 22 Jul 2002 11:12:01 GMT">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../imageFiles/favicon.ico" type="image/ico" />
   <title>Bootstrap 5 常用 Class 分類與應用速查表</title>
   <link rel="stylesheet" href="../pluginFiles/googleapis/fonts.googleapis.css">
   <link rel="stylesheet" href="../pluginFiles/bootstrap5/bootstrap.min.css">
