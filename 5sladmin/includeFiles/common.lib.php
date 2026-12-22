@@ -298,9 +298,10 @@ function get_json_value($jsonArr, $selected = '', $class = false, $short = false
 	// 雙層結構：short 不存在時退回 text
 	$valKey = $short ? 'short' : 'text';
 	$text   = $item[$valKey] ?? $item['text'] ?? '';
+	$icon	= !empty($item['icon']) ? '<i class="bi '. $item['icon'] .'"></i> ' : '';
 
 	if (!$class) {
-		return $text;
+		return $icon . $text;
 	}
 
 	$classVal = !empty($item['class']) ? $item['class'] : 'text-bg-dark';
@@ -313,11 +314,11 @@ function get_json_value($jsonArr, $selected = '', $class = false, $short = false
 		case 2: // 文字顏色 class（text-bg-primary → text-primary）
 			return str_replace(['text-bg-', '_bg'], ['text-', ''], $classVal);
 		case 3: // 小 Badge
-			return '<span class="badge ' . $classEsc . '">' . $textEsc . '</span>';
+			return '<span class="badge ' . $classEsc . '">' . $icon . $textEsc . '</span>';
 		case 4: // 大 Badge
-			return '<span class="badge-lg fw-bold ' . $classEsc . '">' . $textEsc . '</span>';
+			return '<span class="badge-lg fw-bold ' . $classEsc . '">' . $icon . $textEsc . '</span>';
 		default:
-			return $text;
+			return $icon . $text;
 	}
 }
 /**
@@ -1122,7 +1123,6 @@ function _fn_invoice_getToken($curlData = array())
 
 	return $output;
 }
-
 //------------------ Invoice Options ------------------------
 function _fn_invoice_requestSend($curlData = array())
 {
@@ -1347,97 +1347,7 @@ function _fn_upload_avatar($imgUp = null, $currID = 0, $upPath = '', $thumbSize 
 	}
 	return array('imgUpRtn' => $imgUpRtn, 'imgUpDes' => $imgUpDes, 'newUpPhoto' => $newUpPhoto);
 }
-
-/////////////////////////////// Email Sending /////////////////////////////////////
-function _fn_email_sending($subJect = '', $htmlBody = '', $setTo = [], $setCC = [], $setBCC = [], $markerARR = [], $replaceARR = [])
-{
-	$setFrom      = (string)get_config_value('mail_fromadd', 'value', 'light@5seasonlife.com');
-	$setFromTitle = (string)get_config_value('mail_fromtitle', 'value', '人生第五季生命藝術工作室');
-
-	$htmlBody = stripslashes((string)$htmlBody);
-	$subJect  = stripslashes((string)$subJect);
-	if (!empty($markerARR) && !empty($replaceARR)) {
-		$subJect  = str_replace($markerARR, $replaceARR, $subJect);
-		$htmlBody = str_replace($markerARR, $replaceARR, $htmlBody);
-	}
-
-	// =========================================================================
-	// 【預留未來外掛區塊：PHPMailer / 第三方 SMTP API 套件串接區】
-	// 日後若將 PHPMailer 放入 5sladmin/pluginFiles/phpmailer/ 或改接 SendGrid/Mailgun，
-	// 可直接於此區塊啟用並 return true; 覆蓋下方內建 sendmail 寄信邏輯。
-	// =========================================================================
-	/*
-	$phpMailerPath = __DIR__ . '/../pluginFiles/phpmailer/src/PHPMailer.php';
-	if (is_file($phpMailerPath)) {
-		require_once __DIR__ . '/../pluginFiles/phpmailer/src/Exception.php';
-		require_once $phpMailerPath;
-		require_once __DIR__ . '/../pluginFiles/phpmailer/src/SMTP.php';
-		// ... 在此撰寫 PHPMailer SMTP 寄信實作 ...
-	}
-	*/
-	// =========================================================================
-	// 【/預留未來外掛區塊結束】
-	// =========================================================================
-
-	// 目前使用 PHP 內建 mail() / sendmail 發送 UTF-8 HTML 郵件
-	$encodedFromName = "=?UTF-8?B?" . base64_encode($setFromTitle) . "?=";
-	$encodedSubject  = "=?UTF-8?B?" . base64_encode($subJect) . "?=";
-
-	$headers   = [];
-	$headers[] = "MIME-Version: 1.0";
-	$headers[] = "Content-Type: text/html; charset=UTF-8";
-	$headers[] = "From: {$encodedFromName} <{$setFrom}>";
-	$headers[] = "Reply-To: {$setFrom}";
-
-	// 組合副本 (CC)
-	$ccList = [];
-	foreach ((array)$setCC as $ccItem) {
-		$ccMail = is_array($ccItem) ? trim((string)($ccItem[0] ?? '')) : trim((string)$ccItem);
-		if ($ccMail !== '' && filter_var($ccMail, FILTER_VALIDATE_EMAIL)) {
-			$ccName   = is_array($ccItem) ? trim((string)($ccItem[1] ?? '')) : '';
-			$ccList[] = ($ccName !== '') ? ("=?UTF-8?B?" . base64_encode($ccName) . "?= <{$ccMail}>") : $ccMail;
-		}
-	}
-	if (!empty($ccList)) {
-		$headers[] = "Cc: " . implode(', ', $ccList);
-	}
-
-	// 組合密件副本 (BCC)
-	$bccList = [];
-	foreach ((array)$setBCC as $bccItem) {
-		$bccMail = is_array($bccItem) ? trim((string)($bccItem[0] ?? '')) : trim((string)$bccItem);
-		if ($bccMail !== '' && filter_var($bccMail, FILTER_VALIDATE_EMAIL)) {
-			$bccName   = is_array($bccItem) ? trim((string)($bccItem[1] ?? '')) : '';
-			$bccList[] = ($bccName !== '') ? ("=?UTF-8?B?" . base64_encode($bccName) . "?= <{$bccMail}>") : $bccMail;
-		}
-	}
-	if (!empty($bccList)) {
-		$headers[] = "Bcc: " . implode(', ', $bccList);
-	}
-
-	$headerStr = implode("\r\n", $headers);
-	$allSent   = true;
-
-	foreach ((array)$setTo as $toItem) {
-		$toEmail = is_array($toItem) ? trim((string)($toItem[0] ?? '')) : trim((string)$toItem);
-		if ($toEmail === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
-			continue;
-		}
-		$toName   = is_array($toItem) ? trim((string)($toItem[1] ?? '')) : '';
-		$toHeader = ($toName !== '')
-			? ("=?UTF-8?B?" . base64_encode($toName) . "?= <{$toEmail}>")
-			: $toEmail;
-
-		$ok = @mail($toHeader, $encodedSubject, $htmlBody, $headerStr);
-		if (!$ok) {
-			$allSent = false;
-		}
-	}
-
-	return $allSent;
-}
-
-/////////////////////////////// 會員等級計算 /////////////////////////////////////
+//********************************* 會員等級計算 ********************************//
 function _fn_mblevel_status($mbLevel = 0, $pointIN = 0)
 {
 	if (empty($mbLevel)) {
@@ -1464,7 +1374,7 @@ function _fn_mblevel_status($mbLevel = 0, $pointIN = 0)
 	}
 	return array('mbLevel' => $mbLevel, 'newLevel' => $newLevel, 'pointIN' => $pointIN, 'newLvlObj' => $newLvlObj, 'nextLvlObj' => $nextLvlObj, 'needUpdate' => $needUpdate);
 }
-/////////////////////////////// 應答室內容篩檢 /////////////////////////////////////
+//********************************* 應答室內容篩檢 ********************************//
 function _fn_message_filter($message = '')
 {
 	$passThu = 1;
@@ -2073,8 +1983,6 @@ function _fn_hours_passed(?string $created_at): string
 	// 5. 格式化回傳
 	return number_format($passed_hours, 1, '.', '');
 }
-
-
 //************************************ ****************************************//
 //*************************** 人生第五季後備工作操作函式 **************************//
 //************************************ ****************************************//
@@ -2887,8 +2795,6 @@ function _fn_robot_auto_reply($triggerMsgId)
 	);
 }
 
-
-
 /**
  * 為已報名學員向 Zoom 專業版註冊會議參加者，取得個人專屬加密加入連結並推播通知
  */
@@ -2972,9 +2878,9 @@ function _fn_enroll_register_zoom(int $enrId, bool $sendNoti = true): array
 
 	return ['ok' => true, 'zoom_url' => $finalUrl, 'sent_cnt' => $sentCnt, 'sent_at' => $nowStr, 'msg' => '已完成 Zoom 會議註冊並派發專屬連結'];
 }
-//======================================================================//
-//=========================== 通知與推播 =================================//
-//======================================================================//
+//************************************ ****************************************//
+//********************************** 通知與推播 *********************************//
+//************************************ ****************************************//
 /**
  * 透過 LINE Messaging API Push 發送一對一即時通知給已綁定 LINE 的會員
  * @param int|string $mbIdOrSub 傳入會員整數 mb_id 或直接傳入 U 開頭的 mb_linesub
@@ -3048,6 +2954,7 @@ function _fn_send_member_notice(int $mbId, int $category, string $title, string 
 	if ($mbId <= 0 || $title === '') {
 		return ['noti' => false, 'email' => false, 'line' => false];
 	}
+	require_once __DIR__ . '/email.inc.php';
 
 	$notiOk  = false;
 	$emailOk = false;
