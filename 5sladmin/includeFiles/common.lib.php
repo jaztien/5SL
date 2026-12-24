@@ -476,9 +476,9 @@ function init_select_options($jsonArr, $selected = '', $showPH = 1, $short = fal
 	}
 	return $optionSTR;
 }
-//---------------------------------------------------------------------------------------
-//---------------------------------------------------------------------------------------
-//----------------------------------- CURRENCY INFO -------------------------------------	
+//************************************ ****************************************//
+//******************************* CURRENCY INFO ********************************//
+//************************************ ****************************************//
 function _GET_CURR_PRICE($vaL = 0, $ratE = 1, $deC = 0, $eliM = 0, $spL = 1)
 { //$eliM 0-保留0 1-去除0  $spL 0-不加','  1-加','
 	$getSPL = "";
@@ -1834,7 +1834,7 @@ function _fn_get_op_log_dict(): array
  *
  * 寫入欄位對應：
  * - `log_at`     : 當下時間（`Y-m-d H:i:s`）
- * - `op_role`    : 操作者角色代碼（`0` = 系統排程／未登入訪客，`1` = 前台會員，`2` = 後台管理員）
+ * - `op_role`    : 操作者角色代碼（`0` = 未登入訪客，`1` = 前台會員，`2` = 後台管理員，`9` = 系統排程）
  * - `op_id`      : 操作者 ID（角色為 `0` 或未提供 `$forceOpId` 時為 `0`）
  * - `log_type`   : 日誌模組／類型代碼
  * - `log_code`   : 操作事件代碼
@@ -1991,173 +1991,321 @@ function _fn_hours_passed(?string $created_at): string
  * 支援：1-會員個別發送 / 2-依課程群組學員發送 / 3-自選多位會員 / 4-關係管理者或講師發送
  * 通路：noti(站內通知) / email(電子郵件) / sms(簡訊佇列) / line(LINE推播佇列)
  */
+/**
+ * 執行單一排程的多對象、多通路通知觸發引擎
+ * 支援：1-會員個別發送 / 2-依課程/梯次群組學員發送 / 3-自選多位會員 / 4-關係管理者或講師發送
+ * 通路：noti(站內通知) / email(電子郵件) / sms(簡訊佇列) / line(LINE推播佇列)
+ * 同時支援 `eq_batch_key`（由 test_email.php 或群發工具建立的 Email 佇列批次結案同步）
+ *
+ * @param int $schID 排程主鍵 ID (fsl_schedules.sch_id)
+ * @return string    執行結果摘要訊息
+ */
 function _fn_execute_single_schedule($schID)
 {
-	$sch = DB->row("SELECT * FROM fsl_schedules WHERE sch_id = ?", array((int)$schID));
-	if (!$sch) return '找不到指定排程';
+    $sch = DB->row("SELECT * FROM fsl_schedules WHERE sch_id = ?", [(int)$schID]);
+    if (!$sch) {
+        return '找不到指定排程';
+    }
 
-	$targetType = (int)$sch['sch_target_type'];
-	$targetIds  = array_filter(array_map('intval', explode(',', (string)($sch['sch_target_ids'] ?? ''))));
-	$channels   = array_filter(array_map('trim', explode(',', (string)($sch['sch_channels'] ?? 'noti'))));
+    // 確保載入新版郵件函式庫
+    $emailInc = __DIR__ . '/email.inc.php';
+    if (!function_exists('_fn_email_sending') && is_file($emailInc)) {
+        require_once $emailInc;
+    }
 
-	// 1. 解析接收者清單：['type' => 1(會員)|2(管理者/講師), 'id' => ..., 'name' => ..., 'email' => ..., 'phone' => ...]
-	$recipients = array();
+    // ---------------------------------------------------------------------
+    // 情況 A：此排程為「預先寫入 fsl_email_queue 的群發批次」(帶 eq_batch_key 或 batch:eq_...)
+    // ---------------------------------------------------------------------
+    $batchKey = trim((string)($sch['eq_batch_key'] ?? ''));
+    if ($batchKey === '' && strpos((string)($sch['sch_target_ids'] ?? ''), 'batch:') === 0) {
+        $batchKey = substr((string)$sch['sch_target_ids'], 6);
+    }
 
-	if ($targetType === 1 || $targetType === 3) {
-		// 1-會員個別發送 / 3-自選多位會員
-		if (!empty($targetIds)) {
-			$inList = implode(',', $targetIds);
-			$mRows  = DB->query("SELECT mb_id, mb_name, mb_email, mb_cellphone FROM fsl_members WHERE mb_id IN ({$inList}) AND mb_status = 1");
-			if (is_array($mRows)) {
-				foreach ($mRows as $m) {
-					$recipients[] = array(
-						'type'  => 1,
-						'id'    => (int)$m['mb_id'],
-						'name'  => _fn_safe_dec_name($m['mb_name']),
-						'email' => _fn_safe_dec_name($m['mb_email']),
-						'phone' => _fn_safe_dec_name($m['mb_cellphone'])
-					);
-				}
-			}
-		}
-	} elseif ($targetType === 2) {
-		// 2-依群組（特定課程所有已報名付費學員）發送
-		if (!empty($targetIds)) {
-			$inList = implode(',', $targetIds);
-			$eRows  = DB->query("
-        SELECT DISTINCT m.mb_id, m.mb_name, m.mb_email, m.mb_cellphone
-        FROM fsl_course_enrolls e
-        INNER JOIN fsl_members m ON e.mb_id = m.mb_id
-        WHERE e.course_id IN ({$inList}) AND e.enr_pay_status IN (1, 2) AND e.enr_status IN (1, 2, 3) AND m.mb_status = 1
-      ");
-			if (is_array($eRows)) {
-				foreach ($eRows as $m) {
-					$recipients[] = array(
-						'type'  => 1,
-						'id'    => (int)$m['mb_id'],
-						'name'  => _fn_safe_dec_name($m['mb_name']),
-						'email' => _fn_safe_dec_name($m['mb_email']),
-						'phone' => _fn_safe_dec_name($m['mb_cellphone'])
-					);
-				}
-			}
-		}
-	} elseif ($targetType === 4) {
-		// 4-關係管理者或講師發送 (fsl_admin)
-		if (!empty($targetIds)) {
-			$inList = implode(',', $targetIds);
-			$aRows  = DB->query("SELECT ad_id, ad_name, ad_email FROM fsl_admin WHERE ad_id IN ({$inList}) AND ad_status = 1");
-			if (is_array($aRows)) {
-				foreach ($aRows as $a) {
-					$recipients[] = array(
-						'type'  => 2,
-						'id'    => (int)$a['ad_id'],
-						'name'  => $a['ad_name'],
-						'email' => $a['ad_email'] ?? '',
-						'phone' => ''
-					);
-				}
-			}
-		}
-	}
+    if ($batchKey !== '') {
+        $statRows = DB->query(
+            "SELECT eq_status, COUNT(*) AS cnt FROM fsl_email_queue WHERE eq_batch_key = ? GROUP BY eq_status",
+            [$batchKey]
+        ) ?: [];
 
-	// 2. 取得課程名稱（供變數替換）
-	$courseTitle = '';
-	if (!empty($sch['course_id'])) {
-		$courseTitle = (string)DB->single("SELECT course_title FROM fsl_courses WHERE course_id = ?", array((int)$sch['course_id']));
-	}
+        $counts = [0 => 0, 1 => 0, 2 => 0, 9 => 0];
+        foreach ($statRows as $sr) {
+            $counts[(int)$sr['eq_status']] = (int)$sr['cnt'];
+        }
 
-	// 3. 取得通知/郵件基礎模板（優先讀取 arti_keycode，否則用 sch_msg_title / sch_msg_body）
-	$baseTitle = (string)($sch['sch_msg_title'] ?? $sch['sch_title']);
-	$baseBody  = (string)($sch['sch_msg_body'] ?? '');
-	if (!empty($sch['arti_keycode'])) {
-		$tplRow = DB->row("SELECT arti_title, arti_body FROM fsl_articles WHERE UPPER(arti_keycode) = ? AND arti_status = 1 LIMIT 1", array(strtoupper($sch['arti_keycode'])));
-		if ($tplRow) {
-			$baseTitle = $tplRow['arti_title'];
-			$baseBody  = $tplRow['arti_body'];
-		}
-	}
+        // 若仍有待發送(0)或發送中(1)的信件，暫不結案，留待 _fn_email_queue_worker() 繼續消化
+        if (($counts[0] + $counts[1]) > 0) {
+            return "排程 #{$schID}（批次 {$batchKey}）佇列消化中：待發 {$counts[0]}、已發 {$counts[2]}、失敗 {$counts[9]}";
+        }
 
-	// 4. 逐一針對每位接收者與每個通路執行派發
-	$okCount = 0;
-	$nowStr  = date('Y-m-d H:i:s');
+        $finalStatus = ($counts[9] > 0) ? 2 : 1;
+        $summary     = "Email 佇列批次完成（{$batchKey}）：成功 {$counts[2]} 筆，失敗 {$counts[9]} 筆";
 
-	foreach ($recipients as $rcp) {
-		$vars = array(
-			'member_name'  => $rcp['name'],
-			'member_email' => $rcp['email'],
-			'course_title' => $courseTitle,
-			'date'         => substr($sch['sch_start_at'], 0, 10),
-			'url'          => 'https://www.5slife.com/'
-		);
+        DB->update('fsl_schedules', [
+            'sch_exec_status' => $finalStatus,
+            'sch_executed_at' => date('Y-m-d H:i:s'),
+            'sch_exec_result' => $summary
+        ], ['sch_id' => (int)$sch['sch_id']]);
 
-		$rendered = function_exists('_fn_replace_tpl_vars')
-			? _fn_replace_tpl_vars(['title' => $baseTitle, 'body' => $baseBody], $vars)
-			: ['title' => $baseTitle, 'body' => $baseBody];
+        // 清理該批次位於 tmp_mail/ 的暫存附件
+        $attRow = DB->row("SELECT eq_attachments_json FROM fsl_email_queue WHERE eq_batch_key = ? AND eq_attachments_json IS NOT NULL LIMIT 1", [$batchKey]);
+        if (!empty($attRow['eq_attachments_json'])) {
+            $atts = json_decode($attRow['eq_attachments_json'], true);
+            if (is_array($atts)) {
+                foreach ($atts as $a) {
+                    $p = (string)($a['path'] ?? '');
+                    if ($p !== '' && strpos(str_replace('\\', '/', $p), '/uploadFiles/tmp_mail/') !== false && is_file($p)) {
+                        @unlink($p);
+                    }
+                }
+            }
+        }
 
-		foreach ($channels as $ch) {
-			$sendStatus = 1;
-			$sendNote   = '發送成功';
+        return "排程 #{$schID} 已結案：{$summary}";
+    }
 
-			if ($ch === 'noti') {
-				if ($rcp['type'] === 1) {
-					DB->insert('fsl_notifications', array(
-						'mb_id'       => $rcp['id'],
-						'no_category' => 1,
-						'no_title'    => $rendered['title'],
-						'no_content'  => strip_tags($rendered['body'])
-					));
-					$okCount++;
-				} else {
-					$sendNote = '管理者/講師僅透過外部信箱或通訊通知';
-				}
-			} elseif ($ch === 'email') {
-				if (!empty($rcp['email']) && filter_var($rcp['email'], FILTER_VALIDATE_EMAIL)) {
-					// 預留呼叫全站 SMTP / PHPMailer 發信函式
-					if (function_exists('_fn_send_mail')) {
-						$mailOk = _fn_send_mail($rcp['email'], $rcp['name'], $rendered['title'], $rendered['body']);
-						$sendStatus = $mailOk ? 1 : 0;
-						$sendNote   = $mailOk ? 'Email 寄送成功' : 'SMTP 寄送失敗';
-					} else {
-						$sendNote = 'Email 已排入發信佇列 (' . $rcp['email'] . ')';
-					}
-					if ($sendStatus === 1) $okCount++;
-				} else {
-					$sendStatus = 0;
-					$sendNote   = '缺少有效 Email 信箱';
-				}
-			} elseif ($ch === 'sms') {
-				// 預留手機簡訊閘道串接介面 (如三竹 / Twilio)
-				$sendStatus = 2; // 2-待串接外部API佇列
-				$sendNote   = '已寫入簡訊發送佇列（預留閘道接口，手機：' . ($rcp['phone'] ?: '未填') . '）';
-				$okCount++;
-			} elseif ($ch === 'line') {
-				// 預留 LINE Messaging API Push 推播介面
-				$sendStatus = 2; // 2-待串接外部API佇列
-				$sendNote   = '已寫入 LINE 官方推播佇列（預留 Messaging API 接口）';
-				$okCount++;
-			}
+    // ---------------------------------------------------------------------
+    // 情況 B：一般日曆 / 課程條件觸發排程（多對象、多通路即時派發）
+    // ---------------------------------------------------------------------
+    $targetType = (int)$sch['sch_target_type'];
+    $targetIds  = array_filter(array_map('intval', explode(',', (string)($sch['sch_target_ids'] ?? ''))));
+    $channels   = array_filter(array_map('trim', explode(',', (string)($sch['sch_channels'] ?? 'noti'))));
+    $sessId     = (int)($sch['cses_id'] ?? 0);
 
-			DB->insert('fsl_schedule_logs', array(
-				'sch_id'         => (int)$sch['sch_id'],
-				'recipient_type' => $rcp['type'],
-				'recipient_id'   => $rcp['id'],
-				'channel'        => $ch,
-				'send_status'    => $sendStatus,
-				'send_note'      => $sendNote
-			));
-		}
-	}
+    // 1. 解析接收者清單：['type' => 1(會員)|2(管理者/講師), 'id' => ..., 'name' => ..., 'email' => ..., 'phone' => ...]
+    $recipients = [];
 
-	$summary = "目標 " . count($recipients) . " 位對象，共派發 {$okCount} 筆通路任務";
-	DB->update('fsl_schedules', array(
-		'sch_exec_status' => 1,
-		'sch_executed_at' => $nowStr,
-		'sch_exec_result' => $summary
-	), ['sch_id' => (int)$sch['sch_id']]);
+    if ($targetType === 1 || $targetType === 3) {
+        // 1-會員個別發送 / 3-自選多位會員
+        if (!empty($targetIds)) {
+            $inList = implode(',', $targetIds);
+            $mRows  = DB->query("SELECT mb_id, mb_name, mb_email, mb_cellphone FROM fsl_members WHERE mb_id IN ({$inList}) AND mb_status = 1");
+            if (is_array($mRows)) {
+                foreach ($mRows as $m) {
+                    $recipients[] = [
+                        'type'  => 1,
+                        'id'    => (int)$m['mb_id'],
+                        'name'  => _fn_safe_dec_name($m['mb_name']),
+                        'email' => _fn_safe_dec_name($m['mb_email']),
+                        'phone' => _fn_safe_dec_name($m['mb_cellphone'])
+                    ];
+                }
+            }
+        }
+    } elseif ($targetType === 2) {
+        // 2-依群組（優先依特定梯次 cses_id 撈取，否則依課程 course_id 撈取已報名付費學員）
+        if ($sessId > 0) {
+            $eRows = DB->query("
+                SELECT DISTINCT m.mb_id, m.mb_name, m.mb_email, m.mb_cellphone
+                FROM fsl_course_enrolls e
+                INNER JOIN fsl_members m ON e.mb_id = m.mb_id
+                WHERE e.sess_id = ? AND e.enr_pay_status IN (1, 2) AND e.enr_status IN (1, 2, 3) AND m.mb_status = 1
+            ", [$sessId]);
+        } elseif (!empty($targetIds)) {
+            $inList = implode(',', $targetIds);
+            $eRows  = DB->query("
+                SELECT DISTINCT m.mb_id, m.mb_name, m.mb_email, m.mb_cellphone
+                FROM fsl_course_enrolls e
+                INNER JOIN fsl_members m ON e.mb_id = m.mb_id
+                WHERE e.course_id IN ({$inList}) AND e.enr_pay_status IN (1, 2) AND e.enr_status IN (1, 2, 3) AND m.mb_status = 1
+            ");
+        } else {
+            $eRows = [];
+        }
 
-	return "排程執行完畢：{$summary}";
+        if (is_array($eRows)) {
+            foreach ($eRows as $m) {
+                $recipients[] = [
+                    'type'  => 1,
+                    'id'    => (int)$m['mb_id'],
+                    'name'  => _fn_safe_dec_name($m['mb_name']),
+                    'email' => _fn_safe_dec_name($m['mb_email']),
+                    'phone' => _fn_safe_dec_name($m['mb_cellphone'])
+                ];
+            }
+        }
+    } elseif ($targetType === 4) {
+        // 4-關係管理者或講師發送 (fsl_administrator)
+        if (!empty($targetIds)) {
+            $inList = implode(',', $targetIds);
+            $aRows  = DB->query("SELECT ad_id, ad_name, ad_email FROM fsl_administrator WHERE ad_id IN ({$inList}) AND ad_status = 1");
+            if (is_array($aRows)) {
+                foreach ($aRows as $a) {
+                    $recipients[] = [
+                        'type'  => 2,
+                        'id'    => (int)$a['ad_id'],
+                        'name'  => $a['ad_name'],
+                        'email' => $a['ad_email'] ?? '',
+                        'phone' => ''
+                    ];
+                }
+            }
+        }
+    }
+
+    // 2. 取得課程名稱（供變數替換）
+    $courseTitle = '';
+    if (!empty($sch['course_id'])) {
+        $courseTitle = (string)DB->single("SELECT course_title FROM fsl_courses WHERE course_id = ?", [(int)$sch['course_id']]);
+    }
+
+    // 3. 取得通知/郵件基礎模板（優先透過 _fn_email_resolve_template_keycode 讀取 arti_keycode，否則用 sch_msg_title / sch_msg_body）
+    $baseTitle = (string)($sch['sch_msg_title'] ?? $sch['sch_title']);
+    $baseBody  = (string)($sch['sch_msg_body'] ?? '');
+    if (!empty($sch['arti_keycode'])) {
+        if (function_exists('_fn_email_resolve_template_keycode')) {
+            $tplRes = _fn_email_resolve_template_keycode($baseTitle, (string)$sch['arti_keycode']);
+            if ($tplRes['matched']) {
+                $baseTitle = $tplRes['subject'];
+                $baseBody  = $tplRes['body'];
+            }
+        } else {
+            $tplRow = DB->row("SELECT arti_title, arti_body FROM fsl_articles WHERE UPPER(arti_keycode) = ? AND arti_status = 1 LIMIT 1", [strtoupper($sch['arti_keycode'])]);
+            if ($tplRow) {
+                $baseTitle = $tplRow['arti_title'];
+                $baseBody  = $tplRow['arti_body'];
+            }
+        }
+    }
+
+    // 4. 透過 JSON 動態變數引擎批次解析個人化欄位（支援 email_vars_schema.json 新欄位）
+    $resolvedVarsByEmail = [];
+    if (function_exists('_fn_email_resolve_dynamic_vars')) {
+        $rcptMapForVars = [];
+        foreach ($recipients as $rcp) {
+            if (!empty($rcp['email']) && filter_var($rcp['email'], FILTER_VALIDATE_EMAIL)) {
+                $rcptMapForVars[strtolower($rcp['email'])] = [
+                    'email'      => $rcp['email'],
+                    'name'       => $rcp['name'] ?: '貴賓',
+                    'source'     => '排程#' . $schID,
+                    'mb_id'      => ($rcp['type'] === 1) ? (int)$rcp['id'] : 0,
+                    'level_name' => '會員'
+                ];
+            }
+        }
+        if (!empty($rcptMapForVars)) {
+            $built = _fn_email_resolve_dynamic_vars(
+                $baseTitle,
+                $baseBody,
+                $rcptMapForVars,
+                ['sess_id' => $sessId],
+                ['url' => 'https://www.5seasonlife.com/']
+            );
+            foreach ($built['setTo'] as $idx => $toPair) {
+                $mailKey = strtolower($toPair[0]);
+                $repVals = $built['replaceARR'][$idx] ?? [];
+                $resolvedVarsByEmail[$mailKey] = [
+                    'subject' => str_replace($built['customMarkers'], $built['customReplaces'], str_replace($built['markerARR'], $repVals, $baseTitle)),
+                    'body'    => str_replace($built['customMarkers'], $built['customReplaces'], str_replace($built['markerARR'], $repVals, $baseBody))
+                ];
+            }
+        }
+    }
+
+    // 5. 逐一針對每位接收者與每個通路執行派發
+    $okCount   = 0;
+    $failCount = 0;
+    $nowStr    = date('Y-m-d H:i:s');
+
+    foreach ($recipients as $rcp) {
+        $vars = [
+            'member_name'  => $rcp['name'],
+            'member_email' => $rcp['email'],
+            'course_title' => $courseTitle,
+            'date'         => substr($sch['sch_start_at'], 0, 10),
+            'url'          => 'https://www.5seasonlife.com/'
+        ];
+
+        $fallbackRendered = function_exists('_fn_replace_tpl_vars')
+            ? _fn_replace_tpl_vars(['title' => $baseTitle, 'body' => $baseBody], $vars)
+            : ['title' => $baseTitle, 'body' => $baseBody];
+
+        $mailKey  = strtolower((string)($rcp['email'] ?? ''));
+        $curTitle = $resolvedVarsByEmail[$mailKey]['subject'] ?? $fallbackRendered['title'];
+        $curBody  = $resolvedVarsByEmail[$mailKey]['body'] ?? $fallbackRendered['body'];
+
+        foreach ($channels as $ch) {
+            $sendStatus = 1;
+            $sendNote   = '發送成功';
+
+            if ($ch === 'noti') {
+                if ($rcp['type'] === 1) {
+                    DB->insert('fsl_notifications', [
+                        'mb_id'       => $rcp['id'],
+                        'no_category' => 1,
+                        'no_title'    => $curTitle,
+                        'no_content'  => strip_tags($curBody)
+                    ]);
+                    $okCount++;
+                } else {
+                    $sendNote = '管理者/講師僅透過外部信箱或通訊通知';
+                }
+            } elseif ($ch === 'email') {
+                if (!empty($rcp['email']) && filter_var($rcp['email'], FILTER_VALIDATE_EMAIL)) {
+                    if (function_exists('_fn_email_sending')) {
+                        $res = _fn_email_sending(
+                            $curTitle,
+                            $curBody,
+                            [[$rcp['email'], $rcp['name']]],
+                            [], [], [], [], [],
+                            ['return_detail' => true]
+                        );
+                        if (is_array($res) && !empty($res['ok'])) {
+                            $sendStatus = 1;
+                            $sendNote   = ($res['mode'] === 'queue')
+                                ? ('Email 已排入佇列 (' . ($res['batch_key'] ?? '') . ')')
+                                : 'Email 寄送成功';
+                            $okCount++;
+                        } else {
+                            $sendStatus = 0;
+                            $errDetail  = is_array($res) ? ($res['failed'][0]['error'] ?? $res['msg'] ?? 'SMTP 寄送失敗') : 'SMTP 寄送失敗';
+                            $sendNote   = mb_substr((string)$errDetail, 0, 240, 'UTF-8');
+                            $failCount++;
+                        }
+                    } else {
+                        $sendStatus = 0;
+                        $sendNote   = '尚未載入 email.inc.php 發信函式庫';
+                        $failCount++;
+                    }
+                } else {
+                    $sendStatus = 0;
+                    $sendNote   = '缺少有效 Email 信箱';
+                    $failCount++;
+                }
+            } elseif ($ch === 'sms') {
+                // 預留手機簡訊閘道串接介面 (如三竹 / Twilio)
+                $sendStatus = 2;
+                $sendNote   = '已寫入簡訊發送佇列（預留閘道接口，手機：' . ($rcp['phone'] ?: '未填') . '）';
+                $okCount++;
+            } elseif ($ch === 'line') {
+                // 預留 LINE Messaging API Push 推播介面
+                $sendStatus = 2;
+                $sendNote   = '已寫入 LINE 官方推播佇列（預留 Messaging API 接口）';
+                $okCount++;
+            }
+
+            DB->insert('fsl_schedule_logs', [
+                'sch_id'         => (int)$sch['sch_id'],
+                'recipient_type' => $rcp['type'],
+                'recipient_id'   => $rcp['id'],
+                'channel'        => $ch,
+                'send_status'    => $sendStatus,
+                'send_note'      => $sendNote
+            ]);
+        }
+    }
+
+    $execStatus = ($failCount > 0) ? 2 : 1;
+    $summary    = "目標 " . count($recipients) . " 位對象，成功 {$okCount} 筆，失敗 {$failCount} 筆";
+
+    DB->update('fsl_schedules', [
+        'sch_exec_status' => $execStatus,
+        'sch_executed_at' => $nowStr,
+        'sch_exec_result' => $summary
+    ], ['sch_id' => (int)$sch['sch_id']]);
+
+    return "排程執行完畢：{$summary}";
 }
+
 /**
  * 依據開課起始日、每週上課日與總堂數，推算完整課程堂次時間表與日曆週期規則
  *

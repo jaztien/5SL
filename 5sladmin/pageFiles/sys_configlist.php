@@ -297,7 +297,7 @@ foreach ($secretConstKeys as $sk) {
                     </div>
                     <div class="row g-2 mb-3">
                       <div class="col-sm-6">
-                        <label for="smtp_accuont" class="form-label">SMTP 帳號</label>
+                        <label for="smtp_accuont" class="form-label"><i class="bi bi-question-circle-fill text-dark me-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Gmail 或 Google Workspace 信箱"></i>SMTP 使用者帳號</label>
                         <input type="text" class="form-control" id="smtp_accuont" name="smtp_accuont" value="<?php echo $cr['smtp_accuont'] ?? ''; ?>" placeholder="SMTP 帳號" required<?php echo NreadOnly; ?>>
                       </div>
                       <div class="col-sm-6">
@@ -309,8 +309,8 @@ foreach ($secretConstKeys as $sk) {
                       <div class="col-sm-4">
                         <label for="smtp_smode" class="form-label">加密方式 smtp_smode</label>
                         <select class="form-select" id="smtp_smode" name="smtp_smode" <?php echo NreadOnly; ?>>
-                          <option value="1" <?php if (isset($cr['smtp_smode']) && ($cr['smtp_smode'] == "TLS" || $cr['smtp_smode'] == "1")) echo " selected"; ?>>TLS</option>
-                          <option value="2" <?php if (isset($cr['smtp_smode']) && ($cr['smtp_smode'] == "SSL" || $cr['smtp_smode'] == "2")) echo " selected"; ?>>SSL</option>
+                          <option value="tls" <?php if (isset($cr['smtp_smode']) && $cr['smtp_smode'] == "tls") echo " selected"; ?>>TLS</option>
+                          <option value="ssl" <?php if (isset($cr['smtp_smode']) && $cr['smtp_smode'] == "ssl") echo " selected"; ?>>SSL</option>
                         </select>
                       </div>
                       <div class="col-sm-4">

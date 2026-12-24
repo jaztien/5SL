@@ -163,12 +163,12 @@
         },
         "smtp_host": {
             "config_crypt": "0",
-            "config_value": "://gmail.com",
+            "config_value": "smtp.gmail.com",
             "config_autoload": "1"
         },
         "smtp_smode": {
             "config_crypt": "0",
-            "config_value": "1",
+            "config_value": "tls",
             "config_autoload": "1"
         },
         "smtp_sslport": {

@@ -91,7 +91,8 @@
     "name": "系統維運",
     "codes": {
       "1101": { "module": "系統維運", "tpl": "最高管理員 {{operator}} 執行資料庫維護指令【{{array1}}】，共處理 {{array2}} 張資料表。", "level": 3 },
-      "1102": { "module": "系統維運", "tpl": "執行操作紀錄定期清理（{{operator}}），共清除 {{array1}} 筆超過 {{array2}} 天之歷史紀錄。", "level": 3 }
+      "1102": { "module": "系統維運", "tpl": "執行操作紀錄定期清理（{{operator}}），共清除 {{array1}} 筆超過 {{array2}} 天之歷史紀錄。", "level": 3 },
+      "1199": { "module": "排程測試", "tpl": "伺服器定期執行 Cron 排程測試。", "level": 3 }
     }
   }
 }

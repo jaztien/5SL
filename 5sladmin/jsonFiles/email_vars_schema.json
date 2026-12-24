@@ -1,0 +1,98 @@
+{
+    "system": {
+        "_meta": {
+            "type": "system"
+        },
+        "fields": {
+            "date": {
+                "label": "發送當日日期 (YYYY-MM-DD)",
+                "format": "Y-m-d"
+            },
+            "datetime": {
+                "label": "發送當下時間",
+                "format": "Y-m-d H:i"
+            },
+            "year": {
+                "label": "當下年份",
+                "format": "Y"
+            }
+        }
+    },
+    "member": {
+        "_meta": {
+            "type": "db",
+            "table": "fsl_members",
+            "pk": "mb_id",
+            "context_key": "mb_id"
+        },
+        "fields": {
+            "_name": {
+                "label": "收件人真實姓名",
+                "col": "mb_name",
+                "decode": true,
+                "default": "貴賓"
+            },
+            "_id": {
+                "label": "會員編號",
+                "col": "mb_id",
+                "prefix": "#",
+                "default": "-"
+            },
+            "_email": {
+                "label": "會員信箱",
+                "col": "mb_email",
+                "decode": true
+            },
+            "_level": {
+                "label": "會員等級名稱",
+                "col": "mb_level",
+                "default": "一般會員",
+                "text": {
+                    "1": "一般會員",
+                    "2": "進階會員",
+                    "3": "黃金VIP",
+                    "4": "黑鑽VIP"
+                }
+            },
+            "_points": {
+                "label": "目前紅利點數",
+                "col": "mb_points",
+                "default": "0"
+            }
+        }
+    },
+    "session": {
+        "_meta": {
+            "type": "db",
+            "table": "fsl_course_sessions",
+            "alias": "s",
+            "pk": "sess_id",
+            "context_key": "sess_id",
+            "joins": [
+                "LEFT JOIN fsl_courses c ON s.course_id = c.course_id"
+            ]
+        },
+        "fields": {
+            "_course_title": {
+                "label": "所選課程名稱",
+                "col": "c.course_title",
+                "default": ""
+            },
+            "_batch": {
+                "label": "所選梯次期別",
+                "col": "s.sess_batch",
+                "default": ""
+            },
+            "_altname": {
+                "label": "所選梯次別名",
+                "col": "s.sess_altname",
+                "default": ""
+            },
+            "_startdate": {
+                "label": "所選梯次開課日",
+                "col": "s.sess_startdate",
+                "default": ""
+            }
+        }
+    }
+}

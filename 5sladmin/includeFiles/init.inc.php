@@ -41,13 +41,13 @@ header("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
 
 // 定義現登錄的管理者 ID
 if (!defined('CF_AD_ID')) {
-    define('CF_AD_ID', isset($_SESSION['SESS_AD_ID']) ? (int)$_SESSION['SESS_AD_ID'] : 0);
+    define('CF_AD_ID', $_SESSION['SESS_AD_ID'] ?? 0);
 }
 if (!defined('CF_AD_NICK')) {
     define('CF_AD_NICK', $_SESSION['SESS_AD_NICK'] ?? '');
 }
 if (!defined('CF_AD_LEVEL')) {
-    define('CF_AD_LEVEL', isset($_SESSION['SESS_AD_AUTH']) ? (int)$_SESSION['SESS_AD_AUTH'] : 0);
+    define('CF_AD_LEVEL', $_SESSION['SESS_AD_AUTH'] ?? 0);
 }
 
 if (!function_exists('_FUN_ADDSLASHES')) {

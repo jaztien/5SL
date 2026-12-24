@@ -120,6 +120,8 @@ window.updateTopNavbar = function(cfg) {
         } else if (cfg.opanel === 4) {
             toggleIcon(btnSave, true, false, false);
             if (cfg.auth.delete) toggleIcon(btnDel, true, true, false);
+        } else if (cfg.opanel === 6) {
+            toggleIcon(btnSave, false, false, false);
         }
         toggleIcon(btnReset, true, true, false);
     }
