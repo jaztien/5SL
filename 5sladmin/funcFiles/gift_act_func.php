@@ -152,19 +152,28 @@ switch ($formAcce) {
     // 累計已發放數量
     DB->query("UPDATE fsl_gifts SET gift_issued_count = gift_issued_count + ? WHERE gift_id = ?", array($qty, $giftID));
 
-    // 發送通知至會員中心 (fsl_notifications)
-    $gTitle = $giftRow['gift_title'];
-    DB->insert('fsl_notifications', array(
-      'mb_id'       => $mbID,
-      'no_category' => 1,
-      'no_title'    => "【專屬禮品通知】您獲得了「{$gTitle}」（共 {$qty} 份）",
-      'no_content'  => "親愛的會員您好，您已獲得一份專屬好禮「{$gTitle}」" . ($qty > 1 ? "（共 {$qty} 份）" : "") . "！請前往會員中心「我的禮品與優惠券」點擊拆封領取。"
-    ));
+    // 發送通知至會員中心，並依系統設定自動同步寄出含品牌外框的 HTML 郵件
+    $gTitle    = $giftRow['gift_title'];
+    $qtyText   = ($qty > 1) ? "（共 {$qty} 份）" : '';
+    $expTip    = $expiredAt ? ("\n請留意領取與使用期限至：" . substr($expiredAt, 0, 10) . "。") : '';
+
+    $notiRes = _fn_send_member_noti(
+        $mbID,
+        "【專屬禮品通知】您獲得了「{$gTitle}」{$qtyText}",
+        "親愛的 {{member_name}} 您好，您已獲得一份專屬好禮「{$gTitle}」{$qtyText}！請前往會員中心「我的禮品與優惠券」點擊拆封領取。{$expTip}",
+        [
+            'category' => 1, // 1-system, 2-order, 3-support, 4-promo
+            'cta_text' => '立即前往領取好禮',
+            'cta_url'  => 'https://www.5seasonlife.com/gifts/'
+        ]
+    );
+
+    $extraTip = !empty($notiRes['mail_sent']) ? '（已同步寄出 Email 通知信）' : '';
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => "已成功派發 {$qty} 份「{$gTitle}」給該會員並發送通知！"
+      'msgStr'  => "已成功派發 {$qty} 份「{$gTitle}」給該會員並發送通知！{$extraTip}"
     ]);
     exit();
   break;

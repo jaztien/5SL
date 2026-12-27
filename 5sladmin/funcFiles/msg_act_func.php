@@ -71,7 +71,7 @@ switch ($formAcce) {
   // =========================================================================
   case 'func_msg_addnew':
     $msgCat     = (int)($formData['msg_category'] ?? 4);
-    $targetMode = trim((string)($formData['target_mode'] ?? 2));
+    $targetMode = (int)($formData['target_mode'] ?? '');
     $isPinned   = (int)($formData['msg_is_pinned'] ?? 0);
     $msgTitle   = trim((string)($formData['msg_title'] ?? ''));
     $msgContent = trim((string)($formData['msg_content'] ?? ''));
@@ -149,26 +149,39 @@ switch ($formAcce) {
     ));
     $newID = (int)DB->lastInsertId();
 
-    if ($alsoNoti === 1 && !empty($targetMbIds) && count($targetMbIds) <= 200) {
-      foreach ($targetMbIds as $mid) {
-        DB->insert('fsl_notifications', array(
-          'mb_id'       => $mid,
-          'no_category' => 1,
-          'no_title'    => "【專屬訊息】{$msgTitle}",
-          'no_content'  => mb_strimwidth(strip_tags($msgContent), 0, 120, '...', 'UTF-8') . "\n（請前往會員中心「訊息中心」查看完整內容）"
-        ));
-      }
+    $notiSentCnt = 0;
+    $mailSentCnt = 0;
+
+    if ($alsoNoti === 1 && !empty($targetMbIds)) {
+      $previewSnippet = mb_strimwidth(trim(strip_tags($msgContent)), 0, 120, '...', 'UTF-8');
+      $batchRes = _fn_send_member_noti_batch(
+        $targetMbIds,
+        "【專屬訊息】{$msgTitle}",
+        "親愛的 {{member_name}} 您好：\n{$previewSnippet}\n（請前往會員中心「訊息中心」查看完整內容）",
+        [
+          'category' => 1, // 1-system, 2-order, 3-support, 4-promo
+          'cta_text' => '立即前往訊息中心',
+          'cta_url'  => 'https://5seasonlife.com'
+        ]
+      );
+      $notiSentCnt = (int)($batchRes['noti_count'] ?? 0);
+      $mailSentCnt = (int)($batchRes['mail_count'] ?? 0);
     }
 
-    $cntLabel = ($targetMode === 1) ? '全體有效會員' : (count($targetMbIds) . ' 位會員');
+    $cntLabel = ($targetMode === 5) ? '全體有效會員（公告欄）' : (count($targetMbIds) . ' 位會員');
+    $extraTip = '';
+    if ($notiSentCnt > 0) {
+      $extraTip .= "（已推播 {$notiSentCnt} 則站內通知";
+      $extraTip .= ($mailSentCnt > 0) ? "，並同步派發 {$mailSentCnt} 封 Email）" : '）';
+    }
+
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => "訊息已成功發送給【{$cntLabel}】！",
+      'msgStr'  => "訊息已成功發送給【{$cntLabel}】！{$extraTip}",
       'newID'   => $newID
     ]);
     exit();
-  break;
 
   // =========================================================================
   // 3. 後台針對對話串進行人工回覆 (func_msg_reply)
@@ -223,23 +236,32 @@ switch ($formAcce) {
       'msg_last_reply_at' => $nowStr
     ), array('msg_id' => $msgID));
 
+    $extraTip = '';
     if ($targetMbId > 0) {
       DB->query("UPDATE fsl_message_reads SET is_read = 0 WHERE msg_id = ? AND mb_id = ?", array($msgID, $targetMbId));
 
       if ($alsoNotify === 1) {
-        DB->insert('fsl_notifications', array(
-          'mb_id'       => $targetMbId,
-          'no_category' => 1,
-          'no_title'    => "【客服回覆通知】{$rootMsg['msg_title']}",
-          'no_content'  => "人生第五季團隊已回覆您的訊息：《{$rootMsg['msg_title']}》，歡迎前往會員中心「訊息中心」查看完整對話。"
-        ));
+        $replySnippet = mb_strimwidth(trim(strip_tags($replyContent)), 0, 100, '...', 'UTF-8');
+        $notiRes = _fn_send_member_noti(
+          $targetMbId,
+          "【客服回覆通知】{$rootMsg['msg_title']}",
+          "親愛的 {{member_name}} 您好，人生第五季團隊已回覆您的訊息《{$rootMsg['msg_title']}》：\n「{$replySnippet}」\n歡迎前往會員中心「訊息中心」查看完整對話並繼續回覆。",
+          [
+            'category' => 3, // 1-system, 2-order, 3-support, 4-promo
+            'cta_text' => '前往訊息中心查看對話',
+            'cta_url'  => 'https://5seasonlife.com'
+          ]
+        );
+        if (!empty($notiRes['ok'])) {
+          $extraTip = !empty($notiRes['mail_sent']) ? '（已同步推播站內通知與 Email）' : '（已推播站內通知）';
+        }
       }
     }
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => '人工回覆已成功送出並更新對話狀態！'
+      'msgStr'  => "人工回覆已成功送出並更新對話狀態！{$extraTip}"
     ]);
     exit();
   break;

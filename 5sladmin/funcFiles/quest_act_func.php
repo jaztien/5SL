@@ -113,6 +113,7 @@ switch ($formAcce) {
 
     $existRec  = DB->row("SELECT * FROM fsl_quest_records WHERE quest_id = ? AND mb_id = ?", array($questID, $mbID));
     $grecID    = $existRec['grec_id'] ?? null;
+    $extraTip  = '';
 
     // 若已達標且尚未產生禮品領收單 (fsl_gift_records)，自動派發禮品並建立關聯
     if ($isDone && empty($grecID)) {
@@ -132,13 +133,21 @@ switch ($formAcce) {
 
       DB->query("UPDATE fsl_gifts SET gift_issued_count = gift_issued_count + 1 WHERE gift_id = ?", array((int)$qRow['gift_id']));
 
-      // 發送通知至會員中心 (fsl_notifications)
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mbID,
-        'no_category' => 1,
-        'no_title'    => "【任務達成通知】{$qRow['quest_title']}",
-        'no_content'  => "恭喜您達成階段任務「{$qRow['quest_title']}」！系統已為您準備任務獎勵「{$qRow['quest_reward_label']}」，請前往會員中心點擊領取。"
-      ));
+      // 發送通知至會員中心，並依系統設定自動同步寄出含品牌外框的 HTML 郵件
+      $expTip  = $expiredAt ? ("\n請留意獎勵領取期限至：" . substr($expiredAt, 0, 10) . "。") : '';
+      $notiRes = _fn_send_member_noti(
+        $mbID,
+        "【任務達成通知】{$qRow['quest_title']}",
+        "親愛的 {{member_name}} 您好，恭喜您達成階段任務「{$qRow['quest_title']}」！\n系統已為您準備任務獎勵「{$qRow['quest_reward_label']}」，請前往會員中心點擊領取。{$expTip}",
+        [
+          'category' => 1, // 1-system, 2-order, 3-support, 4-promo
+          'cta_text' => '立即前往領取獎勵',
+          'cta_url'  => 'https://5seasonlife.com'
+        ]
+      );
+      if (!empty($notiRes['mail_sent'])) {
+        $extraTip = '（已同步寄出 Email 通知信）';
+      }
     }
 
     if ($existRec) {
@@ -166,7 +175,7 @@ switch ($formAcce) {
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => $isDone ? '已將該會員任務更新為「條件已達成」，並自動派發任務禮品領收單！' : '已更新該會員目前任務進度！'
+      'msgStr'  => $isDone ? "已將該會員任務更新為「條件已達成」，並自動派發任務禮品領收單！{$extraTip}" : '已更新該會員目前任務進度！'
     ]);
     exit();
   break;

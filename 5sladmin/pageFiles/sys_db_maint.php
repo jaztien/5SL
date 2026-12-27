@@ -168,7 +168,7 @@ if ($ajaxAction !== '') {
     $target = trim((string)($_POST['target'] ?? ''));
     $deleted = 0;
 
-    if ($target === 'notifications' && isset($validTables['fsl_notifications'])) {
+    if ($target === 'notifications' && isset($validTables['fsl_notifications'])) { //JazFIX:欄位錯誤
       DB->query("DELETE FROM `fsl_notifications` WHERE `noti_is_read` = 1 AND `noti_created` < DATE_SUB(NOW(), INTERVAL ? DAY)", [$days]);
       $deleted = (int)DB->single("SELECT ROW_COUNT()");
       DB->query("OPTIMIZE TABLE `fsl_notifications`");

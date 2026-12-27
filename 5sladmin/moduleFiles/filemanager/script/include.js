@@ -512,7 +512,8 @@ var encodeURL,show_animation,hide_animation,apply,apply_none,apply_img,apply_any
 				var file_container = _this.closest('figure');
 				var path = file_container.attr('data-path');
 				var file_title = file_container.find('h4');
-				var old_name = $.trim(file_title.text());
+				//var old_name = $.trim(file_title.text());
+				var old_name = file_title.text()?.trim() ?? '';
 				bootbox.prompt(jQuery('#rename').val(), jQuery('#cancel').val(), jQuery('#ok').val(), function (name)
 				{
 					if (name !== null)
@@ -533,7 +534,8 @@ var encodeURL,show_animation,hide_animation,apply,apply_none,apply_img,apply_any
 				var path = file_container.attr('data-path');
 
 				var file_title = file_container.find('h4');
-				var old_name = $.trim(file_title.text());
+				//var old_name = $.trim(file_title.text());
+				var old_name = file_title.text()?.trim() ?? '';
 				bootbox.prompt(jQuery('#rename').val(), jQuery('#cancel').val(), jQuery('#ok').val(), function (name)
 				{
 					if (name !== null)
@@ -2369,7 +2371,8 @@ var encodeURL,show_animation,hide_animation,apply,apply_none,apply_img,apply_any
 			stri = stri.replace("/", '');
 			stri = stri.replace("\\", '');
 			stri = stri.replace(/<\/?[^>]+(>|$)/g, "");
-			return $.trim(stri);
+			//return $.trim(stri);
+			return String(stri ?? '').trim();
 		}
 		return null;
 	}

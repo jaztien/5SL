@@ -276,7 +276,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   <script>
     $(function() {
       function buildLinePreview() {
-        const subject = $.trim($('#subject').val());
+        const subject = $('#subject').val()?.trim() ?? '';
         const raw = $('#message').val();
         let body = raw;
         if ($('#strip_html').is(':checked')) {

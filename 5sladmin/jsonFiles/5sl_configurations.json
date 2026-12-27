@@ -54,6 +54,11 @@
             "config_crypt": "0",
             "config_value": "0800-123456",
             "config_autoload": "1"
+        },
+        "comp_url": {
+            "config_crypt": "0",
+            "config_value": "https://www.5seasonlife.com",
+            "config_autoload": "1"
         }
     },
     "admin": {

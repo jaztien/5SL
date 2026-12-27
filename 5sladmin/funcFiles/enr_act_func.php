@@ -188,17 +188,26 @@ switch ($formAcce) {
 
     $cTitle    = $info['course_title'] ?? '課程直播';
     $startTime = ($info['sess_startdate'] ?? '') . ' ' . substr(($info['sess_starttime'] ?? ''), 0, 5);
-    DB->insert('fsl_notifications', array(
-      'mb_id'       => (int)$info['mb_id'],
-      'no_category' => 2,
-      'no_title'    => "【上課專屬連結】《{$cTitle}》第 {$info['sess_batch']} 梯次",
-      'no_content'  => "親愛的學員您好，您的《{$cTitle}》（開課時間：{$startTime}）專屬 Zoom 教室進入連結如下：\n{$authUrl}\n會議室 ID：{$info['sess_meetingid']}｜密碼：{$info['sess_passcode']}"
-    ));
+
+    // 寫入會員站內通知，並依系統設定自動同步寄出含品牌外框與專屬按鈕的 HTML 郵件
+    $notiRes = _fn_send_member_noti(
+        (int)$info['mb_id'],
+        "【上課專屬連結】《{$cTitle}》第 {$info['sess_batch']} 梯次",
+        "親愛的 {{member_name}} 您好，您的《{$cTitle}》（開課時間：{$startTime}）專屬 Zoom 教室進入連結如下：\n{$authUrl}\n會議室 ID：{$info['sess_meetingid']}｜密碼：{$info['sess_passcode']}",
+        [
+            'category' => 2,
+            'context'  => ['sess_id' => (int)$info['sess_id']],
+            'cta_text' => '立即前往專屬 Zoom 教室',
+            'cta_url'  => $authUrl
+        ]
+    );
+
+    $extraTip = !empty($notiRes['mail_sent']) ? '（已同步寄出 Email 通知信）' : '';
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => '專屬 Zoom 上課連結已派發並寫入會員通知中心！',
+      'msgStr'  => "專屬 Zoom 上課連結已派發並寫入會員通知中心！{$extraTip}",
       'sentCnt' => $newCnt,
       'zoomUrl' => $authUrl
     ]);
@@ -233,16 +242,28 @@ switch ($formAcce) {
       'enr_done_lessons' => $finalLessons
     ), ['enr_id' => $enrID]);
 
-
     $cTitle = $info['course_title'] ?? '專屬課程';
-    DB->insert('fsl_notifications', array(
-      'mb_id'       => (int)$info['mb_id'],
-      'no_category' => 2,
-      'no_title'    => "【完課結業祝賀】恭喜完成《{$cTitle}》全部課程！",
-      'no_content'  => "親愛的學員您好，恭喜您圓滿完成《{$cTitle}》的所有學習單元！歡迎隨時透過「我的專屬課程」回顧複習講義與影音，我們也在人生第五季持續陪伴您前行。"
-    ));
 
-    echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '已核發「完課結業」狀態並推播結業祝賀通知！']);
+    // 一鍵核發完課結業並發送祝賀通知（自動寫入站內通知，並依系統設定同步寄出含品牌外框之 HTML 郵件）
+    $notiRes = _fn_send_member_noti(
+        (int)$info['mb_id'],
+        "【完課結業祝賀】恭喜完成《{$cTitle}》全部課程！",
+        "親愛的 {{member_name}} 學員您好，恭喜您圓滿完成《{$cTitle}》的所有學習單元！\n歡迎隨時透過「我的專屬課程」回顧複習講義與影音，我們也在人生第五季持續陪伴您前行。",
+        [
+            'category' => 2,
+            'context'  => ['sess_id' => (int)$info['sess_id']],
+            'cta_text' => '立即前往我的專屬課程',
+            'cta_url'  => 'https://www.5seasonlife.com/course/'
+        ]
+    );
+
+    $extraTip = !empty($notiRes['mail_sent']) ? '（已同步寄出 Email 祝賀信）' : '';
+
+    echo json_encode([
+      'RTN'     => 1,
+      'msgType' => 'success',
+      'msgStr'  => "已核發「完課結業」狀態並推播結業祝賀通知！{$extraTip}"
+    ]);
     exit();
   break;
 
@@ -267,10 +288,9 @@ switch ($formAcce) {
       exit();
     }
 
-    $ordId  = (int)$info['ord_id'];
-    $nowStr = date('Y-m-d H:i:s');
-    $invNo  = 'EF-' . mt_rand(10000000, 99999999);
-    $randCd = str_pad(mt_rand(0, 9999), 4, '0', STR_PAD_LEFT);
+    $ordId     = (int)$info['ord_id'];
+    $nowStr    = date('Y-m-d H:i:s');
+    $invEnable = ((string)get_config_value('inv_enable', 'value', '1') === '1');
 
     // 1. 更新報名付款狀態為 1-已付款完成
     DB->update('fsl_course_enrolls', ['enr_pay_status' => 1], ['enr_id' => $enrID]);
@@ -278,21 +298,48 @@ switch ($formAcce) {
     // 2. 更新訂單主表為 2-已付款處理中
     DB->update('fsl_orders', ['ord_status' => 2], ['ord_id' => $ordId]);
 
-    // 3. 更新電子發票為 1-已付款並正式開立
-    DB->query(
-      "UPDATE fsl_invoices SET inv_status = 1, inv_paid_at = ?, inv_issued_at = ?, inv_no = COALESCE(inv_no, ?), inv_random_code = COALESCE(inv_random_code, ?) WHERE ord_id = ?",
-      array($nowStr, $nowStr, $invNo, $randCd, $ordId)
-    );
+    // 3. 依系統設定 inv_enable 決定是否同步開立電子發票
+    if ($invEnable) {
+      $invNo  = 'EF-' . mt_rand(10000000, 99999999);
+      $randCd = str_pad(mt_rand(0, 9999), 4, '0', STR_PAD_LEFT);
+      DB->query(
+        "UPDATE fsl_invoices SET inv_status = 1, inv_paid_at = ?, inv_issued_at = ?, inv_no = COALESCE(inv_no, ?), inv_random_code = COALESCE(inv_random_code, ?) WHERE ord_id = ?",
+        array($nowStr, $nowStr, $invNo, $randCd, $ordId)
+      );
+    }
 
-    // 4. 通知會員款項已入帳
-    DB->insert('fsl_notifications', array(
-      'mb_id'       => (int)$info['mb_id'],
-      'no_category' => 2,
-      'no_title'    => "【收款與發票開立通知】訂單 {$info['ord_no']}",
-      'no_content'  => "親愛的學員您好，我們已確認收到您的訂單（{$info['ord_no']}，金額 NT$ " . number_format((float)$info['ord_total']) . "）款項，電子發票已同步開立，您可隨時至「訂單與發票中心」查詢。"
-    ));
+    // 4. 通知會員款項已入帳（依系統設定自動同步寄出含品牌外框之 HTML 郵件）
+    $fmtTotal  = number_format((float)$info['ord_total']);
+    $notiTitle = $invEnable
+      ? "【收款與發票開立通知】訂單 {$info['ord_no']}"
+      : "【收款入帳確認通知】訂單 {$info['ord_no']}";
+    $notiBody  = $invEnable
+      ? "親愛的 {{member_name}} 學員您好，我們已確認收到您的訂單（{$info['ord_no']}，金額 NT$ {$fmtTotal}）款項，電子發票已同步開立，您可隨時至「訂單與發票中心」查詢。"
+      : "親愛的 {{member_name}} 學員您好，我們已確認收到您的訂單（{$info['ord_no']}，金額 NT$ {$fmtTotal}）款項，您可隨時至會員中心「我的訂購」查詢明細。";
 
-    echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '已確認收款入帳、開立電子發票並通知會員！']);
+    $extraTip = '';
+    if ((int)$info['mb_id'] > 0) {
+      $notiRes = _fn_send_member_noti(
+        (int)$info['mb_id'],
+        $notiTitle,
+        $notiBody,
+        [
+          'category' => 2,
+          'context'  => ['sess_id' => (int)$info['sess_id']],
+          'cta_text' => '立即前往會員中心我的訂購',
+          'cta_url'  => 'https://www.5seasonlife.com/orders/'
+        ]
+      );
+      if (!empty($notiRes['mail_sent'])) {
+        $extraTip = '（已同步寄出 Email 通知信）';
+      }
+    }
+
+    $doneMsg = $invEnable
+      ? "已確認收款入帳、開立電子發票並通知會員！{$extraTip}"
+      : "已確認收款入帳並通知會員（目前系統已關閉電子發票自動開立）！{$extraTip}";
+
+    echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => $doneMsg]);
     exit();
   break;
 
@@ -300,26 +347,45 @@ switch ($formAcce) {
   // 5. 發送一對一專屬通訊通知至會員中心 (func_enr_sendNoti)
   // =========================================================================
   case 'func_enr_sendNoti':
-    $mbID      = (int)($_POST['mbID'] ?? 0);
-    $noTitle   = trim((string)($_POST['noTitle'] ?? ''));
-    $noContent = trim((string)($_POST['noContent'] ?? ''));
+    $mbID       = (int)($_POST['mbID'] ?? 0);
+    $noTitle    = trim((string)($_POST['noTitle'] ?? ''));
+    $noContent  = trim((string)($_POST['noContent'] ?? ''));
+    $noCategory = (int)($_POST['noCategory'] ?? 2); // 1-system, 2-order, 3-support, 4-promo
+    $ctaText    = trim((string)($_POST['ctaText'] ?? ''));
+    $ctaUrl     = trim((string)($_POST['ctaUrl'] ?? ''));
 
     if ($mbID <= 0 || $noTitle === '' || $noContent === '') {
       echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '請完整填寫通知主旨與訊息內容！']);
       exit();
     }
 
-    DB->insert('fsl_notifications', array(
-      'mb_id'       => $mbID,
-      'no_category' => 2,
-      'no_title'    => $noTitle,
-      'no_content'  => $noContent
-    ));
+    // 管理者發送一對一專屬通訊通知至會員中心 (enr_detail.php Tab 3)
+    $notiRes = _fn_send_member_noti(
+        $mbID,
+        $noTitle,
+        $noContent,
+        [
+            'category' => $noCategory,
+            'cta_text' => $ctaText,
+            'cta_url'  => $ctaUrl
+        ]
+    );
+
+    if (empty($notiRes['ok'])) {
+      echo json_encode([
+        'RTN'     => 0,
+        'msgType' => 'error',
+        'msgStr'  => $notiRes['msg'] ?? '專屬訊息發送失敗！'
+      ]);
+      exit();
+    }
+
+    $extraTip = !empty($notiRes['mail_sent']) ? '（已同步寄出 Email 通知信）' : '';
 
     echo json_encode([
       'RTN'       => 1,
       'msgType'   => 'success',
-      'msgStr'    => '專屬訊息已推播至該學員的會員通知中心！',
+      'msgStr'    => "專屬訊息已推播至該學員的會員通知中心！{$extraTip}",
       'createdAt' => date('Y-m-d H:i:s')
     ]);
     exit();

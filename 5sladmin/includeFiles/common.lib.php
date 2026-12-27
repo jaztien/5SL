@@ -3606,7 +3606,437 @@ function _fn_lottery_fulfill_gift(int $mbId, int $giftId, int $grecId = 0): arra
 	];
 }
 
+/**
+ * 【全站共用 - 批次版】一次發送多位會員站內通知，並自動合併為單一批次同步寄送 HTML 郵件
+ *
+ * 效能與分流特色：
+ * 1. 透過 _fn_resolve_schema_batch() 一次性批次查詢所有會員動態變數（如 {{member_name}}），避免迴圈 N+1 查詢。
+ * 2. 逐筆寫入 fsl_notifications（自動轉換純文字）。
+ * 3. 若啟用同步郵件，直接將整批名單交由 _fn_email_send_campaign() 統一派發（11~50 人自動啟用 SMTPKeepAlive 單一連線連發；超過 50 人自動寫入 fsl_email_queue 排程佇列），徹底避免大班課程群發超時。
+ *
+ * @param array  $mbIDs            會員主鍵 ID 陣列，例如 [101, 102, 105]
+ * @param string $title            通知標題 / 郵件主旨（若 $contentOrKeycode 為模板代碼，可留空自動帶入 arti_title）
+ * @param string $contentOrKeycode 通知內容（支援純文字、HTML 格式，或 fsl_articles.arti_keycode 模板代碼）
+ * @param array  $options          選填控制參數：
+ *                                 - 'category'    (int)       站內通知分類 no_category（預設 1）
+ *                                 - 'context'     (array)     額外查詢上下文 ID，例如 ['sess_id' => 8]
+ *                                 - 'vars'        (array)     自訂變數鍵值對，例如 ['quest_title' => '...', 'url' => '...']
+ *                                 - 'sync_email'  (bool|null) null=依系統設定 mail_noti_enable 決定；true=強制同步寄信；false=僅發站內通知
+ *                                 - 'cta_text'    (string)    信件行動呼籲按鈕文字（選填）
+ *                                 - 'cta_url'     (string)    信件行動呼籲按鈕連結（選填）
+ *                                 - 'attachments' (array)     同步寄信時的附件陣列（格式同 _fn_email_sending）
+ * @return array                   ['ok' => bool, 'noti_count' => int, 'mail_count' => int, 'mail_mode' => string, 'noti_ids' => int[], 'msg' => string]
+ *
+ * @example
+ * // 群發課程提醒給全梯次 80 位學員（自動寫入 80 則站內通知 + 郵件自動進排程佇列不超時）：
+ * $res = _fn_send_member_noti_batch(
+ *     $studentMbIds,
+ *     '【開課行前提醒】明日準時線上相見！',
+ *     '親愛的 {{member_name}} 學員您好，您報名的《{{session_course_title}}》將於明日 {{session_startdate}} 開課。',
+ *     [
+ *         'category' => 2,
+ *         'context'  => ['sess_id' => $sessId],
+ *         'cta_text' => '前往我的專屬課程',
+ *         'cta_url'  => 'https://5seasonlife.com'
+ *     ]
+ * );
+ */
+function _fn_send_member_noti_batch(array $mbIDs, string $title, string $contentOrKeycode, array $options = []): array
+{
+    $cleanIds = array_values(array_unique(array_filter(array_map('intval', $mbIDs), fn($id) => $id > 0)));
+    if (empty($cleanIds)) {
+        return ['ok' => false, 'noti_count' => 0, 'mail_count' => 0, 'mail_mode' => 'none', 'noti_ids' => [], 'msg' => '無有效的目標會員 ID'];
+    }
 
+    // 確保載入 email.inc.php
+    $emailInc = __DIR__ . '/email.inc.php';
+    if (!function_exists('_fn_email_sending') && is_file($emailInc)) {
+        require_once $emailInc;
+    }
+
+    // 1. 解析是否為 arti_keycode 模板代碼，並還原跳脫字元
+    if (function_exists('_fn_email_resolve_template_keycode')) {
+        $tplRes    = _fn_email_resolve_template_keycode($title, $contentOrKeycode);
+        $baseTitle = trim($tplRes['subject']);
+        $baseHtml  = $tplRes['body'];
+    } else {
+        $baseTitle = trim(stripslashes($title));
+        $baseHtml  = stripslashes($contentOrKeycode);
+    }
+
+    // 2. 一次性批次解析所有目標會員的動態變數（僅查詢實際有用到的資料表與欄位）
+    $customVars   = isset($options['vars']) && is_array($options['vars']) ? $options['vars'] : [];
+    $extraContext = isset($options['context']) && is_array($options['context']) ? $options['context'] : [];
+    $mergedCustom = array_merge(['url' => 'https://5seasonlife.com'], $customVars);
+
+    $recordsContext = [];
+    foreach ($cleanIds as $mid) {
+        $recordsContext[] = array_merge($extraContext, ['mb_id' => $mid]);
+    }
+
+    $markers        = [];
+    $resolvedRows   = [];
+    $customMarkers  = [];
+    $customReplaces = [];
+
+    if (function_exists('_fn_resolve_schema_batch')) {
+        $batchVars      = _fn_resolve_schema_batch([$baseTitle, $baseHtml], $recordsContext, $extraContext, $mergedCustom);
+        $markers        = $batchVars['markers'] ?? [];
+        $resolvedRows   = $batchVars['rows'] ?? [];
+        $customMarkers  = $batchVars['custom_markers'] ?? [];
+        $customReplaces = $batchVars['custom_replaces'] ?? [];
+    }
+
+    // 先套用共用自訂變數
+    $tplTitleWithCustom = !empty($customMarkers) ? str_replace($customMarkers, $customReplaces, $baseTitle) : $baseTitle;
+    $tplHtmlWithCustom  = !empty($customMarkers) ? str_replace($customMarkers, $customReplaces, $baseHtml) : $baseHtml;
+
+    // 3. 逐筆轉換純文字並寫入 fsl_notifications
+    $category    = (int)($options['category'] ?? 1);
+    $insertedIds = [];
+
+    foreach ($cleanIds as $idx => $mid) {
+        $rowVals  = $resolvedRows[$idx] ?? [];
+        $curTitle = (!empty($markers) && !empty($rowVals)) ? str_replace($markers, $rowVals, $tplTitleWithCustom) : $tplTitleWithCustom;
+        $curHtml  = (!empty($markers) && !empty($rowVals)) ? str_replace($markers, $rowVals, $tplHtmlWithCustom) : $tplHtmlWithCustom;
+
+        if (function_exists('_fn_email_html_to_alttext')) {
+            $plainContent = _fn_email_html_to_alttext($curHtml);
+        } else {
+            $plainText    = preg_replace('/<(br|\/p|\/div|\/h[1-6]|\/li|\/tr)\b[^>]*>/i', "\n", $curHtml);
+            $plainContent = trim(preg_replace("/\n{3,}/", "\n\n", html_entity_decode(strip_tags((string)$plainText), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        }
+
+        $insertData = [
+            'mb_id'       => $mid,
+            'no_category' => $category,
+            'no_title'    => $curTitle,
+            'no_content'  => $plainContent,
+            'no_minlvl'   => (int)($options['min_lvl'] ?? 0)
+        ];
+        if (!empty($options['no_link'])) {
+            $insertData['no_link'] = trim((string)$options['no_link']);
+        }
+
+        $notiId = DB->insert('fsl_notifications', $insertData);
+		
+        if ($notiId) {
+            $insertedIds[] = (int)$notiId;
+        }
+    }
+
+    $notiCount = count($insertedIds);
+    if ($notiCount === 0) {
+        return ['ok' => false, 'noti_count' => 0, 'mail_count' => 0, 'mail_mode' => 'none', 'noti_ids' => [], 'msg' => '寫入 fsl_notifications 失敗'];
+    }
+
+    // 4. 判斷是否需同步寄送相同內容的 HTML 郵件（交由 _fn_email_send_campaign 統一進行 SMTP 連線複用或自動入佇列）
+    $syncEmailOption = $options['sync_email'] ?? null;
+    if ($syncEmailOption !== null) {
+        $shouldSendMail = (bool)$syncEmailOption;
+    } else {
+        $cfgVal         = function_exists('get_config_value') ? get_config_value('mail_noti_enable', 'value', '0') : '0';
+        $shouldSendMail = in_array(strtolower(trim((string)$cfgVal)), ['1', 'true', 'yes', 'on'], true);
+    }
+
+    $mailCount = 0;
+    $mailMode  = 'disabled';
+    $mailNote  = '未啟用同步郵件';
+
+    if ($shouldSendMail && function_exists('_fn_email_send_campaign')) {
+        $wrappedEmailHtml = function_exists('_fn_email_wrap_brand_layout')
+            ? _fn_email_wrap_brand_layout($baseHtml, $baseTitle, [
+                'cta_text' => $options['cta_text'] ?? '',
+                'cta_url'  => $options['cta_url'] ?? ''
+            ])
+            : $baseHtml;
+
+        $campRes = _fn_email_send_campaign([
+            'subject'        => $baseTitle,
+            'body'           => $wrappedEmailHtml,
+            'wrap_brand'     => false, // 上方已帶 cta_text 包裝完成
+            'filter_members' => $cleanIds,
+            'sess_id'        => (int)($extraContext['sess_id'] ?? 0),
+            'custom_vars'    => $mergedCustom,
+            'attachments'    => (array)($options['attachments'] ?? [])
+        ]);
+
+        $mailCount = (int)($campRes['successCount'] ?? 0);
+        $mailMode  = (string)($campRes['mode'] ?? 'now');
+        if ($mailCount > 0) {
+            $mailNote = ($mailMode === 'queue')
+                ? "已寫入 Email 排程佇列（共 {$mailCount} 封）"
+                : "同步郵件已發送（共 {$mailCount} 封）";
+        } else {
+            $mailNote = $campRes['msg'] ?? '無有效收件信箱或寄信失敗';
+        }
+    }
+
+    return [
+        'ok'         => true,
+        'noti_count' => $notiCount,
+        'mail_count' => $mailCount,
+        'mail_mode'  => $mailMode,
+        'noti_ids'   => $insertedIds,
+        'msg'        => "站內通知已寫入 {$notiCount} 則｜{$mailNote}"
+    ];
+}
+
+/**
+ * 【全站共用 - 單筆快捷版】發送單一會員站內通知，並依系統設定自動同步寄送 HTML 郵件
+ * 底層直接呼叫 _fn_send_member_noti_batch()，保持原有回傳結構完全相容。
+ *
+ * @param int    $mbID             會員主鍵 ID
+ * @param string $title            通知標題 / 郵件主旨
+ * @param string $contentOrKeycode 通知內容或 arti_keycode 模板代碼
+ * @param array  $options          選填控制參數（同 _fn_send_member_noti_batch）
+ * @return array                   ['ok' => bool, 'noti_id' => int, 'mail_sent' => bool, 'msg' => string]
+ */
+function _fn_send_member_noti(int $mbID, string $title, string $contentOrKeycode, array $options = []): array
+{
+    $res = _fn_send_member_noti_batch([$mbID], $title, $contentOrKeycode, $options);
+    return [
+        'ok'        => !empty($res['ok']),
+        'noti_id'   => (int)($res['noti_ids'][0] ?? 0),
+        'mail_sent' => ((int)($res['mail_count'] ?? 0) > 0),
+        'msg'       => (string)($res['msg'] ?? '')
+    ];
+}
+
+/**
+ * 讀取全站動態變數 JSON 規格檔（共用 5sladmin/jsonFiles/email_vars_schema.json）
+ *
+ * @return array
+ */
+function _fn_get_dynamic_var_schema(): array
+{
+    $jsonPath = __DIR__ . '/../jsonFiles/email_vars_schema.json';
+    if (function_exists('_fn_getCachedJsonData')) {
+        $data = _fn_getCachedJsonData($jsonPath);
+        return is_array($data) ? $data : [];
+    }
+    if (!is_file($jsonPath)) {
+        return [];
+    }
+    $data = json_decode((string)file_get_contents($jsonPath), true);
+    return is_array($data) ? $data : [];
+}
+
+/**
+ * 【底層核心引擎】按需掃描字串中的 {{變數}}，並對資料庫執行「單次批次查詢」解析出對應值
+ *
+ * @param array $texts          要掃描的字串陣列（例如 [$subject, $body] 或 [$chatMsg]）
+ * @param array $recordsContext 多筆對象的上下文陣列（每筆可帶 mb_id、sess_id、fallback_name 等）
+ * @param array $globalContext  共用活動上下文（例如 ['sess_id' => 12]）
+ * @param array $customVars     額外手動自訂變數（例如 ['url' => '...', 'bot_reply' => '...']）
+ * @return array                ['markers' => string[], 'rows' => array[], 'custom_markers' => string[], 'custom_replaces' => string[]]
+ */
+function _fn_resolve_schema_batch(array $texts, array $recordsContext, array $globalContext = [], array $customVars = []): array
+{
+    $schema = _fn_get_dynamic_var_schema();
+    $dbObj  = defined('DB') ? constant('DB') : ($GLOBALS['DB'] ?? null);
+
+    // 1. 掃描所有傳入字串中實際出現的 {{var_name}}
+    $combinedText = implode(' ', $texts);
+    preg_match_all('/\{\{([a-zA-Z0-9_]+)\}\}/', $combinedText, $matches);
+    $usedVars = array_values(array_unique($matches[1] ?? []));
+
+    // 建立「變數全名 => 規格定義」反查表
+    $tokenSpecMap = [];
+    foreach ($schema as $groupKey => $groupCfg) {
+        if (strpos((string)$groupKey, '_') === 0) continue;
+        $meta   = $groupCfg['_meta'] ?? [];
+        $fields = $groupCfg['fields'] ?? [];
+        foreach ($fields as $subKey => $fieldCfg) {
+            $fullVarName                = (($meta['type'] ?? '') === 'system') ? $subKey : ($groupKey . $subKey);
+            $tokenSpecMap[$fullVarName] = [
+                'group' => $groupKey,
+                'meta'  => $meta,
+                'field' => $fieldCfg
+            ];
+        }
+    }
+
+    // 2. 篩選出本次真正有用到的系統變數與資料表欄位
+    $neededSystem   = [];
+    $neededDbGroups = [];
+
+    foreach ($usedVars as $varName) {
+        if (!isset($tokenSpecMap[$varName])) {
+            continue;
+        }
+        $spec = $tokenSpecMap[$varName];
+        if (($spec['meta']['type'] ?? '') === 'system') {
+            $neededSystem[$varName] = $spec['field'];
+        } elseif (($spec['meta']['type'] ?? '') === 'db') {
+            $g = $spec['group'];
+            if (!isset($neededDbGroups[$g])) {
+                $neededDbGroups[$g] = [
+                    'meta' => $spec['meta'],
+                    'vars' => []
+                ];
+            }
+            $neededDbGroups[$g]['vars'][$varName] = $spec['field'];
+        }
+    }
+
+    // 3. 針對每個有用到的資料表執行僅一次的批次查詢
+    $dbDataCache = [];
+
+    if ($dbObj && !empty($neededDbGroups)) {
+        foreach ($neededDbGroups as $gKey => $gInfo) {
+            $meta      = $gInfo['meta'];
+            $table     = preg_replace('/[^a-zA-Z0-9_]/', '', (string)($meta['table'] ?? ''));
+            $alias     = preg_replace('/[^a-zA-Z0-9_]/', '', (string)($meta['alias'] ?? ''));
+            $pk        = preg_replace('/[^a-zA-Z0-9_]/', '', (string)($meta['pk'] ?? ''));
+            $ctxKey    = (string)($meta['context_key'] ?? $pk);
+            $joins     = (array)($meta['joins'] ?? []);
+            $pkColExpr = $alias !== '' ? "{$alias}.{$pk}" : $pk;
+
+            if ($table === '' || $pk === '') continue;
+
+            $targetIds = [];
+            if (isset($globalContext[$ctxKey]) && (int)$globalContext[$ctxKey] > 0) {
+                $targetIds[] = (int)$globalContext[$ctxKey];
+            }
+            foreach ($recordsContext as $rec) {
+                if (isset($rec[$ctxKey]) && (int)$rec[$ctxKey] > 0) {
+                    $targetIds[] = (int)$rec[$ctxKey];
+                }
+            }
+            $targetIds = array_values(array_unique($targetIds));
+            if (empty($targetIds)) continue;
+
+            $selectCols = ["{$pkColExpr} AS _pk_id"];
+            foreach ($gInfo['vars'] as $vName => $fCfg) {
+                $rawCol = trim((string)($fCfg['col'] ?? ''));
+                if ($rawCol === '' || !preg_match('/^[a-zA-Z0-9_.]+$/', $rawCol)) continue;
+                $selectCols[] = "{$rawCol} AS `{$vName}`";
+            }
+
+            $fromClause = $alias !== '' ? "`{$table}` {$alias}" : "`{$table}`";
+            $joinSql    = !empty($joins) ? (' ' . implode(' ', $joins)) : '';
+            $ph         = implode(',', array_fill(0, count($targetIds), '?'));
+            $sql        = "SELECT " . implode(', ', $selectCols) . " FROM {$fromClause}{$joinSql} WHERE {$pkColExpr} IN ({$ph})";
+
+            $rows = $dbObj->query($sql, $targetIds) ?: [];
+            foreach ($rows as $r) {
+                $dbDataCache[$gKey][(int)$r['_pk_id']] = $r;
+            }
+        }
+    }
+
+    // 4. 處理手動傳入的自訂變數（自動補齊 url 協定）
+    $customMarkers  = [];
+    $customReplaces = [];
+    foreach ($customVars as $varKey => $varVal) {
+        $cleanKey = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$varKey);
+        if ($cleanKey === '') continue;
+        $valStr = trim((string)$varVal);
+        if (stripos($cleanKey, 'url') !== false && $valStr !== '' && !preg_match('#^https?://#i', $valStr)) {
+            $valStr = 'https://' . ltrim($valStr, '/');
+        }
+        $customMarkers[]  = '{{' . $cleanKey . '}}';
+        $customReplaces[] = $valStr;
+    }
+
+    // 5. 組裝佔位符陣列與逐筆替換值陣列
+    $markers = [];
+    foreach ($neededSystem as $vName => $fCfg) {
+        $markers[] = '{{' . $vName . '}}';
+    }
+    foreach ($neededDbGroups as $gKey => $gInfo) {
+        foreach ($gInfo['vars'] as $vName => $fCfg) {
+            $markers[] = '{{' . $vName . '}}';
+        }
+    }
+
+    $resolvedRows = [];
+    foreach ($recordsContext as $rec) {
+        $rowVals = [];
+
+        foreach ($neededSystem as $vName => $fCfg) {
+            $rowVals[] = date((string)($fCfg['format'] ?? 'Y-m-d'));
+        }
+
+        foreach ($neededDbGroups as $gKey => $gInfo) {
+            $ctxKey = (string)($gInfo['meta']['context_key'] ?? $gInfo['meta']['pk']);
+            $recId  = (int)($rec[$ctxKey] ?? $globalContext[$ctxKey] ?? 0);
+            $dbRow  = ($recId > 0 && isset($dbDataCache[$gKey][$recId])) ? $dbDataCache[$gKey][$recId] : null;
+
+            foreach ($gInfo['vars'] as $vName => $fCfg) {
+                $rawVal = ($dbRow && array_key_exists($vName, $dbRow)) ? $dbRow[$vName] : null;
+
+                if ($rawVal !== null && $rawVal !== '' && !empty($fCfg['decode']) && function_exists('_fn_safe_dec_name')) {
+                    $rawVal = _fn_safe_dec_name((string)$rawVal);
+                }
+
+                if ($rawVal === null || trim((string)$rawVal) === '') {
+                    if ($vName === 'member_name' && !empty($rec['fallback_name'])) {
+                        $finalVal = (string)$rec['fallback_name'];
+                    } elseif ($vName === 'member_email' && !empty($rec['fallback_email'])) {
+                        $finalVal = (string)$rec['fallback_email'];
+                    } else {
+                        $finalVal = (string)($fCfg['default'] ?? '');
+                    }
+                } else {
+                    $strVal = trim((string)$rawVal);
+                    if (!empty($fCfg['text']) && is_array($fCfg['text']) && isset($fCfg['text'][$strVal])) {
+                        $finalVal = (string)$fCfg['text'][$strVal];
+                    } else {
+                        $prefix   = (string)($fCfg['prefix'] ?? '');
+                        $finalVal = $prefix . $strVal;
+                    }
+                }
+
+                $rowVals[] = $finalVal;
+            }
+        }
+
+        $resolvedRows[] = $rowVals;
+    }
+
+    return [
+        'markers'         => $markers,
+        'rows'            => $resolvedRows,
+        'custom_markers'  => $customMarkers,
+        'custom_replaces' => $customReplaces
+    ];
+}
+
+/**
+ * 【單一字串渲染助手】專供聊天室、機器人自動回覆、雙向訊息即時替換 {{...}} 變數
+ *
+ * @param string $text       含有 {{...}} 佔位符的原始訊息字串
+ * @param array  $context    查詢上下文 ID（例如 ['mb_id' => 105] 或 ['mb_id' => 105, 'sess_id' => 8]）
+ * @param array  $customVars 額外自訂變數鍵值對（例如 ['ticket_no' => 'CS-009']）
+ * @return string            替換完成後的最終字串
+ *
+ * @example
+ * // 聊天室 / 機器人自動回覆範例：
+ * $reply = _fn_render_dynamic_text(
+ *     '嗨 {{member_name}}（{{member_level}}），您目前共有 {{member_points}} 點紅利，客服單號：{{ticket_no}}',
+ *     ['mb_id' => $currentMbId],
+ *     ['ticket_no' => 'CS-20261226']
+ * );
+ */
+function _fn_render_dynamic_text(string $text, array $context = [], array $customVars = []): string
+{
+    if ($text === '' || strpos($text, '{{') === false) {
+        return $text;
+    }
+
+    $resolved = _fn_resolve_schema_batch([$text], [$context], $context, $customVars);
+
+    if (!empty($resolved['custom_markers'])) {
+        $text = str_replace($resolved['custom_markers'], $resolved['custom_replaces'], $text);
+    }
+    if (!empty($resolved['markers']) && !empty($resolved['rows'][0])) {
+        $text = str_replace($resolved['markers'], $resolved['rows'][0], $text);
+    }
+
+    return $text;
+}
 
 
 

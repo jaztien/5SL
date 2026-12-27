@@ -2,6 +2,7 @@
 //************************************* ***************************************//
 //********************************* 電子郵件函式庫 *****************************//
 //************************************* ***************************************//
+
 /**
  * 檔案路徑：5sladmin/includeFiles/email.inc.php
  * 系統模組：人生第五季（Fifth Season Life）全站電子郵件發送、佇列排程與動態變數引擎
@@ -753,6 +754,165 @@ function _fn_email_html_to_alttext(string $html): string
     $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     return trim(preg_replace("/\n{3,}/", "\n\n", $text));
 }
+/**
+ * 輔助函式：將純文字或簡單 HTML 段落包裝進「人生第五季」全站統一品牌信件外框
+ * 具備智慧防重複機制：若內容已包含完整 HTML 結構（如來自 fsl_articles 的完整設計模板），則原樣保留不重複包裝。
+ *
+ * @param string $content 原始純文字或簡單 HTML 段落（如 <p>...</p>）
+ * @param string $title   信件主標題（選填，顯示於內文頂部強調區塊）
+ * @param array  $options 選填參數：
+ *                        - 'cta_text' (string) 行動呼籲按鈕文字（例如 '前往會員中心'）
+ *                        - 'cta_url'  (string) 行動呼籲按鈕連結（例如 'https://5seasonlife.com'）
+ *                        - 'force'    (bool)   是否強制套用外框（預設 false）
+ * @return string         包含品牌頁首 Logo、質感卡片內文與聯絡頁尾的完整信件 HTML
+ *
+ * @example
+ * $html = _fn_email_wrap_brand_layout(
+ *     '<p>親愛的王小明您好，您的任務獎勵已發放！</p>',
+ *     '【任務達成通知】完成新手引導',
+ *     ['cta_text' => '立即前往會員中心', 'cta_url' => 'https://5seasonlife.com']
+ * );
+ */
+/**
+ * 輔助函式：將純文字或簡單 HTML 段落包裝進「人生第五季」全站統一品牌信件外框（紫韻主題色系）
+ * 具備智慧防重複機制：若內容已包含完整 HTML 結構（如來自 fsl_articles 的完整設計模板），則原樣保留不重複包裝。
+ *
+ * @param string $content 原始純文字或簡單 HTML 段落（如 <p>...</p>）
+ * @param string $title   信件主標題（選填，顯示於內文頂部強調區塊）
+ * @param array  $options 選填參數：
+ *                        - 'cta_text' (string) 行動呼籲按鈕文字（例如 '前往會員中心'）
+ *                        - 'cta_url'  (string) 行動呼籲按鈕連結（例如 'https://5seasonlife.com'）
+ *                        - 'force'    (bool)   是否強制套用外框（預設 false）
+ * @return string         包含品牌頁首 Logo、質感卡片內文與聯絡頁尾的完整信件 HTML
+ */
+function _fn_email_wrap_brand_layout(string $content, string $title = '', array $options = []): string
+{
+    $trimmed = trim($content);
+    if ($trimmed === '') {
+        return '';
+    }
+
+    // 1. 智慧防重複包裝：若內容已是完整 HTML 文件，或已包含自訂外層容器，直接回傳不重複包覆
+    $forceWrap = !empty($options['force']);
+    if (!$forceWrap && (
+        stripos($trimmed, '<!DOCTYPE') !== false
+        || stripos($trimmed, '<html') !== false
+        || stripos($trimmed, '<table') !== false
+        || stripos($trimmed, 'max-width:') !== false
+    )) {
+        return $trimmed;
+    }
+
+    // 2. 若傳入為純文字（無任何 HTML 標籤），自動跳脫特殊字元並將換行轉為 <p> / <br>
+    if (strip_tags($trimmed) === $trimmed) {
+        $escaped  = htmlspecialchars($trimmed, ENT_QUOTES, 'UTF-8');
+        //$bodyHtml = '<p style="margin:0 0 16px 0;">' . nl2br($escaped) . '</p>';
+        $bodyHtml = '<p style="margin:0 0 16px 0;">' . nl2br($escaped) . '</p>';
+    } else {
+        $bodyHtml = $trimmed;
+    }
+
+    // 3. 讀取系統設定或套用「人生第五季」品牌預設資訊
+    $brandGroup = function_exists('get_config_value') ? get_config_value('', 'group_values') : array();
+    $brandName  = $brandGroup['comp_fullname'] ?? '人生第五季生命藝術工作室';
+    $siteUrl    = $brandGroup['comp_url'] ?? 'https://www.5seasonlife.com'; // 'https://5seasonlife.com';
+    //$logoUrl    = '../../imageFiles/logoSRGB.png';
+    $logoUrl    = '../../imageFiles/5slLOGO_B_100x100.png';
+    $contactTel = $brandGroup['comp_tel'] ?? ''; // '0932-323-507';
+    $address    = $brandGroup['comp_address'] ?? ''; // '新北市淡水區新市一路一段266-9號2F';
+    $year       = date('Y');
+
+    // 4. 選填：標題區塊（深色 #5d079e + 中深色 #d6bcfa 底線）與行動呼籲按鈕 (CTA)
+    $titleBlock = '';
+    if (trim($title) !== '') {
+        $safeTitle  = htmlspecialchars(trim($title), ENT_QUOTES, 'UTF-8');
+        //$titleBlock = '<h2 style="margin:0 0 18px 0; padding-top:12px; padding-bottom:12px; border-bottom:2px solid #d6bcfa; font-size:19px; font-weight:bold; color:#5d079e; line-height:1.4;">'. $safeTitle. '</h2>';
+        $titleBlock = '<h2 style="margin:0 0 18px 0; padding-top:12px; padding-bottom:12px; border-bottom:1px solid #dee2e6; font-size:19px; font-weight:bold; color:#212529; line-height:1.2;">'. $safeTitle. '</h2>';
+    }
+
+    $ctaBlock = '';
+    $ctaText  = trim((string)($options['cta_text'] ?? ''));
+    $ctaUrl   = trim((string)($options['cta_url'] ?? ''));
+    if ($ctaText !== '' && $ctaUrl !== '') {
+        if (!preg_match('#^https?://#i', $ctaUrl)) {
+            $ctaUrl = 'https://' . ltrim($ctaUrl, '/');
+        }
+        $safeCtaText = htmlspecialchars($ctaText, ENT_QUOTES, 'UTF-8');
+        $safeCtaUrl  = htmlspecialchars($ctaUrl, ENT_QUOTES, 'UTF-8');
+        //$ctaBlock    = '<div style="margin:48px 0 10px 0; text-align:center;">'. '<a href="' . $safeCtaUrl . '" target="_blank" style="display:inline-block; background-color:#5d079e; color:#ffffff; text-decoration:none; padding:12px 28px; border-radius:8px; font-size:15px; font-weight:bold; letter-spacing:0.8px; border:1px solid #48057c; box-shadow:0 3px 8px rgba(93,7,158,0.22);">'. $safeCtaText. '</a></div>';
+        $ctaBlock    = '<div style="margin:48px 0 10px 0; text-align:center;"><a href="' . $safeCtaUrl . '" target="_blank" style="display:inline-block; background-color:#212529; color:#ffffff; text-decoration:none; padding:12px 28px; border-radius:8px; font-size:15px; font-weight:bold; letter-spacing:0.8px; border:1px solid #6c757d; box-shadow:0 3px 8px #212529;">'. $safeCtaText. '</a></div>';
+    }
+
+    // 5. 組合響應式 Table 品牌信件外框（主色系：#fff2fd 淺底 / #d6bcfa 中深 / #5d079e 深紫）
+
+    return <<<HTML
+        <div style="background-color:#dee2e6; padding:30px 12px; font-family:'PingFang TC','Microsoft JhengHei',sans-serif; color:#212529;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; margin:0 auto; background-color:#ffffff;">
+                <tr>
+                    <td style="padding:8px 32px 8px 32px; font-size:15px; line-height:1.65; background-color:#ffffff;">
+                        {$titleBlock}
+                        {$bodyHtml}
+                        {$ctaBlock}
+                        <div style="margin-top:12px; font-size:11px; text-align:center; color:#6c757d;">此信件為系統自動發送，請勿直接回覆。</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="background-color:#ffffff; font-size:12px; font-weight:200; color:#212529; padding:24px 28px 28px 28px; font-family: 'Montserrat', 'Noto Sans TC', sans-serif;">
+                        <div style="text-align:right; border-bottom:1px solid #dee2e6; padding:12px 0 12px 0;">
+                            <a href="{$siteUrl}" target="_blank" style="text-decoration:none; cursor:pointer;">
+                                <img src="{$logoUrl}" alt="{$brandName}" title="{$brandName}" style="max-height:36px; width:auto; border:0; vertical-align:text-bottom; margin-right:8px;">
+                            </a>
+                            <span style="font-weight:bold;font-size:1.2em;">F</span>ifth
+                            <span style="font-weight:bold;font-size:1.2em;">S</span>eason
+                            <span style="font-weight:bold;font-size:1.2em;">L</span>ife
+                            人生第五季管理團隊
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    HTML;
+
+/*    
+    return <<<HTML
+        <div style="background-color:#fffafe; padding:30px 12px; font-family:'PingFang TC','Microsoft JhengHei',sans-serif; color:#333333;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; margin:0 auto; background-color:#ffffff; border-radius:12px; overflow:hidden; border:1px solid #d6bcfa; box-shadow:0 4px 16px rgba(93,7,158,0.08);">
+                <!-- 品牌頁首 Logo -->
+                <tr>
+                    <td style="background-color:#fff2fd; padding:24px 28px 20px 28px; text-align:center; border-bottom:3px solid #d6bcfa;">
+                        <a href="{$siteUrl}" target="_blank" style="text-decoration:none; display:inline-block;">
+                            <img src="{$logoUrl}" alt="{$brandName}" style="max-height:56px; width:auto; border:0; vertical-align:middle;">
+                        </a>
+                        <div style="margin-top:8px; font-size:12px; font-weight:200; font-family: 'Montserrat', 'Noto Sans TC', sans-serif; color:#5d079e; letter-spacing:2px;"><span style="font-weight:bold;font-size:1.2em;">F</span>ifth <span style="font-weight:bold;font-size:1.2em;">S</span>eason <span style="font-weight:bold;font-size:1.2em;">L</span>ife</div>
+                    </td>
+                </tr>
+                <!-- 信件主內容區 -->
+                <tr>
+                    <td style="padding:8px 32px 8px 32px; font-size:15px; line-height:1.85; color:#333333; background-color:#ffffff;">
+                        {$titleBlock}
+                        {$bodyHtml}
+                        {$ctaBlock}
+                        <div style="margin-top:28px; font-size:11px; text-align:center; color:#866d99;">此信件為系統自動發送，請勿直接回覆。</div>
+                    </td>
+                </tr>
+                <!-- 品牌頁尾聯絡資訊 -->
+                <tr>
+                    <td style="background-color:#fff2fd; padding:22px 28px; text-align:center; font-size:12px; line-height:1.75; color:#5e4970; border-top:2px solid #d6bcfa;">
+                        <div style="font-weight:bold; font-size:13px; color:#5d079e; margin-bottom:4px;">{$brandName}</div>
+                        <!-- <div>服務據點：{$address} ｜ 聯絡電話：{$contactTel}</div>  -->
+                        <div><a href="{$siteUrl}" target="_blank" style="color:#5d079e; font-weight:bold; text-decoration:underline;">{$siteUrl}</a></div>
+                        <div style="margin-top:8px; font-size:11px; color:#866d99;">Copyright &copy; {$year} Fifth Season Life All Rights Reserved.</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    HTML;
+*/
+
+
+}
+
+
 // =========================================================================
 // 全站共用進階郵件行銷 / 通知派發函式庫
 // =========================================================================
@@ -938,179 +1098,28 @@ function _fn_email_collect_recipients(array $criteria): array
  */
 function _fn_email_resolve_dynamic_vars(string $subject, string $body, array $recipientMap, array $campaignContext = [], array $customVars = []): array
 {
-    $schema = _fn_email_get_var_schema();
-    $dbObj  = _fn_email_db();
-
-    // 1. 掃描主旨與內文中實際出現的所有 {{var_name}}
-    preg_match_all('/\{\{([a-zA-Z0-9_]+)\}\}/', $subject . ' ' . $body, $matches);
-    $usedVars = array_values(array_unique($matches[1] ?? []));
-
-    // 建立「變數全名 => 規格定義」反查表
-    $tokenSpecMap = [];
-    foreach ($schema as $groupKey => $groupCfg) {
-        if (strpos((string)$groupKey, '_') === 0) continue; // 略過 _doc 等註解區塊
-        $meta   = $groupCfg['_meta'] ?? [];
-        $fields = $groupCfg['fields'] ?? [];
-        foreach ($fields as $subKey => $fieldCfg) {
-            $fullVarName                = (($meta['type'] ?? '') === 'system') ? $subKey : ($groupKey . $subKey);
-            $tokenSpecMap[$fullVarName] = [
-                'group' => $groupKey,
-                'meta'  => $meta,
-                'field' => $fieldCfg
-            ];
-        }
-    }
-
-    // 2. 篩選出本次模板真正有用到的系統變數與資料表欄位（按 group 分桶）
-    $neededSystem   = [];
-    $neededDbGroups = [];
-
-    foreach ($usedVars as $varName) {
-        if (!isset($tokenSpecMap[$varName])) {
-            continue;
-        }
-        $spec = $tokenSpecMap[$varName];
-        if (($spec['meta']['type'] ?? '') === 'system') {
-            $neededSystem[$varName] = $spec['field'];
-        } elseif (($spec['meta']['type'] ?? '') === 'db') {
-            $g = $spec['group'];
-            if (!isset($neededDbGroups[$g])) {
-                $neededDbGroups[$g] = [
-                    'meta' => $spec['meta'],
-                    'vars' => []
-                ];
-            }
-            $neededDbGroups[$g]['vars'][$varName] = $spec['field'];
-        }
-    }
-
-    // 3. 針對每個有用到的資料表執行僅一次的批次查詢
-    $dbDataCache = [];
-
-    if ($dbObj && !empty($neededDbGroups)) {
-        foreach ($neededDbGroups as $gKey => $gInfo) {
-            $meta      = $gInfo['meta'];
-            $table     = preg_replace('/[^a-zA-Z0-9_]/', '', (string)($meta['table'] ?? ''));
-            $alias     = preg_replace('/[^a-zA-Z0-9_]/', '', (string)($meta['alias'] ?? ''));
-            $pk        = preg_replace('/[^a-zA-Z0-9_]/', '', (string)($meta['pk'] ?? ''));
-            $ctxKey    = (string)($meta['context_key'] ?? $pk);
-            $joins     = (array)($meta['joins'] ?? []);
-            $pkColExpr = $alias !== '' ? "{$alias}.{$pk}" : $pk;
-
-            if ($table === '' || $pk === '') continue;
-
-            $targetIds = [];
-            if (isset($campaignContext[$ctxKey]) && (int)$campaignContext[$ctxKey] > 0) {
-                $targetIds[] = (int)$campaignContext[$ctxKey];
-            }
-            foreach ($recipientMap as $rcpt) {
-                if (isset($rcpt[$ctxKey]) && (int)$rcpt[$ctxKey] > 0) {
-                    $targetIds[] = (int)$rcpt[$ctxKey];
-                }
-            }
-            $targetIds = array_values(array_unique($targetIds));
-            if (empty($targetIds)) continue;
-
-            $selectCols = ["{$pkColExpr} AS _pk_id"];
-            foreach ($gInfo['vars'] as $vName => $fCfg) {
-                $rawCol = trim((string)($fCfg['col'] ?? ''));
-                if ($rawCol === '' || !preg_match('/^[a-zA-Z0-9_.]+$/', $rawCol)) continue;
-                $selectCols[] = "{$rawCol} AS `{$vName}`";
-            }
-
-            $fromClause = $alias !== '' ? "`{$table}` {$alias}" : "`{$table}`";
-            $joinSql    = !empty($joins) ? (' ' . implode(' ', $joins)) : '';
-            $ph         = implode(',', array_fill(0, count($targetIds), '?'));
-            $sql        = "SELECT " . implode(', ', $selectCols) . " FROM {$fromClause}{$joinSql} WHERE {$pkColExpr} IN ({$ph})";
-
-            $rows = $dbObj->query($sql, $targetIds) ?: [];
-            foreach ($rows as $r) {
-                $dbDataCache[$gKey][(int)$r['_pk_id']] = $r;
-            }
-        }
-    }
-
-    // 4. 處理手動輸入的自訂變數（自動補齊 url 協定）
-    $customMarkers  = [];
-    $customReplaces = [];
-    foreach ($customVars as $varKey => $varVal) {
-        $cleanKey = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$varKey);
-        if ($cleanKey === '') continue;
-        $valStr = trim((string)$varVal);
-        if (stripos($cleanKey, 'url') !== false && $valStr !== '' && !preg_match('#^https?://#i', $valStr)) {
-            $valStr = 'https://' . ltrim($valStr, '/');
-        }
-        $customMarkers[]  = '{{' . $cleanKey . '}}';
-        $customReplaces[] = $valStr;
-    }
-
-    // 5. 組裝 _fn_email_sending() 所需的 $setTo、$markerARR 與二維 $replaceARR
-    $markerARR = [];
-    foreach ($neededSystem as $vName => $fCfg) {
-        $markerARR[] = '{{' . $vName . '}}';
-    }
-    foreach ($neededDbGroups as $gKey => $gInfo) {
-        foreach ($gInfo['vars'] as $vName => $fCfg) {
-            $markerARR[] = '{{' . $vName . '}}';
-        }
-    }
-
-    $setTo      = [];
-    $replaceARR = [];
-    $metaByMail = [];
+    $setTo          = [];
+    $metaByMail     = [];
+    $recordsContext = [];
 
     foreach ($recipientMap as $rcpt) {
         $setTo[] = [$rcpt['email'], $rcpt['name']];
-        $rowVals = [];
-
-        foreach ($neededSystem as $vName => $fCfg) {
-            $rowVals[] = date((string)($fCfg['format'] ?? 'Y-m-d'));
-        }
-
-        foreach ($neededDbGroups as $gKey => $gInfo) {
-            $ctxKey = (string)($gInfo['meta']['context_key'] ?? $gInfo['meta']['pk']);
-            $recId  = (int)($rcpt[$ctxKey] ?? $campaignContext[$ctxKey] ?? 0);
-            $dbRow  = ($recId > 0 && isset($dbDataCache[$gKey][$recId])) ? $dbDataCache[$gKey][$recId] : null;
-
-            foreach ($gInfo['vars'] as $vName => $fCfg) {
-                $rawVal = ($dbRow && array_key_exists($vName, $dbRow)) ? $dbRow[$vName] : null;
-
-                if ($rawVal !== null && $rawVal !== '' && !empty($fCfg['decode']) && function_exists('_fn_safe_dec_name')) {
-                    $rawVal = _fn_safe_dec_name((string)$rawVal);
-                }
-
-                if ($rawVal === null || trim((string)$rawVal) === '') {
-                    if ($vName === 'member_name' && !empty($rcpt['name'])) {
-                        $finalVal = (string)$rcpt['name'];
-                    } elseif ($vName === 'member_email' && !empty($rcpt['email'])) {
-                        $finalVal = (string)$rcpt['email'];
-                    } else {
-                        $finalVal = (string)($fCfg['default'] ?? '');
-                    }
-                } else {
-                    $strVal = trim((string)$rawVal);
-                    if (!empty($fCfg['text']) && is_array($fCfg['text']) && isset($fCfg['text'][$strVal])) {
-                        $finalVal = (string)$fCfg['text'][$strVal];
-                    } else {
-                        $prefix   = (string)($fCfg['prefix'] ?? '');
-                        $finalVal = $prefix . $strVal;
-                    }
-                }
-
-                $rowVals[] = $finalVal;
-            }
-        }
-
-        $replaceARR[] = $rowVals;
         $metaByMail[strtolower($rcpt['email'])] = $rcpt;
+        $recordsContext[] = array_merge($campaignContext, [
+            'mb_id'          => (int)($rcpt['mb_id'] ?? 0),
+            'fallback_name'  => $rcpt['name'] ?? '',
+            'fallback_email' => $rcpt['email'] ?? ''
+        ]);
     }
+
+    $resolved = _fn_resolve_schema_batch([$subject, $body], $recordsContext, $campaignContext, $customVars);
 
     return [
         'setTo'          => $setTo,
-        'markerARR'      => $markerARR,
-        'replaceARR'     => $replaceARR,
-        'customMarkers'  => $customMarkers,
-        'customReplaces' => $customReplaces,
+        'markerARR'      => $resolved['markers'],
+        'replaceARR'     => $resolved['rows'],
+        'customMarkers'  => $resolved['custom_markers'],
+        'customReplaces' => $resolved['custom_replaces'],
         'metaByMail'     => $metaByMail
     ];
 }
@@ -1292,6 +1301,13 @@ function _fn_email_send_campaign(array $params): array
 
     // 3. 按需掃描模板動態變數並執行即時發送或寫入排程佇列
     if (!empty($recipientMap)) {
+        // 若啟用品牌外框包裝（預設 true，且內文不含 <h1>~<h3> 標題時自動帶入主旨作為卡片標題）
+        $useBrandWrap = !array_key_exists('wrap_brand', $params) || !empty($params['wrap_brand']);
+        if ($useBrandWrap && function_exists('_fn_email_wrap_brand_layout')) {
+            $hasHeading = (bool)preg_match('/^\s*<h[1-3]\b/i', ltrim($body));
+            $wrapTitle  = $hasHeading ? '' : $subject;
+            $body       = _fn_email_wrap_brand_layout($body, $wrapTitle);
+        }
         $built = _fn_email_resolve_dynamic_vars(
             $subject,
             $body,
@@ -1299,7 +1315,6 @@ function _fn_email_send_campaign(array $params): array
             ['sess_id' => $sessId],
             $customVars
         );
-
         // 先替換共用自訂變數（確保 <a href="{{url}}"> 在進入 DOMDocument 前已是完整網址）
         if (!empty($built['customMarkers'])) {
             $subject = str_replace($built['customMarkers'], $built['customReplaces'], $subject);

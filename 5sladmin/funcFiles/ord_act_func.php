@@ -239,20 +239,31 @@ switch ($formAcce) {
       DB->query("UPDATE fsl_course_enrolls SET enr_pay_status = 1 WHERE ord_id = ? AND enr_pay_status = 0", array($ordID));
     }
 
-    DB->insert('fsl_notifications', array(
-      'mb_id'       => (int)$ordRow['mb_id'],
-      'no_category' => 2,
-      'no_title'    => "【電子發票開立通知】訂單 {$ordRow['ord_no']}",
-      'no_content'  => "親愛的會員您好，您的訂單（{$ordRow['ord_no']}，實付 NT$ " . number_format((float)$ordRow['ord_total']) . "）電子發票已正式開立，歡迎至「訂單與發票中心」檢視明細。"
-    ));
+    $extraTip = '';
+    if ((int)$ordRow['mb_id'] > 0) {
+      $fmtTotal = number_format((float)$ordRow['ord_total']);
+      $notiRes  = _fn_send_member_noti(
+        (int)$ordRow['mb_id'],
+        "【電子發票開立通知】訂單 {$ordRow['ord_no']}",
+        "親愛的 {{member_name}} 您好，您的訂單（{$ordRow['ord_no']}，實付 NT$ {$fmtTotal}）電子發票已正式開立，歡迎至「訂單與發票中心」檢視明細。",
+        [
+          'category' => 2, // 1-system, 2-order, 3-support, 4-promo
+          'cta_text' => '前往訂單與發票中心',
+          'cta_url'  => 'https://5seasonlife.com'
+        ]
+      );
+      if (!empty($notiRes['mail_sent'])) {
+        $extraTip = '（已同步寄出電子發票開立通知信）';
+      }
+    }
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => '電子發票已正式開立並同步更新訂單入帳狀態！'
+      'msgStr'  => "電子發票已正式開立並同步更新訂單入帳狀態！{$extraTip}"
     ]);
     exit();
-    break;
+  break;
 
   // =========================================================================
   // 3. 執行電子發票作廢 / 折讓 (func_ord_voidInvoice)
@@ -303,49 +314,78 @@ switch ($formAcce) {
     $nowStr = date('Y-m-d H:i:s');
 
     if ($refundAct === 'approve') {
+      $finalReply = ($adminReply !== '') ? $adminReply : '審核通過，請依指示辦理退貨/後續流程';
       DB->update('fsl_refunds', [
         'ref_status'      => 2,
-        'ref_admin_reply' => ($adminReply !== '' ? $adminReply : '審核通過，請依指示辦理退貨/後續流程')
+        'ref_admin_reply' => $finalReply
       ], ['ref_id' => $refID]);
 
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mbId,
-        'no_category' => 2,
-        'no_title'    => "【售後申請審核通過】單號 {$refRow['ref_no']}",
-        'no_content'  => "親愛的會員您好，您的售後申請（{$refRow['ref_no']}）已審核通過。客服回覆：{$adminReply}"
-      ));
+      $extraTip = '';
+      if ($mbId > 0) {
+        $notiRes = _fn_send_member_noti(
+          $mbId,
+          "【售後申請審核通過】單號 {$refRow['ref_no']}",
+          "親愛的 {{member_name}} 您好，您的售後申請（單號：{$refRow['ref_no']}，關聯訂單：{$refRow['ord_no']}）已審核通過。\n客服回覆：{$finalReply}",
+          [
+            'category' => 2, // 1-system, 2-order, 3-support, 4-promo
+            'cta_text' => '前往訂單中心查看進度',
+            'cta_url'  => 'https://5seasonlife.com'
+          ]
+        );
+        if (!empty($notiRes['mail_sent'])) {
+          $extraTip = '（已同步寄出 Email 通知信）';
+        }
+      }
 
-      echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '已核准售後申請並通知會員！']);
+      echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => "已核准售後申請並通知會員！{$extraTip}"]);
       exit();
+
     } elseif ($refundAct === 'reject') {
+      $finalReply = ($adminReply !== '') ? $adminReply : '經審核不符合退換貨條件';
       DB->update('fsl_refunds', [
         'ref_status'       => 4,
-        'ref_admin_reply'  => ($adminReply !== '' ? $adminReply : '經審核不符合退換貨條件'),
+        'ref_admin_reply'  => $finalReply,
         'ref_processed_at' => $nowStr
       ], ['ref_id' => $refID]);
 
       DB->update('fsl_orders', ['ord_status' => 4], ['ord_id' => $ordID]);
 
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mbId,
-        'no_category' => 2,
-        'no_title'    => "【售後申請結果通知】單號 {$refRow['ref_no']}",
-        'no_content'  => "親愛的會員您好，您的售後申請（{$refRow['ref_no']}）未能通過審核。說明：{$adminReply}"
-      ));
+      $extraTip = '';
+      if ($mbId > 0) {
+        $notiRes = _fn_send_member_noti(
+          $mbId,
+          "【售後申請結果通知】單號 {$refRow['ref_no']}",
+          "親愛的 {{member_name}} 您好，您的售後申請（單號：{$refRow['ref_no']}，關聯訂單：{$refRow['ord_no']}）未能通過審核。\n審核說明：{$finalReply}",
+          [
+            'category' => 2,
+            'cta_text' => '前往訂單中心查看明細',
+            'cta_url'  => 'https://5seasonlife.com'
+          ]
+        );
+        if (!empty($notiRes['mail_sent'])) {
+          $extraTip = '（已同步寄出 Email 通知信）';
+        }
+      }
 
-      echo json_encode(['RTN' => 1, 'msgType' => 'info', 'msgStr' => '已駁回售後申請並通知會員！']);
+      echo json_encode(['RTN' => 1, 'msgType' => 'info', 'msgStr' => "已駁回售後申請並通知會員！{$extraTip}"]);
       exit();
+
     } elseif ($refundAct === 'complete') {
+      $finalReply = ($adminReply !== '') ? $adminReply : '已完成退款作業與點數退還';
+      $invEnable  = ((string)get_config_value('inv_enable', 'value', '1') === '1');
+
       // 1. 更新退換貨申請為 3-已完成退款/換貨
       DB->update('fsl_refunds', [
         'ref_status'       => 3,
-        'ref_admin_reply'  => ($adminReply !== '' ? $adminReply : '已完成退款作業與點數退還'),
+        'ref_admin_reply'  => $finalReply,
         'ref_processed_at' => $nowStr
       ], ['ref_id' => $refID]);
 
-      // 2. 更新訂單狀態為 6-已退費/取消，並同步作廢電子發票
+      // 2. 更新訂單狀態為 6-已退費/取消；若系統啟用電子發票則同步作廢發票
       DB->update('fsl_orders', ['ord_status' => 6], ['ord_id' => $ordID]);
-      DB->update('fsl_invoices', ['inv_status' => 2, 'inv_voided_at' => $nowStr], ['ord_id' => $ordID]);
+      if ($invEnable) {
+        DB->update('fsl_invoices', ['inv_status' => 2, 'inv_voided_at' => $nowStr], ['ord_id' => $ordID]);
+      }
 
       // 3. 若有折抵 PTS 點數，自動退還並寫入 fsl_points 流水帳與校準餘額
       $ptsReturn = (int)$refRow['ref_pts_return'];
@@ -369,20 +409,36 @@ switch ($formAcce) {
         _fn_get_pointinfo($mbId, true);
       }
 
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mbId,
-        'no_category' => 2,
-        'no_title'    => "【退款完成通知】單號 {$refRow['ref_no']}",
-        'no_content'  => "親愛的會員您好，您的售後退款（{$refRow['ref_no']}，金額 NT$ " . number_format((float)$refRow['ref_amount']) . ($ptsReturn > 0 ? "，退還 {$ptsReturn} PTS" : "") . "）已處理完畢。{$adminReply}"
-      ));
+      $extraTip = '';
+      if ($mbId > 0) {
+        $fmtRefund = number_format((float)$refRow['ref_amount']);
+        $ptsTip    = ($ptsReturn > 0) ? "，並已退還 {$ptsReturn} PTS 紅利點數" : '';
+        $notiRes   = _fn_send_member_noti(
+          $mbId,
+          "【退款完成通知】單號 {$refRow['ref_no']}",
+          "親愛的 {{member_name}} 您好，您的售後退款（單號：{$refRow['ref_no']}，退款金額 NT$ {$fmtRefund}{$ptsTip}）已處理完畢。\n備註說明：{$finalReply}",
+          [
+            'category' => 2,
+            'cta_text' => '前往會員中心確認明細',
+            'cta_url'  => 'https://5seasonlife.com'
+          ]
+        );
+        if (!empty($notiRes['mail_sent'])) {
+          $extraTip = '（已同步寄出 Email 通知信）';
+        }
+      }
 
-      echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '已完成退款、作廢發票並自動退還折抵 PTS 點數！']);
+      $doneMsg = $invEnable
+        ? "已完成退款、作廢發票並自動退還折抵 PTS 點數！{$extraTip}"
+        : "已完成退款並自動退還折抵 PTS 點數！{$extraTip}";
+
+      echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => $doneMsg]);
       exit();
     }
 
     echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '未知的審核動作！']);
     exit();
-    break;
+  break;
 
   default:
     echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '未知的操作指令！']);

@@ -263,7 +263,12 @@ foreach ($varSchema as $gKey => $gCfg) {
                                         <!-- 發送模式切換與執行按鈕 -->
                                         <div class="p-3 bg-light rounded border d-flex flex-wrap justify-content-between align-items-center gap-3">
                                             <div>
-                                                <label class="form-label fw-bold d-block mb-1">執行模式切換</label>
+                                                <span class="fw-bold mb-1 me-4">執行模式切換</span>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" role="switch" name="wrap_brand" id="wrap_brand" value="1" checked>
+                                                    <span class="form-check-label" for="wrap_brand">套用信件外框 <i class="bi bi-question-circle-fill fs-6 text-secondary" data-bs-toggle="tooltip" title="若載入的模板本身已是完整獨立 HTML 版型，系統會自動偵測並避免重複套用兩層外框。"></i></span>
+                                                </div>
+                                                <hr>
                                                 <div class="btn-group" role="group">
                                                     <input type="radio" class="btn-check" name="send_mode" id="mode_instant" value="instant" checked>
                                                     <label class="btn btn-outline-primary" for="mode_instant">
@@ -275,6 +280,7 @@ foreach ($varSchema as $gKey => $gCfg) {
                                                         <i class="bi bi-clock-history me-1"></i>寫入排程佇列
                                                     </label>
                                                 </div>
+                                                <hr>
                                                 <div id="scheduledTimeBadge" class="mt-2 d-none">
                                                     <span class="badge bg-info text-dark">
                                                         <i class="bi bi-alarm me-1"></i>預計發送：<span id="scheduledTimeText">尚未設定</span>
@@ -282,8 +288,10 @@ foreach ($varSchema as $gKey => $gCfg) {
                                                     <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="btnEditScheduleTime">修改時間</button>
                                                 </div>
                                             </div>
-
-                                            <div>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <button type="button" class="btn btn-outline-primary btn-lg px-3" id="btnPreviewEmail">
+                                                    <i class="bi bi-eye-fill me-1"></i>預覽實際套框效果
+                                                </button>
                                                 <button type="submit" class="btn btn-success btn-lg px-4" id="btnSubmitSend">
                                                     <i class="bi bi-send-fill me-1"></i>開始執行測試發送
                                                 </button>
@@ -352,6 +360,39 @@ foreach ($varSchema as $gKey => $gCfg) {
                     </div>
                 </div>
             </div>
+            <!-- 郵件實際套框效果預覽 Modal -->
+            <div class="modal fade" id="emailPreviewModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header" style="background-color:#5d079e; color:#ffffff;">
+                            <h5 class="modal-title fw-bold">
+                                <i class="bi bi-envelope-open-heart me-2"></i>信件實際套框與變數預覽
+                            </h5>
+                            <div class="ms-auto me-3 btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-light active btn-preview-viewport" data-width="100%">
+                                    <i class="bi bi-laptop me-1"></i>電腦版寬度
+                                </button>
+                                <button type="button" class="btn btn-outline-light btn-preview-viewport" data-width="390px">
+                                    <i class="bi bi-phone me-1"></i>手機版寬度
+                                </button>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="bg-light px-4 py-2 border-bottom small">
+                            <div class="mb-1"><strong>模擬預覽對象：</strong><span id="previewRecipientLabel" class="text-primary">-</span></div>
+                            <div><strong>渲染後主旨：</strong><span id="previewSubjectLabel" class="fw-bold text-dark">-</span></div>
+                        </div>
+                        <div class="modal-body p-0 bg-secondary-subtle d-flex justify-content-center">
+                            <iframe id="emailPreviewFrame" style="width:100%; min-height:540px; border:0; background:#fff2fd; transition:width 0.25s ease;"></iframe>
+                        </div>
+                        <div class="modal-footer">
+                            <span class="text-muted small me-auto">提示：此畫面為信件套框與動態變數替換後的實際排版模擬。</span>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉預覽</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
     <script src="../pluginFiles/jquery/jquery-4.0.0.min.js"></script>
@@ -828,6 +869,73 @@ foreach ($varSchema as $gKey => $gCfg) {
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#039;');
             }
+
+            // =====================================================================
+            // 6. 即時預覽實際套框效果（Modal + iframe 隔離渲染）
+            // =====================================================================
+            const emailPreviewModalEl = document.getElementById('emailPreviewModal');
+            const emailPreviewModal = emailPreviewModalEl ? new bootstrap.Modal(emailPreviewModalEl) : null;
+
+            $('#btnPreviewEmail').on('click', function() {
+                if (typeof tinymce !== 'undefined' && tinymce.get('mail_body')) {
+                    tinymce.triggerSave();
+                }
+
+                const formData = new FormData(document.getElementById('formTestEmail'));
+                formData.set('ajax_action', 'preview_email');
+                if (typeof getTokenVal === 'function') {
+                    formData.set('token', getTokenVal());
+                }
+
+                const $btn = $(this);
+                const origHtml = $btn.html();
+                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>產生預覽中...');
+
+                $.ajax({
+                    url: TOOL_AJAX_URL,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    dataType: 'json',
+                    success: function(res) {
+                        $btn.prop('disabled', false).html(origHtml);
+                        if (!res || res.done !== 1) {
+                            alert(res && (res.msgStr || res.msg) ? (res.msgStr || res.msg) : '預覽產生失敗');
+                            return;
+                        }
+
+                        $('#previewRecipientLabel').text(res.preview_to || '預覽範例收件人');
+                        $('#previewSubjectLabel').text(res.subject || '');
+
+                        // 寫入 iframe 獨立渲染，確保紫韻外框樣式 100% 還原且不污染後台頁面
+                        const frame = document.getElementById('emailPreviewFrame');
+                        if (frame) {
+                            const doc = frame.contentDocument || frame.contentWindow.document;
+                            doc.open();
+                            doc.write('<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body style="margin:0; padding:0; background-color:#fff2fd;">' + (res.html || '') + '</body></html>');
+                            doc.close();
+                        }
+
+                        if (emailPreviewModal) {
+                            emailPreviewModal.show();
+                        }
+                    },
+                    error: function(xhr) {
+                        $btn.prop('disabled', false).html(origHtml);
+                        alert('預覽連線錯誤（HTTP ' + xhr.status + '）');
+                    }
+                });
+            });
+
+            // 切換電腦版 / 手機版預覽寬度
+            $('.btn-preview-viewport').on('click', function() {
+                $('.btn-preview-viewport').removeClass('active btn-light').addClass('btn-outline-light');
+                $(this).removeClass('btn-outline-light').addClass('active btn-light');
+                const targetW = $(this).data('width') || '100%';
+                $('#emailPreviewFrame').css('width', targetW);
+            });
+
         });
     </script>
 </body>

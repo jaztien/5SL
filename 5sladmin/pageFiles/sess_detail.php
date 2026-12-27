@@ -979,9 +979,9 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
 
       // 儲存「編輯課堂」並連動順延課前提醒
       $('#btnSaveEditLesson').on('click', function() {
-        const title = $.trim($('#edit_less_title').val());
-        const startAt = $.trim($('#edit_less_start_at').val());
-        const endAt = $.trim($('#edit_less_end_at').val());
+        const title = $('#edit_less_title').val()?.trim() ?? '';
+        const startAt = $('#edit_less_start_at').val()?.trim() ?? '';
+        const endAt = $('#edit_less_end_at').val()?.trim() ?? '';
         if (!title || !startAt || !endAt) {
           window.parent.toastr['warning']('請填寫單堂主題名稱與起訖時間！');
           return;
@@ -995,12 +995,12 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
             'less_title': title,
             'less_start_at': startAt,
             'less_end_at': endAt,
-            'less_location': $.trim($('#edit_less_location').val()),
+            'less_location': $('#edit_less_location').val()?.trim() ?? '',
             'less_status': $('#edit_less_status').val(),
-            'less_zoom_id': $.trim($('#edit_less_zoom_id').val()),
-            'less_zoom_pass': $.trim($('#edit_less_zoom_pass').val()),
-            'less_zoom_url': $.trim($('#edit_less_zoom_url').val()),
-            'less_note': $.trim($('#edit_less_note').val()),
+            'less_zoom_id': $('#edit_less_zoom_id').val()?.trim() ?? '',
+            'less_zoom_pass': $('#edit_less_zoom_pass').val()?.trim() ?? '',
+            'less_zoom_url': $('#edit_less_zoom_url').val()?.trim() ?? '',
+            'less_note': $('#edit_less_note').val()?.trim() ?? '',
             'assess_id': $('#edit_less_assess_id').val() || 0,
             'assess_max_attempts': $('#edit_less_assess_max').val() || 0
 
@@ -1012,6 +1012,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       });
 
       $('#btnLessonGrantAssess').on('click', function() {
+        const lessTitle = $('#edit_less_title').val()?.trim() ?? '';
         const lessId = $('#edit_less_id').val();
         const lessNo = $('#edit_less_no').val();
         const assessId = parseInt($('#edit_less_assess_id').val(), 10) || 0;
@@ -1031,6 +1032,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
           'formAcce': 'func_assess_lesson_grant',
           'token': getTokenVal(),
           'assessID': assessId,
+          'lessTitle': lessTitle,
           'courseSessID': '<?php echo $sessID; ?>',
           'lessID': lessId,
           'scope': scope,
@@ -1102,8 +1104,8 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
 
       // 6. Tab 4: 新增多筆課後錄影/講義至 fsl_media
       $('#btnAddSessMedia').on('click', function() {
-        const title = $.trim($('#new_med_title').val());
-        const url = $.trim($('#new_med_url').val());
+        const title = $('#new_med_title').val()?.trim() ?? '';
+        const url = $('#new_med_url').val()?.trim() ?? '';
         if (!title || !url) {
           window.parent.toastr['warning']('請輸入資源名稱與雲端連結網址！');
           return;
@@ -1118,7 +1120,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
             'med_title': title,
             'med_url': url,
             'med_sort': $('#new_med_sort').val() || 100,
-            'med_brief': $.trim($('#new_med_brief').val())
+            'med_brief': $('#new_med_brief').val()?.trim() ?? ''
           }
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);

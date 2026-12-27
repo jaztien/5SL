@@ -165,10 +165,10 @@ switch ($formAcce) {
         try {
           DB->insert('fsl_notifications', [
             'mb_id'      => (int)$tkt['mb_id'],
-            'noti_type'  => 'service',
-            'noti_title' => "客服工單回覆通知【{$tkt['tkt_no']}】",
-            'noti_body'  => mb_substr($msg, 0, 150),
-            'noti_link'  => "member_tickets.php?tktID={$tktID}"
+            'no_type'  => 'service',
+            'no_title' => "客服工單回覆通知【{$tkt['tkt_no']}】",
+            'no_content'  => mb_substr($msg, 0, 150),
+            'no_link'  => "member_tickets.php?tktID={$tktID}"
           ]);
         } catch (Throwable $e) {
           // 若站內通知欄位略有差異則略過不影響工單主流程

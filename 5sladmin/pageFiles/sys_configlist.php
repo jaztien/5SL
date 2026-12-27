@@ -189,9 +189,13 @@ foreach ($secretConstKeys as $sk) {
                       <label for="comp_tollfree" class="form-label">免付費電話</label>
                       <input type="text" class="form-control" id="comp_tollfree" name="comp_tollfree" value="<?php echo $cr['comp_tollfree'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
-                    <div class="mb-0">
+                    <div class="mb-3">
                       <label for="comp_fax" class="form-label">傳真號碼</label>
                       <input type="text" class="form-control" id="comp_fax" name="comp_fax" value="<?php echo $cr['comp_fax'] ?? ''; ?>" <?php echo NreadOnly; ?>>
+                    </div>
+                    <div class="mb-0">
+                      <label for="comp_fax" class="form-label">官網網址</label>
+                      <input type="text" class="form-control" id="comp_url" name="comp_url" value="<?php echo $cr['comp_url'] ?? ''; ?>" <?php echo NreadOnly; ?>>
                     </div>
                   </div>
                 </div>

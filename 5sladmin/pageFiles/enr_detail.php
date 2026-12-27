@@ -339,10 +339,10 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                         </div>
                       <?php else: ?>
                         <div class="card border mb-3">
-                          <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                            <span class="fw-bold text-primary"><i class="bi bi-bag-check me-1"></i>關聯訂單：<?php echo htmlspecialchars($res['ord_no']); ?></span>
+                          <div class="card-header text-light d-flex fw-bold p-2" style="height:48px;">
+                            <span class="fw-bold text-light"><i class="bi bi-bag-check me-1"></i>關聯訂單：<?php echo htmlspecialchars($res['ord_no']); ?></span>
                             <?php if ((int)($res['enr_pay_status'] ?? 0) === 0): ?>
-                              <button type="button" class="btn btn-success btn-sm fw-bold" id="btnConfirmPaid">
+                              <button type="button" class="btn btn-success btn-sm fw-bold mb-2 ms-auto" id="btnConfirmPaid">
                                 <i class="bi bi-check2-circle me-1"></i>確認已收款入帳並開立發票
                               </button>
                             <?php endif; ?>
@@ -358,7 +358,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                         </div>
 
                         <div class="card border">
-                          <div class="card-header bg-light fw-bold"><i class="bi bi-receipt me-1 text-success"></i>電子發票與載具憑證</div>
+                          <div class="card-header text-light fw-bold p-2" style="height:44px;"><i class="bi bi-receipt me-1"></i>電子發票與載具憑證</div>
                           <div class="card-body small">
                             <div class="row g-3">
                               <div class="col-md-4"><span class="text-muted d-block">電子發票號碼</span><strong class="text-dark"><?php echo htmlspecialchars($res['inv_no'] ?? '尚未開立'); ?></strong></div>
@@ -403,6 +403,12 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                           </div>
                           <div class="col-12">
                             <textarea class="form-control form-control-sm" id="notiContent" rows="3" placeholder="輸入要推播給學員的詳細內容..." required></textarea>
+                          </div>
+                          <div class="col-md-6">
+                            <input type="text" class="form-control form-control-sm" id="notiCtaText" placeholder="輸入按鈕標題..." value="">
+                          </div>
+                          <div class="col-md-6">
+                            <input type="text" class="form-control form-control-sm" id="notiCtaUrl" placeholder="輸入按鈕連結..." value="">
                           </div>
                           <div class="col-12 text-end">
                             <button type="submit" class="btn btn-primary btn-sm fw-bold"><i class="bi bi-send-fill me-1"></i>立即發送通知</button>
@@ -464,8 +470,8 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                       <?php if (!empty($lessonRows)): ?>
                         <div class="card border mb-4">
                           <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-                            <span class="fw-bold small text-dark"><i class="bi bi-calendar2-week me-1 text-primary"></i>本梯次單堂課次排程與 Zoom 連線資訊（共 <?php echo count($lessonRows); ?> 堂）</span>
-                            <a href="sess_detail.php?currID=<?php echo $sessID; ?>" class="btn btn-outline-primary btn-xs py-0 px-2">前往梯次課堂中控台</a>
+                            <span class="fw-bold small text-light p-2"><i class="bi bi-calendar2-week me-1 text-info"></i>本梯次單堂課次排程與 Zoom 連線資訊（共 <?php echo count($lessonRows); ?> 堂）</span>
+                            <a href="sess_detail.php?currID=<?php echo $sessID; ?>" class="btn btn-outline-info btn-xs py-0 px-2 mb-2 ms-auto">前往梯次課堂中控台</a>
                           </div>
                           <div class="table-responsive">
                             <table class="table table-sm table-bordered align-middle mb-0 small">
@@ -658,6 +664,10 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
 
       // 2. 左側快速發送 Zoom 上課連結
       $('#btnQuickSendZoom').on('click', function() {
+        if (!confirm('確定要發送/補發 Zoom 上課連結，給 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登學員'; ?> 嗎？')) {
+            return;
+        }
+        fslShowMask('正在快速發送/補發 Zoom 上課連結...', '系統正在產生授權連結並發送通知信，請稍候。');
         $.post('../funcFiles/enr_act_func.php', {
           'formAcce': 'func_enr_sendZoom',
           'token': getTokenVal(),
@@ -668,11 +678,14 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
             $('#sideLinkCnt').text(data['sentCnt'] + ' 次');
             $('input[name="enr_zoom_url"]').val(data['zoomUrl']);
           }
-        }, 'json');
+        }, 'json').always(function () {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });
       });
 
       // 3. 一鍵核發完課結業並推播通知
       $('#btnQuickGraduate').on('click', function() {
+        fslShowMask('正在核發完課結業並推播通知...', '系統正在產生授權連結並發送通知信，請稍候。');
         if (!confirm('確定核發「已完課結業」狀態並發送結業祝賀通知給該學員嗎？')) return;
         $.post('../funcFiles/enr_act_func.php', {
           'formAcce': 'func_enr_graduate',
@@ -681,53 +694,9 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
-      });
-
-      // 4. 人工確認收款入帳並開立電子發票
-      $('#btnConfirmPaid').on('click', function() {
-        if (!confirm('確定此筆訂單已收款入帳？系統將同步開立發票並正式計入梯次名額。')) return;
-        $.post('../funcFiles/enr_act_func.php', {
-          'formAcce': 'func_enr_confirmPaid',
-          'token': getTokenVal(),
-          'enrID': '<?php echo $enrID; ?>'
-        }, function(data) {
-          window.parent.toastr[data['msgType']](data['msgStr']);
-          if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
-      });
-
-      // 5. 發送專屬通訊通知推播至會員中心
-      $('#form_send_noti').on('submit', function(e) {
-        e.preventDefault();
-        const title = $('#notiTitle').val().trim();
-        const content = $('#notiContent').val().trim();
-        if (!title || !content) {
-          window.parent.toastr['warning']('請輸入通知主旨與訊息內容！');
-          return;
-        }
-        $.post('../funcFiles/enr_act_func.php', {
-          'formAcce': 'func_enr_sendNoti',
-          'token': getTokenVal(),
-          'enrID': '<?php echo $enrID; ?>',
-          'mbID': '<?php echo $mbID; ?>',
-          'noTitle': title,
-          'noContent': content
-        }, function(data) {
-          window.parent.toastr[data['msgType']](data['msgStr']);
-          if (data['RTN'] == 1) {
-            $('#notiContent').val('');
-            $('#notiHistoryList').prepend(`
-            <div class="p-2 border rounded-2 bg-white">
-              <div class="d-flex justify-content-between">
-                <strong class="text-primary">${$('<div>').text(title).html()}</strong>
-                <span class="text-muted">${data['createdAt']}</span>
-              </div>
-              <div class="text-dark mt-1">${$('<div>').text(content).html().replace(/\n/g, '<br>')}</div>
-            </div>
-          `);
-          }
-        }, 'json');
+        }, 'json').always(function () {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });
       });
 
       // 套用常用服務訊息範本
@@ -735,28 +704,44 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         const tpl = $(this).val();
         const cName = <?php echo json_encode($res['course_title'] ?? '課程', JSON_UNESCAPED_UNICODE); ?>;
         const bNo = '<?php echo (int)($res['sess_batch'] ?? 1); ?>';
-        const zUrl = $('input[name="enr_zoom_url"]').val() || '（請至會員中心查看專屬連結）';
+        const zUrl = $('input[name="enr_zoom_url"]').val() || 'https://www.5seasonlife.com/course';
+        const zText = $('input[name="enr_zoom_url"]').val() ? '前往專屬 Zoom 課堂' : '前往會員中心查看專屬連結';
         const map = {
           remind: {
             title: `【課前提醒】《${cName}》第 ${bNo} 梯即將開課`,
-            body: `親愛的學員您好，提醒您報名的《${cName}》（第 ${bNo} 梯）即將開課，請準時透過您的專屬連結進入教室：\n${zUrl}`
+            body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，提醒您報名的《${cName}》（第 ${bNo} 梯）即將開課，請準時透過您的專屬連結進入教室：`,
+            ctaText: `${zText}`,
+            ctaUrl: `${zUrl}`
           },
           reschedule: {
             title: `【梯次調度確認】《${cName}》已為您調整至第 ${bNo} 梯`,
-            body: `親愛的學員您好，我們已依您的需求協助將《${cName}》調整至第 ${bNo} 梯次，新的上課連結將另行通知派發。`
+            body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，我們已依您的需求協助將《${cName}》調整至第 ${bNo} 梯次，新的上課連結將另行通知派發。`,
+            ctaText: `前往會員中心查看`,
+            ctaUrl: `https://www.5seasonlife.com/course`
           },
           followup: {
             title: `【課後關懷與複習提醒】《${cName}》課後影音與講義已上架`,
-            body: `親愛的學員您好，感謝您參與《${cName}》課程！課後回放影音與講義已歸檔，歡迎隨時登入「我的專屬課程」複習。`
+            body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，感謝您參與《${cName}》課程！課後回放影音與講義已歸檔，歡迎隨時登入「我的專屬課程」複習。`,
+            ctaText: `前往會員中心查看`,
+            ctaUrl: `https://www.5seasonlife.com/course`
           },
           graduate: {
             title: `【完課結業祝賀】恭喜圓滿完成《${cName}》`,
-            body: `親愛的學員您好，恭喜您完成《${cName}》全部單元！期待在人生第五季的下一段旅程繼續陪伴您。`
+            body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，恭喜您完成《${cName}》全部單元！期待在人生第五季的下一段旅程繼續陪伴您。`,
+            ctaText: `前往會員中心查看`,
+            ctaUrl: `https://www.5seasonlife.com/course`
           }
         };
         if (map[tpl]) {
           $('#notiTitle').val(map[tpl].title);
           $('#notiContent').val(map[tpl].body);
+          $('#notiCtaText').val(map[tpl].ctaText);
+          $('#notiCtaUrl').val(map[tpl].ctaUrl);
+        } else {
+          $('#notiTitle').val('');
+          $('#notiContent').val('');
+          $('#notiCtaText').val('');
+          $('#notiCtaUrl').val('');
         }
       });
 
@@ -765,6 +750,8 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         e.preventDefault();
         const title = $('#notiTitle').val().trim();
         const content = $('#notiContent').val().trim();
+        const ctaText = $('#notiCtaText').val().trim();
+        const ctaUrl = $('#notiCtaUrl').val().trim();
         if (!title || !content) {
           window.parent.toastr['warning']('請輸入通知主旨與訊息內容！');
           return;
@@ -775,12 +762,17 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
           'enrID': '<?php echo $enrID; ?>',
           'mbID': '<?php echo $mbID; ?>',
           'noTitle': title,
-          'noContent': content
+          'noContent': content,
+          'ctaText': ctaText,
+          'ctaUrl': ctaUrl
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) {
+            $('#notiTemplate').val('');
             $('#notiTitle').val('');
             $('#notiContent').val('');
+            $('#notiCtaText').val('');
+            $('#notiCtaUrl').val('');
             $('#notiTbody').prepend(`
             <tr>
               <td>NEW</td>

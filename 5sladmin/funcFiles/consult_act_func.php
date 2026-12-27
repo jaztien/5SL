@@ -370,10 +370,10 @@ switch ($formAcce) {
         try {
           DB->insert('fsl_notifications', [
             'mb_id'      => (int)$ob['mb_id'],
-            'noti_type'  => 'consult',
-            'noti_title' => "一對一諮詢時段預約結果通知（{$ob['bkg_no']}）",
-            'noti_body'  => "您申請的 " . date('Y-m-d H:i', $startTs) . " 諮詢時段已優先安排給其他學員，歡迎至會員中心改約其他開放時段！",
-            'noti_link'  => "member_consult.php"
+            'no_type'  => 'consult',
+            'no_title' => "一對一諮詢時段預約結果通知（{$ob['bkg_no']}）",
+            'no_content'  => "您申請的 " . date('Y-m-d H:i', $startTs) . " 諮詢時段已優先安排給其他學員，歡迎至會員中心改約其他開放時段！",
+            'no_link'  => "member_consult.php"
           ]);
         } catch (Throwable $e) {}
       }
@@ -407,10 +407,10 @@ switch ($formAcce) {
     try {
       DB->insert('fsl_notifications', [
         'mb_id'      => $targetMbId,
-        'noti_type'  => 'consult',
-        'noti_title' => "【預約確認】一對一顧問諮詢與 Zoom 會議室通知",
-        'noti_body'  => $confirmMsg,
-        'noti_link'  => "member_consult.php"
+        'no_type'  => 'consult',
+        'no_title' => "【預約確認】一對一顧問諮詢與 Zoom 會議室通知",
+        'no_content'  => $confirmMsg,
+        'no_link'  => "member_consult.php"
       ]);
     } catch (Throwable $e) {}
 

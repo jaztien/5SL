@@ -1686,7 +1686,6 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
           window.parent.toastr['warning']('請輸入有效的最高使用次數（-1 代表無限次）！');
           return;
         }
-
         $.post('../funcFiles/assess_act_func.php', {
           'formAcce': 'func_assess_grant_member',
           'token': getTokenVal(),
@@ -1695,6 +1694,7 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
           'maxAttempts': maxAtt,
           'sendNotify': sendNotify
         }, function(data) {
+          console.log(data);
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
         }, 'json');

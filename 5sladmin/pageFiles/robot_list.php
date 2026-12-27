@@ -313,7 +313,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/5sl_general.json");
 
       // 即時模擬測試自動應答
       $('#btnSimulateRobot').on('click', function() {
-        const q = $.trim($('#simQuestion').val());
+        const q = $('#simQuestion').val()?.trim() ?? '';
         if (!q) {
           window.parent.toastr['warning']('請先輸入模擬會員發問內容！');
           return;

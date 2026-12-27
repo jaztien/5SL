@@ -80,13 +80,18 @@ switch ($formAcce) {
       exit();
     }
 
-    // 全站 / 等級公告：直接寫入一筆 mb_id = NULL 搭配 no_minlvl
+    // 全站 / 等級公告：直接寫入一筆 mb_id = NULL 搭配 no_minlvl（廣播模式不觸發逐人寄信）
     if ($targetMode === 'all') {
+      $cleanTitle   = str_replace(['{會員姓名}', '{{member_name}}'], '貴賓', $rawTitle);
+      $cleanContent = function_exists('_fn_email_html_to_alttext')
+        ? _fn_email_html_to_alttext(str_replace(['{會員姓名}', '{{member_name}}'], '貴賓', $rawContent))
+        : strip_tags(str_replace(['{會員姓名}', '{{member_name}}'], '貴賓', $rawContent));
+
       DB->insert('fsl_notifications', array(
         'mb_id'       => null,
         'no_category' => $noCat,
-        'no_title'    => str_replace('{會員姓名}', '貴賓', $rawTitle),
-        'no_content'  => str_replace('{會員姓名}', '貴賓', $rawContent),
+        'no_title'    => $cleanTitle,
+        'no_content'  => $cleanContent,
         'no_link'     => ($noLink !== '' ? $noLink : null),
         'no_minlvl'   => $noMinLvl
       ));
@@ -148,36 +153,39 @@ switch ($formAcce) {
       exit();
     }
 
-    $hasNameVar = (strpos($rawTitle, '{會員姓名}') !== false || strpos($rawContent, '{會員姓名}') !== false);
-    $sentCount  = 0;
+    // 萃取出目標會員 ID 陣列，並將舊版 {會員姓名} 統一轉為標準 {{member_name}}
+    $targetMbIds   = array_values(array_unique(array_filter(array_map(fn($m) => (int)($m['mb_id'] ?? 0), $targetMembers))));
+    $normTitle     = str_replace('{會員姓名}', '{{member_name}}', $rawTitle);
+    $normContent   = str_replace('{會員姓名}', '{{member_name}}', $rawContent);
+    $filterSessId  = ($targetMode === 'filter') ? (int)($formData['filter_sess_id'] ?? 0) : 0;
 
-    foreach ($targetMembers as $tm) {
-      $mid   = (int)$tm['mb_id'];
-      $title = $rawTitle;
-      $body  = $rawContent;
+    // 呼叫全站共用批次通知函式（自動單次查詢變數、寫入站內通知、並依系統設定自動分流同步寄信）
+    $batchRes = _fn_send_member_noti_batch(
+      $targetMbIds,
+      $normTitle,
+      $normContent,
+      [
+        'category' => $noCat,
+        'no_link'  => $noLink,
+        'min_lvl'  => 0,
+        'context'  => ($filterSessId > 0) ? ['sess_id' => $filterSessId] : [],
+        'cta_text' => ($noLink !== '') ? '立即前往查看詳情' : '',
+        'cta_url'  => $noLink
+      ]
+    );
 
-      if ($hasNameVar) {
-        $decName = !empty($tm['mb_name']) ? _fn_safe_dec_name($tm['mb_name']) : '';
-        $mbLabel = ($decName !== '') ? $decName : '學員';
-        $title   = str_replace('{會員姓名}', $mbLabel, $title);
-        $body    = str_replace('{會員姓名}', $mbLabel, $body);
-      }
-
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mid,
-        'no_category' => $noCat,
-        'no_title'    => $title,
-        'no_content'  => $body,
-        'no_link'     => ($noLink !== '' ? $noLink : null),
-        'no_minlvl'   => 0
-      ));
-      $sentCount++;
+    $sentCount = (int)($batchRes['noti_count'] ?? 0);
+    $mailCount = (int)($batchRes['mail_count'] ?? 0);
+    $extraTip  = '';
+    if ($mailCount > 0) {
+      $modeTxt  = (($batchRes['mail_mode'] ?? '') === 'queue') ? '已排入 Email 佇列' : '已同步寄出 Email';
+      $extraTip = "（{$modeTxt} {$mailCount} 封）";
     }
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => "站內通知已成功派發給 {$sentCount} 位有效會員！"
+      'msgStr'  => "站內通知已成功派發給 {$sentCount} 位有效會員！{$extraTip}"
     ]);
     exit();
   break;

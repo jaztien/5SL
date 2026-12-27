@@ -135,15 +135,101 @@ switch ($action) {
         break;
 
     // =========================================================================
+    // AJAX D：即時預覽信件套框與動態變數替換效果
+    // =========================================================================
+    case 'preview_email':
+        $rawSubject = trim((string)($_POST['mail_subject'] ?? ''));
+        $rawBody    = (string)($_POST['mail_body'] ?? '');
+        $wrapBrand  = !empty($_POST['wrap_brand']);
+        $sessId     = (int)($_POST['select_session'] ?? 0);
+        $customVars = isset($_POST['custom_vars']) && is_array($_POST['custom_vars']) ? $_POST['custom_vars'] : [];
+
+        // 1. 解析是否為 arti_keycode 模板代碼
+        if (function_exists('_fn_email_resolve_template_keycode')) {
+            $resolved = _fn_email_resolve_template_keycode($rawSubject, $rawBody);
+            $subject  = trim($resolved['subject']) !== '' ? trim($resolved['subject']) : '（尚未填寫郵件主旨）';
+            $body     = $resolved['body'];
+        } else {
+            $subject = $rawSubject !== '' ? $rawSubject : '（尚未填寫郵件主旨）';
+            $body    = stripslashes($rawBody);
+        }
+
+        if (trim(strip_tags($body)) === '') {
+            $body = '<p style="color:#888;">（尚未填寫郵件內容）</p>';
+        }
+
+        // 2. 若有勾選品牌外框，先套用紫韻主題外框
+        if ($wrapBrand && function_exists('_fn_email_wrap_brand_layout')) {
+            $hasHeading = (bool)preg_match('/^\s*<h[1-3]\b/i', ltrim($body));
+            $wrapTitle  = $hasHeading ? '' : $subject;
+            $body       = _fn_email_wrap_brand_layout($body, $wrapTitle);
+        }
+
+        // 3. 嘗試取得第一位已選收件人進行真實變數替換；若尚未選收件人，則建立一筆「預覽範例會員」
+        $sampleMap = [];
+        if (function_exists('_fn_email_collect_recipients')) {
+            $collected = _fn_email_collect_recipients([
+                'manual_emails'   => $_POST['manual_emails'] ?? '',
+                'enrollee_mb_ids' => $_POST['enrollee_mb_ids'] ?? [],
+                'sess_id'         => $sessId,
+                'filter_levels'   => $_POST['filter_levels'] ?? [],
+                'filter_members'  => $_POST['filter_members'] ?? []
+            ]);
+            if (!empty($collected['valid'])) {
+                $firstRcpt = reset($collected['valid']);
+                $sampleMap[strtolower($firstRcpt['email'])] = $firstRcpt;
+            }
+        }
+
+        if (empty($sampleMap)) {
+            $sampleMap['preview@5seasonlife.com'] = [
+                'email'      => 'preview@5seasonlife.com',
+                'name'       => '王小明（預覽範例）',
+                'source'     => '預覽模式',
+                'mb_id'      => 0,
+                'level_name' => '黃金VIP'
+            ];
+        }
+
+        // 4. 執行 JSON 動態變數與自訂變數替換
+        $previewToLabel = '';
+        if (function_exists('_fn_email_resolve_dynamic_vars')) {
+            $built = _fn_email_resolve_dynamic_vars($subject, $body, $sampleMap, ['sess_id' => $sessId], $customVars);
+
+            if (!empty($built['customMarkers'])) {
+                $subject = str_replace($built['customMarkers'], $built['customReplaces'], $subject);
+                $body    = str_replace($built['customMarkers'], $built['customReplaces'], $body);
+            }
+            if (!empty($built['markerARR']) && !empty($built['replaceARR'][0])) {
+                $subject = str_replace($built['markerARR'], $built['replaceARR'][0], $subject);
+                $body    = str_replace($built['markerARR'], $built['replaceARR'][0], $body);
+            }
+
+            $firstTo        = $built['setTo'][0] ?? ['preview@5seasonlife.com', '預覽收件人'];
+            $previewToLabel = "{$firstTo[1]} <{$firstTo[0]}>";
+        }
+
+        if (ob_get_length()) ob_clean();
+        echo json_encode([
+            'done'       => 1,
+            'subject'    => $subject,
+            'html'       => $body,
+            'preview_to' => $previewToLabel
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+        break;
+
+    // =========================================================================
     // AJAX C：執行郵件測試發送或寫入排程佇列
     // =========================================================================
     case 'send_test_email':
         $result = _fn_email_send_campaign([
             'subject'         => $_POST['mail_subject'] ?? '',
             'body'            => $_POST['mail_body'] ?? '',
+            'wrap_brand'      => !empty($_POST['wrap_brand']), // 接收前端開關狀態
             'send_mode'       => $_POST['send_mode'] ?? 'instant',
             'scheduled_at'    => $_POST['scheduled_at'] ?? '',
-            'file_field'      => 'mail_attachments', // 自動接管 $_FILES['mail_attachments'] 並於即時寄出後自動刪除
+            'file_field'      => 'mail_attachments',
             'manual_emails'   => $_POST['manual_emails'] ?? '',
             'enrollee_mb_ids' => $_POST['enrollee_mb_ids'] ?? [],
             'sess_id'         => (int)($_POST['select_session'] ?? 0),

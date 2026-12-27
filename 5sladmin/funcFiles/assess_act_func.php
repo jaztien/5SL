@@ -148,6 +148,9 @@ function _asse_save_uploaded_mp3($fileArr, $destMp3Path) {
   }
   return @move_uploaded_file($fileArr['tmp_name'], $destMp3Path);
 }
+/*********************************** *************************************** */
+/*********************************** *************************************** */
+/*********************************** *************************************** */
 
 switch ($formAcce) {
 
@@ -633,18 +636,18 @@ switch ($formAcce) {
     $sessUuid = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
 
     // 先同步更新該會員在此輔具既有的場次上限，確保 MAX(max_attempts) 一致
-    DB->query(
+    $up = DB->query(
       "UPDATE fsl_assess_sessions SET max_attempts = ? WHERE assess_id = ? AND mb_id = ?",
       array($maxAttempts, $assessID, $mbID)
     );
 
     // 建立一筆全新待啟動的授權工作階段
     $entryCode = !empty($assessRow['entry_q_code']) ? $assessRow['entry_q_code'] : 'L1-Q01';
-    DB->insert('fsl_assess_sessions', array(
+    $ins = DB->insert('fsl_assess_sessions', array(
       'sess_uuid'         => $sessUuid,
       'assess_id'         => $assessID,
       'mb_id'             => $mbID,
-      'current_mode'      => 'welcome',//stage-intro
+      'current_mode'      => 'welcome', // stage-intro
       'current_stage_idx' => 0,
       'current_q_code'    => $entryCode,
       'path_json'         => json_encode(array(), JSON_UNESCAPED_UNICODE),
@@ -653,22 +656,31 @@ switch ($formAcce) {
       'max_attempts'      => $maxAttempts
     ));
 
-    // 若勾選發送通知，寫入會員中心通知 (fsl_notifications)
+    // 若勾選發送通知，寫入會員中心通知並依系統設定同步寄信
     $aTitle   = $assessRow['assess_title'];
     $quotaTxt = ($maxAttempts < 0) ? '無限次使用' : "最高 {$maxAttempts} 次使用";
+    $extraTip = '';
+
     if ($sendNotify) {
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mbID,
-        'no_category' => 1,
-        'no_title'    => "【課程輔具開通通知】您已獲得「{$aTitle}」使用權限",
-        'no_content'  => "親愛的會員您好，專屬課程輔具「{$aTitle}」（{$quotaTxt}）已為您開通！請前往會員中心「課程輔具」點擊啟動探索。"
-      ));
+      $notiRes = _fn_send_member_noti(
+          $mbID,
+          "【課程輔具開通通知】{{member_name}} 您已獲得「{$aTitle}」使用權限",
+          "親愛的 {{member_name}} 會員您好，專屬課程輔具「{$aTitle}」（{$quotaTxt}）已為您開通！請前往會員中心「課程輔具」點擊啟動探索。",
+          [
+              'category' => 1, // 1-system, 2-order, 3-support, 4-promo
+              'cta_text' => '立即前往開啟輔具',
+              'cta_url'  => 'https://www.5seasonlife.com/devices/'
+          ]
+      );
+      if (!empty($notiRes['ok'])) {
+        $extraTip = !empty($notiRes['mail_sent']) ? '（已同步發送站內通知與 Email）' : '（已發送站內通知）';
+      }
     }
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => "已成功為會員 #{$mbID} 開通「{$aTitle}」（{$quotaTxt}）！"
+      'msgStr'  => "已成功為會員 #{$mbID} 開通「{$aTitle}」（{$quotaTxt}）！{$extraTip}"
     ]);
     exit();
   break;
@@ -749,25 +761,25 @@ switch ($formAcce) {
       exit();
     }
 
-    $entryCode = !empty($assessRow['entry_q_code']) ? $assessRow['entry_q_code'] : 'L1-Q01';
-    $aTitle    = $assessRow['assess_title'];
-    $quotaTxt  = ($maxAttempts === 0) ? '無限次使用' : "最高 {$maxAttempts} 次使用";
-    $grantedCnt = 0;
+    $entryCode    = !empty($assessRow['entry_q_code']) ? $assessRow['entry_q_code'] : 'L1-Q01';
+    $aTitle       = $assessRow['assess_title'];
+    $quotaTxt     = ($maxAttempts === 0) ? '無限次使用' : "最高 {$maxAttempts} 次使用";
+    $grantedMbIds = [];
 
     foreach ($students as $stu) {
-      $mId = (int)$stu['mb_id'];
-      if ($mId <= 0) continue;
+      $mbID = (int)$stu['mb_id'];
+      if ($mbID <= 0) continue;
 
       // 更新該會員既有場次的上限
       DB->query(
         "UPDATE fsl_assess_sessions SET max_attempts = ? WHERE assess_id = ? AND mb_id = ?",
-        array($maxAttempts, $assessID, $mId)
+        array($maxAttempts, $assessID, $mbID)
       );
 
       // 若該會員完全沒有該輔具場次，建立一筆初始待啟動授權場次
       $existCnt = (int)DB->single(
         "SELECT COUNT(*) FROM fsl_assess_sessions WHERE assess_id = ? AND mb_id = ? AND sess_status != 0",
-        array($assessID, $mId)
+        array($assessID, $mbID)
       );
       if ($existCnt === 0) {
         $bytes = random_bytes(16);
@@ -778,8 +790,8 @@ switch ($formAcce) {
         DB->insert('fsl_assess_sessions', array(
           'sess_uuid'         => $uuid,
           'assess_id'         => $assessID,
-          'mb_id'             => $mId,
-          'current_mode'      => 'welcome',//stage-intro
+          'mb_id'             => $mbID,
+          'current_mode'      => 'welcome', // stage-intro
           'current_stage_idx' => 0,
           'current_q_code'    => $entryCode,
           'path_json'         => json_encode(array(), JSON_UNESCAPED_UNICODE),
@@ -789,20 +801,35 @@ switch ($formAcce) {
         ));
       }
 
-      // 發送會員中心開通通知
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mId,
-        'no_category' => 1,
-        'no_title'    => "【課程輔具開通通知】您已獲得「{$aTitle}」使用權限",
-        'no_content'  => "親愛的學員您好，課程講師已為您開通專屬課程輔具「{$aTitle}」（{$quotaTxt}）！請前往會員中心「課程輔具」點擊啟動探索。"
-      ));
-      $grantedCnt++;
+      $grantedMbIds[] = $mbID;
+    }
+
+    // 迴圈結束後一次性呼叫批次通知函式（單次查詢動態變數 + SMTP 連線複用/自動入佇列）
+    $grantedCnt = count($grantedMbIds);
+    $extraTip   = '';
+
+    if ($grantedCnt > 0) {
+      $batchRes = _fn_send_member_noti_batch(
+        $grantedMbIds,
+        "【課程輔具開通通知】{{member_name}} 您已獲得「{$aTitle}」使用權限",
+        "親愛的 {{member_name}} 會員您好，課程講師已為您開通專屬課程輔具「{$aTitle}」（{$quotaTxt}）！請前往會員中心「課程輔具」點擊啟動探索。",
+        [
+          'category' => 1,
+          'context'  => ['sess_id' => $courseSessID],
+          'cta_text' => '立即前往開啟輔具',
+          'cta_url'  => 'https://www.5seasonlife.com/devices/'
+        ]
+      );
+      if (!empty($batchRes['mail_count'])) {
+        $modeTxt  = (($batchRes['mail_mode'] ?? '') === 'queue') ? '已排入 Email 佇列' : '已同步寄出 Email';
+        $extraTip = "（{$modeTxt} {$batchRes['mail_count']} 封）";
+      }
     }
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => "已成功為 {$grantedCnt} 位學員開通「{$aTitle}」（{$quotaTxt}）並發送通知！"
+      'msgStr'  => "已成功為 {$grantedCnt} 位學員開通「{$aTitle}」（{$quotaTxt}）並發送通知！{$extraTip}"
     ]);
     exit();
   break;
@@ -812,6 +839,7 @@ switch ($formAcce) {
   // =========================================================================
   case 'func_assess_lesson_grant':
     $courseSessID = (int)($_POST['courseSessID'] ?? 0);
+    $lessTitle    = trim((string)($_POST['lessTitle'] ?? ''));
     $lessID       = (int)($_POST['lessID'] ?? 0);
     $scope        = trim((string)($_POST['scope'] ?? 'all')); // all=本梯次全員, attended=已簽到或完課學員
     $maxAttempts  = max(0, (int)($_POST['maxAttempts'] ?? 1));
@@ -855,25 +883,25 @@ switch ($formAcce) {
       exit();
     }
 
-    $entryCode  = !empty($assessRow['entry_q_code']) ? $assessRow['entry_q_code'] : 'L1-Q01';
-    $aTitle     = $assessRow['assess_title'];
-    $lessLabel  = '第 ' . (int)$lessonRow['less_no'] . ' 堂';
-    $quotaTxt   = ($maxAttempts === 0) ? '無限次使用' : "最高 {$maxAttempts} 次使用";
-    $quotaTxt   = ($maxAttempts < 0) ? '無限次使用' : "最高 {$maxAttempts} 次使用";
-    $grantedCnt = 0;
+    $entryCode    = !empty($assessRow['entry_q_code']) ? $assessRow['entry_q_code'] : 'L1-Q01';
+    $aTitle       = $assessRow['assess_title'];
+    $lessLabel    = '第 ' . (int)$lessonRow['less_no'] . ' 堂';
+    $displayLess  = ($lessTitle !== '') ? $lessTitle : (!empty($lessonRow['less_title']) ? $lessonRow['less_title'] : $lessLabel);
+    $quotaTxt     = ($maxAttempts === 0) ? '無限次使用' : "最高 {$maxAttempts} 次使用";
+    $grantedMbIds = [];
 
     foreach ($students as $stu) {
-      $mId = (int)$stu['mb_id'];
-      if ($mId <= 0) continue;
+      $mbID = (int)$stu['mb_id'];
+      if ($mbID <= 0) continue;
 
       DB->query(
         "UPDATE fsl_assess_sessions SET max_attempts = ? WHERE assess_id = ? AND mb_id = ?",
-        array($maxAttempts, $assessID, $mId)
+        array($maxAttempts, $assessID, $mbID)
       );
 
       $existCnt = (int)DB->single(
         "SELECT COUNT(*) FROM fsl_assess_sessions WHERE assess_id = ? AND mb_id = ? AND sess_status != 0",
-        array($assessID, $mId)
+        array($assessID, $mbID)
       );
       if ($existCnt === 0) {
         $bytes = random_bytes(16);
@@ -884,8 +912,8 @@ switch ($formAcce) {
         DB->insert('fsl_assess_sessions', array(
           'sess_uuid'         => $uuid,
           'assess_id'         => $assessID,
-          'mb_id'             => $mId,
-          'current_mode'      => 'welcome',//stage-intro
+          'mb_id'             => $mbID,
+          'current_mode'      => 'welcome', // stage-intro
           'current_stage_idx' => 0,
           'current_q_code'    => $entryCode,
           'path_json'         => json_encode(array(), JSON_UNESCAPED_UNICODE),
@@ -895,22 +923,39 @@ switch ($formAcce) {
         ));
       }
 
-      DB->insert('fsl_notifications', array(
-        'mb_id'       => $mId,
-        'no_category' => 1,
-        'no_title'    => "【{$lessLabel} 課程輔具解鎖】「{$aTitle}」已開放使用",
-        'no_content'  => "親愛的學員您好，配合課程「{$lessLabel}」進度，專屬課程輔具「{$aTitle}」（{$quotaTxt}）已為您開通！請前往會員中心「課程輔具」啟動探索。"
-      ));
-      $grantedCnt++;
+      $grantedMbIds[] = $mbID;
+    }
+
+    // 迴圈結束後一次性呼叫批次通知函式（單次查詢動態變數 + SMTP 連線複用/自動入佇列）
+    $grantedCnt = count($grantedMbIds);
+    $extraTip   = '';
+
+    if ($grantedCnt > 0) {
+      $batchRes = _fn_send_member_noti_batch(
+        $grantedMbIds,
+        "【{$displayLess} 課程輔具解鎖】「{$aTitle}」已開放使用",
+        "親愛的 {{member_name}} 學員您好，配合課程「{$displayLess}」進度，專屬課程輔具「{$aTitle}」（{$quotaTxt}）已為您開通！請前往會員中心「課程輔具」啟動探索。",
+        [
+          'category' => 1,
+          'context'  => ['sess_id' => $courseSessID],
+          'cta_text' => '立即前往開啟輔具',
+          'cta_url'  => 'https://www.5seasonlife.com/devices/'
+        ]
+      );
+      if (!empty($batchRes['mail_count'])) {
+        $modeTxt  = (($batchRes['mail_mode'] ?? '') === 'queue') ? '已排入 Email 佇列' : '已同步寄出 Email';
+        $extraTip = "（{$modeTxt} {$batchRes['mail_count']} 封）";
+      }
     }
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => "已綁定{$lessLabel}輔具並成功為 {$grantedCnt} 位學員開通「{$aTitle}」（{$quotaTxt}）！"
+      'msgStr'  => "已綁定{$lessLabel}輔具並成功為 {$grantedCnt} 位學員開通「{$aTitle}」（{$quotaTxt}）！{$extraTip}"
     ]);
     exit();
   break;
+
   // =========================================================================
   // 13. 撤銷 / 鎖定特定學員的輔具使用權限 (func_assess_revoke_member)
   // =========================================================================
