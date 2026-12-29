@@ -164,7 +164,7 @@ switch ($formAcce) {
         [
             'category' => 1, // 1-system, 2-order, 3-support, 4-promo
             'cta_text' => '立即前往領取好禮',
-            'cta_url'  => 'https://www.5seasonlife.com/gifts/'
+            'cta_url'  => 'https://www.5seasonlife.com/member/gifts'
         ]
     );
 

@@ -445,19 +445,19 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
           event: {
             cat: '4',
             title: '【活動快訊】人生第五季最新生命藝術沙龍開放報名！',
-            link: 'http://www.5seasonlife.com/courses',
+            link: 'http://www.5seasonlife.com/member/courses',
             body: '親愛的 {會員姓名} 您好，\n\n人生第五季最新一期主題沙龍與工作坊已正式開放預約報名！名額有限，誠摯邀請您前來與我們共度美好的自我探索時光。'
           },
           course_remind: {
             cat: '2',
             title: '【課前提醒】您報名的課程即將開課，請確認上課連線資訊',
-            link: 'http://www.5seasonlife.com/courses',
+            link: 'http://www.5seasonlife.com/member/courses',
             body: '親愛的 {會員姓名} 您好，\n\n提醒您報名的線上課程即將開課，請提前 10 分鐘登入會員中心「我的專屬課程」取得 Zoom 教室進入連結，期待在線上與您相見！'
           },
           points: {
             cat: '4',
             title: '【禮遇通知】您的專屬會員積分與任務好禮已更新',
-            link: 'http://www.5seasonlife.com/quests',
+            link: 'http://www.5seasonlife.com/member/quests',
             body: '親愛的 {會員姓名} 您好，\n\n感謝您對人生第五季的支持！您的會員積分與每日成長任務獎勵已更新，歡迎隨時前往會員中心查看並兌換專屬好禮。'
           },
           maintenance: {

@@ -105,7 +105,7 @@ include_once '5sl_include_header.php';
         <?php endif; ?>
         <div class="d-flex justify-content-center gap-2">
             <a href="member/orders" class="btn btn-warning text-dark fw-bold px-4">查看我的訂購紀錄</a>
-            <a href="member/products" class="btn btn-outline-light px-4">前往課程與服務</a>
+            <a href="member/courses" class="btn btn-outline-light px-4">前往課程與服務</a>
         </div>
     </div>
 </div>

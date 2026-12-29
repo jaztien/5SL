@@ -720,7 +720,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         const tpl = $(this).val();
         const cName = <?php echo json_encode($res['course_title'] ?? '課程', JSON_UNESCAPED_UNICODE); ?>;
         const bNo = '<?php echo (int)($res['sess_batch'] ?? 1); ?>';
-        const zUrl = $('input[name="enr_zoom_url"]').val() || 'https://www.5seasonlife.com/courses';
+        const zUrl = $('input[name="enr_zoom_url"]').val() || 'https://www.5seasonlife.com/member/courses';
         const zText = $('input[name="enr_zoom_url"]').val() ? '前往專屬 Zoom 課堂' : '前往會員中心查看專屬連結';
         const map = {
           remind: {
@@ -733,19 +733,19 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
             title: `【梯次調度確認】《${cName}》已為您調整至第 ${bNo} 梯`,
             body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，我們已依您的需求協助將《${cName}》調整至第 ${bNo} 梯次，新的上課連結將另行通知派發。`,
             ctaText: `前往會員中心查看`,
-            ctaUrl: `https://www.5seasonlife.com/courses`
+            ctaUrl: `https://www.5seasonlife.com/member/courses`
           },
           followup: {
             title: `【課後關懷與複習提醒】《${cName}》課後影音與講義已上架`,
             body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，感謝您參與《${cName}》課程！課後回放影音與講義已歸檔，歡迎隨時登入「我的專屬課程」複習。`,
             ctaText: `前往會員中心查看`,
-            ctaUrl: `https://www.5seasonlife.com/courses`
+            ctaUrl: `https://www.5seasonlife.com/member/courses`
           },
           graduate: {
             title: `【完課結業祝賀】恭喜圓滿完成《${cName}》`,
             body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，恭喜您完成《${cName}》全部單元！期待在人生第五季的下一段旅程繼續陪伴您。`,
             ctaText: `前往會員中心查看`,
-            ctaUrl: `https://www.5seasonlife.com/courses`
+            ctaUrl: `https://www.5seasonlife.com/member/courses`
           }
         };
         if (map[tpl]) {

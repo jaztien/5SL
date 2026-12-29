@@ -59,17 +59,20 @@ switch ($formAcce) {
       'ord_receiver_address' => ($recvAddr !== '' ? _fn_secure_crypto($recvAddr, 'en') : null)
     );
 
-    // 狀態首次切換為「3 - 已出貨配送中」：站內信 + 同步 Email（不發 LINE 推播）
+    // 狀態首次切換為「3 - 已出貨配送中」：站內信 + 同步紫韻品牌 Email（不發 LINE 推播）
     if ($oldStatus !== 3 && $newStatus === 3) {
       $upd['ord_shipped_at'] = date('Y-m-d H:i:s');
-      $trackTxt = ($shippingNo !== '') ? "（物流：{$carrier}，追蹤單號：{$shippingNo}）" : "";
-      if (function_exists('_fn_send_member_notice')) {
-        _fn_send_member_notice(
+      $trackTxt = ($shippingNo !== '') ? "（物流：{$carrier}，追蹤單號：{$shippingNo}）" : '';
+      if ($mbId > 0 && function_exists('_fn_send_member_noti')) {
+        _fn_send_member_noti(
           $mbId,
-          2,
           "【商品出貨通知】訂單 {$ordRow['ord_no']} 已寄出！",
-          "親愛的會員您好，您的訂單（{$ordRow['ord_no']}）已完成打包並交寄出貨{$trackTxt}，請留意近期包裹配送動態。",
-          ''
+          "親愛的 {{member_name}} 您好，您的訂單（{$ordRow['ord_no']}）已完成打包並交寄出貨{$trackTxt}，請留意近期包裹配送動態。",
+          [
+            'category' => 2, // 1-system, 2-order, 3-support, 4-promo
+            'cta_text' => '前往訂單中心查詢配送',
+            'cta_url'  => 'https://www.5seasonlife.com/member/orders'
+          ]
         );
       }
     }
@@ -97,7 +100,8 @@ switch ($formAcce) {
         WHERE e.ord_id = ? AND e.enr_status != 0
       ", [$ordID]) ?: [];
 
-      $zoomCards = [];
+      $zoomCards  = [];
+      $firstZoom  = '';
       if (!empty($enrolls)) {
         require_once(__DIR__ . '/../includeFiles/zoom_api.inc.php');
 
@@ -141,6 +145,9 @@ switch ($formAcce) {
           if (function_exists('_fn_enroll_register_zoom')) {
             $regRes = _fn_enroll_register_zoom($enrId, false);
             if (!empty($regRes['ok']) && !empty($regRes['zoom_url'])) {
+              if ($firstZoom === '') {
+                $firstZoom = $regRes['zoom_url'];
+              }
               $timeTxt = !empty($enr['sess_startdate'])
                 ? ($enr['sess_startdate'] . ' ' . substr((string)($enr['sess_starttime'] ?? ''), 0, 5))
                 : '依課務公告時間';
@@ -163,22 +170,27 @@ switch ($formAcce) {
 
       if (!empty($zoomCards)) {
         $noticeTitle   = "【課程開通與 Zoom 專屬教室連結】訂單 {$ordRow['ord_no']} 已核定完成！";
-        $noticeContent = "親愛的會員您好，您的訂單（{$ordRow['ord_no']}）已核定完成並完成 Zoom 教室註冊！以下是您的個人專屬上課資訊：\n\n"
+        $noticeContent = "親愛的 {{member_name}} 您好，您的訂單（{$ordRow['ord_no']}）已核定完成並完成 Zoom 教室註冊！以下是您的個人專屬上課資訊：\n\n"
                        . implode("\n\n", $zoomCards)
                        . "\n\n------------------------------\n"
                        . $promoFooter;
         // 僅當成功產生會議室 ID 與加密連結時，才帶入 $linePushPayload 發送唯一一則 LINE 推播
         $linePushPayload = $noticeTitle . "\n\n" . $noticeContent;
+        $ctaText         = '立即前往我的專屬課程';
+        $ctaUrl          = 'https://www.5seasonlife.com/member/courses';
         $extraToast      = '（已完成 Zoom 學員註冊並發送唯一 LINE 推播、Email 與站內通知！）';
       } else {
         // 純實體／數位商品完成訂單：僅發站內信與同步 Email，不發 LINE 推播
         $noticeTitle     = "【訂單完成通知】訂單 {$ordRow['ord_no']} 已完成確認";
-        $noticeContent   = "親愛的會員您好，您的訂單（{$ordRow['ord_no']}）已處理完成！感謝您對人生第五季的支持與信任。"
+        $noticeContent   = "親愛的 {{member_name}} 您好，您的訂單（{$ordRow['ord_no']}）已處理完成！感謝您對人生第五季的支持與信任。"
                          . ($adminNote !== '' ? "\n補充說明：{$adminNote}" : '');
         $linePushPayload = '';
+        $ctaText         = '前往訂單中心查看明細';
+        $ctaUrl          = 'https://www.5seasonlife.com/member/orders';
         $extraToast      = '（已發送站內通知與同步電子郵件！）';
       }
-      //-------------- 進行抽獎名額配發 -----------------------------//
+
+      // -------------- 進行抽獎名額配發 ----------------------------- //
       if (function_exists('_fn_dispatch_eligible_lotteries')) {
         $grantedLots = _fn_dispatch_eligible_lotteries($mbId, "ORD_ID:{$ordID}");
         foreach ($grantedLots as $gl) {
@@ -188,9 +200,20 @@ switch ($formAcce) {
           }
         }
       }
-      //-------------- //進行抽獎名額配發 -----------------------------//
-      if (function_exists('_fn_send_member_notice')) {
-        _fn_send_member_notice($mbId, 2, $noticeTitle, $noticeContent, $linePushPayload);
+
+      // 統一透過新版 _fn_send_member_noti() 發送站內通知、紫韻品牌 Email 與選填 LINE 推播
+      if ($mbId > 0 && function_exists('_fn_send_member_noti')) {
+        _fn_send_member_noti(
+          $mbId,
+          $noticeTitle,
+          $noticeContent,
+          [
+            'category'  => 2,
+            'line_text' => $linePushPayload,
+            'cta_text'  => $ctaText,
+            'cta_url'   => $ctaUrl
+          ]
+        );
       }
     }
 
@@ -201,6 +224,7 @@ switch ($formAcce) {
     ]);
     exit();
   break;
+
 
   // =========================================================================
   // 2. 確認收款入帳（依系統設定 inv_enable 自動決定是否同步開立電子發票）
@@ -255,7 +279,7 @@ switch ($formAcce) {
         [
           'category' => 2, // 1-system, 2-order, 3-support, 4-promo
           'cta_text' => '前往會員中心我的訂購',
-          'cta_url'  => 'https://5seasonlife.com'
+          'cta_url'  => 'https://www.5seasonlife.com/member/orders'
         ]
       );
       if (!empty($notiRes['mail_sent'])) {
@@ -339,7 +363,7 @@ switch ($formAcce) {
           [
             'category' => 2, // 1-system, 2-order, 3-support, 4-promo
             'cta_text' => '前往訂單中心查看進度',
-            'cta_url'  => 'https://5seasonlife.com'
+            'cta_url'  => 'https://www.5seasonlife.com/member/orders'
           ]
         );
         if (!empty($notiRes['mail_sent'])) {
@@ -369,7 +393,7 @@ switch ($formAcce) {
           [
             'category' => 2,
             'cta_text' => '前往訂單中心查看明細',
-            'cta_url'  => 'https://5seasonlife.com'
+            'cta_url'  => 'https://www.5seasonlife.com/member/orders'
           ]
         );
         if (!empty($notiRes['mail_sent'])) {
@@ -430,7 +454,7 @@ switch ($formAcce) {
           [
             'category' => 2,
             'cta_text' => '前往會員中心確認明細',
-            'cta_url'  => 'https://5seasonlife.com'
+            'cta_url'  => 'https://www.5seasonlife.com/member/orders'
           ]
         );
         if (!empty($notiRes['mail_sent'])) {

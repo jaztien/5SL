@@ -669,7 +669,7 @@ switch ($formAcce) {
           [
               'category' => 1, // 1-system, 2-order, 3-support, 4-promo
               'cta_text' => '立即前往開啟輔具',
-              'cta_url'  => 'https://www.5seasonlife.com/devices/'
+              'cta_url'  => 'https://www.5seasonlife.com/member/devices'
           ]
       );
       if (!empty($notiRes['ok'])) {
@@ -816,8 +816,8 @@ switch ($formAcce) {
         [
           'category' => 1,
           'context'  => ['sess_id' => $courseSessID],
-          'cta_text' => '立即前往開啟輔具',
-          'cta_url'  => 'https://5seasonlife.com'
+          'cta_text' => '立即前往啟動探索',
+          'cta_url'  => 'https://www.5seasonlife.com/member/devices'
         ]
       );
 
@@ -939,7 +939,7 @@ switch ($formAcce) {
           'category' => 1,
           'context'  => ['sess_id' => $courseSessID],
           'cta_text' => '立即前往開啟輔具',
-          'cta_url'  => 'https://www.5seasonlife.com/devices/'
+          'cta_url'  => 'https://www.5seasonlife.com/member/devices'
         ]
       );
       if (!empty($batchRes['mail_count'])) {

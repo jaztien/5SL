@@ -455,7 +455,7 @@ foreach ($groupedDevicesByCourse as $cid => $dbItems) {
             </div>
             <div class="modal-footer bg-light">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">我知道了</button>
-                <a href="member/products" class="btn btn-dark text-warning fw-bold btn-sm px-3">前往課程與服務</a>
+                <a href="member/courses" class="btn btn-dark text-warning fw-bold btn-sm px-3">前往課程與服務</a>
             </div>
         </div>
     </div>

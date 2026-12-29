@@ -120,7 +120,7 @@ if(!empty($backURI) && strlen($backURI) % 2 === 0){
     請注意！超過 30 分鐘沒有登入動作，將自動完全登出系統。
   </div>
   <div class="lockscreen-footer text-center small text-muted">
-    Copyright &copy; 2024 <b><a href="https://5seasonlife.com" class="text-dark text-decoration-none">5SeasonLife</a></b> All rights reserved
+    Copyright &copy; 2024 <b><a href="https://www.5seasonlife.com" class="text-dark text-decoration-none">5SeasonLife</a></b> All rights reserved
   </div>
 </div>
 <!-- /.center -->

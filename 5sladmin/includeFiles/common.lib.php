@@ -3091,65 +3091,6 @@ function _fn_send_line_push($mbIdOrSub, string $text): array
 	$errMsg  = $errData['message'] ?? "HTTP {$httpCode}";
 	return ['ok' => false, 'msg' => "LINE 推播失敗（可能尚未加入官方帳號好友）：{$errMsg}"];
 }
-/**
- * 全站會員通知統一發送中樞：
- * 1. 寫入站內通知 (fsl_notifications)
- * 2. 檢查全站總開關 mail_noti_enable，開啟時自動寄送完全相同內容之電子郵件
- * 3. 僅當明確傳入 $lineText 時（例如 Zoom 教室連結註冊成功）才發送一則 LINE 推播
- */
-function _fn_send_member_notice(int $mbId, int $category, string $title, string $content, string $lineText = ''): array
-{
-	if ($mbId <= 0 || $title === '') {
-		return ['noti' => false, 'email' => false, 'line' => false];
-	}
-	require_once __DIR__ . '/email.inc.php';
-
-	$notiOk  = false;
-	$emailOk = false;
-	$lineOk  = false;
-
-	// 1. 寫入站內通知
-	try {
-		DB->insert('fsl_notifications', [
-			'mb_id'       => $mbId,
-			'no_category' => $category,
-			'no_title'    => $title,
-			'no_content'  => $content
-		]);
-		$notiOk = true;
-	} catch (Throwable $e) {
-		error_log('[_fn_send_member_notice] 站內信寫入失敗：' . $e->getMessage());
-	}
-
-	// 2. 檢查後台「全站站內信同步寄送電子郵件」總開關 (mail_noti_enable)
-	$mailEnabled = function_exists('get_config_value')
-		? ((string)get_config_value('mail_noti_enable', 'value', '1') === '1')
-		: true;
-
-	if ($mailEnabled) {
-		$mbRow = DB->row("SELECT mb_name, mb_title, mb_email FROM fsl_members WHERE mb_id = ?", [$mbId]);
-		if ($mbRow && !empty($mbRow['mb_email'])) {
-			$toEmail = _fn_safe_dec_name($mbRow['mb_email']);
-			$toName  = _fn_safe_dec_name($mbRow['mb_name']) ?: ($mbRow['mb_title'] ?? '貴賓會員');
-			if (filter_var($toEmail, FILTER_VALIDATE_EMAIL) && function_exists('_fn_email_sending')) {
-				$htmlBody = '<div style="font-family: sans-serif; line-height: 1.8; color: #212529;">'
-					. nl2br(htmlspecialchars($content, ENT_QUOTES, 'UTF-8'))
-					. '<hr style="border:0; border-top:1px solid #dee2e6; margin:20px 0;">'
-					. '<p style="font-size:12px; color:#6c757d;">本信件由 Fifth Season Life 人生第五季系統自動發送。</p>'
-					. '</div>';
-				$emailOk = (bool)_fn_email_sending($title, $htmlBody, [[$toEmail, $toName]]);
-			}
-		}
-	}
-
-	// 3. 僅當明確傳入 $lineText（課程 Zoom 註冊完成專屬推播）時才呼叫 LINE Push
-	if ($lineText !== '' && function_exists('_fn_send_line_push')) {
-		$lRes   = _fn_send_line_push($mbId, $lineText);
-		$lineOk = !empty($lRes['ok']);
-	}
-
-	return ['noti' => $notiOk, 'email' => $emailOk, 'line' => $lineOk];
-}
 //======================================================================//
 //======================== 優惠贈品相關活動 ===============================//
 //======================================================================//
@@ -3637,7 +3578,7 @@ function _fn_lottery_fulfill_gift(int $mbId, int $giftId, int $grecId = 0): arra
  *         'category' => 2,
  *         'context'  => ['sess_id' => $sessId],
  *         'cta_text' => '前往我的專屬課程',
- *         'cta_url'  => 'https://5seasonlife.com'
+ *         'cta_url'  => 'https://www.5seasonlife.com/member/orders'
  *     ]
  * );
  */
@@ -3667,7 +3608,7 @@ function _fn_send_member_noti_batch(array $mbIDs, string $title, string $content
     // 2. 一次性批次解析所有目標會員的動態變數（僅查詢實際有用到的資料表與欄位）
     $customVars   = isset($options['vars']) && is_array($options['vars']) ? $options['vars'] : [];
     $extraContext = isset($options['context']) && is_array($options['context']) ? $options['context'] : [];
-    $mergedCustom = array_merge(['url' => 'https://www.5seasonlife.com/courses'], $customVars);
+    $mergedCustom = array_merge(['url' => 'https://www.5seasonlife.com/member/courses'], $customVars);
 
     $recordsContext = [];
     foreach ($cleanIds as $mid) {
@@ -3775,14 +3716,34 @@ function _fn_send_member_noti_batch(array $mbIDs, string $title, string $content
 
     }
 
+    // 5. 選配：若明確傳入 line_text，逐筆替換動態變數後觸發 LINE Push 推播
+    $lineCount  = 0;
+    $rawLineTxt = trim((string)($options['line_text'] ?? ''));
+    if ($rawLineTxt !== '' && function_exists('_fn_send_line_push')) {
+        $lineWithCustom = !empty($customMarkers) ? str_replace($customMarkers, $customReplaces, $rawLineTxt) : $rawLineTxt;
+        foreach ($cleanIds as $idx => $mid) {
+            $rowVals    = $resolvedRows[$idx] ?? [];
+            $curLineMsg = (!empty($markers) && !empty($rowVals)) ? str_replace($markers, $rowVals, $lineWithCustom) : $lineWithCustom;
+            $lRes       = _fn_send_line_push($mid, $curLineMsg);
+            if (!empty($lRes['ok'])) {
+                $lineCount++;
+            }
+        }
+        if ($lineCount > 0) {
+            $mailNote .= "｜LINE 推播已發送 {$lineCount} 則";
+        }
+    }
+
     return [
         'ok'         => true,
         'noti_count' => $notiCount,
         'mail_count' => $mailCount,
+        'line_count' => $lineCount,
         'mail_mode'  => $mailMode,
         'noti_ids'   => $insertedIds,
         'msg'        => "站內通知已寫入 {$notiCount} 則｜{$mailNote}"
     ];
+
 }
 
 /**
@@ -3793,7 +3754,7 @@ function _fn_send_member_noti_batch(array $mbIDs, string $title, string $content
  * @param string $title            通知標題 / 郵件主旨
  * @param string $contentOrKeycode 通知內容或 arti_keycode 模板代碼
  * @param array  $options          選填控制參數（同 _fn_send_member_noti_batch）
- * @return array                   ['ok' => bool, 'noti_id' => int, 'mail_sent' => bool, 'msg' => string]
+ * @return array                   ['ok' => bool, 'noti_id' => int, 'mail_sent' => bool, 'line_sent' => bool, 'msg' => string]
  */
 function _fn_send_member_noti(int $mbID, string $title, string $contentOrKeycode, array $options = []): array
 {
@@ -3802,6 +3763,7 @@ function _fn_send_member_noti(int $mbID, string $title, string $contentOrKeycode
         'ok'        => !empty($res['ok']),
         'noti_id'   => (int)($res['noti_ids'][0] ?? 0),
         'mail_sent' => ((int)($res['mail_count'] ?? 0) > 0),
+        'line_sent' => ((int)($res['line_count'] ?? 0) > 0),
         'msg'       => (string)($res['msg'] ?? '')
     ];
 }

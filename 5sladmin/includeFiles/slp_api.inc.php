@@ -198,15 +198,30 @@ function _fn_slp_mark_order_paid(string $ordNo, string $tradeNo = '', string $pa
     // 發送站內信與同步電子郵件（不發 LINE 推播）
     $invNote = $isEInvoiceEnabled ? '電子發票已同步開立，' : '（本筆採紙本發票或免開立電子發票）';
     $title   = "【付款成功通知】訂單 {$ordNo} 已完成線上支付";
-    $content = "親愛的會員您好，您的訂單（{$ordNo}，實付金額 NT$ " . number_format($paidAmt) . "）已成功完成線上支付！{$invNote}\n"
+    $content = "親愛的 {{member_name}} 您好，您的訂單（{$ordNo}，實付金額 NT$ " . number_format($paidAmt) . "）已成功完成線上支付！{$invNote}\n"
         . "顧問團隊將於核定完成後為您開通課程專屬教室連結並另行通知，您亦可隨時至「會員中心 ＞ 我的訂購」檢視最新進度。";
 
-    if (function_exists('_fn_send_member_notice')) {
-        _fn_send_member_notice($mbId, 2, $title, $content, '');
+    if ($mbId > 0) {
+        if (!function_exists('_fn_send_member_noti')) {
+            require_once __DIR__ . '/common.lib.php';
+        }
+        if (function_exists('_fn_send_member_noti')) {
+            _fn_send_member_noti(
+                $mbId,
+                $title,
+                $content,
+                [
+                    'category' => 2, // 1-system, 2-order, 3-support, 4-promo
+                    'cta_text' => '前往會員中心查看訂單',
+                    'cta_url'  => 'https://www.5seasonlife.com/member/orders'
+                ]
+            );
+        }
     }
 
     return ['ok' => true, 'msg' => "訂單 {$ordNo} 已成功完成付款入帳！"];
 }
+
 
 /**
  * 處理線上支付失敗或取消通知（發送站內信 + 同步電子郵件，訂單維持待付款狀態）
@@ -223,14 +238,30 @@ function _fn_slp_notify_payment_abort(string $ordNo, string $mode = 'cancel', st
     if ($mode === 'fail') {
         $reasonTxt = ($failReason !== '') ? $failReason : '金流授權未通過或連線逾時';
         $title     = "【線上支付失敗通知】訂單 {$ordNo}";
-        $content   = "親愛的會員您好，您的訂單（{$ordNo}）線上支付失敗，原因為：{$reasonTxt}。\n"
+        $content   = "親愛的 {{member_name}} 您好，您的訂單（{$ordNo}）線上支付失敗，原因為：{$reasonTxt}。\n"
             . "您的訂單目前仍保留為「待付款」狀態，請至「會員中心 ＞ 我的訂購」重新點擊線上付款即可完成訂購。";
+        $ctaText   = '立即前往重新付款';
     } else {
         $title     = "【訂單等待付款通知】訂單 {$ordNo}";
-        $content   = "親愛的會員您好，您有 {$itemCnt} 筆課程或商品已完成預約或訂購（訂單編號：{$ordNo}），目前正在等待付款中，請至「會員中心 ＞ 我的訂購」完成線上付款！";
+        $content   = "親愛的 {{member_name}} 您好，您有 {$itemCnt} 筆課程或商品已完成預約或訂購（訂單編號：{$ordNo}），目前正在等待付款中，請至「會員中心 ＞ 我的訂購」完成線上付款！";
+        $ctaText   = '立即前往完成付款';
     }
 
-    if (function_exists('_fn_send_member_notice')) {
-        _fn_send_member_notice($mbId, 2, $title, $content, '');
+    if ($mbId > 0) {
+        if (!function_exists('_fn_send_member_noti')) {
+            require_once __DIR__ . '/common.lib.php';
+        }
+        if (function_exists('_fn_send_member_noti')) {
+            _fn_send_member_noti(
+                $mbId,
+                $title,
+                $content,
+                [
+                    'category' => 2, // 1-system, 2-order, 3-support, 4-promo
+                    'cta_text' => $ctaText,
+                    'cta_url'  => 'https://www.5seasonlife.com/member/orders'
+                ]
+            );
+        }
     }
 }

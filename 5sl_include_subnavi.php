@@ -30,7 +30,7 @@ $subnavi_items = [
     ],
     [
         'key'      => 'myProducts',
-        'url'      => 'member/products',
+        'url'      => 'member/courses',
         'icon'     => 'bi-journal-bookmark-fill',
         'label'    => '課程與服務',
         'sub'      => '限定內容與訂閱管理',

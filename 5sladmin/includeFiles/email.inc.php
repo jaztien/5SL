@@ -773,7 +773,7 @@ function _fn_email_html_to_alttext(string $html): string
  * @param string $title   信件主標題（選填，顯示於內文頂部強調區塊）
  * @param array  $options 選填參數：
  *                        - 'cta_text' (string) 行動呼籲按鈕文字（例如 '前往會員中心'）
- *                        - 'cta_url'  (string) 行動呼籲按鈕連結（例如 'https://5seasonlife.com'）
+ *                        - 'cta_url'  (string) 行動呼籲按鈕連結（例如 'https://www.5seasonlife.com/member/console'）
  *                        - 'force'    (bool)   是否強制套用外框（預設 false）
  * @return string         包含品牌頁首 Logo、質感卡片內文與聯絡頁尾的完整信件 HTML
  *
@@ -781,7 +781,7 @@ function _fn_email_html_to_alttext(string $html): string
  * $html = _fn_email_wrap_brand_layout(
  *     '<p>親愛的王小明您好，您的任務獎勵已發放！</p>',
  *     '【任務達成通知】完成新手引導',
- *     ['cta_text' => '立即前往會員中心', 'cta_url' => 'https://5seasonlife.com']
+ *     ['cta_text' => '立即前往會員中心', 'cta_url' => 'https://www.5seasonlife.com/member/console']
  * );
  */
 /**
@@ -792,7 +792,7 @@ function _fn_email_html_to_alttext(string $html): string
  * @param string $title   信件主標題（選填，顯示於內文頂部強調區塊）
  * @param array  $options 選填參數：
  *                        - 'cta_text' (string) 行動呼籲按鈕文字（例如 '前往會員中心'）
- *                        - 'cta_url'  (string) 行動呼籲按鈕連結（例如 'https://5seasonlife.com'）
+ *                        - 'cta_url'  (string) 行動呼籲按鈕連結（例如 'https://www.5seasonlife.com/member/console'）
  *                        - 'force'    (bool)   是否強制套用外框（預設 false）
  * @return string         包含品牌頁首 Logo、質感卡片內文與聯絡頁尾的完整信件 HTML
  */
@@ -826,7 +826,7 @@ function _fn_email_wrap_brand_layout(string $content, string $title = '', array 
     // 3. 讀取系統設定或套用「人生第五季」品牌預設資訊
     $brandGroup = function_exists('get_config_value') ? get_config_value('', 'group_values') : array();
     $brandName  = $brandGroup['comp_fullname'] ?? '人生第五季生命藝術工作室';
-    $siteUrl    = $brandGroup['comp_url'] ?? 'https://www.5seasonlife.com'; // 'https://5seasonlife.com';
+    $siteUrl    = $brandGroup['comp_url'] ?? 'https://www.5seasonlife.com'; // 'https://www.5seasonlife.com';
     //$logoUrl    = '../../imageFiles/logoSRGB.png';
     $logoUrl    = '../../imageFiles/5slLOGO_B_100x100.png';
     $contactTel = $brandGroup['comp_tel'] ?? ''; // '0932-323-507';
@@ -857,32 +857,32 @@ function _fn_email_wrap_brand_layout(string $content, string $title = '', array 
     // 5. 組合響應式 Table 品牌信件外框（主色系：#fff2fd 淺底 / #d6bcfa 中深 / #5d079e 深紫）
 
     return <<<HTML
-        <div style="background-color:#dee2e6; padding:30px 12px; font-family:'PingFang TC','Microsoft JhengHei',sans-serif; color:#212529;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; margin:0 auto; background-color:#ffffff;">
-                <tr>
-                    <td style="padding:8px 32px 8px 32px; font-size:15px; line-height:1.65; background-color:#ffffff;">
-                        {$titleBlock}
-                        {$bodyHtml}
-                        {$ctaBlock}
-                        <div style="margin-top:12px; font-size:11px; text-align:center; color:#6c757d;">此信件為系統自動發送，請勿直接回覆。</div>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="background-color:#ffffff; font-size:12px; font-weight:200; color:#212529; padding:24px 28px 28px 28px; font-family: 'Montserrat', 'Noto Sans TC', sans-serif;">
-                        <div style="text-align:right; border-bottom:1px solid #dee2e6; padding:12px 0 12px 0;">
-                            <a href="{$siteUrl}" target="_blank" style="text-decoration:none; cursor:pointer;">
-                                <img src="{$logoUrl}" alt="{$brandName}" title="{$brandName}" style="max-height:36px; width:auto; border:0; vertical-align:text-bottom; margin-right:8px;">
-                            </a>
-                            <span style="font-weight:bold;font-size:1.2em;">F</span>ifth
-                            <span style="font-weight:bold;font-size:1.2em;">S</span>eason
-                            <span style="font-weight:bold;font-size:1.2em;">L</span>ife
-                            人生第五季管理團隊
-                        </div>
-                    </td>
-                </tr>
-            </table>
-        </div>
-    HTML;
+<div style="background-color:#dee2e6; padding:30px 12px; font-family:'PingFang TC','Microsoft JhengHei',sans-serif; color:#212529;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; margin:0 auto; background-color:#ffffff;">
+<tr>
+<td style="padding:8px 32px 8px 32px; font-size:15px; line-height:1.65; background-color:#ffffff;">
+{$titleBlock}
+{$bodyHtml}
+{$ctaBlock}
+<div style="margin-top:12px; font-size:11px; text-align:center; color:#6c757d;">此信件為系統自動發送，請勿直接回覆。</div>
+</td>
+</tr>
+<tr>
+<td style="background-color:#ffffff; font-size:12px; font-weight:200; color:#212529; padding:24px 28px 28px 28px; font-family: 'Montserrat', 'Noto Sans TC', sans-serif;">
+<div style="text-align:right; border-bottom:1px solid #dee2e6; padding:12px 0 12px 0;">
+<a href="{$siteUrl}" target="_blank" style="text-decoration:none; cursor:pointer;">
+    <img src="{$logoUrl}" alt="{$brandName}" title="{$brandName}" style="max-height:36px; width:auto; border:0; vertical-align:text-bottom; margin-right:8px;">
+</a>
+<span style="font-weight:bold;font-size:1.2em;">F</span>ifth
+<span style="font-weight:bold;font-size:1.2em;">S</span>eason
+<span style="font-weight:bold;font-size:1.2em;">L</span>ife
+人生第五季管理團隊
+</div>
+</td>
+</tr>
+</table>
+</div>
+HTML;
 
 /*    
     return <<<HTML
@@ -1115,7 +1115,7 @@ function _fn_email_collect_recipients(array $criteria): array
  * @return array                  ['setTo', 'markerARR', 'replaceARR', 'customMarkers', 'customReplaces', 'metaByMail']
  *
  * @example
- * $built = _fn_email_resolve_dynamic_vars($subject, $body, $collected['valid'], ['sess_id' => 8], ['url' => 'https://5seasonlife.com']);
+ * $built = _fn_email_resolve_dynamic_vars($subject, $body, $collected['valid'], ['sess_id' => 8], ['url' => 'https://www.5seasonlife.com']);
  */
 function _fn_email_resolve_dynamic_vars(string $subject, string $body, array $recipientMap, array $campaignContext = [], array $customVars = []): array
 {
@@ -1254,7 +1254,7 @@ function _fn_email_cleanup_attachments(array $attachments): void
  * $res = _fn_email_send_campaign([
  *     'keycode'        => 'WELCOME_MEMBER', // 或寫 'body' => 'WELCOME_MEMBER'，subject 可省略
  *     'filter_members' => [105, 108],
- *     'custom_vars'    => ['url' => 'https://5seasonlife.com']
+ *     'custom_vars'    => ['url' => 'https://www.5seasonlife.com']
  * ]);
  */
 function _fn_email_send_campaign(array $params): array

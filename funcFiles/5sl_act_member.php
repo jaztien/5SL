@@ -200,15 +200,15 @@ try {
                     if (function_exists('_fn_send_member_noti')) {
                         $safeNick = htmlspecialchars((string)$res['mb_title'], ENT_QUOTES, 'UTF-8');
                         $giftHtml = <<<HTML
-                            <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
-                            <p style="margin:0 0 16px 0;">歡迎首度登入 <strong>Fifth Season Life 人生第五季</strong> 會員中心！我們為您準備了一份見面禮：</p>
-                            <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
-                                <div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次登入見面禮點數已入帳</div>
-                                <div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$loginBonus} PTS</div>
-                                <div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$nowPoints} PTS</strong></div>
-                            </div>
-                            <p style="margin:0;">提醒您：前往個人資料頁補齊完整基本資料與頭像，還能再領取額外完善獎勵點數喔！</p>
-                        HTML;
+<p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
+<p style="margin:0 0 16px 0;">歡迎首度登入 <strong>Fifth Season Life 人生第五季</strong> 會員中心！我們為您準備了一份見面禮：</p>
+<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
+<div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次登入見面禮點數已入帳</div>
+<div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$loginBonus} PTS</div>
+<div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$nowPoints} PTS</strong></div>
+</div>
+<p style="margin:0;">提醒您：前往個人資料頁補齊完整基本資料與頭像，還能再領取額外完善獎勵點數喔！</p>
+HTML;
 
                         _fn_send_member_noti(
                             $mbIdInt,
@@ -217,7 +217,7 @@ try {
                             [
                                 'category' => 1,
                                 'cta_text' => '立即前往會員中心',
-                                'cta_url'  => 'https://5seasonlife.com',
+                                'cta_url'  => 'https://www.5seasonlife.com/member/console',
                                 'sync_email' => false // 不同步寄送郵件
                             ]
                         );
@@ -387,16 +387,16 @@ try {
 
                 $subject = "【Fifth Season Life 人生第五季】會員帳號電子信箱驗證信（識別碼：{$acsCode}）";
                 $rawBody = <<<HTML
-                    <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeTitle}</strong> 您好：</p>
-                    <p style="margin:0 0 16px 0;">感謝您註冊成為【 <strong style="color:#5e4970;">Fifth Season Life 人生第五季 】</strong>會員！請點擊下方按鈕以啟用您的電子信箱（自動驗證連結將於 <strong>30 分鐘</strong>後失效，驗證安全識別碼僅在手動驗證時使用。）：</p>
-                    <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
-                        <span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次驗證安全識別碼</span>
-                        <strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
-                    </div>
-                    <p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若下方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
-                    <p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
-                    <p style="margin:0; font-size:13px; color:#888888;">※ 若您未曾註冊本網站，請直接忽略此信件即可。</p>
-                HTML;
+<p style="margin:0 0 14px 0;">親愛的 <strong>{$safeTitle}</strong> 您好：</p>
+<p style="margin:0 0 16px 0;">感謝您註冊成為【 <strong style="color:#5e4970;">Fifth Season Life 人生第五季 】</strong>會員！請點擊下方按鈕以啟用您的電子信箱（自動驗證連結將於 <strong>30 分鐘</strong>後失效，驗證安全識別碼僅在手動驗證時使用。）：</p>
+<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
+<span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次驗證安全識別碼</span>
+<strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
+</div>
+<p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若下方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
+<p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
+<p style="margin:0; font-size:13px; color:#888888;">※ 若您未曾註冊本網站，請直接忽略此信件即可。</p>
+HTML;
 
                 $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
                     ? _fn_email_wrap_brand_layout($rawBody, '會員帳號電子信箱驗證', [
@@ -522,16 +522,16 @@ try {
 
             $subject = "【Fifth Season Life 人生第五季】重發會員信箱驗證信（識別碼：{$acsCode}）";
             $rawBody = <<<HTML
-                <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeTitle}</strong> 您好：</p>
-                <p style="margin:0 0 16px 0;">您申請重新發送會員帳號驗證連結，請點擊下方按鈕完成電子信箱認證（自動驗證連結將於 <strong>30 分鐘</strong>後失效，驗證安全識別碼僅在手動驗證時使用。）：</p>
-                <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
-                    <span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次驗證安全識別碼</span>
-                    <strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
-                </div>
-                <p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若下方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
-                <p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
-                <p style="margin:0; font-size:13px; color:#888888;">※ 若您未曾註冊本網站，請直接忽略此信件即可。</p>
-            HTML;
+<p style="margin:0 0 14px 0;">親愛的 <strong>{$safeTitle}</strong> 您好：</p>
+<p style="margin:0 0 16px 0;">您申請重新發送會員帳號驗證連結，請點擊下方按鈕完成電子信箱認證（自動驗證連結將於 <strong>30 分鐘</strong>後失效，驗證安全識別碼僅在手動驗證時使用。）：</p>
+<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
+<span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次驗證安全識別碼</span>
+<strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
+</div>
+<p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若下方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
+<p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
+<p style="margin:0; font-size:13px; color:#888888;">※ 若您未曾註冊本網站，請直接忽略此信件即可。</p>
+HTML;
 
             $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
                 ? _fn_email_wrap_brand_layout($rawBody, '重發會員信箱驗證信', [
@@ -583,14 +583,14 @@ try {
             // 1. 必填與格式驗證
             if ($mb_name === '' || $mb_title === '') {
                 echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '真實姓名與顯示暱稱為必填欄位']);
-                exit;
+                exit();
             }
             if (!in_array($mb_gender, ['M', 'F', 'N'], true)) {
                 $mb_gender = 'N';
             }
             if ($mb_birth !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $mb_birth)) {
                 echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '出生年月日格式須為 yyyy-mm-dd']);
-                exit;
+                exit();
             }
             $birth_db = ($mb_birth !== '') ? $mb_birth : null;
 
@@ -604,18 +604,18 @@ try {
 
                 if ($file_size > 2 * 1024 * 1024) {
                     echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '大頭貼檔案不可超過 2MB']);
-                    exit;
+                    exit();
                 }
 
                 // 檢查真實圖片類型並建立來源畫布
                 $img_info = @getimagesize($file_tmp);
                 if ($img_info === false) {
                     echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '無法辨識的圖片檔案格式']);
-                    exit;
+                    exit();
                 }
 
-                $src_w = $img_info[0]; // 取得圖片寬度 (int)
-                $src_h = $img_info[1]; // 取得圖片高度 (int)
+                $src_w = $img_info[0];
+                $src_h = $img_info[1];
                 $mime  = $img_info['mime'];
 
                 switch ($mime) {
@@ -635,10 +635,10 @@ try {
 
                 if (!$src_img) {
                     echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '僅支援 JPG、PNG 或 WebP 圖片格式']);
-                    exit;
+                    exit();
                 }
 
-                // 計算中心正方形裁切座標（取短邊為基準，避免人物變形）
+                // 計算中心正方形裁切座標
                 $crop_size = min($src_w, $src_h);
                 $src_x     = (int)floor(($src_w - $crop_size) / 2);
                 $src_y     = (int)floor(($src_h - $crop_size) / 2);
@@ -651,14 +651,13 @@ try {
                 $main_photo_name  = 'mbphoto_' . $mb_id . '_.jpg';
                 $thumb_photo_name = 'mbphoto_' . $mb_id . '_thumb.jpg';
 
-                // 輔助閉包：產生指定邊長之白底 JPG（防 PNG/WebP 透明背景轉 JPG 變黑）
                 $save_square_jpg = function ($target_size, $dest_path) use ($src_img, $src_x, $src_y, $crop_size) {
                     $dst_img  = imagecreatetruecolor($target_size, $target_size);
                     $white_bg = imagecolorallocate($dst_img, 255, 255, 255);
                     imagefill($dst_img, 0, 0, $white_bg);
                     imagecopyresampled($dst_img, $src_img, 0, 0, $src_x, $src_y, $target_size, $target_size, $crop_size, $crop_size);
                     $saved = imagejpeg($dst_img, $dest_path, 88);
-                    unset($dst_img); // 取代已棄用的 imagedestroy()
+                    unset($dst_img);
                     if ($saved && file_exists($dest_path)) {
                         @chmod($dest_path, 0644);
                     }
@@ -667,11 +666,11 @@ try {
 
                 $ok_main  = $save_square_jpg(400, $upload_dir . $main_photo_name);
                 $ok_thumb = $save_square_jpg(100, $upload_dir . $thumb_photo_name);
-                unset($src_img); // 取代已棄用的 imagedestroy()
+                unset($src_img);
 
                 if (!$ok_main || !$ok_thumb) {
                     echo json_encode(['success' => 0, 'code' => '[@-errorcode-@]', 'message' => '頭像裁切儲存失敗，請檢查伺服器目錄權限']);
-                    exit;
+                    exit();
                 }
             }
 
@@ -692,7 +691,6 @@ try {
                 $mb_add
             ];
 
-            // 檢查伺服器是否已存有該會員的專屬大頭貼（包含本次剛上傳裁切或先前已上傳）
             $avatar_disk_path = ADMIN_PATH . 'uploadFiles/mb/mbphoto_' . $mb_id . '_.jpg';
             $has_avatar       = ($main_photo_name !== null) || file_exists($avatar_disk_path);
 
@@ -705,23 +703,24 @@ try {
                     }
                 }
             }
-            // 查詢會員目前資料庫狀態，僅當原本 mb_status === 2 且全欄位皆已填妥時，執行首次升級與點數獎勵
+
             $curr_member   = DB->row("SELECT mb_status, mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
             $orig_status   = (int)($curr_member['mb_status'] ?? 1);
-            $profile_bonus = 100; // 首次完善個人資料獎勵點數（可依需求調整）
+            $profile_bonus = 100; // 首次完善個人資料獎勵點數
             $grant_reward  = ($orig_status === 2 && $is_all_filled);
+            $new_pts       = (int)($curr_member['mb_points'] ?? 0);
 
             DB->beginTransaction();
             try {
-                // 5. 更新 fsl_members 資料表（若符合首次完善條件，同步將 mb_status 升級為 1 並加上獎勵點數）
+                // 5. 更新 fsl_members 資料表（加上 WHERE mb_status = 2 原子鎖定，杜絕連點重複發放獎勵）
                 if ($grant_reward) {
                     $sql_upd = "
                         UPDATE fsl_members 
                         SET mb_name = ?, mb_gender = ?, mb_title = ?, mb_cellphone = ?, mb_birth = ?, mb_city = ?, mb_district = ?, mb_add = ?,
                             mb_status = 1, mb_points = mb_points + ?, mb_updated = NOW(), mb_line = ?
-                        WHERE mb_id = ?
+                        WHERE mb_id = ? AND mb_status = 2
                     ";
-                    DB->query($sql_upd, [
+                    $affected = DB->query($sql_upd, [
                         $enc_name,
                         $mb_gender,
                         $mb_title,
@@ -735,16 +734,21 @@ try {
                         $mb_id
                     ]);
 
-                    $new_pts = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
-                    $_SESSION['mbStatus'] = 1;
-                    $_SESSION['mbPoints'] = $new_pts;
+                    $isUpgraded = is_numeric($affected) ? ((int)$affected > 0) : !empty($affected);
+                    if ($isUpgraded) {
+                        $new_pts = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
+                        $_SESSION['mbStatus'] = 1;
+                        $_SESSION['mbPoints'] = $new_pts;
 
-                    // 同步寫入 fsl_points 紅利點數明細流水帳
-                    DB->query(
-                        "INSERT INTO fsl_points (mb_id, pt_income, pt_type, pt_for, pt_forid, pt_trade, pt_redeem, pt_freepoints, pt_available, pt_memo, pt_status)
-                         VALUES (?, 1, 2, 1, ?, ?, 0, ?, ?, '首次完整填寫個人基本資料獎勵', 1)",
-                        [$mb_id, $mb_id, $profile_bonus, $profile_bonus, $new_pts]
-                    );
+                        // 同步寫入 fsl_points 紅利點數明細流水帳
+                        DB->query(
+                            "INSERT INTO fsl_points (mb_id, pt_income, pt_type, pt_for, pt_forid, pt_trade, pt_redeem, pt_freepoints, pt_available, pt_memo, pt_status)
+                             VALUES (?, 1, 2, 1, ?, ?, 0, ?, ?, '首次完整填寫個人基本資料獎勵', 1)",
+                            [$mb_id, $mb_id, $profile_bonus, $profile_bonus, $new_pts]
+                        );
+                    } else {
+                        $grant_reward = false;
+                    }
                 } else {
                     $sql_upd = "
                         UPDATE fsl_members 
@@ -770,7 +774,8 @@ try {
                 DB->rollBack();
                 throw $e;
             }
-            // 5.5 若符合首次完善資料升級與點數獎勵 ($grant_reward === true)，發送站內通知與祝賀郵件
+
+            // 5.5 若本次確實完成首次資料升級與點數入帳，發送站內通知與紫韻品牌祝賀郵件
             if ($grant_reward) {
                 if (!function_exists('_fn_send_member_noti')) {
                     require_once dirname(__DIR__) . '/5sladmin/includeFiles/common.lib.php';
@@ -778,24 +783,24 @@ try {
                 if (function_exists('_fn_send_member_noti')) {
                     $safeNick = htmlspecialchars($mb_title, ENT_QUOTES, 'UTF-8');
                     $htmlMsg  = <<<HTML
-                        <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
-                        <p style="margin:0 0 16px 0;">恭喜您已完成所有個人基本資料與專屬頭像設定，您的 <strong>Fifth Season Life 人生第五季</strong> 會員帳戶已正式啟用！</p>
-                        <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
-                            <div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次完善資料獎勵點數已入帳</div>
-                            <div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$profile_bonus} PTS</div>
-                            <div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$new_pts} PTS</strong></div>
-                        </div>
-                        <p style="margin:0;">您可以隨時使用紅利點數折抵課程或商品消費，祝福您在人生第五季開啟美好的探索旅程！</p>
-                    HTML;
+<p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
+<p style="margin:0 0 16px 0;">恭喜您已完成所有個人基本資料與專屬頭像設定，您的 <strong>Fifth Season Life 人生第五季</strong> 會員帳戶已正式啟用！</p>
+<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
+<div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次完善資料獎勵點數已入帳</div>
+<div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$profile_bonus} PTS</div>
+<div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$new_pts} PTS</strong></div>
+</div>
+<p style="margin:0;">您可以隨時使用紅利點數折抵課程或商品消費，祝福您在人生第五季開啟美好的探索旅程！</p>
+HTML;
 
                     _fn_send_member_noti(
                         (int)$mb_id,
                         "【歡迎加入人生第五季】帳戶已正式啟用，贈送您 {$profile_bonus} PTS 獎勵！",
                         $htmlMsg,
                         [
-                            'category' => 1, // 1-system
+                            'category' => 1,
                             'cta_text' => '前往會員中心探索課程',
-                            'cta_url'  => 'https://www.5seasonlife.com/courses'
+                            'cta_url'  => 'https://www.5seasonlife.com/member/console'
                         ]
                     );
                 }
@@ -806,7 +811,7 @@ try {
                 $_SESSION['mbAvatarThumb'] = ADMIN_URL . 'uploadFiles/mb/' . $thumb_photo_name . '?t=' . time();
             }
 
-            // 6. 同步更新 Session 顯示暱稱
+            // 6. 同步更新 Session 顯示暱稱與操作紀錄
             $_SESSION['mbTitle'] = $mb_title;
             $tip_msg = ($orig_status === 2 && !$has_avatar)
                 ? '個人資料已加密更新！（提示：上傳您的專屬個人頭像並補齊所有欄位，即可正式啟用帳戶並領取 ' . $profile_bonus . ' PTS 獎勵！）'
@@ -827,6 +832,7 @@ try {
 
             exit;
             break;
+
         // =========================================================================
         // 動作 act_change_password ：主動變更密碼
         // =========================================================================
@@ -936,16 +942,16 @@ try {
 
             $subject = "【Fifth Season Life 人生第五季】會員密碼重設驗證信（識別碼：{$acsCode}）";
             $rawBody = <<<HTML
-                <p style="margin:0 0 14px 0;">親愛的 <strong>貴賓</strong> 您好：</p>
-                <p style="margin:0 0 16px 0;">我們收到了您的會員密碼重設申請，請點擊下方按鈕設定您的新密碼（自動連結將於 <strong>30 分鐘</strong>後失效，重設安全識別碼僅在無法自動重設時使用。）：</p>
-                <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
-                    <span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次重設安全識別碼</span>
-                    <strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
-                </div>
-                <p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若上方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
-                <p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
-                <p style="margin:0; font-size:13px; color:#888888;">※ 若非您本人申請重設密碼，請直接忽略此信件，您的原密碼仍維持安全有效。</p>
-            HTML;
+<p style="margin:0 0 14px 0;">親愛的 <strong>貴賓</strong> 您好：</p>
+<p style="margin:0 0 16px 0;">我們收到了您的會員密碼重設申請，請點擊下方按鈕設定您的新密碼（自動連結將於 <strong>30 分鐘</strong>後失效，重設安全識別碼僅在無法自動重設時使用。）：</p>
+<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
+<span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次重設安全識別碼</span>
+<strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
+</div>
+<p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若上方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
+<p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
+<p style="margin:0; font-size:13px; color:#888888;">※ 若非您本人申請重設密碼，請直接忽略此信件，您的原密碼仍維持安全有效。</p>
+HTML;
 
             $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
                 ? _fn_email_wrap_brand_layout($rawBody, '會員密碼重設驗證', [
@@ -1131,6 +1137,7 @@ try {
             break;
         // =========================================================================
         // 動作 act_draw_lottery ：優惠卡片(mode=1) 與 幸運輪盤(mode=2) 統一抽獎引擎
+        // scriptFiles/5sl_LotteryWheel.js 連動
         // =========================================================================
         case "act_draw_lottery":
             $lot_keycode = trim($_POST['lot_keycode'] ?? '');
@@ -1289,8 +1296,6 @@ try {
                 DB->rollBack();
                 throw $e;
             }
-
-
             echo json_encode([
                 'success'    => 1,
                 'code'       => '[@-successcode-@]',
@@ -2371,11 +2376,27 @@ try {
                 DB->query("DELETE FROM fsl_cart_items WHERE mb_id = ?", [$mb_id]);
 
                 DB->commit();
-                if ($final_total <= 0 && function_exists('_fn_send_member_notice')) {
-                    $totalItemCnt = array_sum(array_column($order_snapshots, 'ordi_qty'));
-                    $nTitle = "【預約／訂購待核定通知】訂單 {$ord_no}";
-                    $nBody  = "親愛的會員您好，您有 {$totalItemCnt} 筆課程或商品已完成預約或訂購（訂單編號：{$ord_no}），目前狀態為「準備中（等待管理者核定）」，請至「會員中心 ＞ 我的訂購」檢視最新進度！";
-                    _fn_send_member_notice($mb_id, 2, $nTitle, $nBody, '');
+
+                if ($final_total <= 0 && $mb_id > 0) {
+                    if (!function_exists('_fn_send_member_noti')) {
+                        require_once dirname(__DIR__) . '/5sladmin/includeFiles/common.lib.php';
+                    }
+                    if (function_exists('_fn_send_member_noti')) {
+                        $totalItemCnt = array_sum(array_column($order_snapshots, 'ordi_qty'));
+                        $nTitle       = "【預約／訂購待核定通知】訂單 {$ord_no}";
+                        $nBody        = "親愛的 {{member_name}} 您好，您有 {$totalItemCnt} 筆課程或商品已完成預約或訂購（訂單編號：{$ord_no}），目前狀態為「準備中（等待管理者核定）」，請至「會員中心 ＞ 我的訂購」檢視最新進度！";
+
+                        _fn_send_member_noti(
+                            (int)$mb_id,
+                            $nTitle,
+                            $nBody,
+                            [
+                                'category' => 2, // 1-system, 2-order, 3-support, 4-promo
+                                'cta_text' => '前往會員中心查看訂單',
+                                'cta_url'  => 'https://www.5seasonlife.com/member/orders'
+                            ]
+                        );
+                    }
                 }
             } catch (Exception $e) {
                 DB->rollBack();
@@ -3108,22 +3129,22 @@ try {
 
                     $admSubject = "【一對一諮詢新預約申請】{$mTitle} 申請預約 {$slotStr}";
                     $admRawBody = <<<HTML
-                        <p style="margin:0 0 14px 0;">您好 <strong>{$safeAdmName}</strong>：</p>
-                        <p style="margin:0 0 16px 0;">會員 <strong>{$safeMTitle}</strong> 剛剛提出了一對一顧問諮詢預約申請，請登入後台進行審核與時段確認：</p>
-                        <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:16px 0; font-size:14px; line-height:1.8;">
-                            <div><strong style="color:#5d079e;">預約單號：</strong>{$safeBkgNo}</div>
-                            <div><strong style="color:#5d079e;">申請會員：</strong>{$safeMTitle}</div>
-                            <div><strong style="color:#5d079e;">預約時段：</strong>{$safeSlot}</div>
-                            <div><strong style="color:#5d079e;">諮詢主題：</strong>{$safeTopic}</div>
-                            <div><strong style="color:#5d079e;">補充說明：</strong>{$safeNote}</div>
-                        </div>
-                        <p style="margin:0; font-size:13px; color:#6c757d;">確認通過後，系統將自動為雙方建立並推播專屬線上會議連結。</p>
-                    HTML;
+<p style="margin:0 0 14px 0;">您好 <strong>{$safeAdmName}</strong>：</p>
+<p style="margin:0 0 16px 0;">會員 <strong>{$safeMTitle}</strong> 剛剛提出了一對一顧問諮詢預約申請，請登入後台進行審核與時段確認：</p>
+<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:16px 0; font-size:14px; line-height:1.8;">
+<div><strong style="color:#5d079e;">預約單號：</strong>{$safeBkgNo}</div>
+<div><strong style="color:#5d079e;">申請會員：</strong>{$safeMTitle}</div>
+<div><strong style="color:#5d079e;">預約時段：</strong>{$safeSlot}</div>
+<div><strong style="color:#5d079e;">諮詢主題：</strong>{$safeTopic}</div>
+<div><strong style="color:#5d079e;">補充說明：</strong>{$safeNote}</div>
+</div>
+<p style="margin:0; font-size:13px; color:#6c757d;">確認通過後，系統將自動為雙方建立並推播專屬線上會議連結。</p>
+HTML;
 
                     $admWrappedHtml = function_exists('_fn_email_wrap_brand_layout')
                         ? _fn_email_wrap_brand_layout($admRawBody, '一對一諮詢新預約申請通知', [
                             'cta_text' => '前往後台審核預約申請',
-                            'cta_url'  => 'https://www.5seasonlife.com/5sladmin/'
+                            'cta_url'  => 'https://www.5seasonlife.com/5sladmin'
                         ])
                         : $admRawBody;
 
@@ -3146,7 +3167,7 @@ try {
                     [
                         'category' => 1,
                         'cta_text' => '前往會員中心查看進度',
-                        'cta_url'  => 'https://5seasonlife.com'
+                        'cta_url'  => 'https://www.5seasonlife.com/member/console'
                     ]
                 );
             }

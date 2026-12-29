@@ -387,14 +387,14 @@ if (is_array($all_merch_rows)) {
             <div class="card border-2 border-dark-subtle shadow-sm rounded-4 bg-transparent mb-4 overflow-hidden">
                 <div class="card-header bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center">
                     <span class="fw-bold small text-warning"><i class="bi bi-calendar2-week-fill me-2"></i>近期排程提醒</span>
-                    <a href="member/products" class="text-white-50 text-decoration-none small">全部課程 &raquo;</a>
+                    <a href="member/courses" class="text-white-50 text-decoration-none small">全部課程 &raquo;</a>
                 </div>
                 <div class="card-body p-3 p-md-4" style="background-color: rgba(22, 24, 27, 0.55);">
                     <div class="row g-3">
                         <?php if (empty($upcoming_schedules)): ?>
                             <div class="col-12 d-flex justify-content-between align-items-center p-3 rounded-3 bg-light border">
                                 <span class="text-muted small">尚無近期排程</span>
-                                <a href="member/products" class="btn btn-dark text-warning btn-sm fw-bold px-3">立即預約</a>
+                                <a href="member/courses" class="btn btn-dark text-warning btn-sm fw-bold px-3">立即預約</a>
                             </div>
                         <?php else: ?>
                             <?php foreach ($upcoming_schedules as $up):

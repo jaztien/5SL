@@ -13,7 +13,7 @@ if (empty($_SESSION['SESS_AD_ID'])) {
 $html = _fn_email_wrap_brand_layout(
     '<p>親愛的王小明您好，您的任務獎勵已發放！</p>',
     '【任務達成通知】完成新手引導',
-    ['cta_text' => '立即前往會員中心', 'cta_url' => 'https://5seasonlife.com']
+    ['cta_text' => '立即前往會員中心', 'cta_url' => 'https://www.5seasonlife.com/member/console']
 );
 */
 ?>
@@ -57,15 +57,15 @@ $html = _fn_email_wrap_brand_layout(
 
     $subject = "【Fifth Season Life 人生第五季】會員帳號電子信箱驗證信（識別碼：{$acsCode}）";
     $rawBody = <<<HTML
-                        <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
-                        <p style="margin:0 0 16px 0;">恭喜您已完成所有個人基本資料與專屬頭像設定，您的 <strong>Fifth Season Life 人生第五季</strong> 會員帳戶已正式啟用！</p>
-                        <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
-                            <div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次完善資料獎勵點數已入帳</div>
-                            <div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$profile_bonus} PTS</div>
-                            <div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$new_pts} PTS</strong></div>
-                        </div>
-                        <p style="margin:0;">您可以隨時使用紅利點數折抵課程或商品消費，祝福您在人生第五季開啟美好的探索旅程！</p>
-                HTML;
+<p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
+<p style="margin:0 0 16px 0;">恭喜您已完成所有個人基本資料與專屬頭像設定，您的 <strong>Fifth Season Life 人生第五季</strong> 會員帳戶已正式啟用！</p>
+<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
+<div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次完善資料獎勵點數已入帳</div>
+<div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$profile_bonus} PTS</div>
+<div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$new_pts} PTS</strong></div>
+</div>
+<p style="margin:0;">您可以隨時使用紅利點數折抵課程或商品消費，祝福您在人生第五季開啟美好的探索旅程！</p>
+HTML;
 
     $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
         ? _fn_email_wrap_brand_layout($rawBody, '會員帳號電子信箱驗證', [

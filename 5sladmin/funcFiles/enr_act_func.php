@@ -255,7 +255,7 @@ switch ($formAcce) {
             'category' => 2,
             'context'  => ['sess_id' => (int)$info['sess_id']],
             'cta_text' => '立即前往我的專屬課程',
-            'cta_url'  => 'https://www.5seasonlife.com/courses/'
+            'cta_url'  => 'https://www.5seasonlife.com/member/courses'
         ]
     );
 
@@ -329,7 +329,7 @@ switch ($formAcce) {
           'category' => 2,
           'context'  => ['sess_id' => (int)$info['sess_id']],
           'cta_text' => '立即前往會員中心我的訂購',
-          'cta_url'  => 'https://www.5seasonlife.com/orders/'
+          'cta_url'  => 'https://www.5seasonlife.com/member/orders'
         ]
       );
       if (!empty($notiRes['mail_sent'])) {
