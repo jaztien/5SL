@@ -614,7 +614,7 @@ function arrayTOstring(arr, emptY = false) {
   var stR = "";
   if (arr.length > 0) {
     $.each(arr, function (i, val) {
-      if ($.isNumeric(val) == true) {
+      if ((typeof val === "number" || (typeof val === "string" && val.trim() !== "")) && !isNaN(Number(val)) && isFinite(Number(val))) {
         stR += val + ",";
       } else {
         stR += '"' + val + '",';
@@ -628,7 +628,6 @@ function arrayTOstring(arr, emptY = false) {
   }
   return stR;
 }
-
 function getCurrentPage() {
   var pathName = window.location.pathname;
   var currentFileName = pathName.substring(pathName.lastIndexOf("/") + 1);
@@ -882,7 +881,7 @@ $(document).ready(function () {
                 position: fixed;
                 inset: 0;
                 z-index: 999999;
-                background: rgba(255, 255, 255, 0.78);
+                background: rgba(233, 236, 239, 0.8);
                 backdrop-filter: blur(3px);
                 -webkit-backdrop-filter: blur(3px);
                 display: none;

@@ -180,11 +180,13 @@ switch ($formAcce) {
     $authUrl  = $baseJoin . $sep . "fsl_enr={$enrID}&auth={$authSig}";
     $newCnt   = (int)$info['enr_link_sent_cnt'] + 1;
 
+/* JazNOTE: TESTING now... Active this area before online.
     DB->update('fsl_course_enrolls', array(
       'enr_zoom_url'      => $authUrl,
       'enr_link_sent_at'  => date('Y-m-d H:i:s'),
       'enr_link_sent_cnt' => $newCnt
     ), ['enr_id' => $enrID]);
+*/
 
     $cTitle    = $info['course_title'] ?? '課程直播';
     $startTime = ($info['sess_startdate'] ?? '') . ' ' . substr(($info['sess_starttime'] ?? ''), 0, 5);
@@ -253,7 +255,7 @@ switch ($formAcce) {
             'category' => 2,
             'context'  => ['sess_id' => (int)$info['sess_id']],
             'cta_text' => '立即前往我的專屬課程',
-            'cta_url'  => 'https://www.5seasonlife.com/course/'
+            'cta_url'  => 'https://www.5seasonlife.com/courses/'
         ]
     );
 
@@ -287,11 +289,11 @@ switch ($formAcce) {
       echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '此報名單無關聯前台訂單！']);
       exit();
     }
-
     $ordId     = (int)$info['ord_id'];
     $nowStr    = date('Y-m-d H:i:s');
     $invEnable = ((string)get_config_value('inv_enable', 'value', '1') === '1');
 
+/* JazNOTE: TESTING now... Active this area before online.
     // 1. 更新報名付款狀態為 1-已付款完成
     DB->update('fsl_course_enrolls', ['enr_pay_status' => 1], ['enr_id' => $enrID]);
 
@@ -307,7 +309,7 @@ switch ($formAcce) {
         array($nowStr, $nowStr, $invNo, $randCd, $ordId)
       );
     }
-
+*/
     // 4. 通知會員款項已入帳（依系統設定自動同步寄出含品牌外框之 HTML 郵件）
     $fmtTotal  = number_format((float)$info['ord_total']);
     $notiTitle = $invEnable

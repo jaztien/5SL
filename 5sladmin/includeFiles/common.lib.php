@@ -3667,7 +3667,7 @@ function _fn_send_member_noti_batch(array $mbIDs, string $title, string $content
     // 2. 一次性批次解析所有目標會員的動態變數（僅查詢實際有用到的資料表與欄位）
     $customVars   = isset($options['vars']) && is_array($options['vars']) ? $options['vars'] : [];
     $extraContext = isset($options['context']) && is_array($options['context']) ? $options['context'] : [];
-    $mergedCustom = array_merge(['url' => 'https://5seasonlife.com'], $customVars);
+    $mergedCustom = array_merge(['url' => 'https://www.5seasonlife.com/courses'], $customVars);
 
     $recordsContext = [];
     foreach ($cleanIds as $mid) {
@@ -3768,8 +3768,11 @@ function _fn_send_member_noti_batch(array $mbIDs, string $title, string $content
                 ? "已寫入 Email 排程佇列（共 {$mailCount} 封）"
                 : "同步郵件已發送（共 {$mailCount} 封）";
         } else {
-            $mailNote = $campRes['msg'] ?? '無有效收件信箱或寄信失敗';
+            // 優先讀取 details 第一筆的具體原因（例如：尚未填寫 Email / Email 格式不合法 / SMTP 錯誤訊息）
+            $firstErr = $campRes['details'][0]['msg'] ?? '';
+            $mailNote = $firstErr !== '' ? $firstErr : ($campRes['msg'] ?? '無有效收件信箱或寄信失敗');
         }
+
     }
 
     return [

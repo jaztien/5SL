@@ -471,9 +471,13 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
           'arrDatA': datA,
           'formAcce': accE,
           'token': getTokenVal(),
-          'msgID': '<?php echo $msgID; ?>'
+          'msgID': '<?php echo $msgID; ?>' 
         },
         dataType: 'json',
+        mask: {
+            title: accE === 'func_msg_addnew' ? '建立前台訊息/分眾公告推播中，請稍候！...' : '撰寫後台人工回覆內容中，請稍候！...',
+            desc: '系統正在進行操作運行，請勿關閉視窗。'
+        },
         success: function(data) {
           if (window.parent && window.parent.toastr) {
             window.parent.toastr[data['msgType']](data['msgStr']);

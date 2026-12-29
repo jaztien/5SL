@@ -817,15 +817,15 @@ switch ($formAcce) {
           'category' => 1,
           'context'  => ['sess_id' => $courseSessID],
           'cta_text' => '立即前往開啟輔具',
-          'cta_url'  => 'https://www.5seasonlife.com/devices/'
+          'cta_url'  => 'https://5seasonlife.com'
         ]
       );
-      if (!empty($batchRes['mail_count'])) {
-        $modeTxt  = (($batchRes['mail_mode'] ?? '') === 'queue') ? '已排入 Email 佇列' : '已同步寄出 Email';
-        $extraTip = "（{$modeTxt} {$batchRes['mail_count']} 封）";
+
+      // 不論寄信成功或略過，都把底層狀態附加到訊息中方便確認
+      if (!empty($batchRes['msg'])) {
+        $extraTip = "（{$batchRes['msg']}）";
       }
     }
-
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',

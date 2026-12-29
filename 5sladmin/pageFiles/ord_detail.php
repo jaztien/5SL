@@ -65,6 +65,7 @@ foreach ($itemRows as $it) {
     break;
   }
 }
+
 $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
 
 ?>
@@ -248,7 +249,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                           <div class="col-md-4">
                             <label class="form-label small fw-bold">訂單處理與物流狀態</label>
                             <select class="form-select" id="ord_status" name="ord_status">
-                              <?php echo init_select_options(!$hasPhysicalMerch ? $geJS['vordstatus'] : $geJS['ordstatus'], (int)($res['ord_status'] ?? 1),1,false,!$hasPhysicalMerch ? [3] : []); ?>
+                              <?php echo init_select_options(!$hasPhysicalMerch ? $geJS['vordstatus'] : $geJS['ordstatus'], (int)($res['ord_status'] ?? 1), 1, false, !$hasPhysicalMerch ? [3] : []); ?>
                             </select>
                           </div>
 
@@ -276,27 +277,43 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                       </form>
                     </div>
 
-                    <!-- Tab 2: 電子發票開立與作廢憑證管理 -->
+                    <!-- Tab 2: 金流入帳與電子發票憑證管理 -->
                     <div class="tab-pane fade" id="tabMenu2" role="tabpanel">
-                      <?php if (empty($res['inv_id'])): ?>
-                        <div class="alert alert-warning small">
-                          <i class="bi bi-exclamation-circle me-1"></i>此訂單尚未建立電子發票紀錄。
-                        </div>
-                      <?php else:
-                        $iSta = (int)($res['inv_status'] ?? 0);
+                      <?php
+                      $invSysOn = ((string)get_config_value('inv_enable', 'value', '1') === '1');
+                      $ordSta   = (int)($res['ord_status'] ?? 0);
+                      $iSta     = (int)($res['inv_status'] ?? 0);
                       ?>
+
+                      <?php if (empty($res['inv_id'])): ?>
+                        <div class="p-3 bg-light border rounded-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                          <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            <?php echo $invSysOn ? '此訂單尚未建立電子發票紀錄。' : '目前系統已停用電子發票功能（改採紙本／免開發票）。'; ?>
+                          </div>
+                          <?php if ($ordSta === 1): ?>
+                            <button type="button" class="btn btn-success btn-sm fw-bold" id="btnIssueInvoice">
+                              <i class="bi bi-check-circle-fill me-1"></i>確認收款入帳
+                            </button>
+                          <?php endif; ?>
+                        </div>
+                      <?php else: ?>
                         <div class="p-3 bg-light border rounded-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                           <div>
                             <span class="small text-muted d-block">電子發票號碼與隨機碼</span>
-                            <strong class="fs-5 text-dark"><?php echo !empty($res['inv_no']) ? htmlspecialchars($res['inv_no']) : '尚未開立號碼'; ?></strong>
+                            <strong class="fs-5 text-dark"><?php echo !empty($res['inv_no']) ? htmlspecialchars($res['inv_no']) : ($invSysOn ? '尚未開立號碼' : '免開電子發票'); ?></strong>
                             <?php if (!empty($res['inv_random_code'])): ?>
                               <span class="ms-2 badge bg-white text-dark border">防偽隨機碼：<?php echo htmlspecialchars($res['inv_random_code']); ?></span>
                             <?php endif; ?>
                           </div>
-                          <div class="d-flex gap-2">
-                            <?php $invSysOn = ((string)get_config_value('inv_enable', 'value', '1') === '1'); ?>
+                          <div class="d-flex flex-wrap align-items-center gap-2">
                             <?php if (!$invSysOn): ?>
                               <span class="badge text-bg-secondary px-3 py-2">系統已停用電子發票（改採紙本／免開發票）</span>
+                              <?php if ($ordSta === 1 || $iSta === 0): ?>
+                                <button type="button" class="btn btn-success btn-sm fw-bold" id="btnIssueInvoice">
+                                  <i class="bi bi-check-circle-fill me-1"></i>確認收款入帳
+                                </button>
+                              <?php endif; ?>
                             <?php elseif ($iSta === 0): ?>
                               <button type="button" class="btn btn-success btn-sm fw-bold" id="btnIssueInvoice">
                                 <i class="bi bi-receipt-cutoff me-1"></i>確認收款並立即開立發票
@@ -313,7 +330,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                           <div class="col-md-4">
                             <div class="p-3 border rounded-2 bg-white">
                               <span class="text-muted d-block">發票開立狀態</span>
-                              <strong class="fs-6 <?php echo get_json_value($geJS['invstatus'], $iSta,2) ?? ''; ?>">
+                              <strong class="fs-6 <?php echo get_json_value($geJS['invstatus'], $iSta, 2) ?? ''; ?>">
                                 <?php echo get_json_value($geJS['invstatus'], $iSta) ?? ''; ?>
                               </strong>
                             </div>
@@ -368,7 +385,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                               <div class="py-2">
                                 <span class="fw-bold text-danger me-2"><?php echo htmlspecialchars($rf['ref_no']); ?></span>
                                 <span class="badge bg-dark me-1"><?php echo $geJS['reftype'][(int)$rf['ref_type']]['text'] ?? '售後申請'; ?></span>
-                                <?php echo get_json_value($geJS['refstatus'],(int)$rf['ref_status'],3) ?? ''; ?>
+                                <?php echo get_json_value($geJS['refstatus'], (int)$rf['ref_status'], 3) ?? ''; ?>
                               </div>
                               <span class="small text-muted">申請時間：<?php echo $rf['ref_created']; ?></span>
                             </div>
@@ -384,7 +401,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                                 </div>
                                 <div class="col-md-4">
                                   <span class="text-muted d-block">處理完成時間</span>
-                                  <strong><?php echo $rf['ref_processed_at'] ?? '尚未結案'; ?></strong>
+                                  <strong><?php echo $rf['ref_completed_at'] ?? '尚未結案'; ?></strong>
                                 </div>
                                 <div class="col-12">
                                   <span class="text-muted d-block">會員申請原因說明：</span>
@@ -396,7 +413,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                                 <div class="col-md-7">
                                   <label class="form-label small fw-bold">審核回覆與客服備註 (將同步通知會員)</label>
                                   <input type="text" class="form-control form-control-sm" id="refReply_<?php echo $rfId; ?>"
-                                    value="<?php echo htmlspecialchars($rf['ref_admin_reply'] ?? ''); ?>" placeholder="輸入審核說明、退貨寄回地址或退款匯款資訊...">
+                                    value="<?php echo htmlspecialchars($rf['ref_admin_note'] ?? ''); ?>" placeholder="輸入審核說明、退貨寄回地址或退款匯款資訊...">
                                 </div>
                                 <div class="col-md-5 d-flex flex-wrap justify-content-md-end gap-1">
                                   <?php if ($rfSta === 1): ?>
@@ -472,7 +489,9 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
           }
           if (data['RTN'] == 1) {
             $('#sideOrdStatus').text($('#ord_status option:selected').text());
-            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
+            if (typeof resetDirtyState === 'function') {
+              resetDirtyState();
+            } //重新制定預設狀態+關閉儲存鍵
           }
         },
         error: function() {
@@ -486,16 +505,32 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
     $(document).ready(function() {
       // 1. 確認收款並立即開立電子發票
       $('#btnIssueInvoice').on('click', function() {
-        if (!confirm('確定此筆訂單款項已入帳，並立即開立電子發票嗎？')) return;
+        const confirmMsg = <?= $invSysOn
+                              ? json_encode('確定此筆訂單已收款入帳？系統將同步開立電子發票並通知會員。', JSON_UNESCAPED_UNICODE)
+                              : json_encode('確定此筆訂單已收款入帳？系統將更新為已付款並通知會員（目前未啟用電子發票）。', JSON_UNESCAPED_UNICODE) ?>;
+
+        if (!confirm(confirmMsg)) return;
+
+        if (typeof fslShowMask === 'function') {
+          fslShowMask('正在確認收款入帳...', '系統正在更新訂單狀態並發送通知，請稍候。');
+        }
+
         $.post('../funcFiles/ord_act_func.php', {
-          'formAcce': 'func_ord_issueInvoice',
-          'token': getTokenVal(),
-          'ordID': '<?php echo $ordID; ?>'
+          formAcce: 'func_ord_issueInvoice',
+          token: getTokenVal(),
+          ordID: '<?= (int)$ordID ?>'
         }, function(data) {
-          window.parent.toastr[data['msgType']](data['msgStr']);
-          if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
+          window.parent.toastr[data.msgType](data.msgStr);
+          if (data.RTN == 1) {
+            location.reload(true);
+          }
+        }, 'json').always(function() {
+          if (typeof fslHideMask === 'function') {
+            fslHideMask();
+          }
+        });
       });
+
 
       // 2. 執行電子發票作廢/折讓
       $('#btnVoidInvoice').on('click', function() {
@@ -521,7 +556,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
           'complete': '確定已完成退款/換貨？系統將自動退還折抵的 PTS 點數並同步作廢發票！'
         };
         if (!confirm(msgMap[act] || '確定執行此操作？')) return;
-
+        fslShowMask('正在進行售後退換貨審核處理，請稍候！...', '系統正在進行操作處理並發送通知信，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/ord_act_func.php', {
           'formAcce': 'func_ord_refundAction',
           'token': getTokenVal(),
@@ -532,7 +567,9 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
+        }, 'json').always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });;
       });
 
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//

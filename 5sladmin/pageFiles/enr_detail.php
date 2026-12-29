@@ -105,7 +105,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
 </head>
 
 <body class="bg-body-tertiary theme-gray">
-  
+
   <div class="app-wrapper">
     <main class="app-main">
       <!-- 頁頭導覽條 -->
@@ -169,14 +169,14 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>付款狀態</b>
-                      
-                      <span id="sidePayLabel" class="badge-lg <?php echo get_json_value($csJS['enrpaystatus'], (int)($res['enr_pay_status'] ?? ''),1) ?? ''; ?>">
+
+                      <span id="sidePayLabel" class="badge-lg <?php echo get_json_value($csJS['enrpaystatus'], (int)($res['enr_pay_status'] ?? ''), 1) ?? ''; ?>">
                         <?php echo get_json_value($csJS['enrpaystatus'], (int)($res['enr_pay_status'] ?? '')) ?? '-'; ?>
                       </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
                       <b>修課進度</b>
-                      <span id="sideEnrStatus" class="badge-lg <?php echo get_json_value($csJS['enrstatus'], (int)($res['enr_status'] ?? 1),1) ?? 'text-bg-primary'; ?>">
+                      <span id="sideEnrStatus" class="badge-lg <?php echo get_json_value($csJS['enrstatus'], (int)($res['enr_status'] ?? 1), 1) ?? 'text-bg-primary'; ?>">
                         <?php echo get_json_value($csJS['enrstatus'], (int)($res['enr_status'] ?? '')) ?? '-'; ?>
                       </span>
                     </li>
@@ -275,9 +275,9 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <label class="form-label small fw-bold">預約計費類型</label>
                             <select class="form-select" name="enr_quota_type">
                               <?php
-                                if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrquotatype'], $res['enr_quota_type']??'');
-                                }
+                              if (function_exists('init_select_options')) {
+                                echo init_select_options($csJS['enrquotatype'], $res['enr_quota_type'] ?? '');
+                              }
                               ?>
                             </select>
                           </div>
@@ -285,9 +285,9 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <label class="form-label small fw-bold">付款狀態</label>
                             <select class="form-select" id="enr_pay_status" name="enr_pay_status">
                               <?php
-                                if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrpaystatus'], $res['enr_pay_status']??'');
-                                }
+                              if (function_exists('init_select_options')) {
+                                echo init_select_options($csJS['enrpaystatus'], $res['enr_pay_status'] ?? '');
+                              }
                               ?>
                             </select>
                           </div>
@@ -295,9 +295,9 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                             <label class="form-label small fw-bold">報名與修課進度狀態</label>
                             <select class="form-select" id="enr_status" name="enr_status">
                               <?php
-                                if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrstatus'], $res['enr_status']??'');
-                                }
+                              if (function_exists('init_select_options')) {
+                                echo init_select_options($csJS['enrstatus'], $res['enr_status'] ?? '');
+                              }
                               ?>
                             </select>
                           </div>
@@ -392,9 +392,9 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
                           <div class="col-md-4">
                             <select class="form-select form-select-sm" id="notiTemplate">
                               <?php
-                                if (function_exists('init_select_options')) {
-                                    echo init_select_options($csJS['enrtemplate']);
-                                }
+                              if (function_exists('init_select_options')) {
+                                echo init_select_options($csJS['enrtemplate']);
+                              }
                               ?>
                             </select>
                           </div>
@@ -546,6 +546,13 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
   <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
 
   <script type="text/javascript">
+    //***************************** *******************************//
+    //***************** JAVASCRIPTS 全域調用參數設置 *****************//
+    //***************************** *******************************//
+
+    //*************************** *********************************//
+    //*************** JAVASCRIPTS FUNCTIONs 全域調用 ***************//
+    //*************************** *********************************//
     function validateBS5Form($form) {
       if (!$form || $form.length === 0) return true;
       const formEl = $form[0];
@@ -614,7 +621,9 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
             window.parent.toastr[data['msgType']](data['msgStr']);
           }
           if (data['RTN'] == 1) {
-            if (typeof resetDirtyState === 'function') { resetDirtyState(); } //重新制定預設狀態+關閉儲存鍵
+            if (typeof resetDirtyState === 'function') {
+              resetDirtyState();
+            } //重新制定預設狀態+關閉儲存鍵
             $frm.removeClass('was-validated');
             if ($('#enr_status').length) {
               $('#sideEnrStatus').text($('#enr_status option:selected').text().replace(/^\d+\s*-\s*/, ''));
@@ -626,8 +635,11 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         }
       });
     }
-
+    //**************************** ********************************//
+    //***************** jQuery FUNCTIONs 區域調用 ******************//
+    //**************************** ********************************//
     $(document).ready(function() {
+      //輸入框日期時間格式
       if (typeof flatpickr !== 'undefined') {
         flatpickr($('input[type="date"]'), {
           locale: 'zh_tw',
@@ -636,6 +648,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
           disableMobile: true
         });
       }
+      //DataTable 表格初始化
       if ($('#dataTable_enrnoti').length) datatableCreate('dataTable_enrnoti');
 
       // 新增補登模式：切換課程時過濾對應梯次
@@ -649,9 +662,10 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         $('#sess_id').val('');
       });
 
-      // 1. 確認已收款入帳並開立電子發票
+      // 1. 確認已收款入帳並開立電子發票：【講座課程報名紀錄】Tab 2 ($res['enr_pay_status']==0 時按鈕才會出現)
       $('#btnConfirmPaid').on('click', function() {
         if (!confirm('確定要將關聯訂單與發票標記為「已收款入帳」，並正式確認該學員修課名額嗎？')) return;
+        fslShowMask('正在確認已收款入帳並開立電子發票，請稍候！...', '系統正在進行入帳操作處理，並發送通知信，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/enr_act_func.php', {
           'formAcce': 'func_enr_confirmPaid',
           'token': getTokenVal(),
@@ -659,15 +673,17 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
+        }, 'json').always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });;
       });
 
       // 2. 左側快速發送 Zoom 上課連結
       $('#btnQuickSendZoom').on('click', function() {
         if (!confirm('確定要發送/補發 Zoom 上課連結，給 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登學員'; ?> 嗎？')) {
-            return;
+          return;
         }
-        fslShowMask('正在快速發送/補發 Zoom 上課連結...', '系統正在產生授權連結並發送通知信，請稍候。');
+        fslShowMask('正在快速發送/補發 Zoom 上課連結，請稍候！...', '系統正在產生ZOOM會議室授權連結並發送通知信，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/enr_act_func.php', {
           'formAcce': 'func_enr_sendZoom',
           'token': getTokenVal(),
@@ -678,15 +694,15 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
             $('#sideLinkCnt').text(data['sentCnt'] + ' 次');
             $('input[name="enr_zoom_url"]').val(data['zoomUrl']);
           }
-        }, 'json').always(function () {
+        }, 'json').always(function() {
           fslHideMask(); // 無論成功或失敗皆自動解除遮罩
         });
       });
 
       // 3. 一鍵核發完課結業並推播通知
       $('#btnQuickGraduate').on('click', function() {
-        fslShowMask('正在核發完課結業並推播通知...', '系統正在產生授權連結並發送通知信，請稍候。');
         if (!confirm('確定核發「已完課結業」狀態並發送結業祝賀通知給該學員嗎？')) return;
+        fslShowMask('正在核發完課結業並推播通知，請稍候...', '系統正在產生授權連結並發送通知信，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/enr_act_func.php', {
           'formAcce': 'func_enr_graduate',
           'token': getTokenVal(),
@@ -694,7 +710,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json').always(function () {
+        }, 'json').always(function() {
           fslHideMask(); // 無論成功或失敗皆自動解除遮罩
         });
       });
@@ -704,7 +720,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
         const tpl = $(this).val();
         const cName = <?php echo json_encode($res['course_title'] ?? '課程', JSON_UNESCAPED_UNICODE); ?>;
         const bNo = '<?php echo (int)($res['sess_batch'] ?? 1); ?>';
-        const zUrl = $('input[name="enr_zoom_url"]').val() || 'https://www.5seasonlife.com/course';
+        const zUrl = $('input[name="enr_zoom_url"]').val() || 'https://www.5seasonlife.com/courses';
         const zText = $('input[name="enr_zoom_url"]').val() ? '前往專屬 Zoom 課堂' : '前往會員中心查看專屬連結';
         const map = {
           remind: {
@@ -717,19 +733,19 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
             title: `【梯次調度確認】《${cName}》已為您調整至第 ${bNo} 梯`,
             body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，我們已依您的需求協助將《${cName}》調整至第 ${bNo} 梯次，新的上課連結將另行通知派發。`,
             ctaText: `前往會員中心查看`,
-            ctaUrl: `https://www.5seasonlife.com/course`
+            ctaUrl: `https://www.5seasonlife.com/courses`
           },
           followup: {
             title: `【課後關懷與複習提醒】《${cName}》課後影音與講義已上架`,
             body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，感謝您參與《${cName}》課程！課後回放影音與講義已歸檔，歡迎隨時登入「我的專屬課程」複習。`,
             ctaText: `前往會員中心查看`,
-            ctaUrl: `https://www.5seasonlife.com/course`
+            ctaUrl: `https://www.5seasonlife.com/courses`
           },
           graduate: {
             title: `【完課結業祝賀】恭喜圓滿完成《${cName}》`,
             body: `親愛的 <?php echo ($enrID > 0) ? htmlspecialchars($decName) : '新補登'; ?> 學員您好，恭喜您完成《${cName}》全部單元！期待在人生第五季的下一段旅程繼續陪伴您。`,
             ctaText: `前往會員中心查看`,
-            ctaUrl: `https://www.5seasonlife.com/course`
+            ctaUrl: `https://www.5seasonlife.com/courses`
           }
         };
         if (map[tpl]) {
@@ -756,6 +772,7 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
           window.parent.toastr['warning']('請輸入通知主旨與訊息內容！');
           return;
         }
+        fslShowMask('正在發送專屬通訊通知推播至會員中心，請稍候...', '系統正在發送站內訊息以及會員通知郵件，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/enr_act_func.php', {
           'formAcce': 'func_enr_sendNoti',
           'token': getTokenVal(),
@@ -785,23 +802,24 @@ $csJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/course.json");
             </tr>
           `);
           }
-        }, 'json');
+        }, 'json').always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });;
       });
 
       //-------- iFrame 頁面中安全滯留倒數功能 scripts --------//
       $('body').on('keypress click', function() {
-
         let timerElm = window.parent.$('#timer_on_exhausted');
         if (timerElm.length) timerElm.backward_timer('reset');
       });
 
-            //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
-            if (window.parent.$('#currBaseFile').length) {
-                var path = window.location.pathname;
-                var fileName = path.split("/").pop().replace(/\.php$/i, '');
-                window.parent.$('#currBaseFile').html(fileName + '.php');
-            }
-            //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
+      //--------- 寫回當前頁面的檔案名稱至外框 Footer ---------//
+      if (window.parent.$('#currBaseFile').length) {
+        var path = window.location.pathname;
+        var fileName = path.split("/").pop().replace(/\.php$/i, '');
+        window.parent.$('#currBaseFile').html(fileName + '.php');
+      }
+      //-------- 加載完成後更改外框主頁中樹狀目錄開合狀態 --------//
       if (window.parent && typeof window.parent.treeviewCheck === 'function') {
         window.parent.treeviewCheck('<?php echo PAGE_ITEM; ?>', '<?php echo PAGE_MARK; ?>', '');
       }

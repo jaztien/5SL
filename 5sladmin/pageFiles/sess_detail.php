@@ -305,7 +305,8 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                           <table id="dataTable_sesslessons" class="table table-striped table-sm table-bordered table-hover align-middle w-100 small" data-search="1">
                             <thead class="table-light text-nowrap">
                               <tr>
-                                <th class="text-center" style="width: 65px;">堂次</th>
+                                <th class="text-center" style="width: 65px;">ID</th>
+                                <th>堂次</th>
                                 <th>單堂主題/地點與 Zoom 資訊</th>
                                 <th>起訖時間</th>
                                 <th class="text-center" style="width: 135px;">上課狀態</th>
@@ -324,6 +325,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
                                 $lessJson = htmlspecialchars(json_encode($lr, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
                               ?>
                                 <tr id="lessRow_<?php echo $lid; ?>" class="row-edit-lesson" data-lesson='<?php echo $lessJson; ?>' style="cursor: pointer;" title="點擊編輯本堂課次設定">
+                                  <td class="text-center fw-bold"><?php echo (int)$lr['less_id']; ?></td>
                                   <td class="text-center fw-bold">
                                     <span class="badge text-bg-dark">第 <?php echo (int)$lr['less_no']; ?> 堂</span>
                                   </td>
@@ -590,7 +592,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header bg-primary text-white py-2">
-            <h6 class="modal-title fw-bold"><i class="bi bi-pencil-square me-1"></i>編輯單堂課次排程與專屬教室設定</h6>
+            <h6 class="modal-title fw-bold"><i class="bi bi-pencil-square me-1"></i>編輯單堂課次排程與專屬教室設定(Modal1)</h6>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
@@ -1011,7 +1013,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         }, 'json');
       });
 
-      $('#btnLessonGrantAssess').on('click', function() {
+      $('#btnLessonGrantAssess').on('click', function() {// This Modal 1
         const lessTitle = $('#edit_less_title').val()?.trim() ?? '';
         const lessId = $('#edit_less_id').val();
         const lessNo = $('#edit_less_no').val();
@@ -1026,7 +1028,7 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         }
         const scopeLabel = (scope === 'attended') ? '本梯次已簽到/完課學員' : '本梯次全員學員';
         if (!confirm(`確定要為第 ${lessNo} 堂課綁定「${assessTx}」，並針對「${scopeLabel}」一鍵開通（最高 ${maxAtt === 0 ? '無限' : maxAtt} 次）嗎？`)) return;
-
+        fslShowMask('正在單堂課次一鍵開通專屬輔具，請稍候！...', '系統正在進行操作處理並發送通知信，請勿重複點擊或關閉視窗。');
         const $btn = $(this).prop('disabled', true);
         $.post('../funcFiles/assess_act_func.php', {
           'formAcce': 'func_assess_lesson_grant',
@@ -1044,6 +1046,8 @@ $currLive = (int)($res['sess_live_status'] ?? 0);
         }, 'json').fail(function() {
           $btn.prop('disabled', false);
           window.parent.toastr['error']('開通請求發生異常，請稍後再試！');
+        }).always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
         });
       });
 

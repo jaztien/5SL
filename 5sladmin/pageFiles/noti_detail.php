@@ -202,7 +202,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
                         <div class="col-md-4">
                           <label for="target_mode" class="form-label small fw-bold">接收對象模式 <span class="text-danger">*</span></label>
                           <select class="form-select" id="target_mode" name="target_mode" required>
-                            <?php echo init_select_options($geJS['msgmode'], [2]); ?>
+                            <?php echo init_select_options($geJS['msgmode'], [], 1, false, [1]); ?>
                           </select>
                         </div>
                         <div class="col-md-4">
@@ -355,7 +355,7 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
         window.parent.toastr['warning']('請檢查標示紅框的必填欄位！');
         return false;
       }
-      if ($('#target_mode').val() === 5) {
+      if ($('#target_mode').val() === '5') {
         if (!confirm('確定要發布全站分級公告通知嗎？')) return false;
       }
       ajaxPOST(frm);
@@ -395,6 +395,10 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
           'noID': '<?php echo $noID; ?>'
         },
         dataType: 'json',
+        mask: {
+            title: '發布全站分級公告通知中，請稍候！...',
+            desc: '系統正在進行操作運行，請勿關閉視窗。'
+        },
         success: function(data) {
           if (window.parent && window.parent.toastr) {
             window.parent.toastr[data['msgType']](data['msgStr']);
@@ -411,10 +415,10 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
       $('#target_mode').on('change', function() {
         const mode = $(this).val();
         $('.target-panel').addClass('d-none');
-        if (mode == 2) $('#panel_single').removeClass('d-none');
-        if (mode == 3) $('#panel_multi').removeClass('d-none');
-        if (mode == 4) $('#panel_filter').removeClass('d-none');
-        if (mode == 5) $('#panel_all').removeClass('d-none');
+        if (mode == '2') $('#panel_single').removeClass('d-none');
+        if (mode == '3') $('#panel_multi').removeClass('d-none');
+        if (mode == '4') $('#panel_filter').removeClass('d-none');
+        if (mode == '5') $('#panel_all').removeClass('d-none');
       });
 
       // 2. 試算條件篩選符合會員人數
@@ -441,19 +445,19 @@ $geJS = _fn_getCachedJsonData(ADMIN_PATH . 'jsonFiles/5sl_general.json');
           event: {
             cat: '4',
             title: '【活動快訊】人生第五季最新生命藝術沙龍開放報名！',
-            link: 'salon.php',
+            link: 'http://www.5seasonlife.com/courses',
             body: '親愛的 {會員姓名} 您好，\n\n人生第五季最新一期主題沙龍與工作坊已正式開放預約報名！名額有限，誠摯邀請您前來與我們共度美好的自我探索時光。'
           },
           course_remind: {
             cat: '2',
             title: '【課前提醒】您報名的課程即將開課，請確認上課連線資訊',
-            link: 'member_courses.php',
+            link: 'http://www.5seasonlife.com/courses',
             body: '親愛的 {會員姓名} 您好，\n\n提醒您報名的線上課程即將開課，請提前 10 分鐘登入會員中心「我的專屬課程」取得 Zoom 教室進入連結，期待在線上與您相見！'
           },
           points: {
             cat: '4',
             title: '【禮遇通知】您的專屬會員積分與任務好禮已更新',
-            link: 'member_quests.php',
+            link: 'http://www.5seasonlife.com/quests',
             body: '親愛的 {會員姓名} 您好，\n\n感謝您對人生第五季的支持！您的會員積分與每日成長任務獎勵已更新，歡迎隨時前往會員中心查看並兌換專屬好禮。'
           },
           maintenance: {

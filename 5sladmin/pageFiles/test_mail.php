@@ -806,7 +806,6 @@ foreach ($varSchema as $gKey => $gCfg) {
                 const $btn = $('#btnSubmitSend');
                 const origHtml = $btn.html();
                 $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>處理中...');
-
                 $.ajax({
                     url: TOOL_AJAX_URL,
                     type: 'POST',
@@ -814,6 +813,10 @@ foreach ($varSchema as $gKey => $gCfg) {
                     processData: false,
                     contentType: false,
                     dataType: 'json',
+                    mask: {
+                        title: '發送測試或指定條件郵件中，請稍候！...',
+                        desc: '系統正在進行操作運行，請勿關閉視窗。'
+                    },
                     success: function(res) {
                         $btn.prop('disabled', false).html(origHtml);
                         if (!res || res.done !== 1) {

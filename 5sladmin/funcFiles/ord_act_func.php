@@ -203,17 +203,10 @@ switch ($formAcce) {
   break;
 
   // =========================================================================
-  // 2. 確認收款入帳並立即開立電子發票 (func_ord_issueInvoice)
+  // 2. 確認收款入帳（依系統設定 inv_enable 自動決定是否同步開立電子發票）
   // =========================================================================
   case 'func_ord_issueInvoice':
-    if ((string)get_config_value('inv_enable', 'value', '1') !== '1') {
-      echo json_encode([
-        'RTN'     => 0,
-        'msgType' => 'warning',
-        'msgStr'  => '系統設定目前已關閉「電子發票功能」（改採紙本發票或免開發票），所有電子發票開立功能皆已暫停使用！'
-      ], JSON_UNESCAPED_UNICODE);
-      exit();
-    }
+  case 'func_ord_confirmPaid': // 同時相容新舊 action 名稱
     if ($ordID <= 0) {
       echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '無效的訂單 ID！']);
       exit();
@@ -225,42 +218,59 @@ switch ($formAcce) {
       exit();
     }
 
-    $nowStr = date('Y-m-d H:i:s');
-    $invNo  = 'EF-' . mt_rand(10000000, 99999999);
-    $randCd = str_pad(mt_rand(0, 9999), 4, '0', STR_PAD_LEFT);
+    $nowStr    = date('Y-m-d H:i:s');
+    $invEnable = ((string)get_config_value('inv_enable', 'value', '1') === '1');
 
-    DB->query(
-      "UPDATE fsl_invoices SET inv_status = 1, inv_paid_at = COALESCE(inv_paid_at, ?), inv_issued_at = ?, inv_no = COALESCE(inv_no, ?), inv_random_code = COALESCE(inv_random_code, ?) WHERE ord_id = ?",
-      array($nowStr, $nowStr, $invNo, $randCd, $ordID)
-    );
-
+    // 1. 無論是否啟用電子發票，一律先更新訂單為「2-已付款處理中」與報名紀錄「1-已付款」
     if ((int)$ordRow['ord_status'] === 1) {
       DB->update('fsl_orders', ['ord_status' => 2], ['ord_id' => $ordID]);
       DB->query("UPDATE fsl_course_enrolls SET enr_pay_status = 1 WHERE ord_id = ? AND enr_pay_status = 0", array($ordID));
     }
 
+    // 2. 依系統設定 inv_enable 決定是否同步開立電子發票
+    if ($invEnable) {
+      $invNo  = 'EF-' . mt_rand(10000000, 99999999);
+      $randCd = str_pad(mt_rand(0, 9999), 4, '0', STR_PAD_LEFT);
+      DB->query(
+        "UPDATE fsl_invoices SET inv_status = 1, inv_paid_at = COALESCE(inv_paid_at, ?), inv_issued_at = ?, inv_no = COALESCE(inv_no, ?), inv_random_code = COALESCE(inv_random_code, ?) WHERE ord_id = ?",
+        array($nowStr, $nowStr, $invNo, $randCd, $ordID)
+      );
+    }
+
+    // 3. 依是否開立發票，組合對應的會員通知標題與內容
+    $fmtTotal  = number_format((float)$ordRow['ord_total']);
+    $notiTitle = $invEnable
+      ? "【收款與電子發票開立通知】訂單 {$ordRow['ord_no']}"
+      : "【收款入帳確認通知】訂單 {$ordRow['ord_no']}";
+    $notiBody  = $invEnable
+      ? "親愛的 {{member_name}} 您好，我們已確認收到您的訂單（{$ordRow['ord_no']}，實付 NT$ {$fmtTotal}）款項，電子發票已正式開立，歡迎至「訂單與發票中心」檢視明細。"
+      : "親愛的 {{member_name}} 您好，我們已確認收到您的訂單（{$ordRow['ord_no']}，實付 NT$ {$fmtTotal}）款項，您可隨時至會員中心「我的訂購」檢視明細。";
+
     $extraTip = '';
     if ((int)$ordRow['mb_id'] > 0) {
-      $fmtTotal = number_format((float)$ordRow['ord_total']);
-      $notiRes  = _fn_send_member_noti(
+      $notiRes = _fn_send_member_noti(
         (int)$ordRow['mb_id'],
-        "【電子發票開立通知】訂單 {$ordRow['ord_no']}",
-        "親愛的 {{member_name}} 您好，您的訂單（{$ordRow['ord_no']}，實付 NT$ {$fmtTotal}）電子發票已正式開立，歡迎至「訂單與發票中心」檢視明細。",
+        $notiTitle,
+        $notiBody,
         [
           'category' => 2, // 1-system, 2-order, 3-support, 4-promo
-          'cta_text' => '前往訂單與發票中心',
+          'cta_text' => '前往會員中心我的訂購',
           'cta_url'  => 'https://5seasonlife.com'
         ]
       );
       if (!empty($notiRes['mail_sent'])) {
-        $extraTip = '（已同步寄出電子發票開立通知信）';
+        $extraTip = '（已同步寄出 Email 通知信）';
       }
     }
+
+    $doneMsg = $invEnable
+      ? "已確認收款入帳、開立電子發票並通知會員！{$extraTip}"
+      : "已確認收款入帳並通知會員（目前系統未啟用電子發票）！{$extraTip}";
 
     echo json_encode([
       'RTN'     => 1,
       'msgType' => 'success',
-      'msgStr'  => "電子發票已正式開立並同步更新訂單入帳狀態！{$extraTip}"
+      'msgStr'  => $doneMsg
     ]);
     exit();
   break;
@@ -317,7 +327,7 @@ switch ($formAcce) {
       $finalReply = ($adminReply !== '') ? $adminReply : '審核通過，請依指示辦理退貨/後續流程';
       DB->update('fsl_refunds', [
         'ref_status'      => 2,
-        'ref_admin_reply' => $finalReply
+        'ref_admin_note' => $finalReply
       ], ['ref_id' => $refID]);
 
       $extraTip = '';
@@ -344,8 +354,8 @@ switch ($formAcce) {
       $finalReply = ($adminReply !== '') ? $adminReply : '經審核不符合退換貨條件';
       DB->update('fsl_refunds', [
         'ref_status'       => 4,
-        'ref_admin_reply'  => $finalReply,
-        'ref_processed_at' => $nowStr
+        'ref_admin_note'  => $finalReply,
+        'ref_completed_at' => $nowStr
       ], ['ref_id' => $refID]);
 
       DB->update('fsl_orders', ['ord_status' => 4], ['ord_id' => $ordID]);
@@ -377,8 +387,8 @@ switch ($formAcce) {
       // 1. 更新退換貨申請為 3-已完成退款/換貨
       DB->update('fsl_refunds', [
         'ref_status'       => 3,
-        'ref_admin_reply'  => $finalReply,
-        'ref_processed_at' => $nowStr
+        'ref_admin_note'  => $finalReply,
+        'ref_completed_at' => $nowStr
       ], ['ref_id' => $refID]);
 
       // 2. 更新訂單狀態為 6-已退費/取消；若系統啟用電子發票則同步作廢發票

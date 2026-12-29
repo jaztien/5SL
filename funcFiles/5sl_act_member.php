@@ -3,6 +3,7 @@ $frontInit = dirname(__DIR__) . '/includeFiles/cli.init.inc.php';
 require_once file_exists($frontInit) ? $frontInit : (dirname(__DIR__) . '/5sladmin/includeFiles/cli.init.inc.php');
 require_once ADMIN_PATH . 'includeFiles/db.inc.php';
 require_once ADMIN_PATH . 'includeFiles/common.lib.php';
+require_once ADMIN_PATH . 'includeFiles/email.inc.php';
 //////////////////////////////////////////////////////////////////////////////////
 //-------------------------------- 基礎傳遞值篩查 --------------------------------//
 //////////////////////////////////////////////////////////////////////////////////
@@ -141,22 +142,45 @@ try {
                     $subUp = DB->update('fsl_members', ['mb_updated' => '[EXPR]NOW()', $toTable => $toSUB], ['mb_id' => $res['mb_id']]);
                 }
 
-                // 步驟 D：讀取最新可用點數餘額（對齊 fsl_points + fsl_members.mb_points 新架構）
-                $nowPoints  = (int)($res['mb_points'] ?? 0);
-                $expireTime = time() + 86400;
+                // 步驟 D：原子性檢查並更新 mb_firstlogin（0 -> 1），僅在真正首次登入瞬間發放 100 PTS 見面禮
+                $loginBonus       = 100;
+                $isFirstLoginGift = false;
+                $nowPoints        = (int)($res['mb_points'] ?? 0);
+                $mbIdInt          = (int)$res['mb_id'];
 
+                if ((int)($res['mb_firstlogin'] ?? 0) === 0) {
+                    $affected = DB->query(
+                        "UPDATE fsl_members SET mb_firstlogin = 1, mb_points = mb_points + ?, mb_updated = NOW() WHERE mb_id = ? AND mb_firstlogin = 0",
+                        [$loginBonus, $mbIdInt]
+                    );
+
+                    // 確認資料庫確實成功將 mb_firstlogin 從 0 更新為 1（防止連點併發重複發放）
+                    $isUpdated = is_numeric($affected) ? ((int)$affected > 0) : !empty($affected);
+                    if ($isUpdated) {
+                        $nowPoints = (int)DB->single("SELECT mb_points FROM fsl_members WHERE mb_id = ?", [$mbIdInt]);
+
+                        DB->query(
+                            "INSERT INTO fsl_points (mb_id, pt_income, pt_type, pt_for, pt_forid, pt_trade, pt_redeem, pt_freepoints, pt_available, pt_memo, pt_status)
+                             VALUES (?, 1, 2, 1, ?, ?, 0, ?, ?, '首次登入會員中心獎勵', 1)",
+                            [$mbIdInt, $mbIdInt, $loginBonus, $loginBonus, $nowPoints]
+                        );
+                        $isFirstLoginGift = true;
+                    }
+                }
+
+                $expireTime = time() + 86400;
                 $deTokenAccount = !empty($res['mb_email'])
                     ? _fn_secure_crypto($res['mb_email'], 'de')
                     : (!empty($res['mb_linesub']) ? $res['mb_linesub'] : ($res['mb_googlesub'] ?? ''));
 
-                $mergeStr   = $res['mb_id'] . '|' . $deTokenAccount . '|' . $expireTime;
+                $mergeStr   = $mbIdInt . '|' . $deTokenAccount . '|' . $expireTime;
                 $enTokenStr = _fn_secure_crypto($mergeStr);
 
                 $mbJS      = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/member.json");
                 $buyerCode = substr($deTokenAccount, -4);
 
-                // 步驟 E：寫入完整正式登入 Session（mb_status=2 資料待完善之會員亦可正常登入並被引導補齊資料）
-                $_SESSION['mbID']          = (int)$res['mb_id'];
+                // 步驟 E：寫入完整正式登入 Session
+                $_SESSION['mbID']          = $mbIdInt;
                 $_SESSION['mbLevel']       = (int)$res['mb_level'];
                 $_SESSION['mbGrade']       = $mbJS['levels'][(int)$res['mb_level']]['title'] ?? '';
                 $_SESSION['mbTitle']       = $res['mb_title'];
@@ -165,22 +189,64 @@ try {
                 $_SESSION['buyerCode']     = $buyerCode;
                 $_SESSION['mbPoints']      = $nowPoints;
                 $_SESSION['mbStatus']      = (int)$res['mb_status'];
-                $_SESSION['mbAvatar']      = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $res['mb_id'] . '_.jpg?t=' . time();
-                $_SESSION['mbAvatarThumb'] = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $res['mb_id'] . '_thumb.jpg?t=' . time();
+                $_SESSION['mbAvatar']      = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $mbIdInt . '_.jpg?t=' . time();
+                $_SESSION['mbAvatarThumb'] = ADMIN_URL . 'uploadFiles/mb/mbphoto_' . $mbIdInt . '_thumb.jpg?t=' . time();
+
+                // 若為首次登入禮，發送站內通知與紫韻品牌祝賀郵件
+                if ($isFirstLoginGift) {
+                    if (!function_exists('_fn_send_member_noti')) {
+                        require_once dirname(__DIR__) . '/5sladmin/includeFiles/common.lib.php';
+                    }
+                    if (function_exists('_fn_send_member_noti')) {
+                        $safeNick = htmlspecialchars((string)$res['mb_title'], ENT_QUOTES, 'UTF-8');
+                        $giftHtml = <<<HTML
+                            <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
+                            <p style="margin:0 0 16px 0;">歡迎首度登入 <strong>Fifth Season Life 人生第五季</strong> 會員中心！我們為您準備了一份見面禮：</p>
+                            <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
+                                <div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次登入見面禮點數已入帳</div>
+                                <div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$loginBonus} PTS</div>
+                                <div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$nowPoints} PTS</strong></div>
+                            </div>
+                            <p style="margin:0;">提醒您：前往個人資料頁補齊完整基本資料與頭像，還能再領取額外完善獎勵點數喔！</p>
+                        HTML;
+
+                        _fn_send_member_noti(
+                            $mbIdInt,
+                            "【首次登入見面禮】歡迎來到人生第五季，贈送您 {$loginBonus} PTS 紅利！",
+                            $giftHtml,
+                            [
+                                'category' => 1,
+                                'cta_text' => '立即前往會員中心',
+                                'cta_url'  => 'https://5seasonlife.com',
+                                'sync_email' => false // 不同步寄送郵件
+                            ]
+                        );
+                    }
+                }
 
                 $from3rd = !empty($toTable) ? ($toTable === 'mb_linesub' ? 'Line 登入' : 'Google 登入') : '第三方登入';
                 $Note3rd = '會員 ' . $res['mb_title'] . ' 登入成功';
                 $Note3rd .= (!empty($toTable) && !empty($toSUB) && !empty($subUp)) ? "；並同時綁定{$from3rd}帳號！！"
                     : ((!empty($isLine) || !empty($isGoogle)) && empty($subUp) ? "；但{$from3rd}帳號綁定失敗！！" : '！！');
-                _fn_write_op_log(1, 101, [], 1, (int)$res['mb_id']);
+
+                if ($isFirstLoginGift) {
+                    $Note3rd .= "\n🎉 恭喜獲得「首次登入見面禮」{$loginBonus} PTS 紅利點數（目前餘額：{$nowPoints} PTS）！";
+                }
+
+                _fn_write_op_log(1, 101, [], 1, $mbIdInt);
+
                 echo json_encode([
-                    'success'       => 1,
-                    'code'          => '[@-successcode-@]',
-                    'message'       => $Note3rd,
-                    'loginStatus'   => 1,
-                    'need_complete' => ((int)$res['mb_status'] === 2) ? 1 : 0
+                    'success'            => 1,
+                    'code'               => '[@-successcode-@]',
+                    'message'            => $Note3rd,
+                    'loginStatus'        => 1,
+                    'need_complete'      => ((int)$res['mb_status'] === 2) ? 1 : 0,
+                    'first_login_reward' => $isFirstLoginGift ? 1 : 0,
+                    'reward_pts'         => $isFirstLoginGift ? $loginBonus : 0,
+                    'new_pts'            => $nowPoints
                 ]);
                 exit();
+
             } else {
                 echo json_encode([
                     'success'     => 0,
@@ -307,26 +373,59 @@ try {
 
                 DB->commit();
 
-                // 6. 組合信箱驗證連結並寄發認證信
+                // 6. 確保載入後台郵件函式庫，組合紫韻品牌 HTML 驗證信並透過 SMTP 發送
+                if (!function_exists('_fn_email_sending')) {
+                    require_once dirname(__DIR__) . '/5sladmin/includeFiles/email.inc.php';
+                }
+
                 $scheme    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
                 $verifyUrl = $scheme . $_SERVER['HTTP_HOST'] . BASE_URL . '5sl_verify_email.php?token=' . $verifyToken;
 
+                $safeTitle = htmlspecialchars($getTitle, ENT_QUOTES, 'UTF-8');
+                $safeCode  = htmlspecialchars($acsCode, ENT_QUOTES, 'UTF-8');
+                $safeUrl   = htmlspecialchars($verifyUrl, ENT_QUOTES, 'UTF-8');
+
                 $subject = "【Fifth Season Life 人生第五季】會員帳號電子信箱驗證信（識別碼：{$acsCode}）";
-                $body    = "親愛的 {$getTitle} 您好：\n\n"
-                    . "感謝您註冊成為 Fifth Season Life 人生第五季會員！\n"
-                    . "請點擊下方專屬驗證連結以啟用您的電子信箱（連結將於 30 分鐘後失效）：\n\n"
-                    . "{$verifyUrl}\n\n"
-                    . "安全識別碼：{$acsCode}\n"
-                    . "若您未曾註冊本網站，請直接忽略此信件。";
-                $headers = "From: noreply@5sl-studio.com\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+                $rawBody = <<<HTML
+                    <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeTitle}</strong> 您好：</p>
+                    <p style="margin:0 0 16px 0;">感謝您註冊成為【 <strong style="color:#5e4970;">Fifth Season Life 人生第五季 】</strong>會員！請點擊下方按鈕以啟用您的電子信箱（自動驗證連結將於 <strong>30 分鐘</strong>後失效，驗證安全識別碼僅在手動驗證時使用。）：</p>
+                    <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
+                        <span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次驗證安全識別碼</span>
+                        <strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
+                    </div>
+                    <p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若下方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
+                    <p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
+                    <p style="margin:0; font-size:13px; color:#888888;">※ 若您未曾註冊本網站，請直接忽略此信件即可。</p>
+                HTML;
 
+                $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
+                    ? _fn_email_wrap_brand_layout($rawBody, '會員帳號電子信箱驗證', [
+                        'cta_text' => '立即驗證電子信箱',
+                        'cta_url'  => $verifyUrl
+                    ])
+                    : $rawBody;
 
-                @mail($deAccount, $subject, $body, $headers);
+                $mailRes = _fn_email_sending(
+                    $subject,
+                    $wrappedHtml,
+                    [[$deAccount, $getTitle]],
+                    [],
+                    [],
+                    [],
+                    [],
+                    [],
+                    ['return_detail' => true]
+                );
+
+                $mailOk  = (is_array($mailRes) && !empty($mailRes['ok']));
+                $respMsg = $mailOk
+                    ? "註冊成功！系統已將驗證連結寄送至 {$deAccount}（識別碼：{$acsCode}），請於 30 分鐘內前往信箱點擊連結完成驗證！"
+                    : "註冊資料已建立，但驗證信寄送異常（" . ($mailRes['msg'] ?? 'SMTP 連線失敗') . "），請稍後至登入頁點擊「重發驗證信」！";
 
                 echo json_encode([
                     'success'    => 1,
                     'code'       => '[@-successcode-@]',
-                    'message'    => "註冊成功！系統已將驗證連結寄送至 {$deAccount}（識別碼：{$acsCode}），請於 30 分鐘內前往信箱點擊連結完成驗證！",
+                    'message'    => $respMsg,
                     'newid'      => $mbID,
                     'verify_url' => $verifyUrl
                 ]);
@@ -408,19 +507,55 @@ try {
                 [$mId, $verifyToken, $acsCode, $expireTime]
             );
 
-            // 4. 組合驗證連結並寄發認證信
+            // 4. 確保載入後台郵件函式庫，組合紫韻品牌 HTML 驗證信並透過 SMTP 發送
+            if (!function_exists('_fn_email_sending')) {
+                require_once dirname(__DIR__) . '/5sladmin/includeFiles/email.inc.php';
+            }
+
             $scheme    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
             $baseDir   = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/\\');
             $verifyUrl = $scheme . $_SERVER['HTTP_HOST'] . $baseDir . '/5sl_verify_email.php?token=' . $verifyToken;
 
+            $safeTitle = htmlspecialchars($userTitle, ENT_QUOTES, 'UTF-8');
+            $safeCode  = htmlspecialchars($acsCode, ENT_QUOTES, 'UTF-8');
+            $safeUrl   = htmlspecialchars($verifyUrl, ENT_QUOTES, 'UTF-8');
+
             $subject = "【Fifth Season Life 人生第五季】重發會員信箱驗證信（識別碼：{$acsCode}）";
-            $body    = "親愛的 {$userTitle} 您好：\n\n"
-                . "您申請重新發送會員帳號驗證連結，請點擊下方網址完成信箱認證（30 分鐘內有效）：\n\n"
-                . "{$verifyUrl}\n\n"
-                . "安全識別碼：{$acsCode}\n"
-                . "若非本人操作，請忽略此信件。";
-            $headers = "From: noreply@5sl-studio.com\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-            @mail($userEmail, $subject, $body, $headers);
+            $rawBody = <<<HTML
+                <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeTitle}</strong> 您好：</p>
+                <p style="margin:0 0 16px 0;">您申請重新發送會員帳號驗證連結，請點擊下方按鈕完成電子信箱認證（自動驗證連結將於 <strong>30 分鐘</strong>後失效，驗證安全識別碼僅在手動驗證時使用。）：</p>
+                <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
+                    <span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次驗證安全識別碼</span>
+                    <strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
+                </div>
+                <p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若下方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
+                <p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
+                <p style="margin:0; font-size:13px; color:#888888;">※ 若您未曾註冊本網站，請直接忽略此信件即可。</p>
+            HTML;
+
+            $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
+                ? _fn_email_wrap_brand_layout($rawBody, '重發會員信箱驗證信', [
+                    'cta_text' => '立即驗證電子信箱',
+                    'cta_url'  => $verifyUrl
+                ])
+                : $rawBody;
+
+            $mailRes = _fn_email_sending(
+                $subject,
+                $wrappedHtml,
+                [[$userEmail, $userTitle]],
+                [], [], [], [], [],
+                ['return_detail' => true]
+            );
+
+            if (!is_array($mailRes) || empty($mailRes['ok'])) {
+                echo json_encode([
+                    'success' => 0,
+                    'code'    => '[@-errorcode-@]',
+                    'message' => '驗證信寄送失敗（' . ($mailRes['msg'] ?? 'SMTP 連線異常') . '），請稍後再試！'
+                ]);
+                exit();
+            }
 
             echo json_encode([
                 'success'    => 1,
@@ -430,6 +565,7 @@ try {
             ]);
             exit();
             break;
+
         // =========================================================================
         // 動作 act_update_profile ：更新會員個人資料(強制加密) + 頭像中心裁切雙尺寸 JPG
         // =========================================================================
@@ -569,8 +705,6 @@ try {
                     }
                 }
             }
-
-
             // 查詢會員目前資料庫狀態，僅當原本 mb_status === 2 且全欄位皆已填妥時，執行首次升級與點數獎勵
             $curr_member   = DB->row("SELECT mb_status, mb_points FROM fsl_members WHERE mb_id = ?", [$mb_id]);
             $orig_status   = (int)($curr_member['mb_status'] ?? 1);
@@ -636,6 +770,36 @@ try {
                 DB->rollBack();
                 throw $e;
             }
+            // 5.5 若符合首次完善資料升級與點數獎勵 ($grant_reward === true)，發送站內通知與祝賀郵件
+            if ($grant_reward) {
+                if (!function_exists('_fn_send_member_noti')) {
+                    require_once dirname(__DIR__) . '/5sladmin/includeFiles/common.lib.php';
+                }
+                if (function_exists('_fn_send_member_noti')) {
+                    $safeNick = htmlspecialchars($mb_title, ENT_QUOTES, 'UTF-8');
+                    $htmlMsg  = <<<HTML
+                        <p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
+                        <p style="margin:0 0 16px 0;">恭喜您已完成所有個人基本資料與專屬頭像設定，您的 <strong>Fifth Season Life 人生第五季</strong> 會員帳戶已正式啟用！</p>
+                        <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
+                            <div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次完善資料獎勵點數已入帳</div>
+                            <div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$profile_bonus} PTS</div>
+                            <div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$new_pts} PTS</strong></div>
+                        </div>
+                        <p style="margin:0;">您可以隨時使用紅利點數折抵課程或商品消費，祝福您在人生第五季開啟美好的探索旅程！</p>
+                    HTML;
+
+                    _fn_send_member_noti(
+                        (int)$mb_id,
+                        "【歡迎加入人生第五季】帳戶已正式啟用，贈送您 {$profile_bonus} PTS 獎勵！",
+                        $htmlMsg,
+                        [
+                            'category' => 1, // 1-system
+                            'cta_text' => '前往會員中心探索課程',
+                            'cta_url'  => 'https://www.5seasonlife.com/courses'
+                        ]
+                    );
+                }
+            }
 
             if ($main_photo_name !== null) {
                 $_SESSION['mbAvatar']      = ADMIN_URL . 'uploadFiles/mb/' . $main_photo_name . '?t=' . time();
@@ -648,6 +812,7 @@ try {
                 ? '個人資料已加密更新！（提示：上傳您的專屬個人頭像並補齊所有欄位，即可正式啟用帳戶並領取 ' . $profile_bonus . ' PTS 獎勵！）'
                 : '個人資料已加密更新，頭像亦已同步裁切儲存！';
             _fn_write_op_log(10, 1001, ['個人基本資料與聯絡資訊']);
+
             echo json_encode([
                 'success'          => 1,
                 'code'             => '[@-successcode-@]',
@@ -659,6 +824,7 @@ try {
                 'reward_pts'       => $grant_reward ? $profile_bonus : 0,
                 'new_pts'          => $_SESSION['mbPoints'] ?? null
             ]);
+
             exit;
             break;
         // =========================================================================
@@ -756,17 +922,54 @@ try {
                 [$targetMbId, $resetToken, $acsCode, $expireTime]
             );
 
+            // 確保載入後台郵件函式庫，組合紫韻品牌 HTML 重設密碼信並透過 SMTP 發送
+            if (!function_exists('_fn_email_sending')) {
+                require_once dirname(__DIR__) . '/5sladmin/includeFiles/email.inc.php';
+            }
+
             $scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
             $resetUrl = $scheme . $_SERVER['HTTP_HOST'] . BASE_URL . '5sl_reset_pwd.php?token=' . $resetToken;
 
+            $safeName = htmlspecialchars($userName, ENT_QUOTES, 'UTF-8');
+            $safeCode = htmlspecialchars($acsCode, ENT_QUOTES, 'UTF-8');
+            $safeUrl  = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
+
             $subject = "【Fifth Season Life 人生第五季】會員密碼重設驗證信（識別碼：{$acsCode}）";
-            $body    = "親愛的 {$userName} 您好：\n\n"
-                . "我們收到了您的密碼重設申請，請點擊下方專屬連結設定新密碼（連結將於 30 分鐘後失效）：\n\n"
-                . "{$resetUrl}\n\n"
-                . "安全識別碼：{$acsCode}\n"
-                . "若非本人操作，請直接忽略此信件，您的原密碼仍維持安全有效。";
-            $headers = "From: noreply@5sl-studio.com\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-            @mail($userEmail, $subject, $body, $headers);
+            $rawBody = <<<HTML
+                <p style="margin:0 0 14px 0;">親愛的 <strong>貴賓</strong> 您好：</p>
+                <p style="margin:0 0 16px 0;">我們收到了您的會員密碼重設申請，請點擊下方按鈕設定您的新密碼（自動連結將於 <strong>30 分鐘</strong>後失效，重設安全識別碼僅在無法自動重設時使用。）：</p>
+                <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:14px 18px; margin:18px 0; text-align:center;">
+                    <span style="font-size:13px; color:#5e4970; display:block; margin-bottom:4px;">本次重設安全識別碼</span>
+                    <strong style="font-size:22px; color:#5d079e; letter-spacing:4px;">{$safeCode}</strong>
+                </div>
+                <p style="margin:16px 0 6px 0; font-size:13px; color:#6c757d;">若上方按鈕無法點擊，請複製以下網址至瀏覽器開啟：</p>
+                <p style="margin:0 0 16px 0; font-size:12px; word-break:break-all;"><a href="{$safeUrl}" style="color:#5d079e;">{$safeUrl}</a></p>
+                <p style="margin:0; font-size:13px; color:#888888;">※ 若非您本人申請重設密碼，請直接忽略此信件，您的原密碼仍維持安全有效。</p>
+            HTML;
+
+            $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
+                ? _fn_email_wrap_brand_layout($rawBody, '會員密碼重設驗證', [
+                    'cta_text' => '立即重設登入密碼',
+                    'cta_url'  => $resetUrl
+                ])
+                : $rawBody;
+
+            $mailRes = _fn_email_sending(
+                $subject,
+                $wrappedHtml,
+                [[$userEmail, $userName]],
+                [], [], [], [], [],
+                ['return_detail' => true]
+            );
+
+            if (!is_array($mailRes) || empty($mailRes['ok'])) {
+                echo json_encode([
+                    'success' => 0,
+                    'code'    => '[@-errorcode-@]',
+                    'message' => '密碼重設信寄送失敗（' . ($mailRes['msg'] ?? 'SMTP 連線異常') . '），請稍後再試！'
+                ]);
+                exit();
+            }
 
             echo json_encode([
                 'success'   => 1,
@@ -774,8 +977,9 @@ try {
                 'message'   => "密碼重設驗證信已寄送至 {$userEmail}（識別碼：{$acsCode}），請於 30 分鐘內前往收信！",
                 'reset_url' => $resetUrl // 本機開發測試可直接複製此網址開啟
             ]);
-            exit;
+            exit();
             break;
+
         // =========================================================================
         // 動作 act_do_reset_pwd ：驗證 Token 並更新會員新密碼 (vc_mode = 2)
         // =========================================================================
@@ -2173,7 +2377,6 @@ try {
                     $nBody  = "親愛的會員您好，您有 {$totalItemCnt} 筆課程或商品已完成預約或訂購（訂單編號：{$ord_no}），目前狀態為「準備中（等待管理者核定）」，請至「會員中心 ＞ 我的訂購」檢視最新進度！";
                     _fn_send_member_notice($mb_id, 2, $nTitle, $nBody, '');
                 }
-
             } catch (Exception $e) {
                 DB->rollBack();
                 throw $e;
@@ -2881,19 +3084,71 @@ try {
                 [$bkgNo, $sch_id, $mb_id, ($hostAdId > 0 ? $hostAdId : null), $topic, ($note !== '' ? $note : null)]
             );
 
-            // 4. 通知負責管理人 (Email + 操作紀錄)
+            // 4. 通知負責管理人 (紫韻品牌 Email) + 會員申請受理通知 + 操作紀錄
+            if (!function_exists('_fn_email_sending')) {
+                require_once dirname(__DIR__) . '/5sladmin/includeFiles/email.inc.php';
+            }
+            if (!function_exists('_fn_send_member_noti')) {
+                require_once dirname(__DIR__) . '/5sladmin/includeFiles/common.lib.php';
+            }
+
             $slotStr = date('Y-m-d H:i', strtotime($slot['sch_start_at']));
+            $mTitle  = $_SESSION['mbTitle'] ?? "會員 #{$mb_id}";
+
+            // (A) 寄發通知信給負責顧問 / 管理人 (fsl_administrator)
             if ($hostAdId > 0) {
                 $adm = DB->row("SELECT ad_name, ad_email FROM fsl_administrator WHERE ad_id = ?", [$hostAdId]);
-                if ($adm && !empty($adm['ad_email'])) {
-                    $mTitle = $_SESSION['mbTitle'] ?? "會員 #{$mb_id}";
-                    @mail(
-                        $adm['ad_email'],
-                        "【一對一諮詢新預約申請】{$mTitle} 申請預約 {$slotStr}",
-                        "您好 {$adm['ad_name']}：\n會員 {$mTitle} 提出了預約申請（單號：{$bkgNo}，時段：{$slotStr}，主題：{$topic}），請登入後台審核確認。",
-                        "From: noreply@5sl-studio.com\r\nContent-Type: text/plain; charset=UTF-8\r\n"
+                if ($adm && !empty($adm['ad_email']) && filter_var(trim($adm['ad_email']), FILTER_VALIDATE_EMAIL)) {
+                    $safeAdmName = htmlspecialchars((string)($adm['ad_name'] ?: '顧問'), ENT_QUOTES, 'UTF-8');
+                    $safeMTitle  = htmlspecialchars((string)$mTitle, ENT_QUOTES, 'UTF-8');
+                    $safeBkgNo   = htmlspecialchars($bkgNo, ENT_QUOTES, 'UTF-8');
+                    $safeSlot    = htmlspecialchars($slotStr, ENT_QUOTES, 'UTF-8');
+                    $safeTopic   = htmlspecialchars($topic, ENT_QUOTES, 'UTF-8');
+                    $safeNote    = $note !== '' ? nl2br(htmlspecialchars($note, ENT_QUOTES, 'UTF-8')) : '（無額外備註）';
+
+                    $admSubject = "【一對一諮詢新預約申請】{$mTitle} 申請預約 {$slotStr}";
+                    $admRawBody = <<<HTML
+                        <p style="margin:0 0 14px 0;">您好 <strong>{$safeAdmName}</strong>：</p>
+                        <p style="margin:0 0 16px 0;">會員 <strong>{$safeMTitle}</strong> 剛剛提出了一對一顧問諮詢預約申請，請登入後台進行審核與時段確認：</p>
+                        <div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:16px 0; font-size:14px; line-height:1.8;">
+                            <div><strong style="color:#5d079e;">預約單號：</strong>{$safeBkgNo}</div>
+                            <div><strong style="color:#5d079e;">申請會員：</strong>{$safeMTitle}</div>
+                            <div><strong style="color:#5d079e;">預約時段：</strong>{$safeSlot}</div>
+                            <div><strong style="color:#5d079e;">諮詢主題：</strong>{$safeTopic}</div>
+                            <div><strong style="color:#5d079e;">補充說明：</strong>{$safeNote}</div>
+                        </div>
+                        <p style="margin:0; font-size:13px; color:#6c757d;">確認通過後，系統將自動為雙方建立並推播專屬線上會議連結。</p>
+                    HTML;
+
+                    $admWrappedHtml = function_exists('_fn_email_wrap_brand_layout')
+                        ? _fn_email_wrap_brand_layout($admRawBody, '一對一諮詢新預約申請通知', [
+                            'cta_text' => '前往後台審核預約申請',
+                            'cta_url'  => 'https://www.5seasonlife.com/5sladmin/'
+                        ])
+                        : $admRawBody;
+
+                    _fn_email_sending(
+                        $admSubject,
+                        $admWrappedHtml,
+                        [[trim($adm['ad_email']), (string)($adm['ad_name'] ?? '顧問')]],
+                        [], [], [], [], [],
+                        ['return_detail' => true]
                     );
                 }
+            }
+
+            // (B) 同步寫入申請會員的站內通知紀錄（並依系統設定決定是否寄出受理確認信）
+            if ($mb_id > 0 && function_exists('_fn_send_member_noti')) {
+                _fn_send_member_noti(
+                    $mb_id,
+                    "【一對一諮詢預約已受理】單號 {$bkgNo}",
+                    "親愛的 {{member_name}} 您好，我們已收到您的一對一顧問諮詢預約申請（單號：{$bkgNo}，預約時段：{$slotStr}，主題：{$topic}）。\n顧問審核確認後，系統將立即為您發送專屬會議室連結。",
+                    [
+                        'category' => 1,
+                        'cta_text' => '前往會員中心查看進度',
+                        'cta_url'  => 'https://5seasonlife.com'
+                    ]
+                );
             }
 
             if (function_exists('_fn_write_op_log')) {
@@ -2908,6 +3163,7 @@ try {
             ]);
             exit();
             break;
+
 
         case "act_unbind_oauth":
             $provider = trim((string)($_POST['provider'] ?? ''));
@@ -2999,7 +3255,7 @@ try {
 
 
 
-            
+
         // =========================================================================
         // 動作 act_lottery_draw_pending ：取得等待開獎紀錄 (grec_status = 4) 之獎項與轉盤格位
         // =========================================================================

@@ -300,32 +300,46 @@ include_once '5sl_include_footer.php';
                     $submitBtn.attr('disabled', true).text('驗證中，請稍候...');
                 },
                 success: function(response) {
-                    console.log(response);
-                    // 💡 實體後端對接與前端聯動行為
                     if (response.success) {
-                        // 1. 【成功動作】：彈出成功提示
-                        showPopup('✅', '登入成功', response.message || '歡迎回來！正在為您導向會員訊息中心...');
-
-                        // 2. 【成功動作】：當使用者點選彈出視窗的「確認」鈕，或是 1.5 秒後，自動重新導向到會員訊息中心
                         const targetPage = (response.need_complete == 1)
                             ? 'member/account?complete_profile=1'
                             : 'member/console';
 
-                        $('#authAlertModal').on('hidden.bs.modal', function () {
+                        // 若為首次登入並獲得 100 PTS 見面禮，優先觸發 3D 慶祝獎勵卡片（點擊確認後再跳轉）
+                        if (response.first_login_reward == 1 && window.fslEpicEngine) {
+                            window.fslEpicEngine.trigger({
+                                contentType: 'html',
+                                contentSource: window.fslEpicEngine.createCouponTemplate({
+                                    bgUrl: 'imageFiles/test/<?php echo rand(1,18); ?>.jpg',
+                                    points: (response.reward_pts || 100).toString(),
+                                    unit: 'PTS',
+                                    title: 'FIRST LOGIN GIFT!',
+                                    subTitle: '歡迎首度登入人生第五季會員中心！',
+                                    label: '★ 首次登入見面禮點數已匯入您的帳戶 ★'
+                                }),
+                                theme: 'celebration',
+                                onConfirm: function(close) {
+                                    close();
+                                    window.location.href = targetPage;
+                                }
+                            });
+                            return; // 等待使用者點擊卡片確認後才跳轉，不執行下方自動跳轉
+                        }
+
+                        // 一般登入流程
+                        showPopup('✅', '登入成功', response.message || '歡迎回來！正在為您導向會員中心...');
+                        $('#authAlertModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
                             window.location.href = targetPage;
                         });
                         setTimeout(function() {
                             window.location.href = targetPage;
                         }, 1500);
 
-
                     } else if (response.loginStatus === 2) {
-                        // 【尚未驗證信箱狀態】：還原按鈕並展開專屬黃色警語＋重發驗證信按鈕
                         $submitBtn.attr('disabled', false).html('<i class="bi bi-shield-lock me-2"></i>安全登入系統');
                         $('#unverifiedAlertText').text(response.message || '您的電子信箱尚未完成驗證，請點擊下方按鈕重發驗證郵件！');
                         $('#unverifiedAlertBanner').removeClass('d-none');
                     } else {
-                        // 其他錯誤（密碼錯誤或無此帳號）
                         $('#unverifiedAlertBanner').addClass('d-none');
                         $submitBtn.attr('disabled', false).html('<i class="bi bi-shield-lock me-2"></i>安全登入系統');
                         showPopup('❌', '登入失敗', response.message || '您輸入的密碼錯誤，或該帳號不存在，請重新輸入。');

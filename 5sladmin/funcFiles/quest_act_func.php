@@ -92,7 +92,7 @@ switch ($formAcce) {
   // =========================================================================
   // 2. 後台手動更新會員任務進度 / 直接核發達標獎勵 (func_quest_grantProgress)
   // =========================================================================
-  case 'func_quest_grantProgress':
+  case 'func_quest_grantProgress'://quest_detail.php Tab 2
     $mbID    = (int)($_POST['mbID'] ?? 0);
     $currVal = max(0, (int)($_POST['currVal'] ?? 0));
 

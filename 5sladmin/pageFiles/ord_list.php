@@ -164,6 +164,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
                     <table id="dataTable_ordlist" class="table table-striped table-hover table-bordered align-middle w-100 small" data-search="1">
                       <thead class="table-light text-nowrap">
                         <tr>
+                          <th>ID</th>
                           <th>訂單編號/下單時間</th>
                           <th>訂購會員</th>
                           <th class="text-center">品項數</th>
@@ -180,6 +181,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
                           $decEmail = !empty($row['mb_email']) ? _fn_safe_dec_name($row['mb_email']) : '';
                         ?>
                           <tr style="cursor: pointer;" onclick="window.location.href='ord_detail.php?currID=<?php echo $oid; ?>';">
+                            <td><?= $oid; ?></td>
                             <td>
                               <div class="fw-bold text-primary"><?php echo htmlspecialchars($row['ord_no']); ?></div>
                               <div class="text-muted" style="font-size: 0.74rem;"><?php echo substr($row['ord_created'], 0, 16); ?></div>
@@ -200,7 +202,7 @@ $unfinishedOrdCnt = (int)DB->single("SELECT COUNT(*) FROM fsl_orders WHERE ord_s
                             <td>
                               <div class="fw-semibold">
                                 <?php echo !empty($row['inv_no']) ? htmlspecialchars($row['inv_no']) : '<span class="text-muted">尚未開立</span>'; ?>
-                                <?php echo get_json_value($geJS['invstatus'],(int)($row['inv_status'] ?? 1),3,true) ?? '-'; ?>
+                                <?php echo get_json_value($geJS['invstatus'],(int)($row['inv_status'] ?? 0),3,true) ?? '-'; ?>
                               </div>
                               <div class="text-muted" style="font-size: 0.74rem;"><?php echo htmlspecialchars($row['inv_pay_gateway'] ?? '-'); ?></div>
                             </td>

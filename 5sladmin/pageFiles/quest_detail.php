@@ -22,7 +22,6 @@ if (!is_array($giftOptions)) $giftOptions = array();
 
 // 查詢會員任務進度與領獎子表 (fsl_quest_records)
 $recRows    = array();
-$memberOpts = array();
 $doneCnt    = 0;
 $claimedCnt = 0;
 $ruleRows = array();
@@ -43,7 +42,9 @@ if ($questID > 0) {
     if ((int)$rr['qrec_status'] >= 1) $doneCnt++;
     if ((int)$rr['qrec_status'] === 2) $claimedCnt++;
   }
-
+  
+  //
+  $memberOpts = array();
   $mList = DB->query("SELECT mb_id, mb_name, mb_email FROM fsl_members WHERE mb_status = 1 ORDER BY mb_id DESC LIMIT 300");
   if (is_array($mList)) {
     foreach ($mList as $ml) {
@@ -53,6 +54,7 @@ if ($questID > 0) {
       );
     }
   }
+  //
 
   $ruleRows = DB->query("
     SELECT * FROM fsl_eligibility_rules
@@ -516,6 +518,8 @@ $actJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/activity.json");
           window.parent.toastr['warning']('請選擇目標會員！');
           return;
         }
+        fslShowMask('正在手動更新會員任務進度或核發達標獎勵，請稍候！...', '系統正在進行操作處理並發送通知信，請勿重複點擊或關閉視窗。');
+        
         $.post('../funcFiles/quest_act_func.php', {
           'formAcce': 'func_quest_grantProgress',
           'token': getTokenVal(),
@@ -525,7 +529,9 @@ $actJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/activity.json");
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
+        }, 'json').always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });
       });
 
       // 新增/刪除任務觸發條件規則 (erule_target_type = 4)

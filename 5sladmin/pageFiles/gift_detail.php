@@ -660,7 +660,7 @@ $giftJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/gift.json");
         }
       });
 
-      // 後台主動派發禮品給指定會員
+      // 後台主動派發禮品給指定會員： gift_detail.php Tab 2
       $('#form_issue_gift').on('submit', function(e) {
         e.preventDefault();
         const mbId = $('#issueMbId').val();
@@ -670,6 +670,7 @@ $giftJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/gift.json");
           window.parent.toastr['warning']('請選擇要派發的會員！');
           return;
         }
+        fslShowMask('正在派發禮品給指定會員，請稍候！...', '系統正在處理禮品派發並發送通知信，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/gift_act_func.php', {
           'formAcce': 'func_gift_issue',
           'token': getTokenVal(),
@@ -680,7 +681,9 @@ $giftJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/gift.json");
         }, function(data) {
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
+        }, 'json').always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });
       });
 
       // 更新實體贈品寄送物流單號

@@ -28,7 +28,10 @@
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-
+// 確保全站加解密金鑰常數在執行任何解密（如 _fn_safe_dec_name）前已就緒
+if (is_file(__DIR__ . '/secrets.inc.php')) {
+    require_once __DIR__ . '/secrets.inc.php';
+}
 /**
  * 內部輔助：取得全域資料庫操作物件（相容 DB 常數與 $GLOBALS['DB']）
  *
@@ -36,8 +39,16 @@ use PHPMailer\PHPMailer\Exception;
  */
 function _fn_email_db()
 {
-    if (defined('DB')) {
-        return constant('DB');
+    try {
+        if (is_object(DB)) {
+            return DB;
+        }
+    } catch (\Throwable $e) {
+        // fallback
+    }
+    global $DB;
+    if (isset($DB) && is_object($DB)) {
+        return $DB;
     }
     return $GLOBALS['DB'] ?? null;
 }
@@ -1072,6 +1083,16 @@ function _fn_email_collect_recipients(array $criteria): array
             $dName  = function_exists('_fn_safe_dec_name') ? _fn_safe_dec_name($row['mb_name']) : $row['mb_name'];
             $dEmail = function_exists('_fn_safe_dec_name') ? _fn_safe_dec_name($row['mb_email']) : $row['mb_email'];
             $lvlTxt = $levelLabels[(int)$row['mb_level']] ?? '一般會員';
+            if (trim((string)$dEmail) === '') {
+                $invalidList[] = [
+                    'email'  => '(空值)',
+                    'name'   => $dName ?: "會員#{$row['mb_id']}",
+                    'source' => '指定會員(#' . $row['mb_id'] . ')',
+                    'status' => 0,
+                    'msg'    => "會員 #{$row['mb_id']} 尚未填寫 Email 或解密失敗"
+                ];
+                continue;
+            }
             $addRecipient($dEmail, $dName, '指定會員(#' . $row['mb_id'] . ')', (int)$row['mb_id'], $lvlTxt);
         }
     }

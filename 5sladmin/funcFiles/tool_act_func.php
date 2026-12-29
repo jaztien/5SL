@@ -223,6 +223,7 @@ switch ($action) {
     // AJAX C：執行郵件測試發送或寫入排程佇列
     // =========================================================================
     case 'send_test_email':
+        
         $result = _fn_email_send_campaign([
             'subject'         => $_POST['mail_subject'] ?? '',
             'body'            => $_POST['mail_body'] ?? '',

@@ -1671,7 +1671,7 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
         }, 'json');
       });
 
-      // 手動為會員開通課程輔具權限並設定 max_attempts
+      // 手動為會員開通課程輔具權限並設定 max_attempts：assess_detail.php Tab4
       $('#form_grant_assess').on('submit', function(e) {
         e.preventDefault();
         const mbId = $('#grantMbId').val();
@@ -1686,6 +1686,7 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
           window.parent.toastr['warning']('請輸入有效的最高使用次數（-1 代表無限次）！');
           return;
         }
+        fslShowMask('正在手動為會員開通課程輔具權限，請稍候！...', '系統正在進行操作處理並發送通知信，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/assess_act_func.php', {
           'formAcce': 'func_assess_grant_member',
           'token': getTokenVal(),
@@ -1697,7 +1698,9 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
           console.log(data);
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
+        }, 'json').always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });
       });
 
       // 即時修改單筆場次的最高使用次數 (max_attempts)
@@ -1723,14 +1726,13 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
         const sessId = $('#batchSessId').val();
         const scope = $('#batchTargetScope').val();
         const maxAtt = parseInt($('#batchMaxAttempts').val(), 10);
-
         if (!sessId) {
           window.parent.toastr['warning']('請先選擇要開通的課程梯次！');
           return;
         }
         const scopeText = (scope === 'completed') ? '僅限正常完課學員' : '該梯次全員學員';
         if (!confirm(`確定要針對「${scopeText}」一鍵開通此課程輔具（最高使用 ${maxAtt < 0 ? '無限' : maxAtt} 次）並發送通知嗎？`)) return;
-
+        fslShowMask('正在一鍵批次開通輔具權限，請稍候！...', '系統正在進行操作處理並發送通知信，請勿重複點擊或關閉視窗。');
         $.post('../funcFiles/assess_act_func.php', {
           'formAcce': 'func_assess_batch_grant_course',
           'token': getTokenVal(),
@@ -1739,9 +1741,12 @@ $asseJS = _fn_getCachedJsonData(ADMIN_PATH . "jsonFiles/assess.json");
           'scope': scope,
           'maxAttempts': maxAtt
         }, function(data) {
+          console.log(data);
           window.parent.toastr[data['msgType']](data['msgStr']);
           if (data['RTN'] == 1) location.reload(true);
-        }, 'json');
+        }, 'json').always(function() {
+          fslHideMask(); // 無論成功或失敗皆自動解除遮罩
+        });
       });
       // 撤銷/鎖定特定學員的輔具使用權限
       $(document).on('click', '.btn-revoke-assess', function() {

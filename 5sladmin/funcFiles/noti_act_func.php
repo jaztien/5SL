@@ -81,7 +81,7 @@ switch ($formAcce) {
     }
 
     // 全站 / 等級公告：直接寫入一筆 mb_id = NULL 搭配 no_minlvl（廣播模式不觸發逐人寄信）
-    if ($targetMode === 'all') {
+    if ($targetMode === '5') {
       $cleanTitle   = str_replace(['{會員姓名}', '{{member_name}}'], '貴賓', $rawTitle);
       $cleanContent = function_exists('_fn_email_html_to_alttext')
         ? _fn_email_html_to_alttext(str_replace(['{會員姓名}', '{{member_name}}'], '貴賓', $rawContent))
@@ -105,7 +105,7 @@ switch ($formAcce) {
 
     $targetMembers = array(); // 元素格式：['mb_id' => int, 'mb_name' => string]
 
-    if ($targetMode === 'single') {
+    if ($targetMode == '2') {
       $singleId = (int)($formData['single_mb_id'] ?? 0);
       if ($singleId <= 0) {
         echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '請選擇單一接收會員！']);
@@ -118,7 +118,7 @@ switch ($formAcce) {
       }
       $targetMembers[] = $mRow;
 
-    } elseif ($targetMode === 'multi') {
+    } elseif ($targetMode == '3') {
       $selRaw   = trim((string)($formData['multi_mb_ids'] ?? ''));
       $txtRaw   = trim((string)($formData['multi_mb_text'] ?? ''));
       $combined = $selRaw . ',' . $txtRaw;
@@ -137,7 +137,7 @@ switch ($formAcce) {
       $mRows         = DB->query("SELECT mb_id, mb_name FROM fsl_members WHERE mb_status = 1 AND mb_id IN ({$placeholders}) ORDER BY mb_id ASC", $idList);
       $targetMembers = is_array($mRows) ? $mRows : array();
 
-    } elseif ($targetMode === 'filter') {
+    } elseif ($targetMode == '4') {
       $lv  = trim((string)($formData['filter_mb_level'] ?? ''));
       $cid = trim((string)($formData['filter_course_id'] ?? ''));
       $sid = trim((string)($formData['filter_sess_id'] ?? ''));
