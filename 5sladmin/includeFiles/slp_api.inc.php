@@ -84,7 +84,7 @@ function _fn_slp_create_session(array $order): array
     ]);
     $resp     = curl_exec($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     $res = json_decode((string)$resp, true) ?: [];
     if (($httpCode === 200 || $httpCode === 201) && !empty($res['sessionUrl'])) {

@@ -225,7 +225,7 @@
 		);
 		curl_setopt_array($ch, $options);
 		$result=curl_exec($ch);
-		curl_close($ch);
+		unset($ch);
 		
 		return $result;
 	}

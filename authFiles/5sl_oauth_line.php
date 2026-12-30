@@ -79,7 +79,7 @@ curl_setopt_array($ch, [
     ])
 ]);
 $tokenResp = curl_exec($ch);
-curl_close($ch);
+unset($ch);
 
 $tokenData = json_decode((string)$tokenResp, true) ?: [];
 if (empty($tokenData['access_token'])) {
@@ -95,7 +95,7 @@ curl_setopt_array($ch2, [
     CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $tokenData['access_token']]
 ]);
 $profResp = curl_exec($ch2);
-curl_close($ch2);
+unset($ch2);
 
 $lUser  = json_decode((string)$profResp, true) ?: [];
 $lSub   = trim((string)($lUser['userId'] ?? ''));
@@ -116,7 +116,7 @@ if (!empty($tokenData['id_token'])) {
         ])
     ]);
     $verResp = curl_exec($ch3);
-    curl_close($ch3);
+    unset($ch3);
     $verData = json_decode((string)$verResp, true) ?: [];
     if (!empty($verData['email'])) {
         $lMail = strtolower(trim((string)$verData['email']));
@@ -137,7 +137,7 @@ curl_setopt_array($ch4, [
     CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $tokenData['access_token']]
 ]);
 $fsResp = curl_exec($ch4);
-curl_close($ch4);
+unset($ch4);
 $fsData = json_decode((string)$fsResp, true) ?: [];
 if (!empty($fsData['friendFlag'])) {
     $isLineFriend = 1;

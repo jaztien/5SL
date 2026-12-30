@@ -128,7 +128,7 @@ function sendTestLinePush(string $lineUserId, string $token, string $subject, st
   $responseBody = curl_exec($ch);
   $curlErr = curl_error($ch);
   $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
+  unset($ch);
 
   if ($responseBody === false) {
     return ['ok' => false, 'message' => "LINE Push 連線失敗：{$curlErr}"];

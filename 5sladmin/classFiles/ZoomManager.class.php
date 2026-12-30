@@ -1,257 +1,507 @@
 <?php
-
 /**
  * ZoomManager.class.php
- * Zoom API 學院開課系統對接核心類別
- * 
- * 執行環境備忘：
- * - 本地路徑: /Users/jazmini/Documents/_www/5seasonlife/
- * - 內網穿透: https://kangaroo-botch-bonelike.ngrok-free.dev/5seasonlife/webhook.php
- * - ⚠️ 物理狀態警告：若 cURL 收到 HTTP Code 0，請務必完全關閉本地 Mac 的 VPN！
+ * Zoom API 學院開課系統對接核心類別（PHP 8.3）
+ * Server-to-Server OAuth、Token 快取、課程管理、學員註冊、課後報表、雲端錄影下載
+ *
+ * 使用原則：API 呼叫失敗一律丟例外（ZoomApiException 或 RuntimeException），請用 try/catch。
  */
 
-class ZoomUltimateCourseManager {
-    private $clientId;
-    private $clientSecret;
-    private $accountId;
-    private $accessToken;
-
-    /**
-     * 建構子：初始化憑證並自動獲取第一階段 Access Token
-     */
-    public function __construct($clientId, $clientSecret, $accountId) {
-        $this->clientId = $clientId;
-        $this->clientSecret = $clientSecret;
-        $this->accountId = $accountId;
-        $this->accessToken = $this->getAccessToken();
-    }
-
-    /**
-     * 核心第一階段：獲取 Access Token (依據用戶校正之黃金路徑)
-     */
-    private function getAccessToken() {
-        // 黃金絕對路徑："https://zoom.us" . urlencode($accountId)
-        $authUrl = "https://zoom.us/oauth/token?grant_type=account_credentials&account_id=" . urlencode($this->accountId);
-        
-        $headers = [
-            'Authorization: Basic ' . base64_encode($this->clientId . ':' . $this->clientSecret),
-            'Content-Type: application/x-www-form-urlencoded'
-        ];
-        
-        $data = ['grant_type' => 'account_credentials'];
-        
-        // 呼叫內部萬能發送器進行 OAuth 請求
-        $response = $this->sendRequest($authUrl, 'POST', $data, $headers);
-        $result = json_decode($response, true);
-        
-        if (isset($result['access_token'])) {
-            return $result['access_token'];
-        }
-        
-        throw new Exception("Zoom OAuth 認證失敗。回應內容: " . $response);
-    }
-
-    /**
-     * 方法 1: sendRequest($absoluteUrl, $method, $data)
-     * 通用 cURL 萬能發送器 (含終極防禦與物理狀態除錯機制)
-     */
-    public function sendRequest($absoluteUrl, $method = 'GET', $data = null, $customHeaders = null) {
-        $ch = curl_init();
-        
-        $method = strtoupper($method);
-        curl_setopt($ch, CURLOPT_URL, $absoluteUrl);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        
-        // 🛠️ 備忘錄指定：安裝三大防禦機制
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true); 
-        curl_setopt($ch, CURLOPT_POSTREDIR, CURL_REDIR_POST_ALL); 
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); 
-
-        // 設定標頭
-        if ($customHeaders !== null) {
-            $headers = $customHeaders;
-        } else {
-            $headers = [
-                'Authorization: Bearer ' . $this->accessToken,
-                'Content-Type: application/json'
-            ];
-        }
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        // 處理 HTTP 動作與 Data
-        if ($method === 'POST') {
-            curl_setopt($ch, CURLOPT_POST, true);
-            if ($data !== null) {
-                $payload = is_array($data) && $customHeaders !== null ? http_build_query($data) : json_encode($data);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-            }
-        } elseif ($method === 'PUT' || $method === 'PATCH' || $method === 'DELETE') {
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
-            if ($data !== null) {
-                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-            }
-        } else {
-            if ($data !== null && is_array($data)) {
-                $query = http_build_query($data);
-                curl_setopt($ch, CURLOPT_URL, $absoluteUrl . '?' . $query);
-            }
-        }
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        
-        // ⚠️ 終極除錯結論：處理 HTTP 狀態碼 0 的封包掐斷
-        // ⚠️ 終極除錯結論：處理 HTTP 狀態碼 0 的網路層掐斷
-        if ($httpCode === 0) {
-            $curlError = curl_error($ch);
-            curl_close($ch);
-            
-            // 自動判斷是否在您的 Mac 本地環境，給予最精準的提示
-            $isLocal = (strpos($_SERVER['HTTP_HOST'] ?? '', 'ngrok') !== false || strpos($_SERVER['DOCUMENT_ROOT'] ?? '', '/Users/jazmini/') !== false);
-            
-            if ($isLocal) {
-                throw new Exception("【網路層錯誤】HTTP 狀態碼為 0！在您的 Mac 本地測試環境中，這百分之百是因為開啟了 VPN 導致封包被掐斷，請完全關閉 VPN 後再試。cURL 錯誤: " . $curlError);
-            } else {
-                throw new Exception("【正式環境網路中斷】HTTP 狀態碼為 0！封包在主機外發層被掐斷。請檢查正式主機的內部防火牆政策、Egress Proxy 設定，或確認伺服器是否無法解析 zoom.us 的 DNS。cURL 錯誤: " . $curlError);
-            }
-        }        
-        curl_close($ch);
-        return $response;
-    }
-
-    /**
-     * 方法 2: createCourse($topic, $type, $options, $isSecured)
-     * 建立四種型態教室（含安全限制模式開關）
-     */
-    public function createCourse($topic, $type = 2, $options = [], $isSecured = true) {
-        // 預設管理者 ID 為 'me'
-        if (!isset($options['admin_user_id'])) {
-            $options['admin_user_id'] = 'me';
-        }
-
-        // 第二階段黃金絕對路徑：'https://api.zoom.us/v2/users/' . trim($options['admin_user_id']) . '/meetings'
-        $url = 'https://api.zoom.us/v2/users/' . trim($options['admin_user_id']) . '/meetings';
-
-        // 基本開課參數設定 
-        $body = [
-            'topic' => $topic,
-            'type' => $type,    //(1: 即時課程, 2: 預約課程, 3: 週期性無固定時間課程, 8: 週期性固定時間課程)
-            'start_time' => isset($options['start_time']) ? $options['start_time'] : date(DATE_ISO8601, strtotime('+1 hour')),//可以改成date('Y-m-d\TH:i:s', strtotime('+1 hour'))
-            'duration' => isset($options['duration']) ? (int)$options['duration'] : 60,
-            'timezone' => isset($options['timezone']) ? $options['timezone'] : 'Asia/Taipei',
-            'settings' => [
-                'join_before_host' => false,//決定與會者是否能在主持人正式上線開會前，就先進入會議室互動或等待。true|false
-                //'jbh_time' => 5, //指定允許提前加入的時間，如：5 分鐘
-                'mute_upon_entry' => true, //控制與會者剛進入會議室時的初始麥克風狀態，常用於管理大型會議以避免雜音干擾。true|false
-                'watermark' => false,//安全與防洩密功能。開啟後，系統會在與會者觀看的共享螢幕畫面或視訊畫面上，強制加上該與會者自身電子郵件地址的隱約浮水印，防止會議內容被拍照或錄影外洩。true|false
-                'approval_type' => 0 //針對需要預先註冊（Registration）的會議，設定與會者在填寫註冊表單後的審核機制。0 為(自動審批（拿到專屬網址必備） / Automatically Approve)：與會者填寫完註冊表單後，系統立刻自動核准，並自動寄發會議加入連結的郵件;1 為(手動審批 / Manually Approve)：與會者註冊後會進入等待名單，必須由主持人或管理員在後台點選「核准」後，與會者才會收到包含加入連結的郵件；2 為(無需註冊 / No Registration Required)：此會議不需要任何註冊流程，與會者只需有點連結或會議 ID 即可直接加入。
-            ]
-        ];
-
-        // 依據 $isSecured 安全限制模式開關，動態強化教室防護
-        if ($isSecured) {
-            $body['settings']['password'] = substr(md5(uniqid(mt_rand(), true)), 0, 8); // 強制隨機密碼
-            $body['settings']['waiting_room'] = true; // 開啟等候室
-            $body['settings']['meeting_authentication'] = true; // 要求登入 Zoom 帳號才能加入
-        } else {
-            $body['settings']['waiting_room'] = false;
-            $body['settings']['meeting_authentication'] = false;
-        }
-
-        $response = $this->sendRequest($url, 'POST', $body);
-        return json_decode($response, true);
-    }
-
-    /**
-     * 方法 3: addStudentToCourse($meetingId, $email, $firstName, $lastName)
-     * 基本學員加入白名單，獲取專屬連結
-     */
-    public function addStudentToCourse($meetingId, $email, $firstName, $lastName) {
-        //$url = "https://zoom.us" . trim($meetingId) . "/registrants";
-        $url = "https://api.zoom.us/v2/meetings/" . trim($meetingId) . "/registrants";
-        
-        $body = [
-            'email' => $email,
-            'first_name' => $firstName,
-            'last_name' => $lastName
-        ];
-
-        $response = $this->sendRequest($url, 'POST', $body);
-        return json_decode($response, true);
-    }
-
-    /**
-     * 方法 4: addStudentToCourseWithCustomId($meetingId, $email, $firstName, $lastName, $studentId)
-     * 透傳本地 student_id 給自訂欄位，供 Webhook 回傳使用
-     */
-    public function addStudentToCourseWithCustomId($meetingId, $email, $firstName, $lastName, $studentId) {
-        $url = "https://api.zoom.us/v2/meetings/" . trim($meetingId) . "/registrants";
-        
-        $body = [
-            'email' => $email,
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'custom_questions' => [
-                [
-                    'title' => 'student_id',
-                    'value' => (string)$studentId
-                ]
-            ]
-        ];
-
-        $response = $this->sendRequest($url, 'POST', $body);
-        return json_decode($response, true);
-    }
-
-    /**
-     * 方法 5: getAttendanceReport($meetingId)
-     * 撈取課後學員出席實時名單與聽課時長 
-     */
-    public function getAttendanceReport($meetingId) {
-        //$url = "https://zoom.us" . trim($meetingId) . "/participants";
-        $url = "https://api.zoom.us/v2/report/meetings/" . trim($meetingId) . "/participants";
-        // 預設撈取最大一頁 300 筆資料
-        $data = ['page_size' => 300];
-        
-        $response = $this->sendRequest($url, 'GET', $data);
-        return json_decode($response, true);
-    }
-
-    /**
-     * 方法 6: getQAReport($meetingId)
-     * 撈取課堂問答（Q&A）數據
-     */
-    public function getQAReport($meetingId) {
-        //$url = "https://zoom.us" . trim($meetingId) . "/qa";
-        $url = "https://api.zoom.us/v2/report/meetings/" . trim($meetingId) . "/qa";
-        $response = $this->sendRequest($url, 'GET');
-        return json_decode($response, true);
-    }
-
-    /**
-     * 方法 7: getPollReport($meetingId)
-     * 撈取課堂投票結果
-     */
-    public function getPollReport($meetingId) {
-        //$url = "https://zoom.us" . trim($meetingId) . "/polls";
-        $url = "https://api.zoom.us/v2/report/meetings/" . trim($meetingId) . "/polls";
-        $response = $this->sendRequest($url, 'GET');
-        return json_decode($response, true);
-    }
-
-    /**
-     * 方法 8: getCloudRecordings($meetingId)
-     * 撈取雲端錄影檔案與白板（Whiteboard）板書圖檔快照網址
-     */
-    public function getCloudRecordings($meetingId) {
-        //$url = "https://zoom.us" . trim($meetingId) . "/recordings";
-        $url = "https://api.zoom.us/v2/meetings/" . trim($meetingId) . "/recordings";
-        
-        $response = $this->sendRequest($url, 'GET');
-        return json_decode($response, true);
+class ZoomApiException extends RuntimeException
+{
+    public function __construct(
+        string $message,
+        int $httpCode,
+        public readonly int $zoomCode = 0
+    ) {
+        parent::__construct($message, $httpCode); // getCode() = HTTP 狀態碼
     }
 }
 
-?>
+class ZoomUltimateCourseManager
+{
+    private const API_BASE         = 'https://api.zoom.us/v2';
+    private const TOKEN_URL        = 'https://zoom.us/oauth/token';
+    private const DEFAULT_TIMEZONE = 'Asia/Taipei';
+    private const MAX_429_RETRIES  = 2;
+    private const MAX_RETRY_WAIT   = 5; // 秒；超過代表可能是每日上限，不在網頁請求中空等
 
+    private string $clientId;
+    private string $clientSecret;
+    private string $accountId;
+    private string $cacheDir;
+    private string $accessToken = '';
+    private int $lastHttpCode   = 0;
 
+    /**
+     * @param ?string $cacheDir Token 快取目錄，建議指定網站根目錄以外的專用資料夾；
+     *                          未指定時讀環境變數 ZOOM_TOKEN_CACHE_DIR，再退回系統暫存區
+     */
+    public function __construct(
+        string $clientId,
+        string $clientSecret,
+        string $accountId,
+        bool $forceRefreshToken = false,
+        ?string $cacheDir = null
+    ) {
+        $this->clientId     = trim($clientId);
+        $this->clientSecret = trim($clientSecret);
+        $this->accountId    = trim($accountId);
+
+        $cacheDir ??= getenv('ZOOM_TOKEN_CACHE_DIR')
+            ?: sys_get_temp_dir() . '/fsl_zoom_' . substr(hash('sha256', __DIR__), 0, 16);
+        $this->cacheDir = rtrim($cacheDir, '/');
+
+        $this->accessToken = $this->getAccessToken($forceRefreshToken);
+    }
+
+    public function getLastHttpCode(): int
+    {
+        return $this->lastHttpCode;
+    }
+
+    /** 僅供後端使用。請勿輸出到網頁、網址或 log。下載錄影請改用 downloadRecording() */
+    public function getCurrentAccessToken(): string
+    {
+        return $this->accessToken;
+    }
+
+    /* =========================================================
+     * Token 與 HTTP
+     * ========================================================= */
+
+    private function getAccessToken(bool $forceRefresh = false): string
+    {
+        $cacheFile = $this->cacheDir . '/token_' . hash('sha256', $this->accountId . '|' . $this->clientId) . '.json';
+
+        if (!$forceRefresh && is_file($cacheFile)) {
+            $cached = json_decode((string)file_get_contents($cacheFile), true);
+            if (!empty($cached['access_token']) && time() < (int)($cached['expires_at'] ?? 0)) {
+                return (string)$cached['access_token'];
+            }
+        }
+
+        $response = $this->sendRequest(
+            self::TOKEN_URL,
+            'POST',
+            ['grant_type' => 'account_credentials', 'account_id' => $this->accountId],
+            [
+                'Authorization: Basic ' . base64_encode($this->clientId . ':' . $this->clientSecret),
+                'Content-Type: application/x-www-form-urlencoded',
+            ]
+        );
+        $result = json_decode($response, true);
+
+        if (empty($result['access_token'])) {
+            error_log("[Zoom] OAuth 失敗 HTTP {$this->lastHttpCode}: {$response}");
+            throw new ZoomApiException('Zoom OAuth 認證失敗', $this->lastHttpCode);
+        }
+
+        $ttl = max(300, (int)($result['expires_in'] ?? 3600) - 600); // 提前 10 分鐘過期
+        $this->writeTokenCache($cacheFile, [
+            'access_token' => $result['access_token'],
+            'expires_at'   => time() + $ttl,
+        ]);
+
+        return (string)$result['access_token'];
+    }
+
+    /** 先寫暫存檔再改名，避免併發時讀到寫一半的內容；快取失敗不影響主流程 */
+    private function writeTokenCache(string $cacheFile, array $data): void
+    {
+        if (!is_dir($this->cacheDir) && !@mkdir($this->cacheDir, 0700, true) && !is_dir($this->cacheDir)) {
+            error_log('[Zoom] 無法建立 Token 快取目錄');
+            return;
+        }
+
+        $tmp = @tempnam($this->cacheDir, 'tk');
+        if ($tmp === false) {
+            return;
+        }
+        @chmod($tmp, 0600);
+
+        if (@file_put_contents($tmp, json_encode($data)) === false || !@rename($tmp, $cacheFile)) {
+            @unlink($tmp);
+            error_log('[Zoom] Token 快取寫入失敗');
+        }
+    }
+
+    /** 只允許把憑證送往 Zoom 的 HTTPS 網域 */
+    private function assertZoomUrl(string $url): void
+    {
+        $scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+        $host   = strtolower((string)parse_url($url, PHP_URL_HOST));
+
+        if ($scheme !== 'https' || ($host !== 'zoom.us' && !str_ends_with($host, '.zoom.us'))) {
+            throw new InvalidArgumentException('拒絕將 Zoom 憑證送往非 Zoom 網址');
+        }
+    }
+
+    /**
+     * 通用 cURL 發送器：401 自動換 Token 重試一次，429 短暫等待後重試。
+     * 回傳原始回應字串，不檢查 HTTP 狀態（一般呼叫請走 api()）。
+     */
+    public function sendRequest(
+        string $absoluteUrl,
+        string $method = 'GET',
+        $data = null,
+        ?array $customHeaders = null,
+        bool $isRetry = false
+    ): string {
+        $this->assertZoomUrl($absoluteUrl);
+        $method = strtoupper($method);
+        $url    = $absoluteUrl;
+
+        if ($method === 'GET' && is_array($data) && $data !== []) {
+            $url .= (str_contains($url, '?') ? '&' : '?') . http_build_query($data);
+        }
+
+        for ($attempt = 0; ; $attempt++) {
+            $retryAfter = null;
+            $headers    = $customHeaders ?? [
+                'Authorization: Bearer ' . $this->accessToken,
+                'Content-Type: application/json',
+            ];
+
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_TIMEOUT        => 30,
+                CURLOPT_CUSTOMREQUEST  => $method,
+                CURLOPT_HTTPHEADER     => $headers,
+                CURLOPT_HEADERFUNCTION => function ($handle, string $line) use (&$retryAfter): int {
+                    if (stripos($line, 'Retry-After:') === 0) {
+                        $value      = trim(substr($line, 12));
+                        $retryAfter = ctype_digit($value) ? (int)$value : PHP_INT_MAX;
+                    }
+                    return strlen($line);
+                },
+            ]);
+
+            if ($method !== 'GET' && $data !== null) {
+                $isForm = $customHeaders !== null && is_array($data);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $isForm
+                    ? http_build_query($data)
+                    : json_encode($data, JSON_THROW_ON_ERROR));
+            }
+
+            $response           = curl_exec($ch);
+            $this->lastHttpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+            if ($response === false) {
+                throw new RuntimeException(
+                    'Zoom 連線失敗（請檢查網路、VPN、防火牆、DNS 或 CA 憑證）：' . curl_error($ch)
+                );
+            }
+
+            $wait = $retryAfter ?? 1;
+            if ($this->lastHttpCode === 429 && $attempt < self::MAX_429_RETRIES && $wait <= self::MAX_RETRY_WAIT) {
+                sleep(max(1, $wait));
+                continue;
+            }
+            break;
+        }
+
+        if ($this->lastHttpCode === 401 && $customHeaders === null && !$isRetry) {
+            $this->accessToken = $this->getAccessToken(true);
+            return $this->sendRequest($absoluteUrl, $method, $data, null, true);
+        }
+
+        return $response;
+    }
+
+    /** 呼叫 Zoom API，非 2xx 一律丟例外 */
+    private function api(string $method, string $path, ?array $data = null): array
+    {
+        $raw  = $this->sendRequest(self::API_BASE . $path, $method, $data);
+        $json = json_decode($raw, true);
+        $json = is_array($json) ? $json : [];
+
+        if ($this->lastHttpCode < 200 || $this->lastHttpCode >= 300) {
+            error_log("[Zoom] {$method} {$path} HTTP {$this->lastHttpCode}: {$raw}");
+            throw new ZoomApiException(
+                (string)($json['message'] ?? 'Zoom API 錯誤'),
+                $this->lastHttpCode,
+                (int)($json['code'] ?? 0)
+            );
+        }
+
+        return $json;
+    }
+
+    /** 會議 ID（純數字，容許貼上時夾帶空白） */
+    private function meetingId(int|string $meetingId): string
+    {
+        $id = preg_replace('/\s+/', '', (string)$meetingId);
+        if (!ctype_digit($id)) {
+            throw new InvalidArgumentException('會議 ID 格式錯誤');
+        }
+        return $id;
+    }
+
+    /** 報表與錄影可用數字 ID 或單場 UUID；特定 UUID 需兩次編碼 */
+    private function meetingIdOrUuid(int|string $value): string
+    {
+        $value   = trim((string)$value);
+        $compact = preg_replace('/\s+/', '', $value);
+
+        if (ctype_digit($compact)) {
+            return $compact;
+        }
+        if ($value === '') {
+            throw new InvalidArgumentException('會議 ID 或 UUID 不可空白');
+        }
+        if (str_starts_with($value, '/') || str_contains($value, '//')) {
+            return rawurlencode(rawurlencode($value));
+        }
+        return rawurlencode($value);
+    }
+
+    /* =========================================================
+     * 課程（會議室）
+     * ========================================================= */
+
+    /**
+     * 建立課程會議室。
+     * type: 2 = 單次預約會議；8 = 週期性固定時間（必須傳 $options['recurrence']）
+     * start_time 格式：Y-m-d\TH:i:s（以 timezone 指定的當地時間解讀）
+     */
+    public function createCourse(string $topic, int $type = 2, array $options = [], bool $isSecured = true): array
+    {
+        if (!in_array($type, [2, 8], true)) {
+            throw new InvalidArgumentException('學員註冊制僅支援 type 2 或 8');
+        }
+        if ($type === 8 && empty($options['recurrence'])) {
+            throw new InvalidArgumentException('週期課程必須提供 recurrence');
+        }
+
+        $userId   = trim((string)($options['admin_user_id'] ?? 'me'));
+        $timezone = (string)($options['timezone'] ?? self::DEFAULT_TIMEZONE);
+
+        $body = [
+            'topic'      => $topic,
+            'type'       => $type,
+            'start_time' => $options['start_time']
+                ?? (new DateTimeImmutable('+1 hour', new DateTimeZone($timezone)))->format('Y-m-d\TH:i:s'),
+            'duration'   => (int)($options['duration'] ?? 60),
+            'timezone'   => $timezone,
+            'settings'   => [
+                'join_before_host'                => (bool)($options['join_before_host'] ?? false),
+                'mute_upon_entry'                 => (bool)($options['mute_upon_entry'] ?? true),
+                'watermark'                       => (bool)($options['watermark'] ?? false),
+                'approval_type'                   => (int)($options['approval_type'] ?? 0), // 0 = 自動核准
+                'registrants_email_notification'  => false, // 改由品牌信寄送
+                'registrants_confirmation_email'  => false,
+                'waiting_room'                    => $isSecured && (bool)($options['waiting_room'] ?? !($options['join_before_host'] ?? false)),
+                'jbh_time'                        => (int)($options['jbh_time'] ?? 0), // 0 = 隨時；5、10、15 分鐘前
+                'meeting_authentication'          => $isSecured && (bool)($options['require_zoom_login'] ?? false),
+                'auto_recording'                  => (string)($options['auto_recording'] ?? 'none'), // none / local / cloud
+            ],
+        ];
+
+        if ($type === 8) {
+            $body['recurrence'] = $options['recurrence'];
+            // 1 = 註冊一次參加全部；2 = 每堂分別註冊；3 = 註冊一次並自選堂次
+            $body['settings']['registration_type'] = (int)($options['registration_type'] ?? 1);
+        }
+
+        if ($isSecured) {
+            // 密碼必須放在最外層
+            $body['password'] = (string)($options['password'] ?? random_int(10000000, 99999999));
+        }
+
+        return $this->api('POST', '/users/' . rawurlencode($userId) . '/meetings', $body);
+    }
+
+    /** 更新會議室（改期、改標題、改時長） */
+    public function updateCourse(int|string $meetingId, array $updateData): bool
+    {
+        if (isset($updateData['start_time'])) {
+            $updateData += ['timezone' => self::DEFAULT_TIMEZONE];
+        }
+        $this->api('PATCH', '/meetings/' . $this->meetingId($meetingId), $updateData);
+        return true;
+    }
+
+    /** 刪除 / 取消會議室 */
+    public function deleteCourse(int|string $meetingId): bool
+    {
+        $this->api('DELETE', '/meetings/' . $this->meetingId($meetingId));
+        return true;
+    }
+
+    /** 取得會議資料（含 occurrences、即時的 start_url） */
+    public function getMeeting(int|string $meetingId): array
+    {
+        return $this->api('GET', '/meetings/' . $this->meetingId($meetingId));
+    }
+    // $startUrl = $zoom->getMeeting($meetingId)['start_url'];    
+
+    /** 週期會議：只調整某一堂（改期、改時長） */
+    public function updateOccurrence(int|string $meetingId, string $occurrenceId, array $updateData): bool
+    {
+        $this->api('PATCH', $this->occurrencePath($meetingId, $occurrenceId), $updateData);
+        return true;
+    }
+
+    /** 週期會議：只取消某一堂（停課）。deleteCourse() 會刪掉整梯 */
+    public function deleteOccurrence(int|string $meetingId, string $occurrenceId): bool
+    {
+        $this->api('DELETE', $this->occurrencePath($meetingId, $occurrenceId));
+        return true;
+    }
+
+    private function occurrencePath(int|string $meetingId, string $occurrenceId): string
+    {
+        // 空值會讓 Zoom 把操作套用到整個系列，必須擋下
+        if (trim($occurrenceId) === '') {
+            throw new InvalidArgumentException('occurrence_id 不可空白');
+        }
+        return '/meetings/' . $this->meetingId($meetingId) . '?occurrence_id=' . rawurlencode(trim($occurrenceId));
+    }
+
+    /* =========================================================
+     * 學員註冊
+     * ========================================================= */
+
+    /**
+     * 註冊學員並取得專屬連結。
+     * 請將回傳的 registrant_id、join_url 與本地 student_id 一起存入資料庫。
+     * 注意：回傳的 id 是會議 ID，不是學員 ID。
+     */
+    public function addStudentToCourse(int|string $meetingId, string $email, string $firstName, string $lastName = ''): array
+    {
+        return $this->register($meetingId, $email, $firstName, $lastName);
+    }
+
+    /**
+     * 同上，另外附帶 student_id 自訂欄位。
+     * 該會議必須先設定好標題為 student_id 的註冊題目。
+     * 簽到對應請以資料庫中的 registrant_id 為準，不要依賴此欄位。
+     */
+    public function addStudentToCourseWithCustomId(
+        int|string $meetingId,
+        string $email,
+        string $firstName,
+        string $lastName,
+        int|string $studentId
+    ): array {
+        return $this->register($meetingId, $email, $firstName, $lastName, [
+            'custom_questions' => [['title' => 'student_id', 'value' => (string)$studentId]],
+        ]);
+    }
+
+    private function register(
+        int|string $meetingId,
+        string $email,
+        string $firstName,
+        string $lastName,
+        array $extra = []
+    ): array {
+        $email = trim($email);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL, FILTER_FLAG_EMAIL_UNICODE)) {
+            throw new InvalidArgumentException('Email 格式錯誤');
+        }
+
+        $body = [
+            'email'      => $email,
+            'first_name' => trim($firstName) !== '' ? trim($firstName) : '學員',
+            'last_name'  => trim($lastName),
+        ] + $extra;
+
+        return $this->api('POST', '/meetings/' . $this->meetingId($meetingId) . '/registrants', $body);
+    }
+
+    /** 取消學員註冊資格（退費、取消報名） */
+    public function cancelStudentRegistration(int|string $meetingId, string $registrantId, string $registrantEmail): bool
+    {
+        $this->api('PUT', '/meetings/' . $this->meetingId($meetingId) . '/registrants/status', [
+            'action'      => 'cancel',
+            'registrants' => [['id' => $registrantId, 'email' => trim($registrantEmail)]],
+        ]);
+        return true;
+    }
+
+    /* =========================================================
+     * 課後報表與錄影
+     * ========================================================= */
+
+    /** 出席名單（自動翻頁）。同一人多次進出會有多筆，計算時長請加總 */
+    public function getAttendanceReport(int|string $meetingId): array
+    {
+        $path   = '/report/meetings/' . $this->meetingIdOrUuid($meetingId) . '/participants';
+        $query  = ['page_size' => 300];
+        $all    = [];
+
+        do {
+            $page = $this->api('GET', $path, $query);
+            array_push($all, ...($page['participants'] ?? []));
+            $query['next_page_token'] = $page['next_page_token'] ?? '';
+        } while ($query['next_page_token'] !== '');
+
+        $page['participants']    = $all;
+        $page['next_page_token'] = '';
+        return $page;
+    }
+
+    /** 課堂問答 */
+    public function getQAReport(int|string $meetingId): array
+    {
+        return $this->api('GET', '/report/meetings/' . $this->meetingIdOrUuid($meetingId) . '/qa');
+    }
+
+    /** 課堂投票結果 */
+    public function getPollReport(int|string $meetingId): array
+    {
+        return $this->api('GET', '/report/meetings/' . $this->meetingIdOrUuid($meetingId) . '/polls');
+    }
+
+    /** 雲端錄影檔案清單（下載請將 download_url 交給 downloadRecording） */
+    public function getCloudRecordings(int|string $meetingId): array
+    {
+        return $this->api('GET', '/meetings/' . $this->meetingIdOrUuid($meetingId) . '/recordings');
+    }
+
+    /**
+     * 由後端下載錄影檔。$savePath 由程式決定，請勿直接使用使用者輸入。
+     * 大檔案建議用 CLI / Cron 執行，避免網頁逾時。
+     */
+    public function downloadRecording(string $downloadUrl, string $savePath, bool $isRetry = false): void
+    {
+        $this->assertZoomUrl($downloadUrl);
+
+        $partPath = $savePath . '.part';
+        $fp       = fopen($partPath, 'wb');
+        if ($fp === false) {
+            throw new RuntimeException('無法寫入錄影檔案');
+        }
+
+        $ch = curl_init($downloadUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_FILE            => $fp,
+            CURLOPT_FOLLOWLOCATION  => true,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_CONNECTTIMEOUT  => 10,
+            CURLOPT_LOW_SPEED_LIMIT => 1024, // 連續 60 秒低於 1KB/s 視為中斷
+            CURLOPT_LOW_SPEED_TIME  => 60,
+            CURLOPT_HTTPHEADER      => ['Authorization: Bearer ' . $this->accessToken],
+        ]);
+        $ok                 = curl_exec($ch);
+        $this->lastHttpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        fclose($fp);
+
+        if ($ok && $this->lastHttpCode === 200 && rename($partPath, $savePath)) {
+            return;
+        }
+        @unlink($partPath);
+
+        if ($this->lastHttpCode === 401 && !$isRetry) {
+            $this->accessToken = $this->getAccessToken(true);
+            $this->downloadRecording($downloadUrl, $savePath, true);
+            return;
+        }
+
+        throw new ZoomApiException('錄影下載失敗', $this->lastHttpCode);
+    }
+}

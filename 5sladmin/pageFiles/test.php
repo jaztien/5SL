@@ -40,41 +40,21 @@ $html = _fn_email_wrap_brand_layout(
 <body style="margin:0; padding:0;">
 
     <?php
-    $getTitle  = trim((string)($userFormARR['mb_title'] ?? $userFormARR['display_name'] ?? "貴賓"));
-    $acsCode     = substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 4);
-    $verifyToken = bin2hex(random_bytes(16));
-
-    if (!function_exists('_fn_email_sending')) {
-        require_once dirname(__DIR__) . '/5sladmin/includeFiles/email.inc.php';
+    function _fn_get_oauth_redirect_uri(string $fixedUri, string $callbackFile): string
+    {
+        if (trim($fixedUri) !== '') return trim($fixedUri);
+        $scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+        $baseDir = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+        return $scheme . $_SERVER['HTTP_HOST'] . $baseDir . '/' . ltrim($callbackFile, '/');
     }
+if (!defined('GOOGLE_REDIRECT_URI')) define('GOOGLE_REDIRECT_URI', '');
+echo _fn_get_oauth_redirect_uri(GOOGLE_REDIRECT_URI, '5sl_oauth_google.php');
 
-    $scheme    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-    $verifyUrl = $scheme . $_SERVER['HTTP_HOST'] . BASE_URL . '5sl_verify_email.php?token=' . $verifyToken;
+    //$res = _fn_send_line_push(1, '測試 _fn_send_line_push() 成功！');
 
-    $safeTitle = htmlspecialchars($getTitle, ENT_QUOTES, 'UTF-8');
-    $safeCode  = htmlspecialchars($acsCode, ENT_QUOTES, 'UTF-8');
-    $safeUrl   = htmlspecialchars($verifyUrl, ENT_QUOTES, 'UTF-8');
-
-    $subject = "【Fifth Season Life 人生第五季】會員帳號電子信箱驗證信（識別碼：{$acsCode}）";
-    $rawBody = <<<HTML
-<p style="margin:0 0 14px 0;">親愛的 <strong>{$safeNick}</strong> 您好：</p>
-<p style="margin:0 0 16px 0;">恭喜您已完成所有個人基本資料與專屬頭像設定，您的 <strong>Fifth Season Life 人生第五季</strong> 會員帳戶已正式啟用！</p>
-<div style="background-color:#fff2fd; border:1px solid #d6bcfa; border-radius:8px; padding:16px 20px; margin:18px 0; text-align:center;">
-<div style="font-size:13px; color:#5e4970; margin-bottom:4px;">首次完善資料獎勵點數已入帳</div>
-<div style="font-size:24px; font-weight:bold; color:#5d079e;">+{$profile_bonus} PTS</div>
-<div style="font-size:13px; color:#6c757d; margin-top:4px;">目前可用點數總餘額：<strong>{$new_pts} PTS</strong></div>
-</div>
-<p style="margin:0;">您可以隨時使用紅利點數折抵課程或商品消費，祝福您在人生第五季開啟美好的探索旅程！</p>
-HTML;
-
-    $wrappedHtml = function_exists('_fn_email_wrap_brand_layout')
-        ? _fn_email_wrap_brand_layout($rawBody, '會員帳號電子信箱驗證', [
-            'cta_text' => '立即驗證電子信箱',
-            'cta_url'  => $verifyUrl
-        ])
-        : $rawBody;
-
-    echo $wrappedHtml;
+    //echo '<pre>';
+    //echo print_r($res);
+    //echo '</pre>';
 
     ?>
 

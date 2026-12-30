@@ -865,7 +865,7 @@ class DB
 		curl_setopt($curl, CURLOPT_HEADER, false);
 		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 		$output = curl_exec($curl);
-		curl_close($curl);
+		unset($curl);
 		//--------------------------------------------------------
 		if (!empty($output)) {
 			$returnOBJ = json_decode($output, true);

@@ -3,6 +3,17 @@
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL); //E_ALL&~E_NOTICE
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (!defined('CURRENT_PAGE')) {
+    define('CURRENT_PAGE', '');
+}
+if(CURRENT_PAGE !== 'loginaccess' && (!isset($_SESSION['SESS_AD_ID']) || empty($_SESSION['SESS_AD_ID']))){
+	echo "<script>top.window.location = '../5sladmin/login?e=9'</script>";
+	die;
+	exit();
+}
 
 // ==========================================================================
 // 🌐 全站自適應路徑與網址定義（位於 5sladmin/includeFiles，往上 2 層即專案根目錄）
@@ -13,6 +24,7 @@ if (!defined('ROOT_PATH')) {
 if (!defined('ADMIN_PATH')) {
     define('ADMIN_PATH', ROOT_PATH . '5sladmin/');
 }
+
 if (!defined('BASE_URL')) {
     $docRoot  = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
     $projRoot = rtrim(str_replace('\\', '/', realpath(ROOT_PATH)), '/');
@@ -29,9 +41,6 @@ if (!defined('DOC_PATH_LAYER')) {
     define('DOC_PATH_LAYER', ROOT_PATH);
 }
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 
 // 強制網頁不進入瀏覽器快取
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");

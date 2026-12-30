@@ -128,7 +128,7 @@ function callLineMessagingApi(string $endpoint, string $token, array $payload): 
     $raw = curl_exec($ch);
     $err = curl_error($ch);
     $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     if ($raw === false) {
         return ['ok' => false, 'http_code' => 0, 'message' => "LINE API 連線失敗：{$err}"];

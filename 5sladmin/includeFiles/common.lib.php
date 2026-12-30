@@ -1008,7 +1008,7 @@ function _fn_load_contents($sourceUrl = '', $curl = false)
 		//curl_setopt($ch, CURLOPT_USERAGENT, "Google Bot");
 		//curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 		$rtnConts = curl_exec($ch);
-		curl_close($ch);
+		unset($ch);
 		//if (empty($rtnConts)){ return false; }
 	} else { //當不用 CURL 時
 		$rtnConts = @file_get_contents($sourceUrl); //直接使用 PHP 內建函式 file_get_contents
@@ -1070,7 +1070,7 @@ function _fn_SMS_messageSend($id = 0, $to = '', $mess = '', $delay = '')
 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 	// 執行
 	$output = curl_exec($curl);
-	curl_close($curl);
+	unset($curl);
 	$output = preg_replace("/\r\n|\n|\r|\s/", ",", trim($output));
 	$output = preg_replace("/\[[0-9]\],/", "", $output);
 	$output = str_replace('=', '":"', $output);
@@ -1117,7 +1117,7 @@ function _fn_invoice_getToken($curlData = array())
 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 
 	$output = curl_exec($curl);
-	curl_close($curl);
+	unset($curl);
 
 	//$output = json_decode($output, true);
 
@@ -2951,16 +2951,16 @@ function _fn_enroll_register_zoom(int $enrId, bool $sendNoti = true): array
 	require_once(__DIR__ . '/zoom_api.inc.php');
 
 	$row = DB->row("
-    SELECT e.*, s.sess_batch, s.sess_startdate, s.sess_starttime,
-           s.sess_meetingid, s.sess_passcode, s.sess_join_url, s.sess_approval,
-           c.course_title,
-           m.mb_name, m.mb_email
-    FROM fsl_course_enrolls e
-    INNER JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
-    LEFT JOIN fsl_courses c ON e.course_id = c.course_id
-    LEFT JOIN fsl_members m ON e.mb_id = m.mb_id
-    WHERE e.enr_id = ?
-  ", [$enrId]);
+		SELECT e.*, s.sess_batch, s.sess_startdate, s.sess_starttime,
+			s.sess_meetingid, s.sess_passcode, s.sess_join_url, s.sess_approval,
+			c.course_title,
+			m.mb_name, m.mb_email
+		FROM fsl_course_enrolls e
+		INNER JOIN fsl_course_sessions s ON e.sess_id = s.sess_id
+		LEFT JOIN fsl_courses c ON e.course_id = c.course_id
+		LEFT JOIN fsl_members m ON e.mb_id = m.mb_id
+		WHERE e.enr_id = ?
+	", [$enrId]);
 
 	if (!$row) {
 		return ['ok' => false, 'zoom_url' => '', 'msg' => '找不到指定的報名紀錄！'];
@@ -3030,7 +3030,7 @@ function _fn_enroll_register_zoom(int $enrId, bool $sendNoti = true): array
 //********************************** 通知與推播 *********************************//
 //************************************ ****************************************//
 /**
- * 透過 LINE Messaging API Push 發送一對一即時通知給已綁定 LINE 的會員
+ * ✅✅✅ 透過 LINE Messaging API Push 發送一對一即時通知給已綁定 LINE 的會員
  * @param int|string $mbIdOrSub 傳入會員整數 mb_id 或直接傳入 U 開頭的 mb_linesub
  * @param string     $text      要發送的純文字訊息內容
  * @return array ['ok' => bool, 'msg' => string]
@@ -3081,7 +3081,7 @@ function _fn_send_line_push($mbIdOrSub, string $text): array
 	]);
 	$resp     = curl_exec($ch);
 	$httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-	curl_close($ch);
+	unset($ch);
 
 	if ($httpCode === 200) {
 		return ['ok' => true, 'msg' => 'LINE 推播發送成功'];

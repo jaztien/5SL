@@ -21,7 +21,7 @@
     # 3. 會員中心六大頁面 + 購物車乾淨網址（/member/...）
     RewriteRule ^member/console/?$  5sl_myConsole.php [L,QSA]
     RewriteRule ^member/account/?$  5sl_myAccount.php [L,QSA]
-    RewriteRule ^member/courses/?$ 5sl_myProducts.php [L,QSA]
+    RewriteRule ^member/courses/?$  5sl_myProducts.php [L,QSA]
     RewriteRule ^member/devices/?$  5sl_myDevices.php [L,QSA]
     RewriteRule ^member/gifts/?$    5sl_myGifts.php [L,QSA]
     RewriteRule ^member/orders/?$   5sl_myOrders.php [L,QSA]
@@ -33,5 +33,12 @@
     # 4. 課程輔具專屬乾淨網址（/device/...）
     RewriteRule ^device/diagnosing-a-rut/?$ assess_diagnosing_a_rut.php [L,QSA]
 
+    # 5. Google/Line/Zoom/Shopline Oauth（/oauth/...）
+    RewriteRule ^oauth/google/?$   5sladmin/authFiles/5sl_oauth_google.php [L,QSA]
+    RewriteRule ^oauth/line/?$   5sladmin/authFiles/5sl_oauth_line.php [L,QSA]
 
+    # 6. Line/Zoom/Shopline Hook（/hook/...）
+    RewriteRule ^hook/line/?$   5sladmin/hookFiles/line_webhook.php [L,QSA]
+    RewriteRule ^hook/zoom/?$   5sladmin/hookFiles/zoom_webhook.php [L,QSA]
+    RewriteRule ^hook/zoom/?$   5sladmin/hookFiles/spl_webhook.php [L,QSA]
 </IfModule>

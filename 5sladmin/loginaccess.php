@@ -1,4 +1,5 @@
 <?php
+define('CURRENT_PAGE', 'loginaccess');
 require_once __DIR__ . '/includeFiles/init.inc.php';
 if (isset($_POST['token'])) {
     require_once ADMIN_PATH . 'includeFiles/common.lib.php';

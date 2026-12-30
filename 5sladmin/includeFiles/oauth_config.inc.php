@@ -2,9 +2,12 @@
 @require_once(__DIR__ . '/secrets.inc.php');
 
 $oauthFallbackConsts = [
-    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
-    'LINE_CHANNEL_ID', 'LINE_CHANNEL_SECRET',
-    'LINE_MSG_ACCESS_TOKEN', 'LINE_MSG_CHANNEL_SECRET'
+    'GOOGLE_CLIENT_ID',
+    'GOOGLE_CLIENT_SECRET',
+    'LINE_CHANNEL_ID',
+    'LINE_CHANNEL_SECRET',
+    'LINE_MSG_ACCESS_TOKEN',
+    'LINE_MSG_CHANNEL_SECRET'
 ];
 foreach ($oauthFallbackConsts as $cName) {
     if (!defined($cName)) define($cName, '');
@@ -18,11 +21,13 @@ if (!defined('LINE_OA_BASIC_ID')) {
 }
 
 if (!function_exists('_fn_get_oauth_redirect_uri')) {
-    function _fn_get_oauth_redirect_uri(string $fixedUri, string $callbackFile): string {
+    function _fn_get_oauth_redirect_uri(string $fixedUri, string $callbackFile): string
+    {
         if (trim($fixedUri) !== '') return trim($fixedUri);
         $scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
         $baseDir = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
-        return $scheme . $_SERVER['HTTP_HOST'] . $baseDir . '/' . ltrim($callbackFile, '/');
+        //return $scheme . $_SERVER['HTTP_HOST'] . $baseDir . '/' . ltrim($callbackFile, '/');
+        return $scheme . $_SERVER['HTTP_HOST'] . '/5SL/' . ltrim($callbackFile, '/');
     }
 }
 ?>

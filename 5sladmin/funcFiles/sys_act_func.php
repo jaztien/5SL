@@ -273,7 +273,7 @@ switch ($formAcce) {
             ]);
             $resp     = curl_exec($ch);
             $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            unset($ch);
 
             $botData = json_decode((string)$resp, true) ?: [];
             if ($httpCode === 200 && !empty($botData['userId'])) {
@@ -327,7 +327,7 @@ switch ($formAcce) {
             ]);
             $resp     = curl_exec($ch);
             $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            unset($ch);
 
             $botData = json_decode((string)$resp, true) ?: [];
             if ($httpCode === 200 && !empty($botData['userId'])) {

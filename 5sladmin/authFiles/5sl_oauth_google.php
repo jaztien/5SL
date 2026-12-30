@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/5sladmin/includeFiles/cli.init.inc.php';
+require_once dirname(__DIR__) . '/includeFiles/cli.init.inc.php';
 require_once ADMIN_PATH . 'includeFiles/db.inc.php';
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 require_once(ADMIN_PATH . 'includeFiles/oauth_config.inc.php');
@@ -8,14 +8,16 @@ if (GOOGLE_CLIENT_ID === '' || GOOGLE_CLIENT_SECRET === '') {
     exit('尚未設定 Google OAuth Client ID 與 Client Secret，請先至 oauth_config.inc.php 填入憑證！');
 }
 
-$redirectUri = _fn_get_oauth_redirect_uri(GOOGLE_REDIRECT_URI, '5sl_oauth_google.php');
+//$redirectUri = _fn_get_oauth_redirect_uri(GOOGLE_REDIRECT_URI, '5sl_oauth_google.php');
+$redirectUri = _fn_get_oauth_redirect_uri(GOOGLE_REDIRECT_URI, 'oauth/google');
 $code        = trim((string)($_GET['code'] ?? ''));
 $state       = trim((string)($_GET['state'] ?? ''));
 $error       = trim((string)($_GET['error'] ?? ''));
 
+
 // 若使用者在 Google 授權頁按取消
 if ($error !== '') {
-    header('Location: ../login?oauth_err=' . urlencode('您已取消 Google 授權登入'));
+    header('Location: ../member/login?oauth_err=' . urlencode('您已取消 Google 授權登入'));
     exit();
 }
 
@@ -61,7 +63,7 @@ curl_setopt_array($ch, [
     ])
 ]);
 $tokenResp = curl_exec($ch);
-curl_close($ch);
+unset($ch);
 
 $tokenData = json_decode((string)$tokenResp, true) ?: [];
 if (empty($tokenData['access_token'])) {
@@ -76,7 +78,7 @@ curl_setopt_array($ch2, [
     CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $tokenData['access_token']]
 ]);
 $userResp = curl_exec($ch2);
-curl_close($ch2);
+unset($ch2);
 
 $gUser = json_decode((string)$userResp, true) ?: [];
 $gSub  = trim((string)($gUser['sub'] ?? '')); //Google Subscribe Code

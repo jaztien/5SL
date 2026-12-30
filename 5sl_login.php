@@ -428,7 +428,8 @@ include_once '5sl_include_footer.php';
         });
 
         $('#btnGoogleLogin, #btnGoogleRegister').on('click', function() {
-            window.location.href = 'authFiles/5sl_oauth_google.php';
+            //window.location.href = 'authFiles/5sl_oauth_google.php';
+            window.location.href = 'oauth/google';
         });
 
         $('#btnLineLogin, #btnLineRegister').on('click', function() {

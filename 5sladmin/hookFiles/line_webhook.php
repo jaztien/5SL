@@ -55,7 +55,7 @@ function _fn_line_reply_text(string $replyToken, string $text): void {
         CURLOPT_POSTFIELDS     => $payload
     ]);
     curl_exec($ch);
-    curl_close($ch);
+    unset($ch);
 }
 
 

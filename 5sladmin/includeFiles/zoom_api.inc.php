@@ -39,7 +39,7 @@ function _fn_zoom_get_token(string $accId = '', string $cliId = '', string $cliS
     $resp     = curl_exec($ch);
     $curlErr  = curl_error($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     if ($curlErr !== '') {
         return ['ok' => false, 'msg' => 'cURL 連線失敗：' . $curlErr];
@@ -143,7 +143,7 @@ function _fn_zoom_create_meeting(array $opts): array {
     ]);
     $resp     = curl_exec($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     $res = json_decode((string)$resp, true) ?: [];
     if ($httpCode === 201 && !empty($res['id'])) {
@@ -203,7 +203,7 @@ function _fn_zoom_add_registrant(string $meetingId, string $email, string $first
     ]);
     $resp     = curl_exec($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     $res = json_decode((string)$resp, true) ?: [];
     if ($httpCode === 201 && !empty($res['join_url'])) {
@@ -266,7 +266,7 @@ function _fn_zoom_update_meeting(string $meetingId, array $opts): array
     ]);
     $resp     = curl_exec($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     if ($httpCode === 204) {
         return ['ok' => true, 'dry_run' => false, 'msg' => 'Zoom 會議室設定已同步更新'];
@@ -308,7 +308,7 @@ function _fn_zoom_delete_meeting(string $meetingId): array
     ]);
     $resp     = curl_exec($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     // HTTP 204 代表刪除成功；404 代表該會議室原本已不存在（視為清理完成）
     if ($httpCode === 204 || $httpCode === 404) {
@@ -356,7 +356,7 @@ function _fn_zoom_get_past_participants(string $meetingId): array
     ]);
     $resp     = curl_exec($ch);
     $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     $res = json_decode((string)$resp, true) ?: [];
     if ($httpCode === 200) {
