@@ -11,6 +11,8 @@ define('bkRedir', 1);
 require_once(ADMIN_PATH . 'includeFiles/page.basic.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 require_once(ADMIN_PATH . 'includeFiles/email.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/recipient_picker.inc.php');
+
 // =========================================================================
 // 2. 頁面渲染前資料撈取（模板、課程與梯次分層結構）
 // =========================================================================
@@ -125,83 +127,25 @@ foreach ($varSchema as $gKey => $gCfg) {
                                         <h5 class="card-title mb-0"><i class="bi bi-people-fill me-1"></i>收件人來源（自動去重合併）</h5>
                                     </div>
                                     <div class="card-body">
-                                        <!-- 1. 手動輸入 -->
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">1. 手動輸入 Email（逗號或換行分隔）</label>
-                                            <textarea class="form-control" name="manual_emails" id="manual_emails" rows="2"
-                                                placeholder="範例：user1@example.com, 王小明 <ming@example.com>"></textarea>
-                                        </div>
+<!-- 1. 六大互斥收件對象選擇器（共用組件） -->
+<div class="mb-3">
+    <?= fsl_render_recipient_picker([
+        'prefix'        => 'mail_rcpt_',
+        'allowed_modes' => [1, 2, 3, 4, 5, 6],
+        'default_mode'  => 2,
+        'ajax_url'      => '../funcFiles/tool_act_func.php'
+    ]) ?>
+</div>
 
-                                        <hr class="my-3">
+<!-- 2. 額外手動補充外部測試信箱（選填，可與上方選擇器並用） -->
+<div class="mb-4">
+    <label for="manual_emails" class="form-label fw-bold">
+        <i class="bi bi-envelope-plus me-1 text-secondary"></i>額外手動補充外部收件信箱（選填）
+    </label>
+    <textarea class="form-control" name="manual_emails" id="manual_emails" rows="2"
+              placeholder="若需額外寄給外部測試信箱或未註冊對象，請在此輸入（多筆可用逗號或換行分隔，例如：王小明 <test@example.com>, demo@example.com）"></textarea>
+</div>
 
-                                        <!-- 2. 課程 -> 梯次 -> 報名學員勾選清單 -->
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">2. 依課程梯次篩選報名學員</label>
-                                            <div class="row g-2 mb-2">
-                                                <div class="col-md-12">
-                                                    <select class="form-select" id="select_course">
-                                                        <option value="">-- Step 1：先選擇課程 --</option>
-                                                        <?php foreach ($courseList as $c): ?>
-                                                            <option value="<?= (int)$c['course_id'] ?>">
-                                                                <?= htmlspecialchars($c['course_title']) ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                </div>
-                                                <div class="col-md-12">
-                                                    <select class="form-select" name="select_session" id="select_session" disabled>
-                                                        <option value="">-- Step 2：選擇梯次 --</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-
-                                            <!-- 梯次學員勾選列表容器 -->
-                                            <div id="enrolleeListWrapper" class="border rounded bg-light p-2 d-none">
-                                                <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
-                                                    <span class="small fw-bold text-primary" id="enrolleeCountText">已勾選 0 / 0 位學員</span>
-                                                    <div class="btn-group btn-group-sm">
-                                                        <button type="button" class="btn btn-outline-secondary" id="btnCheckAllEnrollees">全選</button>
-                                                        <button type="button" class="btn btn-outline-secondary" id="btnUncheckAllEnrollees">全不選</button>
-                                                    </div>
-                                                </div>
-                                                <div id="enrolleeCheckboxList" style="max-height: 190px; overflow-y: auto;"></div>
-                                            </div>
-                                        </div>
-
-                                        <hr class="my-3">
-
-                                        <!-- 3. 會員等級群組複選 -->
-                                        <div class="mb-3">
-                                            <label class="form-label fw-bold">3. 依會員等級群組篩選（可複選）</label>
-                                            <div class="d-flex flex-wrap gap-2">
-                                                <?php
-                                                $lvlItems = [
-                                                    0 => ['label' => '0 - 全部會員', 'badge' => 'secondary'],
-                                                    1 => ['label' => '1 - 一般會員', 'badge' => 'light text-dark border'],
-                                                    2 => ['label' => '2 - 進階會員', 'badge' => 'info'],
-                                                    3 => ['label' => '3 - 黃金VIP',  'badge' => 'warning text-dark'],
-                                                    4 => ['label' => '4 - 黑鑽VIP',  'badge' => 'dark']
-                                                ];
-                                                foreach ($lvlItems as $val => $info):
-                                                ?>
-                                                    <div class="form-check form-check-inline m-0">
-                                                        <input class="form-check-input chk-level" type="checkbox" name="filter_levels[]" id="lvl_<?= $val ?>" value="<?= $val ?>">
-                                                        <label class="form-check-label badge bg-<?= $info['badge'] ?> py-2 px-2" for="lvl_<?= $val ?>" style="cursor:pointer;">
-                                                            <?= $info['label'] ?>
-                                                        </label>
-                                                    </div>
-                                                <?php endforeach; ?>
-                                            </div>
-                                        </div>
-
-                                        <hr class="my-3">
-
-                                        <!-- 4. 指定個別會員複選（Select2 AJAX 搜尋 + #ID 顯示名稱標籤疊加） -->
-                                        <div class="mb-2">
-                                            <label class="form-label fw-bold">4. 指定個別會員（輸入 ID / 名稱搜尋並疊加）</label>
-                                            <select class="form-select" name="filter_members[]" id="filter_members" multiple="multiple"></select>
-                                            <div class="form-text">輸入會員編號（如 <code>105</code>）或姓名關鍵字，點選後將以 <code>#ID 顯示名稱</code> 疊加至選取陣列。</div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -416,6 +360,7 @@ foreach ($varSchema as $gKey => $gCfg) {
     <script src="../scriptFiles/page.basic.js"></script>
     <script src="../scriptFiles/iframe-state-keeper.js"></script>
     <script src="../scriptFiles/form.init.inc.js<?php echo '?t=' . time(); ?>"></script>
+    <script src="../scriptFiles/recipient_picker.js?t=<?= time() ?>"></script>
 
     <script>
         const TOOL_AJAX_URL = '../funcFiles/tool_act_func.php';

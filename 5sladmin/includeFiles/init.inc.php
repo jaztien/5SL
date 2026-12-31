@@ -1,5 +1,4 @@
 <?php
-//header("Expires: Mon, 26 Jul 1990 05:00:00 GMT");
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL); //E_ALL&~E_NOTICE
@@ -57,23 +56,5 @@ if (!defined('CF_AD_NICK')) {
 }
 if (!defined('CF_AD_LEVEL')) {
     define('CF_AD_LEVEL', $_SESSION['SESS_AD_AUTH'] ?? 0);
-}
-
-if (!function_exists('_FUN_ADDSLASHES')) {
-    function _FUN_ADDSLASHES($value) {
-        if (!empty($value)) {
-            return is_array($value) ? array_map('_FUN_ADDSLASHES', $value) : addslashes($value);
-        } else {
-            return $value;
-        }
-    }
-}
-// ------------------------------------------------------------------- //
-
-if (!ini_get('magic_quotes_gpc')) {
-    if (!empty($_GET))     { $_GET     = _FUN_ADDSLASHES($_GET); }
-    if (!empty($_POST))    { $_POST    = _FUN_ADDSLASHES($_POST); }
-    $_COOKIE  = _FUN_ADDSLASHES($_COOKIE);
-    $_REQUEST = _FUN_ADDSLASHES($_REQUEST);
 }
 ?>

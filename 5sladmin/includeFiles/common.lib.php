@@ -2369,6 +2369,7 @@ function _fn_calc_course_schedule($startDate, $startTime = '09:00', $onWeek = ''
 	$last  = end($sessions) ?: $first;
 	return ['first' => $first, 'endDate' => $last['date'], 'recurrence' => $recurrence, 'sessions' => $sessions];
 }
+/*
 function _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData)
 {
 	$startDate = trim((string)($sessData['sess_startdate'] ?? ''));
@@ -2433,7 +2434,7 @@ function _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData
 	}
 	return $lessons;
 }
-
+*/
 /**
  * 當梯次日期、時間、上課星期、堂數或開放狀態修改時，重算並同步更新尚未上課的單堂課次與課前提醒
  * （保留 less_status >= 2 已上完或延期紀錄，僅重整 less_status = 1 的未來課堂）
@@ -2444,6 +2445,7 @@ function _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData
  * @param array  $sessData    最新梯次資料陣列
  * @return int                重新產生的課堂筆數
  */
+/*
 function _fn_sync_course_lessons($courseId, $sessId, $courseTitle, $sessData)
 {
 	if ($courseId <= 0 || $sessId <= 0) return 0;
@@ -2469,7 +2471,7 @@ function _fn_sync_course_lessons($courseId, $sessId, $courseTitle, $sessData)
 	// 3. 依最新梯次參數重新展開寫入 fsl_course_lessons 與課前提醒排程
 	return _fn_generate_course_lessons($courseId, $sessId, $courseTitle, $sessData);
 }
-
+*/
 /**
  * 依據課程梯次設定，自動展開各堂課起訖時間並批次寫入全站排程表 (fsl_schedules)
  * 同時為每堂課建立開課前 24 小時的課前提醒通知觸發排程 (sch_source = 2)

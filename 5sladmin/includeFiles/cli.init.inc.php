@@ -130,19 +130,4 @@ header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Cache-Control: post-check=0, pre-check=0", false);
 header("Pragma: no-cache");
 header("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
-
-function _FUN_ADDSLASHES($value){
-    if (!empty($value)){
-        return is_array($value) ? array_map('_FUN_ADDSLASHES', $value) : addslashes($value);
-    } else {
-        return $value;
-    }
-}
-
-if (!ini_get('magic_quotes_gpc')){
-    if (!empty($_GET))     { $_GET     = _FUN_ADDSLASHES($_GET); }
-    if (!empty($_POST))    { $_POST    = _FUN_ADDSLASHES($_POST); }
-    $_COOKIE  = _FUN_ADDSLASHES($_COOKIE);
-    $_REQUEST = _FUN_ADDSLASHES($_REQUEST);
-}
 ?>

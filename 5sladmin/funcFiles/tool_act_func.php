@@ -10,6 +10,11 @@ require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
 require_once(ADMIN_PATH . 'includeFiles/email.inc.php');
+require_once dirname(__DIR__) . '/includeFiles/recipient_picker.inc.php';
+if (fsl_handle_recipient_picker_ajax()) {
+    exit;
+}
+
 //-------------------------------------------------------------------------------//
 // 同時相容 GET 與 POST 參數（避免查詢類請求因網址重導向被轉為 GET 而遺失參數）
 // 同時接收 GET（查詢梯次學員、搜尋會員）與 POST（送出郵件）
@@ -33,11 +38,47 @@ if (!isset($_POST['token']) || $_POST['token'] == '' || empty($_SESSION['token']
     }
 }
 //$action = $_POST['ajax_action'];
+        // 輔助函式：將新組件 (mail_rcpt_) 選取結果轉為 _fn_email_send_campaign 標準參數
+/**
+ * 輔助函式：將新組件 (mail_rcpt_) 選取結果轉為 _fn_email_send_campaign 標準參數
+ */
+function _tool_build_campaign_recipient_params(array $post): array
+{
+    $picked = fsl_resolve_picked_recipients($post, 'mail_rcpt_');
+    $mode   = (int)($picked['mode'] ?? 0);
+
+    // 1. 取得額外手動輸入的外部信箱
+    $manualLines = [];
+    $rawManual   = trim((string)($post['manual_emails'] ?? ''));
+    if ($rawManual !== '') {
+        $manualLines[] = $rawManual;
+    }
+
+    // 2. 若模式 1 選取了後台管理人員，將管理員「姓名 <信箱>」併入收件清單
+    if ($mode === 1 && !empty($picked['admins'])) {
+        foreach ($picked['admins'] as $adm) {
+            if (!empty($adm['email']) && filter_var($adm['email'], FILTER_VALIDATE_EMAIL)) {
+                $manualLines[] = "{$adm['name']} <{$adm['email']}>";
+            }
+        }
+    }
+
+    // 3. 模式 2~6 解析出來的會員 ID 陣列，交由 filter_members 進行完整動態變數查詢
+    $memberIds = $picked['mb_ids'] ?? [];
+    $sessId    = ($mode === 5) ? (int)($post['mail_rcpt_sess_id'] ?? 0) : 0;
+
+    return [
+        'manual_emails'  => implode("\n", $manualLines),
+        'filter_members' => $memberIds,
+        'sess_id'        => $sessId
+    ];
+}
+
 switch ($action) {
     // =========================================================================
     // AJAX A：依梯次 ID 撈取報名學員列表（含無效信箱/停權狀態辨識）
     // =========================================================================
-    case  'get_session_enrollees':
+    case 'get_session_enrollees':
         $sessId = (int)($req['sess_id'] ?? $_POST['sess_id'] ?? 0);
         if ($sessId <= 0) {
             echo json_encode([
@@ -73,7 +114,9 @@ switch ($action) {
             ];
         }
 
-        if (ob_get_length()) ob_clean();
+        if (ob_get_length()) {
+            ob_clean();
+        }
         echo json_encode([
             'done'  => 1,
             'list'  => $list,
@@ -106,7 +149,9 @@ switch ($action) {
         foreach ($rows as $r) {
             $dName  = function_exists('_fn_safe_dec_name') ? _fn_safe_dec_name($r['mb_name']) : $r['mb_name'];
             $dEmail = function_exists('_fn_safe_dec_name') ? _fn_safe_dec_name($r['mb_email']) : $r['mb_email'];
-            if (trim((string)$dEmail) === '') continue;
+            if (trim((string)$dEmail) === '') {
+                continue;
+            }
 
             $idStr = (string)$r['mb_id'];
             $titleStr = (string)$r['mb_titlemb_title'];
@@ -129,22 +174,25 @@ switch ($action) {
             }
         }
 
-        if (ob_get_length()) ob_clean();
+        if (ob_get_length()) {
+            ob_clean();
+        }
         echo json_encode(['results' => $results], JSON_UNESCAPED_UNICODE);
         exit;
         break;
 
+
     // =========================================================================
-    // AJAX D：即時預覽信件套框與動態變數替換效果
+    // AJAX D：即時預覽信件套框與動態變數替換效果（對接新收件人組件）
     // =========================================================================
     case 'preview_email':
         $rawSubject = trim((string)($_POST['mail_subject'] ?? ''));
         $rawBody    = (string)($_POST['mail_body'] ?? '');
         $wrapBrand  = !empty($_POST['wrap_brand']);
-        $sessId     = (int)($_POST['select_session'] ?? 0);
         $customVars = isset($_POST['custom_vars']) && is_array($_POST['custom_vars']) ? $_POST['custom_vars'] : [];
+        $rcptParams = _tool_build_campaign_recipient_params($_POST);
+        $sessId     = (int)$rcptParams['sess_id'];
 
-        // 1. 解析是否為 arti_keycode 模板代碼
         if (function_exists('_fn_email_resolve_template_keycode')) {
             $resolved = _fn_email_resolve_template_keycode($rawSubject, $rawBody);
             $subject  = trim($resolved['subject']) !== '' ? trim($resolved['subject']) : '（尚未填寫郵件主旨）';
@@ -158,23 +206,15 @@ switch ($action) {
             $body = '<p style="color:#888;">（尚未填寫郵件內容）</p>';
         }
 
-        // 2. 若有勾選品牌外框，先套用紫韻主題外框
         if ($wrapBrand && function_exists('_fn_email_wrap_brand_layout')) {
             $hasHeading = (bool)preg_match('/^\s*<h[1-3]\b/i', ltrim($body));
             $wrapTitle  = $hasHeading ? '' : $subject;
             $body       = _fn_email_wrap_brand_layout($body, $wrapTitle);
         }
 
-        // 3. 嘗試取得第一位已選收件人進行真實變數替換；若尚未選收件人，則建立一筆「預覽範例會員」
         $sampleMap = [];
         if (function_exists('_fn_email_collect_recipients')) {
-            $collected = _fn_email_collect_recipients([
-                'manual_emails'   => $_POST['manual_emails'] ?? '',
-                'enrollee_mb_ids' => $_POST['enrollee_mb_ids'] ?? [],
-                'sess_id'         => $sessId,
-                'filter_levels'   => $_POST['filter_levels'] ?? [],
-                'filter_members'  => $_POST['filter_members'] ?? []
-            ]);
+            $collected = _fn_email_collect_recipients($rcptParams);
             if (!empty($collected['valid'])) {
                 $firstRcpt = reset($collected['valid']);
                 $sampleMap[strtolower($firstRcpt['email'])] = $firstRcpt;
@@ -191,7 +231,6 @@ switch ($action) {
             ];
         }
 
-        // 4. 執行 JSON 動態變數與自訂變數替換
         $previewToLabel = '';
         if (function_exists('_fn_email_resolve_dynamic_vars')) {
             $built = _fn_email_resolve_dynamic_vars($subject, $body, $sampleMap, ['sess_id' => $sessId], $customVars);
@@ -209,7 +248,9 @@ switch ($action) {
             $previewToLabel = "{$firstTo[1]} <{$firstTo[0]}>";
         }
 
-        if (ob_get_length()) ob_clean();
+        if (ob_get_length()) {
+            ob_clean();
+        }
         echo json_encode([
             'done'       => 1,
             'subject'    => $subject,
@@ -220,32 +261,28 @@ switch ($action) {
         break;
 
     // =========================================================================
-    // AJAX C：執行郵件測試發送或寫入排程佇列
+    // AJAX E：執行測試發送（對接新收件人組件）
     // =========================================================================
     case 'send_test_email':
-        
+        $rcptParams = _tool_build_campaign_recipient_params($_POST);
+
         $result = _fn_email_send_campaign([
-            'subject'         => $_POST['mail_subject'] ?? '',
-            'body'            => $_POST['mail_body'] ?? '',
-            'wrap_brand'      => !empty($_POST['wrap_brand']), // 接收前端開關狀態
-            'send_mode'       => $_POST['send_mode'] ?? 'instant',
-            'scheduled_at'    => $_POST['scheduled_at'] ?? '',
-            'file_field'      => 'mail_attachments',
-            'manual_emails'   => $_POST['manual_emails'] ?? '',
-            'enrollee_mb_ids' => $_POST['enrollee_mb_ids'] ?? [],
-            'sess_id'         => (int)($_POST['select_session'] ?? 0),
-            'filter_levels'   => $_POST['filter_levels'] ?? [],
-            'filter_members'  => $_POST['filter_members'] ?? [],
-            'custom_vars'     => $_POST['custom_vars'] ?? []
+            'subject'        => $_POST['mail_subject'] ?? '',
+            'body'           => $_POST['mail_body'] ?? '',
+            'wrap_brand'     => !empty($_POST['wrap_brand']),
+            'send_mode'      => $_POST['send_mode'] ?? 'instant',
+            'scheduled_at'   => $_POST['scheduled_at'] ?? '',
+            'file_field'     => 'mail_attachments',
+            'manual_emails'  => $rcptParams['manual_emails'],
+            'filter_members' => $rcptParams['filter_members'],
+            'sess_id'        => $rcptParams['sess_id'],
+            'custom_vars'    => $_POST['custom_vars'] ?? []
         ]);
 
-        if (ob_get_length()) ob_clean();
+        if (ob_get_length()) {
+            ob_clean();
+        }
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
-        exit;
-        break;
-
-    default:
-        echo json_encode(['done' => 0, 'msg' => '未知的操作指令'], JSON_UNESCAPED_UNICODE);
         exit;
         break;
 }

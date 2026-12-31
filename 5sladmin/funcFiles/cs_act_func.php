@@ -2,7 +2,8 @@
 require_once(dirname(__DIR__) . '/includeFiles/init.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/db.inc.php');
 require_once(ADMIN_PATH . 'includeFiles/common.lib.php');
-
+require_once(ADMIN_PATH . 'includeFiles/course_lessons.inc.php');
+require_once(ADMIN_PATH . 'includeFiles/zoom_session.inc.php');
 header('Content-Type: application/json; charset=utf-8');
 
 // 1. 驗證管理者登入 Session 與 CSRF Token
@@ -116,11 +117,6 @@ switch ($formAcce) {
     // 處理課程封面裁切圖上傳
     $imgMsg = '';
     if ($targetID > 0 && $imgUp !== '') {
-      /*
-      if (!is_dir(ADMIN_PATH . 'uploadFiles/cs/')) {
-        @mkdir(ADMIN_PATH . 'uploadFiles/cs/', 0755, true);
-      }
-        */
       $imgOk = _fn_image_upload($imgUp, ADMIN_PATH . 'uploadFiles/cs/cimg_' . $targetID, 800, 600);
       if ($imgOk) {
         $imgMsg = '並同步更新封面圖！';
@@ -156,6 +152,186 @@ switch ($formAcce) {
   // =========================================================================
   // 3. 開課梯次管理：新增 / 切換狀態 / 刪除 (fsl_course_sessions)
   // =========================================================================
+  case 'func_sess_add':
+    $masterID  = (int)($_POST['masterID'] ?? 0);
+    $batch     = max(1, min(127, (int)($_POST['sess_batch'] ?? 1)));
+    $startDate = trim((string)($_POST['sess_startdate'] ?? ''));
+    $startTime = trim((string)($_POST['sess_starttime'] ?? '14:00:00'));
+    $location  = trim((string)($_POST['sess_location'] ?? ''));
+    $batchMode = (int)($_POST['sess_batchmode'] ?? 1); // 0 實體 / 1 線上 / 2 混合
+
+    if ($masterID <= 0 || $startDate === '') {
+      echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '請完整填寫開課日期與梯次編號！']);
+      exit();
+    }
+
+    $mCourse = DB->row("SELECT course_title, course_lesson, course_duration FROM fsl_courses WHERE course_id = ?", array($masterID));
+    if (!$mCourse) {
+      echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '找不到指定課程！']);
+      exit();
+    }
+    if (DB->single("SELECT sess_id FROM fsl_course_sessions WHERE course_id = ? AND sess_batch = ?", array($masterID, $batch))) {
+      echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => "第 {$batch} 梯次編號已使用過！"]);
+      exit();
+    }
+
+    // 堂數、時長、上課日必須在寫入前放進陣列，否則不會存進資料表
+    $insSess = array(
+      'course_id'      => $masterID,
+      'sess_batch'     => $batch,
+      'sess_startdate' => $startDate,
+      'sess_starttime' => $startTime,
+      'sess_location'  => ($location !== '' ? $location : '線上視訊會議室'),
+      'sess_batchmode' => $batchMode,
+      'sess_lesson'    => max(1, min(127, (int)($_POST['sess_lesson'] ?? $mCourse['course_lesson'] ?? 1))),
+      'sess_duration'  => max(15, min(127, (int)($_POST['sess_duration'] ?? $mCourse['course_duration'] ?? 60))),
+      'sess_onweek'    => trim((string)($_POST['sess_onweek'] ?? '')),
+      'sess_enrollee'  => 0,
+      'sess_status'    => 1
+    );
+
+    if ($batchMode > 0 && ($err = fn_zoom_check_schedule($startDate, $insSess['sess_lesson'], $insSess['sess_onweek'])) !== '') {
+      echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => $err]);
+      exit();
+    }
+
+    DB->insert('fsl_course_sessions', $insSess);
+    $newSessId = (int)DB->lastInsertId();
+
+    $lessCnt = 0;
+    if ($newSessId > 0 && function_exists('_fn_generate_course_lessons')) {
+      $lessCnt = _fn_generate_course_lessons($masterID, $newSessId, $mCourse['course_title'], $insSess);
+    }
+
+    $tip = ($lessCnt > 0) ? "並自動展開 {$lessCnt} 堂課次與課前提醒！" : '';
+    $msgType = 'success';
+    try {
+      fn_zoom_sync_session($newSessId);
+    } catch (Throwable $e) {
+      error_log("[Zoom] 梯次 {$newSessId} 建立會議失敗：" . $e->getMessage());
+      $msgType = 'warning';
+      $tip .= ' 但 Zoom 會議建立失敗，請稍後編輯此梯次並儲存以重試。';
+    }
+
+    echo json_encode(['RTN' => 1, 'msgType' => $msgType, 'msgStr' => "第 {$batch} 梯次已成功新增！{$tip}"]);
+    exit();
+  break;
+
+  case 'func_sess_update':
+    $sessID    = (int)($_POST['sessID'] ?? 0);
+    $batch     = max(1, min(127, (int)($_POST['sess_batch'] ?? 1)));
+    $startDate = trim((string)($_POST['sess_startdate'] ?? ''));
+    $startTime = trim((string)($_POST['sess_starttime'] ?? '14:00:00'));
+    $location  = trim((string)($_POST['sess_location'] ?? ''));
+
+    if ($sessID <= 0 || $startDate === '') {
+      echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => '請完整填寫梯次 ID 與開課日期！']);
+      exit();
+    }
+
+    $oldSess = DB->row("SELECT * FROM fsl_course_sessions WHERE sess_id = ?", array($sessID));
+    if (!$oldSess) {
+      echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '找不到指定梯次資料！']);
+      exit();
+    }
+
+    $masterID = (int)$oldSess['course_id'];
+    $updSess  = array(
+      'sess_batch'     => $batch,
+      'sess_startdate' => $startDate,
+      'sess_starttime' => $startTime,
+      'sess_location'  => ($location !== '' ? $location : '線上視訊會議室')
+    );
+    if (isset($_POST['sess_altname']))   $updSess['sess_altname']   = trim((string)$_POST['sess_altname']);
+    if (isset($_POST['sess_onweek']))    $updSess['sess_onweek']    = trim((string)$_POST['sess_onweek']);
+    if (isset($_POST['sess_lesson']))    $updSess['sess_lesson']    = max(1, min(127, (int)$_POST['sess_lesson']));
+    if (isset($_POST['sess_duration']))  $updSess['sess_duration']  = max(15, min(127, (int)$_POST['sess_duration']));
+    if (isset($_POST['sess_batchmode'])) $updSess['sess_batchmode'] = (int)$_POST['sess_batchmode'];
+
+    $mergedSess = array_merge($oldSess, $updSess);
+    $hasMeeting = !empty($oldSess['sess_meetingid']);
+    $scheduleChanged =
+         $oldSess['sess_startdate'] !== $startDate
+      || strtotime((string)$oldSess['sess_starttime']) !== strtotime($startTime)
+      || (string)$oldSess['sess_onweek'] !== (string)$mergedSess['sess_onweek']
+      || (int)$oldSess['sess_lesson']   !== (int)$mergedSess['sess_lesson']
+      || (int)$oldSess['sess_duration'] !== (int)$mergedSess['sess_duration'];
+
+    $err = '';
+    if ((int)$mergedSess['sess_batchmode'] > 0) {
+      $err = fn_zoom_check_schedule($startDate, (int)$mergedSess['sess_lesson'], (string)$mergedSess['sess_onweek']);
+    }
+    if ($hasMeeting && ((int)$oldSess['sess_lesson'] > 1) !== ((int)$mergedSess['sess_lesson'] > 1)) {
+      $err = '已建立 Zoom 會議，無法在單堂與多堂之間切換，請另開新梯次！';
+    }
+    if ($hasMeeting && $scheduleChanged
+        && DB->single("SELECT less_id FROM fsl_course_lessons WHERE sess_id = ? AND less_zoom_uuid IS NOT NULL LIMIT 1", array($sessID))) {
+      $err = '此梯次已開始上課，不可整梯改期，請改用單堂改期！';
+    }
+    if ($err !== '') {
+      echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => $err]);
+      exit();
+    }
+
+    DB->update('fsl_course_sessions', $updSess, ['sess_id' => $sessID]);
+
+    // 更新課次與提醒（保留 less_id 與 Zoom 欄位；只有排程變更才重設時間）
+    $schCnt = 0;
+    $mCourse = DB->row("SELECT course_title FROM fsl_courses WHERE course_id = ?", array($masterID));
+    if ($mCourse) {
+      $schCnt = _fn_sync_course_lessons($masterID, $sessID, $mCourse['course_title'], $mergedSess, $scheduleChanged);
+    }
+
+    $msgType = 'success';
+    $tip = '';
+    try {
+      // 排程沒變就不動 Zoom，避免蓋掉單堂調整
+      if (!$hasMeeting || $scheduleChanged) {
+        fn_zoom_sync_session($sessID);
+      }
+    } catch (Throwable $e) {
+      error_log("[Zoom] 梯次 {$sessID} 同步失敗：" . $e->getMessage());
+      $msgType = 'warning';
+      $tip = ' 但 Zoom 同步失敗，請查看錯誤紀錄。';
+    }
+
+    echo json_encode(['RTN' => 1, 'msgType' => $msgType, 'msgStr' => "第 {$batch} 梯次已更新，並同步重整 {$schCnt} 堂課次！{$tip}"]);
+    exit();
+  break;
+
+  case 'func_sess_delete':
+    $sessID = (int)($_POST['sessID'] ?? 0);
+    if ($sessID <= 0) {
+      echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => '無效的梯次 ID！']);
+      exit();
+    }
+    // 直接數報名紀錄，比 sess_enrollee 快取值可靠
+    $enrolled = (int)DB->single("SELECT COUNT(*) FROM fsl_course_enrolls WHERE sess_id = ? AND enr_status <> 0", array($sessID));
+    if ($enrolled > 0) {
+      echo json_encode(['RTN' => 0, 'msgType' => 'warning', 'msgStr' => "此梯次已有 {$enrolled} 位學員報名，無法直接刪除，請改用「切換狀態」關閉報名！"]);
+      exit();
+    }
+    try {
+      fn_zoom_delete_session($sessID);
+    } catch (Throwable $e) {
+      error_log("[Zoom] 梯次 {$sessID} 刪除會議失敗：" . $e->getMessage());
+      echo json_encode(['RTN' => 0, 'msgType' => 'error', 'msgStr' => 'Zoom 會議刪除失敗，梯次尚未刪除，請稍後再試！']);
+      exit();
+    }
+    DB->update('fsl_course_sessions', ['sess_status' => 9], ['sess_id' => $sessID]);
+    $delLessons = DB->query("SELECT less_id FROM fsl_course_lessons WHERE sess_id = ? AND less_status = 1", array($sessID));
+    if (is_array($delLessons) && !empty($delLessons)) {
+      $inList = implode(',', array_map('intval', array_column($delLessons, 'less_id')));
+      DB->query("DELETE FROM fsl_schedules WHERE sch_source = 2 AND cses_id IN ({$inList}) AND sch_exec_status = 0");
+      DB->query("UPDATE fsl_course_lessons SET less_status = 9 WHERE less_id IN ({$inList})");
+    }
+
+    echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '開課梯次已刪除！']);
+    exit();
+  break;
+
+
+  /* 
   case 'func_sess_add':
     $masterID  = (int)($_POST['masterID'] ?? 0);
     $batch     = max(1, (int)($_POST['sess_batch'] ?? 1));
@@ -245,7 +421,7 @@ switch ($formAcce) {
     echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => "第 {$batch} 梯次已更新，並同步重整 {$schCnt} 堂日曆排程！"]);
     exit();
   break;
-
+*/
   case 'func_sess_status':
     $sessID = (int)($_POST['sessID'] ?? 0);
     $status = (int)($_POST['status'] ?? 1);
@@ -269,7 +445,7 @@ switch ($formAcce) {
     exit();
   break;
 
-
+/*
   case 'func_sess_delete':
     $sessID = (int)($_POST['sessID'] ?? 0);
     if ($sessID <= 0) {
@@ -292,7 +468,7 @@ switch ($formAcce) {
     echo json_encode(['RTN' => 1, 'msgType' => 'success', 'msgStr' => '開課梯次已刪除！']);
     exit();
   break;
-
+*/
   // =========================================================================
   // 4. 更新參與學員修課進度狀態 (fsl_course_enrolls)
   // =========================================================================
